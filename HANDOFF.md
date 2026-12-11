@@ -384,3 +384,26 @@ bright horizon band, which is the same bright-band cap already recorded.
 
 Margins are thin (desktop 3.15) and these are single frozen frames at dawn. The
 loop must be checked before this number is trusted across the animation.
+
+### The plate under the submerged half (Dec 11)
+
+The ink went back to #cbb9a6 / #d3c1ad and the contrast now comes from a plate
+behind the submerged half: `.opening h1 .plate`, top edge on the waterline
+(`top:var(--wl)`), sides at -34%/+34% of the h1 box with a mask fade from 34% to
+66%, bottom fading out at 26% below the box, `--pl` .30, z-index 0 with `.sea` at
+z-index 1 so the letters paint above it.
+
+h1 core pixels, scrim intact, dawn, plate included in the background render:
+phone p1 3.65 (was 3.27 with no plate), desktop p1 3.26 (was 2.14).
+
+Two placement traps found, both worth remembering:
+1. A plate inside `.wm.sea` is clipped to the h1 box by the sea layer's own mask,
+   so it can never extend past the letterforms. It has to be a sibling of `.sea`.
+2. A static `.ink` paints below a positioned sibling, so the plate covers the
+   letters unless `.ink` is positioned with a z-index. Both bugs produced frames
+   that looked like a translucent panel over the type.
+
+Known remaining defects in the frames: the plate's top edge is a straight line and
+is visible where it crosses the sky/water boundary to the right of the type; the
+bottom fade is still faintly visible as a band edge. Single frozen frame at dawn -
+the animation loop has not been walked on this build.
