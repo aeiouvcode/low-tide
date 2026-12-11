@@ -364,3 +364,23 @@ translateY. It matches the filter's look. Two defects stopped it: the baked orig
 sat ~5px low, and the frame window bled across a phase boundary - each phase needs
 padding of at least the displacement amplitude. Not wired; the repo never shipped a
 half-built page. Bake scripts are in /tmp/bake (mksprite.py, bake.html).
+
+### Submerged ink raised to clear 3.0 at p1 (Dec 11)
+
+`.sea .ink` #cbb9a6 -> #f5dfc9, `.sea em` #d3c1ad -> #fde7d0. This is the minimum
+that clears 3.0 at p1 on both breakpoints with the scrim intact:
+
+| | before ink change | after |
+|---|---|---|
+| phone p1 | 3.27 | 4.62 |
+| desktop p1 | 2.14 | 3.15 |
+
+Cost, and it is visible: air ink is #f6eee0, submerged is now #f5dfc9 - a 9/15/23
+step. The submerged half no longer reads as a tone change; submersion is carried
+only by the displacement filter and the 5px sink. Frames: /tmp/f2-phone.png,
+/tmp/f2-desk.png. If the effect needs to come back, the lever is a plate shaped to
+the submerged half, not a dimmer ink - a dimmer ink cannot hold 3.0 against the
+bright horizon band, which is the same bright-band cap already recorded.
+
+Margins are thin (desktop 3.15) and these are single frozen frames at dawn. The
+loop must be checked before this number is trusted across the animation.
