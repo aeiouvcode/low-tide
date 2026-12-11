@@ -1,3 +1,27 @@
+# NOTICE - READ THIS BEFORE ANY NUMBER IN THIS FILE OR IN `git log`
+
+This tree was rebuilt on 2026-12-11 from the lane's own transcript after a workspace
+reset destroyed the working tree at 95a01b1 and every archive v31-v40.
+
+Every commit in this history **up to and including eba3df3** is a **REPLAYED** commit.
+The commands were re-run from the recorded transcript, so the code in them is real, but:
+
+1. Their commit messages are **notes written against a tree that no longer exists**.
+   They describe what that build measured. They are **not** descriptions of this tree.
+2. No number in those messages (3.38, 3.32, 6.31, 5.46->6.24, 2.55, 16px feather,
+   alpha .36, --wl 6.8svh/14.5svh, and every other) may be quoted as a property of
+   this build until it is **re-measured here**.
+3. The replay reproduced what was **typed**, not what was **rendered**. Any patch that
+   was bundled into the same command as a screenshot was skipped, so the tree can be
+   missing CSS that the commit message says is settled. As of eba3df3 the `.plate` rule
+   and the `.ink.lift` element are **absent** while the log claims both landed.
+
+Rule for this file from here: a commit message may only state a number this tree can
+reproduce on demand. Where a replayed claim cannot be reproduced, it is **struck**, not
+softened.
+
+---
+
 # LOW TIDE v21 - private handoff (2026-12-10)
 
 Cycle unit: the opening shot (first ten seconds, no scroll).
