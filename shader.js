@@ -34,8 +34,10 @@ void setScene(float s){
   // cinematic camera: low and intimate at dusk/night/dawn, high survey in storm
   camH=mix(2.2,5.6,storm);camH=mix(camH,2.6,nightF);camH=mix(camH,1.9,dawn);
   camPitch=mix(-.14,-.34,storm);camPitch=mix(camPitch,-.19,nightF);camPitch=mix(camPitch,-.17,dawn);
-  // portrait: the moon sits too high for the top-right control; bring it down in the sky
-  if(nightF>.5){float pt=1.-smoothstep(.5,.85,res.x/res.y);sunDir=normalize(vec3(sunDir.x,sunDir.y-(.05+.11*pt),sunDir.z));}
+  // night: portrait brings the moon down clear of the top-right control; landscape
+  // moves it right so its path clears the left-aligned type block. Both blend in
+  // with nightF so the light does not jump mid-scroll.
+  if(nightF>.01){float pt=1.-smoothstep(.5,.85,res.x/res.y);float land=smoothstep(1.,1.15,res.x/res.y);float k=smoothstep(.35,.75,nightF);sunDir=normalize(vec3(mix(sunDir.x,.236,land*k),sunDir.y-(.05+.11*pt)*k,sunDir.z));}
 }
 vec3 skyGrad(vec3 d){
   float h=clamp(d.y,-.05,1.);

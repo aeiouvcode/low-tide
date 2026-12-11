@@ -7,3 +7,4 @@ body[data-chapter="2"] .mast-note,body[data-chapter="3"] .mast-note,body[data-ch
 @media(min-width:701px){.weather .stage{top:25svh}}
 .panel .vertical{opacity:calc(1 - min(1,max(0,(var(--leave, 0) - .06)/.14)))}
 
+@media(min-width:701px){.opening-footer{display:block;max-width:none}.opening-footer a{display:inline-block;margin-top:44px}}
