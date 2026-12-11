@@ -254,7 +254,7 @@ function applyScale(){let base=Math.min(devicePixelRatio||1,1.5)*(innerWidth>700
 function resize(){applyScale()}
 addEventListener('resize',resize);resize();
 let adaptT0=0,adaptF0=0;
-function animate(now){if(!last)last=now;let dt=Math.min(.05,(now-last)/1000);last=now;if(!window.__pauseMotion)elapsed+=dt;gl.uniform1f(uT,elapsed+10.);gl.uniform1f(uTg,now/1000.);gl.uniform1f(uScene,window.__scene||0);gl.drawArrays(gl.TRIANGLES,0,3);frame++;
+function animate(now){if(!last)last=now;let dt=Math.min(.05,(now-last)/1000);last=now;if(!window.__pauseMotion)elapsed+=dt;gl.uniform1f(uT,(window.__t||0)+elapsed+10.);gl.uniform1f(uTg,now/1000.);gl.uniform1f(uScene,window.__scene||0);gl.drawArrays(gl.TRIANGLES,0,3);frame++;
 if(!adaptT0){adaptT0=now;adaptF0=frame}
 let win=(now-adaptT0)/1000;
 if(win>2.5&&frame-adaptF0>20){let fps=(frame-adaptF0)/win;window.__fps=fps;
