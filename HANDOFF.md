@@ -202,3 +202,16 @@ over sparkle in the foam fan. It sits inside the scrim box at roughly .21 alpha.
 the parent; no scrim or glitter change. Re-measure if either moves.
 Method: always the worst pixel, never the mean. Count failing pixels per step to separate a located
 defect (period, 0/2/32/0/3 px) from a weak scrim.
+
+## Cycle 14 - the wordmark scrim gets a flat core
+The h1 scrim was radial closest-side with stops .92 at 40% and .55 at 72%, so it thinned
+toward the bottom line where the period sits. Now: full alpha to 62%, .5 at 82%, 0 at 100%.
+Peak alpha unchanged. Measured loop minima: phone dusk h1 3.30 -> 3.72, phone dawn 5.0/5.13/5.05/4.69
+(sampled 4 steps), desktop dawn 3.17 -> 3.26, desktop dusk 3.18 unchanged, phone night text 5.44,
+accent period 1.38 -> 1.62 (still under 3.0: a bright sparkle under a .26 plate cannot be bought off with shape).
+
+### One rule for all three plate defects
+A scrim is sized and shaped to the type it backs, never to the box it happens to live in.
+Seen in this build: (1) closest-side radial on a wide, short element fades before the line ends;
+(2) a plate pseudo element inherits its element's block width and spans the stage;
+(3) a gradient that thins at the edge where the type sits. Fix geometry first, alpha second.
