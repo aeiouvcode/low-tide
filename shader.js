@@ -108,19 +108,16 @@ vec3 waveN(vec2 p,float eps){
   float hz=waveH(p+vec2(0.,eps));
   vec3 n=normalize(vec3(h-hx,eps,h-hz));
   float d=length(p);
-  float det=smoothstep(120.,25.,d);
+  float det=smoothstep(150.,30.,d);
   if(det>0.01){
-    vec2 dp=p*2.6;
     float e=.5;
-    mat2 r1=mat2(.8,-.6,.6,.8);
-    vec2 dq=r1*dp+vec2(0.,-t*1.1);
-    float n0=fbm(dq);
-    float nx=fbm(dq+vec2(e,0.));
-    float nz=fbm(dq+vec2(0.,e));
-    vec2 dq2=r1*dp*2.3+vec2(t*.7,t*.4);
+    // chop stretched along the crest direction: glints break into dashes, not blobs
+    vec2 dq=vec2(p.x*.75,p.y*1.45)*2.2+vec2(0.,-t*1.15);
+    float n0=fbm(dq),nx=fbm(dq+vec2(e,0.)),nz=fbm(dq+vec2(0.,e));
+    vec2 dq2=vec2(p.x*.45,p.y*.87)*5.5+vec2(t*.35,t*.12);
     float m0=fbm(dq2),mx=fbm(dq2+vec2(e,0.)),mz=fbm(dq2+vec2(0.,e));
-    float nearBoost=smoothstep(30.,8.,d);
-    n=normalize(n+vec3((n0-nx)+(m0-mx)*.6,0.,(n0-nz)+(m0-mz)*.6)*det*(.19+choppy*.06)*(1.+nearBoost*.9));
+    float nearBoost=smoothstep(40.,8.,d);
+    n=normalize(n+vec3((n0-nx)*.16+(m0-mx)*.10,0.,(n0-nz)*.16+(m0-mz)*.10)*det*(1.+nearBoost*.9));
   }
   return n;
 }
@@ -166,7 +163,10 @@ void main(){
   vec3 ro=vec3(0.,camH+waveAmp*1.2+bob,0.);
   float yaw=sin(t*.09)*.02;
   mat2 rot=mat2(cos(yaw),-sin(yaw),sin(yaw),cos(yaw));
-  vec3 rd=normalize(vec3(uv.x,uv.y+camPitch,-1.6));
+  // portrait: pan the camera so the chapter's light stays in frame (the sun is the subject)
+  float portrait=1.-smoothstep(.5,.85,res.x/res.y);
+  float lightU=-1.6*sunDir.x/sunDir.z;
+  vec3 rd=normalize(vec3(uv.x+mix(0.,lightU-.5*res.x/res.y,portrait),uv.y+camPitch,-1.6));
   rd.xz=rot*rd.xz;
   vec3 col;vec3 hit;
   float dist=march(ro,rd,hit);
@@ -179,7 +179,6 @@ void main(){
     float fres=.02+.98*pow(1.-max(dot(-rd,n),0.),5.);
     float rough=smoothstep(40.,240.,length(hit.xz));
     vec3 refl=sky(r,rough)*mix(1.,.72,smoothstep(24.,7.,dist));
-    refl*=mix(1.,.5+.5*fbm(hit.xz*vec2(.9,2.8)+vec2(0.,t*.5)),smoothstep(45.,9.,dist));
     float crest=crestF(hit.xz);
     vec3 deep=mix(vec3(.012,.09,.11),vec3(.004,.03,.05),nightF);
     vec3 shallow=mix(vec3(.03,.22,.24),vec3(.008,.06,.1),nightF);
@@ -187,7 +186,7 @@ void main(){
     vec3 body=mix(deep,shallow,clamp(crest*.8,0.,1.));
     body+=mix(sunCol,vec3(.05,.35,.3),.55)*sss*.3*(1.-nightF*.6);
     vec3 hv=normalize(sunDir-rd);
-    float spec=pow(max(dot(n,hv),0.),mix(900.,60.,rough))*mix(3.,.35,rough)+pow(max(dot(n,hv),0.),90.)*.22;
+    float spec=pow(max(dot(n,hv),0.),mix(320.,60.,rough))*mix(3.,.35,rough)+pow(max(dot(n,hv),0.),90.)*.22;
     col=mix(body,refl,fres);
     col+=sunCol*spec*(1.-cloudCov*.5);
     float foamMask=fbm(hit.xz*.3+vec2(t*.1,0.))*.75+fbm(hit.xz*.09+vec2(0.,t*.05))*.6;
@@ -202,6 +201,7 @@ void main(){
     vec3 foamCol=foamBase*(skyGrad(normalize(vec3(0.,1.,.2)))*1.6+.28)+sunCol*.06;
     foamCol=max(foamCol,col*1.25);
     col=mix(col,foamCol,foam*.8);
+    col+=vec3(.014,.020,.024)*smoothstep(45.,5.,dist)*(1.-nightF*.45);
     float fog=1.-exp(-dist*.004*(1.+fogAmt*6.));
     vec3 fogCol=skyGrad(normalize(vec3(rd.x,.02,rd.z)));
     col=mix(col,fogCol,clamp(fog,0.,1.));
