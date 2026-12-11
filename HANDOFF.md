@@ -949,3 +949,26 @@ Process note worth more than the result: two nulls in a row came from my own inj
 build. The frame-diff check is what exposed it - without the byte-identical finding I would have
 reported "the fill is not the variable" as a measured fact. Check that the intervention applied before
 concluding from its absence.
+
+## The same fill on phone buys almost nothing (2026-12-11 19:10)
+
+Same candidate, phone 390x844 DPR 3, declared row 1,063 device (h1 top 891 + 6.8svh), t=12, hour 6:
+
+  variant     overall p1/med   above p1/med   below p1/med
+  baseline    3.20 / 4.61      3.60 / 4.66    3.19 / 4.61
+  #9a7350     3.23 / 4.35      3.60 / 4.66    3.21 / 4.31
+
+On phone the fill moves p1 by 0.02 and costs 0.30 of median. On desktop it moved p1 by 1.44 and cost
+0.33. So the treatment is a DESKTOP win, not a universal one - the phone cell is already passing at
+3.19 below the cut, and there is nothing for the darker fill to buy there.
+
+That matters for shipping: applying it at both breakpoints would pay the median cost twice and collect
+the p1 gain once. If it ships, it ships behind the desktop breakpoint only, and the phone keeps the
+lighter fill.
+
+Open, and the next run's first job: the darkened candidate makes the cut a visible hard seam (seen in
+the frames, not in the numbers - both halves were near-identical in colour before, so the step was
+invisible; darkening one side made it a line). Softening it with a gradient across the cut is the
+candidate. A soft transition pulls some pixels toward the background, so below-cut p1 may fall; if it
+holds above 3.0 with the seam gone that is the version, and if it does not, the seam is the price of
+the contrast and that should be said out loud rather than smoothed away.
