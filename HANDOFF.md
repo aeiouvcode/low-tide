@@ -808,3 +808,26 @@ desktop composition, not to the wordmark alone.
 Recorded as a design question, per the same reasoning as the phone cell: the wordmark edge dissolving
 into water is a look. If it is intended, the gate needs a stated exception for this cell. If it is
 not, the fix is the type's edge, not the water, and not the threshold.
+
+## Desktop opening split at the horizon: both halves short, the below half worse (2026-12-11 18:58)
+
+DPR 2, same page and t, core rule 0.40, er 3. Horizon row found as the steepest sustained drop in
+row-mean luminance across the block's width: device row 988 of the rect 496..1240, i.e. 66% down the
+block.
+
+  region          eroded px   p1     p5     median   min
+  above horizon   118,268     2.49   3.38   4.62     1.88
+  below horizon    64,401     2.08   2.88   7.57     1.89
+
+THE HYPOTHESIS THAT MORE TYPE ABOVE THE LINE EXPLAINS IT IS NOT SUPPORTED. Both halves are below the
+3.0 gate, and the below-horizon half has the LOWER p1 despite a much higher median - 7.57 against
+4.62. A high median with a low p1 is a long dark tail: most of the submerged type is bright cream on
+dark water, and the worst 1% is where the type meets the water and dissolves.
+
+So the shortfall is not uniform paleness and not a composition problem that moving the type would fix.
+It is localized at the dissolve, in both halves, worst below the line. That is the same phenomenon as
+the phone cell's thin margin, which makes it one decision covering both columns.
+
+Caveat: the horizon row is derived from luminance gradient, not read from the DOM's waterline element.
+It is stated as a method so the split can be re-derived; if a later run measures against the DOM's own
+waterline row the numbers may move slightly.
