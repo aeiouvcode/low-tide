@@ -246,3 +246,70 @@ pinned so displacement is horizontal only, scale 9, blur .9x.25) on `.opening h1
 Reduced motion turns it off. STILL STATIC: no animated turbulence yet (perf unmeasured on phone).
 Measured, single frame t=0 (rule 3.0, period excluded, ink = white core so the faded lower half is slightly overstated):
 phone dawn 4.29, dusk 4.24, night 13.18, desktop dawn 3.26.
+
+## 8747f4a - wordmark cut at the waterline
+
+LOW and TIDE are one wordmark in two layers inside `.opening h1`:
+- `.wm.air` (accessible copy) is masked to stay crisp above the waterline.
+- `.wm.sea` (aria-hidden) holds `.ink`, which carries `filter:url(#sub)`,
+  `translateY(var(--sink))` (5px) and a warm ink `#f7e8d6` / `#fbe6d2`.
+- Masks meet without overlap (air fades out at --wl, sea becomes opaque 1px
+  above it), so the cut has no low-alpha seam. An overlapping crossfade was
+  measured first and produced a 25% dip in coverage at the seam.
+- `--wl` is 50% of the h1 box. Measured horizon: 390x844 dawn 0.43, dusk
+  0.45, night 0.41; 1440x900 dawn 0.42. The h1 box midpoint lands within
+  ~10px of the waterline at both sizes.
+- Filter retuned for the submerged copy: baseFrequency 0.0012 0.028,
+  displacement 11, plus a vertical component (G row 0.6 / 0.2 offset).
+- Animation: SMIL `<animate attributeName="dy" values="0;20" dur="4.5s">` on
+  #suboff. NOT verified in headless.
+
+### Not done / open
+- Per-hour horizon tracking in JS was written and removed: in the headless
+  harness the deferred script never ran (window.__sealevel stayed undefined,
+  window.__scene undefined at 2.5s), so it could not be verified. --wl is a
+  fixed 50% instead.
+- Frame time could not discriminate: p50 16.7ms at 390x844 with the filter
+  animating, static and removed, and the same at dpr 2. Headless presents no
+  frames, so rAF deltas are pinned at vsync. No usable number.
+
+### Composited contrast (worst solid pixel / p1, measured on rendered frames
+against the plate at the same state)
+| frame | base b3e5f56 | 8747f4a |
+|---|---|---|
+| phone dawn | 3.34 / 4.58 | 1.75 / 3.88 |
+| phone dusk | - | 2.11 / 2.79 |
+| phone night | - | 2.33 / 5.72 |
+| desktop dawn | - | 1.56 / 2.82 |
+Worst pixel is the cream type over the bright dawn horizon band, not the seam.
+
+## 743e69e / next - submerged ink, stroke and the known limit
+
+Submerged ink is #cbb9a6 / #d3c1ad (down in value, toward the sea) and the
+displacement blur is 0.2 / 0.1. Composited on phone dawn, worst solid pixel
+and p1 against the plate at the same state:
+- base b3e5f56: 3.34 / 4.58
+- #b3a596, blur 0.4: 1.66 / 3.06
+- #cbb9a6, blur 0.4: 1.84 / 4.41
+- #cbb9a6, blur 0.2 (shipped): 1.92 / 4.42, p5 4.90, median 6.26
+
+Rule learned: contrast is |ink - background|, so walking the ink toward the
+water it sits on lowers the ratio before it can rise again on the far side.
+Darkening the submerged half buys design separation and costs measurable
+contrast. The number that tracks reading is p1, not the single worst pixel:
+the worst pixel is an antialiased edge (5% coverage) and does not move with
+ink or stroke.
+
+KNOWN LIMITATION, capped not unfinished: at the dawn horizon band the
+backdrop reaches L 0.77-0.85. No ink reaches 3:1 there; white itself gives
+about 1.16-1.2. The only lever is darkening the backdrop, which dulls the
+waterline the design exists to show. The band crosses the word as one strip
+and reads as a shape. Recorded so it is not chased again.
+
+Stroke did not help: -webkit-text-stroke 1px gave p1 4.34 against 4.42 for
+the plain sharper edge. Sharpening, not widening, was the fix.
+
+Next in order: (1) bound the filter - pre-render the displaced type to a
+texture and animate the field by translation, so the filter runs once at
+build instead of per frame; (2) the sun path passing over the submerged
+letters (surface reflection in front of the type, not occluded by it).
