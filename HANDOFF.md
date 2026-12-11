@@ -892,3 +892,36 @@ to measure next: the same split, with the submerged layer's colour/opacity as th
 The rim result stands and now reads consistently: a rim lifted the sky side (already passing) and did
 nothing below, because below the cut the type is a masked, filtered layer whose edge is not the
 problem - its fill is.
+
+## Control, fill sweep, and a withdrawn attribution (2026-12-11 19:06)
+
+CONTROL - is p1 measuring the anti-aliasing rim rather than the fill? A synthetic page, #111 text on
+#f7f3ea, 145px serif, DPR 2, same metric and erosion:
+
+  threshold 0.10   px 75,422   eroded 54,041   p1 17.05   p5 17.05   median 17.05
+  threshold 0.40   px 73,540   eroded 52,188   p1 17.05   p5 17.05   median 17.05
+
+p1 equals the median exactly. On a clean high-contrast glyph the metric reads the fill and nothing
+else, so p1 is sound and the 3.0 gate is not measuring a rim artefact. The instrument passes its
+control.
+
+FILL SWEEP on the desktop opening, DPR 2, declared row 757, everything but the injected style held:
+
+  variant                                   overall p1/med   above p1/med   below p1/med
+  baseline                                  2.20 / 5.05      3.16 / 5.32    2.09 / 4.89
+  .sea .ink colour #f7ece0, opacity 1       2.16 / 5.06      3.16 / 5.32    2.06 / 4.91
+  .sea .ink text-shadow 0 2px 9px .42       2.20 / 5.05      3.16 / 5.32    2.09 / 4.89
+  .sea .ink colour #c69a72                  2.19 / 5.12      3.16 / 5.32    2.08 / 4.97
+
+ATTRIBUTION WITHDRAWN. The third and fourth variants were checked at the pixel level: the rendered
+frame is byte-identical to the baseline, max channel difference 0, zero pixels changed. So the
+declared colour of `.opening h1 .sea .ink` does not reach the frame at all - the layer I named as the
+submerged fill is not what is being drawn where the measurement is taken, or something between it and
+the screen replaces its colour.
+
+What survives: the measured split (above the cut 3.16, below 2.09) is real and reproducible. What does
+not survive: the claim that the submerged layer's fill is the variable. That was an attribution, and it
+is wrong until a DOM-level check says which layer actually paints below the cut.
+
+Next: identify the painting layer by hiding candidates one at a time and watching the frame change,
+not by reading the CSS. Then re-run the fill sweep against the layer that is actually visible.
