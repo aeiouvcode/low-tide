@@ -9,9 +9,9 @@ body[data-chapter="2"] .mast-note,body[data-chapter="3"] .mast-note,body[data-ch
 
 @media(min-width:701px){.opening-footer{display:block;max-width:none}.opening-footer a{display:inline-block;margin-top:44px}}
 
-.opening{--scrim:.07}
-@media(max-width:700px){.opening{--scrim:0}}
+.opening{--scrim:.09}
+@media(max-width:700px){.opening{--scrim:.18}}
 
 .opening h1{position:relative;z-index:0}
-.opening .scrim{position:absolute;z-index:-1;pointer-events:none;left:-16%;right:-12%;top:-30%;bottom:-22%;
-background:radial-gradient(ellipse 100% 74% at 50% 50%,rgba(6,17,31,var(--scrim)) 0%,rgba(6,17,31,calc(var(--scrim)*.9)) 36%,rgba(6,17,31,calc(var(--scrim)*.5)) 70%,rgba(6,17,31,0) 100%)}
+.opening .scrim{position:absolute;z-index:-1;pointer-events:none;left:-42%;right:-38%;top:-56%;bottom:-50%;
+background:radial-gradient(closest-side at 50% 50%,rgba(6,17,31,var(--scrim)) 0%,rgba(6,17,31,calc(var(--scrim)*.92)) 40%,rgba(6,17,31,calc(var(--scrim)*.55)) 72%,rgba(6,17,31,0) 100%)}
