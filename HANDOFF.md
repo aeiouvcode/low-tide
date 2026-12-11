@@ -236,4 +236,4 @@ margins under about 5% are not a pass; loop them.
 
 ## Mirrors the live a11y pass (public 621a6b1)
 `.brand` padding/margin 6px -> 16px so the tap target is 44px. Private style.css carries the same rule so a future
-deploy cannot revert it. Reproduction check: applying this one replacement to 37e4d6c style.css yields the live file byte for byte.
+deploy cannot revert it. Check: the live change vs 37e4d6c is this one rule plus one extra trailing newline; nothing else.
