@@ -753,3 +753,18 @@ the softness observation, and it is reported next to it rather than instead of i
 Consequence for the standing table: the opening cell reads 3.20 (dawn) and 4.17 (dusk) on the core,
 1.79 and 1.89 on the blend. The 3.42 carried earlier in this file came from an older configuration
 and does not reproduce under either rule here. Quote the rule with the number or do not quote it.
+
+## Phone loop on the core rule (2026-12-11 18:53)
+
+Core = mask threshold 0.40 (converged: px count changes 2.7% from 0.30 to 0.40), er 3, DPR 3,
+phone 390x844, rects taken from the measured page, guard enforced on every measured frame.
+
+  weather  hour 18   t0 4.71  t5 4.73  t10 4.73  t15 4.71  t20 4.71   spread 0.02, worst 4.71
+  night    hour 22   t0 9.47  t5 9.47  t10 9.47  t15 9.47  t20 9.46   spread 0.01, worst 9.46
+  opening  hour 6    t0 3.20  t10 3.20  t20 3.18                        spread 0.02, worst 3.18
+
+The opening at dawn is the thinnest cell in the table: 3.18 against a 3.0 display gate, margin 0.18.
+Everything else clears its gate by more than a point.
+
+Not yet loop-walked on the core rule: opening at dusk (single frame 4.17), dawn chapter (single frame
+3.26), and the whole desktop column at 1440x900.
