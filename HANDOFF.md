@@ -116,3 +116,16 @@ Failure path, frozen scale, dead host and malformed response against the same bu
 Water gate, frozen scale, Hs 0.6 against Hs 2.4 at 390: 16.4 percent of pixels change by more than
 12/255, whole-frame mean 0.134 against 0.135. The earlier 33 percent was inflated by renderer
 noise; 16.4 is the honest number.
+
+### Scrim alpha: 20 percent, and why
+The rule is the smallest alpha that clears at every hour, not the largest that passes.
+At .20, worst pixel with no failing glyph pixels: 390 dawn 5.69, dusk 9.44, night 12.52;
+1440 dawn 6.59, dusk 7.35, night 12.61. Ring visibility at 390 dawn: max 11.1/255, mean 2.07,
+against 16.0 and 3.00 at .30. .45 was rejected: it did not clear (1 px at 3.09 dawn, 14 px at
+1.79 night on phone) and it was visible at 390 (max 83/255, 46 percent of the footprint over
+2/255). Four facts on phone at 9.5 px never cleared at any alpha, which is why phone carries
+three facts at 10 px.
+
+### perf.html
+Regenerated from the current index.html with the same frame-time probe block, so the archive
+matches the build. Commit 453e064.
