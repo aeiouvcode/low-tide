@@ -693,3 +693,36 @@ the same fork point one branch over.
 MIRROR-STATE.md on main is still not carried here. The fork point stays open until the bytes arrive.
 Nothing is blocked by it: main is frozen and a dead end, and reconciling the two lines is the
 owner's decision.
+
+## The in-image guard is built and proven (2026-12-11 18:44)
+
+tests/guard.js runs IN THE PAGE THAT IS MEASURED, in the same pass as the measurement. It checks
+every declaration in HIDE_DECLARATIONS against the live DOM and, on any mismatch, paints a
+full-width saturated magenta (#ff00ff) bar across the top of the viewport and sets the title.
+sweep.py calls assert_no_marker() on the measured frame BEFORE it reads a pixel and refuses to
+measure if the bar is present. A page carrying no declarations is itself a failure: silence is not
+the passing state.
+
+Magenta never appears in this design, so its ABSENCE is conclusive rather than probable.
+
+PROVEN, per tests/guard_selftest.py, which must pass before the guard is trusted:
+
+  broken page (one declaration replaced by a selector that matches nothing)
+      210,571 magenta px in the top strip, assert_no_marker refused: "guard marker present in
+      the measured frame ... refusing to measure"
+  real page
+      0 magenta px, accepted for measurement
+
+Run `python3 tests/guard_selftest.py`; it exits 0 only when the broken page is caught and the real
+page is not. The guard was seen to fire before it was used.
+
+Full sweep with the guard in place, phone 390x844 DPR 3 er 3, t=12:
+
+  weather 4.36   night 9.47   dawn 3.26        (all reproduce the standing values exactly)
+  opening 1.79 at hour 6, 1.89 at hour 18
+
+THE OPENING CELL NEEDS RECONCILING BEFORE IT IS QUOTED. This instrument reads the opening headline
+at ~1.8-1.9, which is the recorded "blend kept" number (1.90), not the "antialias-free core" number
+(4.55). The 3.42 in this file (line ~190) is a dusk loop frame measured with an older configuration.
+1.79/1.89 and 3.42 are NOT the same cell and must not be tabulated together. Which erosion rule each
+one used is the open question, and it is the same question as the softness note.
