@@ -19,6 +19,18 @@ def chrome(url,out,dom=False):
     args+=['--dump-dom'] if dom else ['--screenshot='+out]
     r=subprocess.run(args+[url],capture_output=True,text=True,timeout=60)
     return r.stdout
+
+# A mask that matched nothing is a failure, not a result. Same for a hide selector
+# that matches no element: the reference must differ from the measured image in
+# exactly one thing, and "nothing" is not one thing.
+def measure(on, off, box, er, label):
+    out=subprocess.run(['python3','tests/meas6.py',on,off,*map(str,box),str(er)],capture_output=True,text=True)
+    txt=(out.stdout or '').strip()
+    if 'mask empty' in txt or not txt:
+        raise SystemExit('FAIL %s: mask is empty - the hide selector matched nothing, so the '
+                         'reference and the measurement are the same image' % label)
+    return txt
+
 res={}
 for ch,(hr,key) in CH.items():
     build(ch)
@@ -28,5 +40,5 @@ for ch,(hr,key) in CH.items():
     x0,y0,x1,y1=[int(v)*3 for v in m.groups()]
     chrome('http://localhost:8899/S-%s.html?inst=1&clock=freeze&hour=%d&t=12'%(ch,hr),'/tmp/SW-%s.png'%ch)
     chrome('http://localhost:8899/S-%s-nt.html?inst=1&clock=freeze&hour=%d&t=12'%(ch,hr),'/tmp/SW-%s-nt.png'%ch)
-    o=subprocess.run(['python3','/tmp/lt/meas6.py','/tmp/SW-%s.png'%ch,'/tmp/SW-%s-nt.png'%ch,str(y0),str(y1),str(x0),str(x1),'3'],capture_output=True,text=True)
-    print('%-8s rect=%s  er3: %s'%(ch,(x0,y0,x1,y1),o.stdout.strip() or o.stderr.strip()[-80:]))
+    txt=measure('/tmp/SW-%s.png'%ch,'/tmp/SW-%s-nt.png'%ch,(y0,y1,x0,x1),3,ch)
+    print('%-8s rect=%s  er3: %s'%(ch,(x0,y0,x1,y1),txt))
