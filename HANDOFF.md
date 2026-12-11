@@ -614,3 +614,27 @@ Conclusion for the record: the texture elements are correctly small. The two tha
 too small are the eyebrow at 9px and the body at 15px, and the eyebrow is the worse of the two because
 it is the page's only orienting label. Not changed here - type size is composition and the critic rates
 the type highly - but recorded so the next contrast pass is not the only thing on the record.
+
+## The count assertion: route, and the two conditions it must satisfy
+
+STATUS: declared in the sweep table with expected node counts, NOT enforced. The empty-mask guard
+IS enforced. Do not describe the count assertion as done.
+
+WHY IT IS NOT WIRED: one chrome invocation cannot be trusted to give both --dump-dom and
+--screenshot from the same settled page. Tested directly: the screenshot is written but the DOM
+dump returns without the injected node, so the two outputs are not paired. Same-pass verification
+in a separate channel therefore does not exist.
+
+THE ROUTE (decided, not yet built): carry the assertion inside the screenshot. The measured page
+loads an assert script that checks every declared hide selector against its expected node count
+and, on mismatch, paints the frame unmistakably. The failure is then IN THE IMAGE BEING MEASURED,
+so it cannot be missed by the script, by the reader, or by anyone looking at the frame later.
+sweep.py checks for the marker before reading a single pixel.
+
+CONDITION 1 - the marker must be something the measurement would never otherwise produce: a
+saturated colour or a full-width bar, so its ABSENCE is conclusive rather than probable.
+
+CONDITION 2 - prove the marker fires. Run the guard against a page where a declared selector
+deliberately matches nothing, see the marker in the frame, see sweep.py refuse, and only then run
+it against the real page. A guard that has never been seen to fire is the thing it guards against.
+Prove the failure path before trusting the success path.
