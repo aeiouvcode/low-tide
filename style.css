@@ -9,7 +9,7 @@ body[data-chapter="2"] .mast-note,body[data-chapter="3"] .mast-note,body[data-ch
 
 @media(min-width:701px){.opening-footer{display:block;max-width:none}.opening-footer a{display:inline-block;margin-top:44px}}
 
-.opening{--scrim:.09}
+.opening{--scrim:.07}
 @media(max-width:700px){.opening{--scrim:.18}}
 
 .opening h1{position:relative;z-index:0}
