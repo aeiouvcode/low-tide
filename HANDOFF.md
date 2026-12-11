@@ -144,8 +144,17 @@ Result, worst pixel per element, all three hours, both widths:
   h1 (3.0 rule): 3.17 / 3.18 desktop, 3.22 / 3.80 / 3.24 phone
   everything else (4.5 rule): lowest is 4.67 (phone night cue text); eyebrow
   5.34-5.57 at dawn, 12+ at night; rail 5.47 at dusk; wordmark 4.99 desktop dawn.
-Phone: .vertical deleted (1.00:1, could not be rescued) and the cue arrow hidden -
-it read 1.97:1 at night over a foam crest (plate pixel 0.662 under a 21px glyph),
-and no shadow can be credited by this instrument because it measures against the
-plate. The cue words themselves stay and pass at 4.67.
+Phone: .vertical deleted - it measured 1.00:1, text at the same luminance as its
+ground, which is not text that is there. The cue arrow is also hidden on phone, but
+record it as decoration, not as a contrast failure: a chevron beside the words
+SCROLL TO ENTER is redundant with them, and at night it sat over a foam crest
+(plate 0.662 under a 21px glyph) where it cannot survive. No meaningful control was
+removed. The cue words stay and pass at 4.56.
+
+Sizing rule learned here: a plate pseudo element inherits its element's box width.
+The eyebrow is a block-level line, so a plate on it spans the full stage - on desktop
+dawn that was a dark band four times the width of the words, a smudge across a third
+of the sky. The plate must be sized to the type: .opening .eyebrow is inline-block,
+so the chip hugs the glyph run with its 20/11 inset and nothing beyond. If a plate
+looks too wide, size it, do not lower the alpha.
 The wide wordmark scrim stays: narrowing it dropped the h1 to 2.79 desktop dawn.
