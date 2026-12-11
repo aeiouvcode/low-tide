@@ -38,3 +38,20 @@ mask-image:linear-gradient(to bottom,transparent 0,transparent var(--wl),#000 ca
 .opening h1 .plate{position:absolute;z-index:0;left:-34%;right:-34%;top:calc(var(--wl) - 8px);height:calc(100% + 74vh);pointer-events:none;background:linear-gradient(to bottom,rgba(4,12,24,0) 0,rgba(4,12,24,var(--pl,0.36)) 16px,rgba(4,12,24,var(--pl,0.36)) 58%,rgba(4,12,24,calc(var(--pl,0.36)*.55)) 80%,rgba(4,12,24,calc(var(--pl,0.36)*.22)) 92%,rgba(4,12,24,0) 100%);-webkit-mask-image:linear-gradient(to right,transparent 0,#000 34%,#000 66%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 34%,#000 66%,transparent 100%)}
 .opening h1 .wm{display:block}
 .opening h1 .sea{z-index:1}
+
+/* chapter two: the same waterline cut, applied to the headline */
+.stage h2.cut{position:relative;--wl:58%}
+.stage h2.cut .wm{display:block}
+.stage h2.cut .air{-webkit-mask-image:linear-gradient(to bottom,#000 calc(var(--wl) - 1px),transparent calc(var(--wl) + 2px));mask-image:linear-gradient(to bottom,#000 calc(var(--wl) - 1px),transparent calc(var(--wl) + 2px))}
+.stage h2.cut .sea{position:absolute;inset:0;color:#ffd8bd;opacity:.97;transform:translateY(4px);filter:url(#sub);-webkit-mask-image:linear-gradient(to bottom,transparent calc(var(--wl) - 3px),#000 calc(var(--wl) + 1px));mask-image:linear-gradient(to bottom,transparent calc(var(--wl) - 3px),#000 calc(var(--wl) + 1px))}
+.stage h2.cut .sea .ink{display:block}
+.stage h2.cut .sea em{color:#ffe6cd}
+@media(prefers-reduced-motion:reduce){.stage h2.cut .sea{filter:none;transform:none}}
+
+/* chapter three: the same cut, inverted - the water sits above the type */
+.stage h2.cut.inv{--wl:52%}
+.stage h2.cut.inv .air{-webkit-mask-image:linear-gradient(to bottom,transparent calc(var(--wl) - 1px),#000 calc(var(--wl) + 2px));mask-image:linear-gradient(to bottom,transparent calc(var(--wl) - 1px),#000 calc(var(--wl) + 2px))}
+.stage h2.cut.inv .sea{-webkit-mask-image:linear-gradient(to bottom,#000 calc(var(--wl) - 2px),transparent calc(var(--wl) + 2px));mask-image:linear-gradient(to bottom,#000 calc(var(--wl) - 2px),transparent calc(var(--wl) + 2px));color:#b9cfe0;transform:translateY(-3px)}
+.stage h2.cut.inv .sea em{color:#cfe2f2}
+/* chapter four: the cut removed, the type released */
+.dawn .stage h2{letter-spacing:-.06em;text-shadow:0 6px 40px #071321d9,0 0 90px #07132180}
