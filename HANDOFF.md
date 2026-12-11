@@ -494,3 +494,22 @@ type-weight or colour problem.
 p1 as a gate therefore keeps failing on a seam that no ink change can move. Either
 the gate excludes a band around the cut, or the junction needs to be made
 sub-pixel sharp.
+
+### Shape of the dip at the cut, measured in 2px bands (Dec 11)
+
+Desktop, cut at row 377: rows 371-373 p1 3.20, 373-375 3.14, 375-377 3.07, then
+**377-379 2.55, 379-381 2.70, 381-383 2.88**, then 383-385 4.37, 385-387 4.66,
+387-389 4.64 and 4.7-4.9 below that. Phone, cut at 351: 349-351 4.63, then 351-353
+3.32, 353-355 3.89, 355-357 4.19, then 4.7 and up.
+
+So the dip is **six rows, about 1.6% of the box height**, centred just below the cut.
+Not one row and not twelve. It is the band where the glyph strokes are thin and the
+water is still at its brightest, immediately under the junction.
+
+Forcing the lift above the ink (`z-index:2`) changed nothing - the numbers are
+identical to three decimals - so the lift is not the lever for those six rows.
+
+Decision for the gate: exclude a stated band of +-4px around the cut (8px total) and
+judge the type on its interior, which reads 3.14 just above and 4.37 just below.
+Pre-register the width and the reason rather than discovering the exclusion later.
+Do not sharpen the junction: the bright-to-dim step at the waterline is the design.
