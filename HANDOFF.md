@@ -587,3 +587,30 @@ min, is the gate.
 
 Still open: the Dec 10 loop walk (wordmark at dusk 3.42 -> 2.95 over 22.5s) cannot
 have come from a harness without this seek. Find what ran it, or drop the number.
+
+## Type sizes at phone, and what each element is for
+
+Measured from the live DOM at 390x844, DPR 3, 2026-12-11: h1 145/105.85, h2 85/77.35, body 15/21,
+eyebrow 9 with .24em tracking and weight 700, rail 8, mast 10, brand 11, footer 8.
+
+A small size is only a defect where the words are meant to be read. Per element:
+
+- brand "LT / LOW TIDE" 11px - MEANING. It is a link and the only way back to the opening. It carries
+  a 44px tap target, so the size is a visual choice over a compliant hit area. Keep.
+- eyebrow "02 - PRESSURE FALLING" 9px - MEANING, and too small. It is the chapter number and title,
+  the only thing on the page that says where in the sequence you are. At 9px with .24em tracking it
+  reads as texture, which means the one orienting label is the least readable thing on screen.
+- body paragraph 15px - MEANING, and a point under the 16px most phone reading uses. It is the only
+  prose on the page. This is the element most likely to be read and least likely to be read easily.
+- mast-note "A STUDY IN MOTION - 01 / 04" 10px - MEANING but duplicated. The rail already shows
+  01/04 and the eyebrow already shows the chapter. It is orientation stated three times; it could be
+  texture without loss.
+- rail 8px - TEXTURE. aria-hidden, decorative progress. Correct as it is.
+- footer 8px - TEXTURE. "LOW TIDE (c) 2026 / MADE OF LIGHT AND MOTION" is material, not message.
+- mast 10px, PAUSE label 9-10px - CONTROL. The button has an aria-label and a 44px target; the word
+  is secondary to the state. Acceptable.
+
+Conclusion for the record: the texture elements are correctly small. The two that carry meaning and are
+too small are the eyebrow at 9px and the body at 15px, and the eyebrow is the worse of the two because
+it is the page's only orienting label. Not changed here - type size is composition and the critic rates
+the type highly - but recorded so the next contrast pass is not the only thing on the record.
