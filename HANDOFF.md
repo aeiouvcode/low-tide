@@ -465,3 +465,32 @@ wordmark: there the background is brighter than the submerged ink, so darkening 
 moves it toward the ink rather than away. More plate is not more contrast on this
 plate. Any future attempt to raise the desktop number has to deal with the glitter
 column, not with alpha.
+
+### Ink lift as an overlay (Dec 11)
+
+`background-clip:text` is ruled out: it needs `color:transparent`, which makes the
+element's `text-shadow` transparent too, and desktop p1 fell 3.06 -> 2.34. The lift
+is instead a second `.ink.lift` element, same text, colour #eddac2 (#f6e5cf for the
+em), masked to `--wl` .. `--wl + 84px` with full strength to +34px. The shadow
+survives.
+
+Effect, paired mask, dawn:
+
+| | p1 | p5 | median |
+|---|---|---|---|
+| desktop before | 3.06 | 3.50 | 5.46 |
+| desktop after | 3.06 | 3.52 | 6.24 |
+| phone before | 4.26 | 4.78 | 6.62 |
+| phone after | 4.25 | 4.79 | 8.26 |
+
+Row breakdown on desktop after the lift: rows 368-388 (the 20 rows straddling the
+cut) p1 2.63, rows 388-408 p1 4.76, 408-428 5.02, and everything below 4.3 or
+better. So the legible interior of the submerged half now clears 3.0 comfortably
+and the entire remaining tail is the mask junction - the 1px where the air layer
+fades out and the sea layer takes over. The worst pixel there is a half-covered
+pixel (on 0.50 against a plate of 0.17), which is antialiasing at the seam, not a
+type-weight or colour problem.
+
+p1 as a gate therefore keeps failing on a seam that no ink change can move. Either
+the gate excludes a band around the cut, or the junction needs to be made
+sub-pixel sharp.
