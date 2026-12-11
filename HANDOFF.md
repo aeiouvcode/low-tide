@@ -1,0 +1,118 @@
+# LOW TIDE v21 - private handoff (2026-12-10)
+
+Cycle unit: the opening shot (first ten seconds, no scroll).
+
+## Why this unit
+Ablation showed the sea read as noise, not swell: the isotropic 5-octave fbm
+normal layer (0.19-0.30 strength, near-boost x1.9) was ~2x the Gerstner slope, so
+the seven-wave heightfield never surfaced. With that layer switched off the same
+shader immediately read as a real sea. On phone portrait the horizontal FOV is
+only ~16 deg, so the sun (25 deg off axis) was outside the frame entirely: the
+opening frame there was a flat orange gradient fading to black, with no subject.
+
+## Changes (shader.js only; html/css/js untouched)
+1. Surface detail is directional and distance-faded: chop stretched along the
+   crest direction (x*0.75, y*1.45 @ 2.2/m; second octave 5.5/m), amplitude
+   0.16/0.10 instead of 0.19-0.30, fade 30-150 m. Glints break into dashes.
+2. Removed the isotropic fbm multiply on the near reflection (the mottled
+   "wet rock" patches).
+3. Near-field specular exponent 900 -> 320 so the swell catches light.
+4. Small ambient lift (0.014,0.020,0.024) on the near water so the foreground
+   does not fall to pure black.
+5. Portrait framing: the camera pans toward the chapter's light source
+   (lightU = -1.6*sunDir.x/sunDir.z) so the sun/moon sits at 75% width when
+   aspect < 0.85. Desktop (aspect >= 0.85) is unchanged.
+
+## Measured (water region below the horizon, same harness before/after)
+1440x900: water mean luma 0.197 -> 0.233; near-field floor p05 0.105 -> 0.125;
+horizontal-band structure (blur11 |dY|/|dX|) 1.88 -> 2.35; glitter path peak
+column luma 0.380 -> 0.567; local texture (mush fraction) 0.417 -> 0.443.
+390x844: water mean 0.170 -> 0.281; p95 0.377 -> 0.819; the brightest column is
+now a real sun path (18% of width at x=306) instead of a full-width wash.
+
+## Not done / open
+- Real-GPU and phone fps still unmeasured (SwiftShader only here).
+- Far-field shimmer parked as before.
+- Nothing deployed. Public main untouched at 37e4d6c.
+
+## Unit 10 — live sea state, honest label, hour-driven light (DRAFT, not committed)
+
+State: built and measured; one open blocker on phone at dawn (below). Not committed, not archived as a release.
+
+### Sea state words (rule 3)
+The adjective is derived, not chosen. Douglas sea state (WMO 3700) on significant wave height,
+thresholds in metres, upper bound exclusive:
+  0.1 calm / 0.5 smooth / 1.25 slight / 2.5 moderate / 4 rough / 6 very rough / 9 high / 14 very high
+The word is printed as "<word> sea". Source of the numbers: Open-Meteo marine model
+(latitude 43.35, longitude -9.0, current=wave_height,wave_period,wave_direction). The readout
+says FORECAST and its title attribute says "Forecast sea state, Open-Meteo marine model. Not a
+measurement." Model, not buoy: a buoy is a point measurement at one station, the sea on screen
+is a modelled field.
+
+### Readout placement (rule 4)
+Measured from the cue, never hard-coded. Desktop: 15 px above the cue's bottom edge, which is
+the 30 px raise the review asked for (was 15 px below). Phone: the same 30 px puts the label on
+the cue's rule, so it sits above the cue instead, clear by 8 px.
+
+### Hours (rule 5)
+One function returns both the scene and the word, so the header cannot name a light the page is
+not showing:
+  05:00-08:00  scene 3  FIRST LIGHT
+  16:30-20:00  scene 0  THE LAST LIGHT
+  otherwise    scene 2  AFTER DARK
+The opening panel renders that scene; scrolling blends from it into chapter 2. The static
+"THE LAST LIGHT" in the markup is the no-JS default.
+
+### Dawn light
+dDawn mirrored from (-.5,.12,-.85) to (.46,.38,-.85): the low sun now sits right, off the left
+type column, matching dusk and night. On portrait the dawn sun is additionally panned toward
+the frame edge (x .86) because the path crossed the left column at 390.
+
+### Open blocker
+Phone at dawn: the readout's second line reaches into a specular field at x 200-245, y 564-588.
+Worst pixel 1.01:1, 187 of 849 glyph pixels under 4.5:1 (instrument: plate diff, same build,
+same frozen clock, one mask for every number in the table). Desktop passes all three hours
+(6.24 / 6.54 / 11.85 worst pixel). Phone dusk 7.67, phone night 1.36 with 20 px under.
+Options: local scrim behind the readout on phone; a narrower measure that keeps the line inside
+x<190 (4.07:1, still short); or a phone-only light change. Not decided.
+
+### Why the readout sits above the cue on phone and below it on desktop (rule 6)
+Not two measurements, one rule: metadata sits on the opposite side of the action from the thumb.
+Desktop has room under the cue and the pointer is not a thumb, so the label goes under it, 30 px
+above where it used to sit. Phone has no room under the cue without touching the rule, and the
+action needs the bottom of the reachable area, so the label goes above it, 8 px clear. Both seats
+are measured from the cue's rect at runtime.
+
+### Readout scrim (rule 7)
+Always on, both widths, --ss-scrim .30 on .seastate::before: a radial darkening 24 px beyond the
+text, constant over the inner 58% and fading to nothing at the edge. It is not conditional on the
+hour or the forecast, because the water behind it is driven by fetched data and a scrim tuned
+against today's specular expires with the next forecast.
+
+### Instrument warning
+Two renders of the same 390 frame are not identical: the renderer's adaptive scale can change
+between runs, so up to 0.25% of pixels differ by up to 242/255. Any plate-diff mask must either
+freeze that scale (virtual time budget below the 2.5 s adapt window) or be restricted to the
+element's own box. Earlier 390 contrast numbers in this file were taken with a contaminated mask.
+
+### Unit 10 final, committed 31894a2
+Readout seat: above the cue at both widths, anchored by the element's bottom edge, 8 px clear.
+The 30 px raise put the block across the cue's rule, so it was replaced.
+Phone: three facts at 10 px ("moderate sea, 1.9 m, 12.8 s"), 250 px measure, two lines.
+Desktop: four facts at 9 px, direction kept.
+Scrim .30 at both widths, always on.
+
+Contrast, derived mask (label vs same build with text transparent and scrim kept), threshold 0.06,
+frozen scale, worst pixel / failing glyph pixels:
+  1440  dawn 6.15:1 0 | dusk 7.71:1 0 | night 12.64:1 0
+  390   dawn 5.92:1 0 | dusk 10.06:1 0 | night 12.68:1 0
+Four facts at 9.5 px on phone with a .45 scrim did not clear (1 px dawn at 3.09:1, 14 px night at
+1.79:1) and the .45 scrim was visible at 390 (max 83/255, 46 percent of the footprint over 2/255).
+Scrim .30 ring visibility at 390: dawn 16/255 max, dusk 5.9, night 1.7.
+
+Failure path, frozen scale, dead host and malformed response against the same build with no fetch:
+390 max 0.0/255; 1440 max 1.4 and 1.8/255, 0.000 percent over 2/255.
+
+Water gate, frozen scale, Hs 0.6 against Hs 2.4 at 390: 16.4 percent of pixels change by more than
+12/255, whole-frame mean 0.134 against 0.135. The earlier 33 percent was inflated by renderer
+noise; 16.4 is the honest number.
