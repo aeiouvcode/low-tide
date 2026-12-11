@@ -55,3 +55,7 @@ mask-image:linear-gradient(to bottom,transparent 0,transparent var(--wl),#000 ca
 .stage h2.cut.inv .sea em{color:#cfe2f2}
 /* chapter four: the cut removed, the type released */
 .dawn .stage h2{letter-spacing:-.06em;text-shadow:0 6px 40px #071321d9,0 0 90px #07132180}
+
+/* the waterline itself: a thin edge where the cut crosses the headline */
+.stage h2.cut::after{content:"";position:absolute;left:-3%;right:-3%;top:var(--wl);height:1px;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.55) 18%,rgba(255,255,255,.75) 50%,rgba(255,255,255,.55) 82%,rgba(255,255,255,0));opacity:.45}
+.stage h2.cut.inv::after{background:linear-gradient(90deg,rgba(190,220,245,0),rgba(190,220,245,.5) 18%,rgba(214,235,255,.8) 50%,rgba(190,220,245,.5) 82%,rgba(190,220,245,0));opacity:.6}
