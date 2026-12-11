@@ -215,3 +215,9 @@ A scrim is sized and shaped to the type it backs, never to the box it happens to
 Seen in this build: (1) closest-side radial on a wide, short element fades before the line ends;
 (2) a plate pseudo element inherits its element's block width and spans the stage;
 (3) a gradient that thins at the edge where the type sits. Fix geometry first, alpha second.
+
+## Cycle 15 - long tail, lower dawn on phone
+Wordmark scrim stops: full to 50%, .78 at 62%, .45 at 76%, .18 at 89%, 0 at 100% (no step you can point at).
+Phone dawn multiplier x3 -> x2.7 (.54 -> .486); desktop dawn stays x3. Phone dawn h1 minimum over 4 steps 3.98
+(4.28, 4.37, 4.28, 3.98); desktop dawn 3.26. At dawn on phone the visible rectangles are the eyebrow chip and
+the rail strip, not the wordmark plate.
