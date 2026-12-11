@@ -187,3 +187,18 @@ and fades out before the ends of the line. Either one leaves the first and last
 words on raw ground while the middle looks protected. Size the plate to the type
 (inline-block or fit-content) and give it coverage across the whole box; when a
 plate looks wrong, fix its geometry first and its alpha second.
+
+## Contrast table (loop minimum, ten steps t=0..22.5 s, worst pixel under the glyph run, plate at same t)
+Rule: display type (h1) 3.0:1; everything else 4.5:1.
+| cell | h1 text min | cue min |
+| desktop dawn | 3.17 | 6.12 |
+| desktop dusk | 3.18 | 6.24 |
+| desktop night | 11.52 | 13.64 |
+| phone dawn | 3.51 | 4.56 |
+| phone dusk | 3.30 | 5.09+ |
+| phone night | 5.35 (text) | 6.78+ |
+Phone night accent period (peach, non-text mark, own ink 0.82): min 1.38:1, under 3.0 in 8 of 10 steps,
+over sparkle in the foam fan. It sits inside the scrim box at roughly .21 alpha. Accepted as a mark by
+the parent; no scrim or glitter change. Re-measure if either moves.
+Method: always the worst pixel, never the mean. Count failing pixels per step to separate a located
+defect (period, 0/2/32/0/3 px) from a weak scrim.
