@@ -439,3 +439,29 @@ edge the scene does not already have.** The waterline may have one; the plate's 
 boundary may not.
 
 Still owed: the animation loop walk on this build, both breakpoints.
+
+### Background-independent mask, and what it changed (Dec 11)
+
+`/tmp/meas4.py` builds the mask from the paired renders instead of from a
+brightness test: pixels where |L(on) - L(plate)| > tau, eroded one pixel. The
+plate render is the same page with the type hidden and everything else (scrim,
+plate) left in place, so the mask is "pixels the type touched" and nothing in it
+depends on how dark the background is. Stable between tau .10 and .20.
+
+Final build: plate top 8px above the waterline, full alpha 16px later, `--pl` .36,
+bottom fade running out of frame.
+
+| dawn, h1 core | min | p1 | p5 | median |
+|---|---|---|---|---|
+| desktop | 2.43 | 3.06 | 3.50 | 5.46 |
+| phone | 2.69 | 4.26 | 4.78 | 6.62 |
+
+Desktop clears 3.0 by 0.06. Thin, and stated as thin.
+
+**The finding worth keeping: on desktop, raising the plate's alpha LOWERS p1.** The
+same mask across alphas: hard top .30 -> 3.27, feather16 .36 -> 3.06, ramp24 .46 ->
+2.61, ramp24 .54 -> 2.41. The cause is the sun's specular column, which crosses the
+wordmark: there the background is brighter than the submerged ink, so darkening it
+moves it toward the ink rather than away. More plate is not more contrast on this
+plate. Any future attempt to raise the desktop number has to deal with the glitter
+column, not with alpha.
