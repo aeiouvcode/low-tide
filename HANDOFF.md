@@ -158,3 +158,32 @@ of the sky. The plate must be sized to the type: .opening .eyebrow is inline-blo
 so the chip hugs the glyph run with its 20/11 inset and nothing beyond. If a plate
 looks too wide, size it, do not lower the alpha.
 The wide wordmark scrim stays: narrowing it dropped the h1 to 2.79 desktop dawn.
+
+## Cycle 13 (commit 3f5d7b9) - the loop found what single frames miss
+Loop = 10 steps over t=0..22.5 s, on and plate rendered at the same t, per element,
+per hour, per width. Everything below is a minimum over the steps, never a mean.
+
+Phone dusk h1 read 3.42 in one frame and 2.95 at t=20. That is below the 3.0 rule
+for display type, on a frame nobody would have picked. Fixed by raising the h1 scrim
+at portrait from .18 to .26 for dusk and night; dawn keeps its base .18 because it
+is already scaled x3 (.54). Phone dusk h1 minimum after the change: 3.30:1.
+Desktop h1 does not move with t at all (3.17 dawn, 3.18 dusk, 11.57 night across ten
+steps) because the h1 sits over sky that does not animate at that width.
+
+### The scrim alpha is owned by JS, not CSS
+`seastate.js setHour()` writes `--scrim` inline on `.opening`:
+`base = innerWidth<701 ? .18 : .07`, dawn (scene 3) = `min(.6, base*3)`.
+An inline custom property beats every stylesheet rule, so
+`@media(max-width:700px){.opening{--scrim:...}}` in style.css is dead code. Editing
+that media query changes nothing on screen - it was edited to .26, rendered
+pixel-identical to .18, and reverted. Change the alpha in setHour() or not at all.
+Check which layer owns a custom property before tuning it: render the same frame at
+two values and diff; zero changed pixels means the value is not the one in use.
+
+### Plate rule, general form
+A plate or scrim pseudo element inherits its element's box width, and a
+radial-gradient(closest-side) on a wide, short box collapses to the padding height
+and fades out before the ends of the line. Either one leaves the first and last
+words on raw ground while the middle looks protected. Size the plate to the type
+(inline-block or fit-content) and give it coverage across the whole box; when a
+plate looks wrong, fix its geometry first and its alpha second.
