@@ -513,3 +513,25 @@ Decision for the gate: exclude a stated band of +-4px around the cut (8px total)
 judge the type on its interior, which reads 3.14 just above and 4.37 just below.
 Pre-register the width and the reason rather than discovering the exclusion later.
 Do not sharpen the junction: the bright-to-dim step at the waterline is the design.
+
+### The loop walk is blocked on the harness, not on the page (Dec 11)
+
+Tried to walk the animation loop with the paired mask at five scene times (t = 0, 6,
+12, 18, 22) on desktop. The five frames differ by a mean of 0.049 out of 255 and the
+metrics are identical to two decimals across all five:
+
+  t=0   p1 3.38  p5 3.60  median 6.32
+  t=6   p1 3.38  p5 3.60  median 6.32
+  t=12  p1 3.38  p5 3.60  median 6.31
+  t=18  p1 3.38  p5 3.60  median 6.32
+  t=22  p1 3.38  p5 3.60  median 6.32
+
+The `t` query hook does not seek the sea. The frozen clock pins the scene to a
+single phase, so five "phases" are one frame five times.
+
+Consequence: **a paired-render contrast measurement cannot be run on an animated
+scene at all** unless the animation is deterministically seekable, because the
+type-on and type-off renders have to be the same instant. The loop walk therefore
+needs a harness hook that sets the sea's own time from the URL - find where
+shader.js/seastate.js read their clock and add a seek - before the walk means
+anything. Any earlier loop walk that used these hooks was walking one frame.
