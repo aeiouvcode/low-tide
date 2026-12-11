@@ -237,3 +237,12 @@ margins under about 5% are not a pass; loop them.
 ## Mirrors the live a11y pass (public 621a6b1)
 `.brand` padding/margin 6px -> 16px so the tap target is 44px. Private style.css carries the same rule so a future
 deploy cannot revert it. Check: the live change vs 37e4d6c is this one rule plus one extra trailing newline; nothing else.
+
+## Cycle 18 - TIDE is under the surface (design move)
+Verdict being answered (user's words, memory low-tide.md): "it was not impressive"; "ai generated images doesnt make it
+impressive"; bar = NOTTURNO, "an experience, not a page"; water reads as a shader plane; type sits ON the scene.
+Move: LOW stays crisp in the sky, TIDE is seen through the water. SVG filter #sub (feTurbulence 0.0015x0.05, G channel
+pinned so displacement is horizontal only, scale 9, blur .9x.25) on `.opening h1 em`, plus a mask that fades its lower half to .8.
+Reduced motion turns it off. STILL STATIC: no animated turbulence yet (perf unmeasured on phone).
+Measured, single frame t=0 (rule 3.0, period excluded, ink = white core so the faded lower half is slightly overstated):
+phone dawn 4.29, dusk 4.24, night 13.18, desktop dawn 3.26.
