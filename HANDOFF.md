@@ -831,3 +831,36 @@ the phone cell's thin margin, which makes it one decision covering both columns.
 Caveat: the horizon row is derived from luminance gradient, not read from the DOM's waterline element.
 It is stated as a method so the split can be re-derived; if a later run measures against the DOM's own
 waterline row the numbers may move slightly.
+
+## Desktop opening loop, and the rim candidate measured (2026-12-11 19:00)
+
+DESKTOP OPENING CORE LOOP, DPR 1, 1440x900, threshold 0.40, er 3, guard enforced:
+
+  t0  2.00    t10 2.46    t20 1.96
+
+Worst is 1.96, worse than the single frame at t=12 (2.28). The cell fails across the loop, not only
+at one instant, so the desktop opening is a failing cell on the core rule at both densities.
+
+RIM CANDIDATE, judged on the rule agreed for it: p1 must move while the median stays put. Baseline
+and candidate are the same page and t, the only difference is the injected style; the reference is
+the same reference.
+
+  -webkit-text-stroke on .opening h1 and .wm, colour rgba(12,20,43,.55)
+  stroke     overall p1 / med    above p1 / med    below p1 / med
+  none       2.28 / 5.04        2.76 / 4.60       2.10 / 7.59
+  0.6px      2.31 / 5.06        2.83 / 4.60       2.11 / 7.59
+  2.0px      2.40 / 5.06        3.11 / 4.59       2.11 / 7.60
+
+THE RIM DOES NOT FIX THIS CELL. It lifts the above-horizon half (2.76 -> 3.11 at 2.0px, which clears
+the gate on the sky side) and leaves the below-horizon half at 2.11, unchanged to two decimals. The
+median does not move in either region, so the treatment is honest about itself: it is not washing the
+image out to buy a number.
+
+The reason is mechanical. Below the line the type does not have an edge problem, it has a dissolve:
+the wordmark is blending into the water, so there is no boundary for a rim to hold. A rim can only
+treat a boundary. The below-horizon shortfall therefore is not an edge treatment's job, and the
+scrim candidate is the one that addresses it - but a scrim sized to lift p1 there will lift the
+median with it, which is the cost the rule exists to detect.
+
+DPR caveat: these are DPR-1 readings of the candidate, which is enough to compare candidate against
+baseline in the same conditions, and not enough to claim how a 0.6px stroke renders on a real screen.
