@@ -116,7 +116,14 @@ vec3 waveN(vec2 p,float eps){
     float n0=fbm(dq),nx=fbm(dq+vec2(e,0.)),nz=fbm(dq+vec2(0.,e));
     vec2 dq2=vec2(p.x*.45,p.y*.87)*5.5+vec2(t*.35,t*.12);
     float m0=fbm(dq2),mx=fbm(dq2+vec2(e,0.)),mz=fbm(dq2+vec2(0.,e));
+
     float nearBoost=smoothstep(40.,8.,d);
+    float cap=smoothstep(26.,4.,d);
+    if(cap>0.01){
+      vec2 dq3=vec2(p.x*1.3,p.y*2.1)*9.0+vec2(-t*.9,t*1.7);
+      float q0=fbm(dq3),qx=fbm(dq3+vec2(.6,0.)),qz=fbm(dq3+vec2(0.,.6));
+      n=normalize(n+vec3(q0-qx,0.,q0-qz)*0.35*cap);
+    }
     n=normalize(n+vec3((n0-nx)*.16+(m0-mx)*.10,0.,(n0-nz)*.16+(m0-mz)*.10)*det*(1.+nearBoost*.9));
   }
   return n;
@@ -202,6 +209,13 @@ void main(){
     foamCol=max(foamCol,col*1.25);
     col=mix(col,foamCol,foam*.8);
     col+=vec3(.020,.028,.033)*(.55+.45*n.y)*smoothstep(60.,4.,dist)*(1.-nightF*.45);
+
+    float rake=smoothstep(30.,3.,dist);
+    if(rake>0.01){
+      vec3 Lr=normalize(vec3(sunDir.x,.17,sunDir.z));
+      float sl=dot(n,Lr)-Lr.y;
+      col+=sunCol*clamp(sl,-.35,.35)*0.22*rake*(1.-nightF*.7)*(1.-cloudCov*.45);
+    }
     float fog=1.-exp(-dist*.004*(1.+fogAmt*6.));
     vec3 fogCol=skyGrad(normalize(vec3(rd.x,.02,rd.z)));
     col=mix(col,fogCol,clamp(fog,0.,1.));
