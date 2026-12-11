@@ -638,3 +638,27 @@ CONDITION 2 - prove the marker fires. Run the guard against a page where a decla
 deliberately matches nothing, see the marker in the frame, see sweep.py refuse, and only then run
 it against the real page. A guard that has never been seen to fire is the thing it guards against.
 Prove the failure path before trusting the success path.
+
+## Mirror ref correction (from the relay, 2026-12-11)
+
+The mirror field has said "branch: main" since the wipe and that is WRONG. main is the pre-wipe
+snapshot line; it holds three commits dated Dec 10 (19:12-19:21) that name lane commits 6439eab and
+59ae241 which exist nowhere in this line, and it holds the only copy of perf.html at any commit in
+either bundle. main is frozen and must not be merged or forced. This line shares an ancestor with
+it at 37e4d6c (Nov 21) and has diverged since.
+
+DECLARE rebuild-eba3df3 from now on. That is the ref this line actually lives on, tracked since
+e5c1db1.
+
+## check_hide is deleted, not fixed
+
+tests/sweep.py carried check_hide(page_html, sel, expect, label): it computed a count, assigned it
+to n, ignored n, and returned True unconditionally. It was referenced exactly once, at its own
+definition. The ELEMENTS table it was meant to consume was likewise referenced only at its own
+definition.
+
+That is a check that cannot fail, and its shape said it validated. Deleting it is cheaper than
+wiring it, because wiring it would have made it pass. The table survives as HIDE_DECLARATIONS with
+a header stating in plain words that nothing enforces it and nothing reads it.
+
+The assertion gets built fresh, from nothing, on the in-image marker route above.
