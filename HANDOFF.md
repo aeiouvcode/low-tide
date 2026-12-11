@@ -228,3 +228,8 @@ phone dusk (3.30 against 4.5), so the fix was geometry (wider inset, longer blur
 Eyebrow worst pixel (rule 4.5): phone dawn 5.96, dusk 4.61, night 7.15; desktop dawn 6.19, dusk 8.51 (night 12+, single frame t=0).
 Final table, minima: h1 text phone dawn 3.98 / dusk 3.72 / night 5.44; desktop 3.26 / 3.18 / 11.52.
 Cues: phone dawn 4.56 min, desktop 6.12+. Period accent (non-text) 1.62 worst case.
+
+## Cycle 17 - eyebrow looped at phone dusk
+At inset -28/-15 the eyebrow looped to 4.46 at t=22.5 (single frame had said 4.61). Inset widened to -36/-19:
+phone dusk loop min 4.99 (5.14 ... 4.99 across ten steps), dawn 6.47, night 7.72 (t=0). Lesson repeated: single frame
+margins under about 5% are not a pass; loop them.
