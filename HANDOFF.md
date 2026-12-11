@@ -233,3 +233,7 @@ Cues: phone dawn 4.56 min, desktop 6.12+. Period accent (non-text) 1.62 worst ca
 At inset -28/-15 the eyebrow looped to 4.46 at t=22.5 (single frame had said 4.61). Inset widened to -36/-19:
 phone dusk loop min 4.99 (5.14 ... 4.99 across ten steps), dawn 6.47, night 7.72 (t=0). Lesson repeated: single frame
 margins under about 5% are not a pass; loop them.
+
+## Mirrors the live a11y pass (public 621a6b1)
+`.brand` padding/margin 6px -> 16px so the tap target is 44px. Private style.css carries the same rule so a future
+deploy cannot revert it. Reproduction check: applying this one replacement to 37e4d6c style.css yields the live file byte for byte.
