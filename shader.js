@@ -212,11 +212,13 @@ void main(){
     col=mix(col,foamCol,foam*.8);
     col+=vec3(.020,.028,.033)*(.55+.45*n.y)*smoothstep(60.,4.,dist)*(1.-nightF*.45);
 
-    float rake=smoothstep(30.,3.,dist);
+    float rake=smoothstep(60.,3.,dist);
     if(rake>0.01){
       vec3 Lr=normalize(vec3(sunDir.x,.17,sunDir.z));
       float sl=dot(n,Lr)-Lr.y;
-      col+=sunCol*clamp(sl,-.35,.35)*0.22*rake*(1.-nightF*.7)*(1.-cloudCov*.45);
+      vec2 hd=normalize(hit.xz+vec2(1e-4)), sd2=normalize(sunDir.xz+vec2(1e-4));
+      float offPath=smoothstep(0.,.45,abs(hd.x*sd2.y-hd.y*sd2.x));
+      col+=sunCol*clamp(sl,-.35,.35)*(0.24+0.26*offPath)*rake*(1.-nightF*.7)*(1.-cloudCov*.45);
     }
     float fog=1.-exp(-dist*.004*(1.+fogAmt*6.));
     vec3 fogCol=skyGrad(normalize(vec3(rd.x,.02,rd.z)));
