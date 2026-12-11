@@ -535,3 +535,31 @@ type-on and type-off renders have to be the same instant. The loop walk therefor
 needs a harness hook that sets the sea's own time from the URL - find where
 shader.js/seastate.js read their clock and add a seek - before the walk means
 anything. Any earlier loop walk that used these hooks was walking one frame.
+
+### Loop walk, with a seek that works (Dec 11)
+
+Added a `seek=<seconds>` harness hook that drives the shader's rAF timestamps
+forward 50ms per frame until the requested time, installed after the clock-freeze
+hook (order matters - installed before it, the freeze overwrites it and the only
+thing that moves is the SVG filter's own SMIL timeline, which is what made the
+first attempt look like it worked: 996 changed pixels, all of them inside the type
+box). Proof it works: seek 0 against seek 12 differs by a mean of 3.68 with 411,967
+pixels changed, and the differences cover the water, not just the type.
+
+Walked five phases at both breakpoints, paired mask, junction band excluded:
+
+| seek | desktop p1 | desktop p5 | desktop median | phone p1 | phone p5 | phone median |
+|---|---|---|---|---|---|---|
+| 0 | 3.38 | 3.60 | 6.31 | 4.64 | 5.40 | 8.44 |
+| 6 | 3.32 | 3.59 | 6.20 | 4.66 | 5.40 | 8.35 |
+| 12 | 3.32 | 3.59 | 6.21 | 4.63 | 5.38 | 8.34 |
+| 18 | 3.38 | 3.60 | 6.21 | 4.63 | 5.37 | 8.33 |
+| 22 | 3.38 | 3.60 | 6.21 | 4.63 | 5.38 | 8.34 |
+
+Worst phase on desktop is p1 3.32, so the gate clears by 0.32 across the loop, not
+by 0.32 on one frame. The single worst pixel wanders between 1.60 and 2.71 across
+phases, which is the antialiased-edge behaviour already recorded and is why p1, not
+min, is the gate.
+
+Still open: the Dec 10 loop walk (wordmark at dusk 3.42 -> 2.95 over 22.5s) cannot
+have come from a harness without this seek. Find what ran it, or drop the number.
