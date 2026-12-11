@@ -768,3 +768,25 @@ Everything else clears its gate by more than a point.
 
 Not yet loop-walked on the core rule: opening at dusk (single frame 4.17), dawn chapter (single frame
 3.26), and the whole desktop column at 1440x900.
+
+## Desktop column, 1440x900, DPR 1, t=12 (2026-12-11 18:56)
+
+Viewport verified: innerHeight 900 with outer window 1440x1043. Guard enforced. Rects from the
+measured page. p1 at three thresholds:
+
+  chapter    blend 0.10        core 0.30        core 0.40      mask px 0.40
+  opening    1.85              2.05             2.28           54,158
+  weather    3.88              4.55             4.56           21,498
+  night      9.79              9.79             9.79           18,842
+  dawn       4.33              4.33             4.33           19,216
+
+THE DESKTOP OPENING IS BELOW THE 3.0 GATE ON THE CORE RULE: 2.28, against phone's 3.20. It is the
+only cell measured so far that fails on the core rule, and it is the same cell that is thin on phone
+- the wordmark edge dissolving into water. Unlike the phone cell, widening the mask does not rescue
+it: it moves 1.85 -> 2.28 across the whole threshold range and never reaches 3.0.
+
+CAVEAT, stated because it is the exact error this lane already made once: this is DPR 1. The phone
+DPR-1 readings were thin-stroke artefacts and were withdrawn. The headline here is large enough that
+thin-stroke artefact is unlikely to explain a 0.7 shortfall, but unlikely is not measured. Confirm at
+DPR 2 or 3 before this is treated as final. The mask convergence at desktop (px count 21,955 at 0.30
+to 21,498 at 0.40, 2.1%) says the mask itself is stable; it does not say the renderer is.
