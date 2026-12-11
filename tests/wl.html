@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>WL PENDING</title>
+<style>html,body{margin:0;height:100%;background:#111}iframe{border:0;width:100vw;height:100vh;display:block}</style>
+</head><body>
+<!-- Asserts that --wl resolves to the expected fraction of the viewport at each breakpoint,
+     and that the resulting cut row lands on the scene's waterline (0.4195 of viewport height). -->
+<iframe id="f" src="../index.html"></iframe>
+<script>
+var PHONE_K = 0.068, DESK_K = 0.145, HORIZON = 0.4195, TOL_PX = 4, TOL_CUT = 6;
+var f = document.getElementById('f');
+f.style.width = window.innerWidth + 'px';
+f.style.height = window.innerHeight + 'px';
+f.addEventListener('load', function(){
+  setTimeout(function(){
+    try{
+      var d = f.contentDocument, w = f.contentWindow;
+      var h1 = d.querySelector('.opening h1');
+      if(!h1){ document.title = 'WL FAIL no .opening h1'; return; }
+      var W = f.clientWidth, H = f.clientHeight;
+      var probe = d.createElement('div');
+      probe.style.height = 'var(--wl)';
+      h1.appendChild(probe);
+      var wl = probe.offsetHeight;
+      probe.remove();
+      var top = h1.getBoundingClientRect().top;
+      var k = (W <= 700) ? PHONE_K : DESK_K;
+      var want = k * H;
+      var cut = top + wl, horizon = HORIZON * H;
+      var ok = Math.abs(wl - want) <= TOL_PX && Math.abs(cut - horizon) <= TOL_CUT;
+      document.title = (ok ? 'WL PASS ' : 'WL FAIL ') + 'w=' + W + ' h=' + H +
+        ' wl=' + wl.toFixed(1) + ' want=' + want.toFixed(1) +
+        ' cut=' + cut.toFixed(1) + ' horizon=' + horizon.toFixed(1);
+    }catch(e){ document.title = 'WL FAIL ' + e.message; }
+  }, 900);
+});
+</script>
+</body></html>

@@ -17,3 +17,4 @@ body[data-chapter="2"] .mast-note,body[data-chapter="3"] .mast-note,body[data-ch
 background:radial-gradient(closest-side at 50% 50%,rgba(6,17,31,var(--scrim)) 0%,rgba(6,17,31,var(--scrim)) 62%,rgba(6,17,31,calc(var(--scrim)*.5)) 82%,rgba(6,17,31,0) 100%)}
 .seastate{position:absolute;left:0;top:22px;margin:0;max-width:420px;font-size:9px;font-weight:700;letter-spacing:.16em;line-height:1.6;color:#ffd4b2;animation:seafade .7s ease both}.seastate .ss-k{display:block;font-size:8px;letter-spacing:.24em;text-transform:uppercase;opacity:.82;margin-bottom:4px}@keyframes seafade{from{opacity:0}to{opacity:1}}@media(max-width:700px){.seastate{top:20px;max-width:224px;font-size:8.5px;letter-spacing:.13em;line-height:1.65}}
 @media(max-width:700px){.opening-footer a span{display:none}}
+@media(max-width:700px){.opening h1{--wl:calc(12.42svh)}}

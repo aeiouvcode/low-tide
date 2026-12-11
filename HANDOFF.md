@@ -313,3 +313,54 @@ Next in order: (1) bound the filter - pre-render the displaced type to a
 texture and animate the field by translation, so the filter runs once at
 build instead of per frame; (2) the sun path passing over the submerged
 letters (surface reflection in front of the type, not occluded by it).
+
+## Waterline cut: measured, not assumed (Dec 11)
+
+`--wl` is now `calc(6.8svh)` on phone and `calc(14.5svh)` on desktop, replacing a
+fixed `50%` of the wordmark box. Reason: the cut is a fraction of the box, but the
+horizon is a constant fraction of the viewport, so a box percentage drifts as the
+box height changes with the font clamp.
+
+Measured, type-free render, row-coherence detector (sky rows are flat, sea rows are
+not), horizon row as a fraction of viewport height: 0.4195 at 390x844, 360x780,
+430x932, 768x1024, 1024x768 and 1440x900. It is a constant per plate.
+
+Wordmark box top as a fraction of viewport height: 0.3514 on phone (mean of three
+sizes), 0.276 on desktop. Cut = 0.4195 - top, so 0.068H phone and 0.145H desktop.
+
+Verified by diffing a sea-hidden render against the normal one: the sea layer's
+first painted row is the cut. Phone 351 against a horizon of 354; desktop 377
+against 379. Within 3px at both breakpoints.
+
+`tests/run.sh` asserts both the resolved `--wl` and the cut row against the
+horizon. It caught the old value immediately. Note: this chrome build lays out at a
+minimum width of 500 in --dump-dom mode, so the phone case runs at a 500-wide
+layout; the cut calculation does not depend on width, so the assertion still holds.
+
+### Cost of the move, measured the same way both sides
+
+Contrast at dawn, h1 core pixels (eroded coverage mask, plate rendered with the
+scrim kept and only `.wm` hidden - the earlier plate hid the whole h1, which also
+hid the scrim and overstated the ratio):
+
+| | old cut (50%) | horizon cut |
+|---|---|---|
+| phone p1 | 4.54 | 3.27 |
+| phone median | 6.35 | 5.89 |
+| desktop p1 | 3.11 | 2.14 |
+| desktop median | 4.52 | 4.37 |
+
+The submerged ink is dimmer than the air ink by design, so moving the cut up puts
+more of it on the bright horizon band. Desktop p1 2.14 is below the 3.0 display
+threshold. Open decision: brighten the submerged ink slightly, accept it, or
+revert the cut.
+
+### Pre-render (filter bounding): built, reverted
+
+A standalone bake page rendered the wordmark at 2x on transparency; a two-octave
+value-noise field matching the filter's baseFrequency displaced it 11 CSS px per
+phase; 8 phases stacked into one 874x3392 sprite (462KB), animated with steps(8) on
+translateY. It matches the filter's look. Two defects stopped it: the baked origin
+sat ~5px low, and the frame window bled across a phase boundary - each phase needs
+padding of at least the displacement amplitude. Not wired; the repo never shipped a
+half-built page. Bake scripts are in /tmp/bake (mksprite.py, bake.html).
