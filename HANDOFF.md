@@ -221,3 +221,10 @@ Wordmark scrim stops: full to 50%, .78 at 62%, .45 at 76%, .18 at 89%, 0 at 100%
 Phone dawn multiplier x3 -> x2.7 (.54 -> .486); desktop dawn stays x3. Phone dawn h1 minimum over 4 steps 3.98
 (4.28, 4.37, 4.28, 3.98); desktop dawn 3.26. At dawn on phone the visible rectangles are the eyebrow chip and
 the rail strip, not the wordmark plate.
+
+## Cycle 16 - eyebrow plate softened (final contrast state)
+Eyebrow plate: inset -28/-15, alpha .55, radius 12, blur 14 (was -20/-11, .55, 5, 9). First try of .42 alpha broke
+phone dusk (3.30 against 4.5), so the fix was geometry (wider inset, longer blur), not less alpha.
+Eyebrow worst pixel (rule 4.5): phone dawn 5.96, dusk 4.61, night 7.15; desktop dawn 6.19, dusk 8.51 (night 12+, single frame t=0).
+Final table, minima: h1 text phone dawn 3.98 / dusk 3.72 / night 5.44; desktop 3.26 / 3.18 / 11.52.
+Cues: phone dawn 4.56 min, desktop 6.12+. Period accent (non-text) 1.62 worst case.
