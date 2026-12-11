@@ -129,3 +129,23 @@ three facts at 10 px.
 ### perf.html
 Regenerated from the current index.html with the same frame-time probe block, so the archive
 matches the build. Commit 453e064.
+
+## Cycle 12 (commit 4fa2e57) - the eyebrow plate had to cover its own glyph run
+The eyebrow's scrim was a radial-gradient(closest-side). On a wide, short element
+closest-side collapses to the 9px padding height, so the radial faded out before
+the ends of the line: the first and last words sat on raw sky. That is why raising
+alpha from .60 to .80 moved the desktop dawn eyebrow by nothing (3.28 -> 3.28).
+Measured raw ground under the eyebrow at dawn: 0.130-0.155 desktop, 0.160-0.243
+phone, core 0.597/0.716. Light ink needs ground <= 0.121.
+Fix: a plain plate (rgba(6,13,22,.55), inset -20/-11, border-radius 5px,
+filter blur(9px)) that spans the whole box, not a radial. Blur is on the pseudo
+element only, so the type stays sharp.
+Result, worst pixel per element, all three hours, both widths:
+  h1 (3.0 rule): 3.17 / 3.18 desktop, 3.22 / 3.80 / 3.24 phone
+  everything else (4.5 rule): lowest is 4.67 (phone night cue text); eyebrow
+  5.34-5.57 at dawn, 12+ at night; rail 5.47 at dusk; wordmark 4.99 desktop dawn.
+Phone: .vertical deleted (1.00:1, could not be rescued) and the cue arrow hidden -
+it read 1.97:1 at night over a foam crest (plate pixel 0.662 under a 21px glyph),
+and no shadow can be credited by this instrument because it measures against the
+plate. The cue words themselves stay and pass at 4.67.
+The wide wordmark scrim stays: narrowing it dropped the h1 to 2.79 desktop dawn.
