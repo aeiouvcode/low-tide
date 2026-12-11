@@ -5,7 +5,7 @@ const vertex=`#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`;
 const fragment=`#version 300 es
 precision highp float;
-uniform vec2 res;uniform float t;uniform float scene;uniform float tg;
+uniform vec2 res;uniform float t;uniform float scene;uniform float tg;uniform vec3 sea;
 out vec4 frag;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -29,6 +29,7 @@ void setScene(float s){
   waveAmp=mix(.28,1.25,storm);waveAmp=mix(waveAmp,.42,nightF);waveAmp=mix(waveAmp,.16,dawn);
   choppy=mix(1.4,2.6,storm);choppy=mix(choppy,1.2,nightF);choppy=mix(choppy,.7,dawn);
   windSpd=mix(1.,2.2,storm);
+  waveAmp*=sea.x;windSpd*=sea.y;
   fogAmt=.16+.30*storm+.12*nightF;
   cloudCov=mix(.34,.86,storm);cloudCov=mix(cloudCov,.28,nightF);cloudCov=mix(cloudCov,.4,dawn);
   // cinematic camera: low and intimate at dusk/night/dawn, high survey in storm
@@ -96,11 +97,12 @@ void initWaves(){
   gDir[5]=normalize(vec2(.55,-.8));gAmp[5]=.15;gLen[5]=3.2;gSpd[5]=1.95;
   gDir[6]=normalize(vec2(-.2,-.97));gAmp[6]=.11;gLen[6]=2.2;gSpd[6]=2.25;
 }
+vec2 rot2(vec2 v,float a){float c=cos(a),s=sin(a);return vec2(c*v.x-s*v.y,s*v.x+c*v.y);}
 float waveH(vec2 p){
-  float h=0.;float d=length(p);
+  float h=0.;float d=length(p);vec2 pr=rot2(p,-sea.z);
   for(int i=0;i<NW;i++){
     float k=6.28318/gLen[i];
-    float f=k*dot(gDir[i],p)-(.131*sqrt(gLen[i]))*k*t*windSpd*3.;
+    float f=k*dot(gDir[i],pr)-(.131*sqrt(gLen[i]))*k*t*windSpd*3.;
     float lod=smoothstep(gLen[i]*1.2,gLen[i]*4.5,d+gLen[i]);
     h+=gAmp[i]*waveAmp*mix(1.,.12,lod)*sin(f);
   }
@@ -239,6 +241,13 @@ let program=gl.createProgram();gl.attachShader(program,compile(gl.VERTEX_SHADER,
 if(!gl.getProgramParameter(program,gl.LINK_STATUS)){document.body.classList.add('no-webgl');throw Error(gl.getProgramInfoLog(program))}
 gl.useProgram(program);
 let uRes=gl.getUniformLocation(program,'res'),uT=gl.getUniformLocation(program,'t'),uScene=gl.getUniformLocation(program,'scene'),uTg=gl.getUniformLocation(program,'tg');
+let uSea=gl.getUniformLocation(program,'sea');gl.uniform3f(uSea,1.,1.,0.);
+window.__setSea=function(h,p,d){
+  let x=Math.max(.7,Math.min(1.6,.6+.4*h));
+  let y=Math.max(.6,Math.min(1.5,10/p));
+  let a=Math.max(-.35,Math.min(.35,(((d-289)+540)%360-180)*Math.PI/180));
+  gl.uniform3f(uSea,x,y,a);
+};
 let frame=0,elapsed=0,last=0;
 let qScale=1;
 function applyScale(){let base=Math.min(devicePixelRatio||1,1.5)*(innerWidth>700?.5:.62);let scale=Math.min(.85,Math.max(.35,base*qScale));canvas.width=Math.max(1,Math.floor(innerWidth*scale));canvas.height=Math.max(1,Math.floor(innerHeight*scale));gl.viewport(0,0,canvas.width,canvas.height);gl.uniform2f(uRes,canvas.width,canvas.height);window.__renderScale=scale}
