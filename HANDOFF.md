@@ -972,3 +972,18 @@ invisible; darkening one side made it a line). Softening it with a gradient acro
 candidate. A soft transition pulls some pixels toward the background, so below-cut p1 may fall; if it
 holds above 3.0 with the seam gone that is the version, and if it does not, the seam is the price of
 the contrast and that should be said out loud rather than smoothed away.
+
+## Soft cut: the constraints it must be tuned under (2026-12-11 19:11)
+
+Desktop only. The two-tone is a deliberate desktop treatment, not a patch, so the soft cut is tuned to
+read as intended at that size rather than made invisible. The target is a wordmark going into the
+water: the gradient must be wide enough that the transition is visible as a gradient, and a cut so soft
+that the two tones merge passes the seam test by giving up the idea.
+
+If the soft cut cannot hold 3.0 below the line at any width that still reads as a gradient, DO NOT
+widen it further to chase the number. Report that, and the answer becomes the composition: the desktop
+headline crosses the brightest water band on the page, so placement moves the crossing away from it.
+That path is still open and it now has a passing number to protect rather than a failing one to fix.
+
+Read the candidate the way the failure was read: across the loop (t0 2.00 / t10 2.46 / t20 1.96 for the
+baseline), not from a single frame.
