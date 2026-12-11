@@ -726,3 +726,30 @@ at ~1.8-1.9, which is the recorded "blend kept" number (1.90), not the "antialia
 (4.55). The 3.42 in this file (line ~190) is a dusk loop frame measured with an older configuration.
 1.79/1.89 and 3.42 are NOT the same cell and must not be tabulated together. Which erosion rule each
 one used is the open question, and it is the same question as the softness note.
+
+## The opening cell is definition-dependent; the other three are not (2026-12-11 18:47)
+
+The mask is |L(on) - L(off)| > threshold, eroded 3x. The threshold was never specified, and that
+turns out to decide the opening cell's verdict. Phone 390x844 DPR 3, er 3, t=12, p1:
+
+  threshold      0.10    0.20    0.30    0.40      mask px at 0.30 / 0.40
+  opening h6     1.79    2.10    3.12    3.20      99,080 / 96,380
+  opening h18    1.89    2.20    3.57    4.17     100,784 / 97,247
+  weather        4.36    4.70    4.71    4.73      54,810 / 53,556
+  night          9.47    9.47    9.47    9.47      50,479 / 49,477
+  dawn           3.26    3.26    3.26    3.26      51,414 / 49,907
+
+Weather, night and dawn are threshold-insensitive: night and dawn do not move at all, weather moves
+0.37 across the whole range. The opening headline moves 1.79 -> 4.17 and crosses the 3.0 gate on the
+way. That is not a bug in the instrument; it is the wordmark edge dissolving into water, and how much
+of the dissolved edge you count decides whether the cell passes.
+
+RULE ADOPTED, so the number is quotable: report BOTH and name them.
+  "core"  threshold 0.40, where the mask has converged (px count changes 2.7% from 0.30 to 0.40)
+  "blend" threshold 0.10, the loosest, which counts the antialiased edge as type
+The gate is judged on the core, because that is the type a reader actually sees; the blend number is
+the softness observation, and it is reported next to it rather than instead of it.
+
+Consequence for the standing table: the opening cell reads 3.20 (dawn) and 4.17 (dusk) on the core,
+1.79 and 1.89 on the blend. The 3.42 carried earlier in this file came from an older configuration
+and does not reproduce under either rule here. Quote the rule with the number or do not quote it.
