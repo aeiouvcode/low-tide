@@ -925,3 +925,27 @@ is wrong until a DOM-level check says which layer actually paints below the cut.
 
 Next: identify the painting layer by hiding candidates one at a time and watching the frame change,
 not by reading the CSS. Then re-run the fill sweep against the layer that is actually visible.
+
+## The attribution was right; the injection was wrong (2026-12-11 19:08)
+
+The zero-diff result was MY harness, not the page. `color` does not move this type because the layer is
+painted through `-webkit-text-fill-color`; the earlier variants set `color` only and were overridden.
+Two of the three "null" runs also had a broken variant string, so their style was literally `x`.
+
+Corrected test, DPR 2, declared row 757, only the injected style changed:
+
+  variant                                    overall p1/med   above p1/med   below p1/med
+  baseline                                   2.20 / 5.05      3.16 / 5.32    2.09 / 4.89
+  .sea .ink fill #9a7350 (text-fill-color)   3.22 / 4.78      3.16 / 5.32    3.53 / 4.56
+
+The below-cut p1 moves 2.09 -> 3.53 and clears the 3.0 gate. The sky side is untouched at 3.16.
+
+COST, stated because the rule exists to catch it: the below-cut median falls 4.89 -> 4.56, and the
+overall median 5.05 -> 4.78. Darker submerged type is less luminous. This is a real trade, not a free
+win, and it is the decision the numbers now support: 0.33 of median below the cut buys 1.44 of p1 and
+takes the worst cell in the desktop column from failing to passing.
+
+Process note worth more than the result: two nulls in a row came from my own injection, not from the
+build. The frame-diff check is what exposed it - without the byte-identical finding I would have
+reported "the fill is not the variable" as a measured fact. Check that the intervention applied before
+concluding from its absence.
