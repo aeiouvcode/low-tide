@@ -675,3 +675,21 @@ Local branch renamed main -> rebuild-eba3df3, and every bundle is cut with the r
     git bundle list-heads /downloads/low-tide-<sha>.bundle   # must print exactly one ref
 
 Check list-heads before handing it over. One ref, refs/heads/rebuild-eba3df3, nothing else.
+
+## This clone cannot see the mirror's other branches
+
+`git fetch origin main` in this working tree returns access denied: no working credentials for the
+backup repo from this box. The local origin/main ref is stale at cb9b502, which is this line's own
+ancestor, not the frozen snapshot line. So the Dec 10 snapshot commits and anything else on main
+are NOT REACHABLE from here.
+
+Consequence for whoever reads this next: any instruction of the form "carry X from main" is not
+executable from this box. It needs the bytes delivered as an attachment from the side that holds
+them, committed here verbatim with its sha256 verified against the holder's, so the file enters this
+line from this line and no fork point is created. The relay adding it directly to
+rebuild-eba3df3 does not work either - that is the mirror editing the lane's tree, which creates
+the same fork point one branch over.
+
+MIRROR-STATE.md on main is still not carried here. The fork point stays open until the bytes arrive.
+Nothing is blocked by it: main is frozen and a dead end, and reconciling the two lines is the
+owner's decision.
