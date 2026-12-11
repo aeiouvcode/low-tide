@@ -33,7 +33,7 @@ void setScene(float s){
   cloudCov=mix(.34,.86,storm);cloudCov=mix(cloudCov,.28,nightF);cloudCov=mix(cloudCov,.4,dawn);
   // cinematic camera: low and intimate at dusk/night/dawn, high survey in storm
   camH=mix(2.2,5.6,storm);camH=mix(camH,2.6,nightF);camH=mix(camH,1.9,dawn);
-  camPitch=mix(-.20,-.34,storm);camPitch=mix(camPitch,-.19,nightF);camPitch=mix(camPitch,-.17,dawn);
+  camPitch=mix(-.14,-.34,storm);camPitch=mix(camPitch,-.19,nightF);camPitch=mix(camPitch,-.17,dawn);
 }
 vec3 skyGrad(vec3 d){
   float h=clamp(d.y,-.05,1.);
@@ -201,7 +201,7 @@ void main(){
     vec3 foamCol=foamBase*(skyGrad(normalize(vec3(0.,1.,.2)))*1.6+.28)+sunCol*.06;
     foamCol=max(foamCol,col*1.25);
     col=mix(col,foamCol,foam*.8);
-    col+=vec3(.014,.020,.024)*smoothstep(45.,5.,dist)*(1.-nightF*.45);
+    col+=vec3(.020,.028,.033)*(.55+.45*n.y)*smoothstep(60.,4.,dist)*(1.-nightF*.45);
     float fog=1.-exp(-dist*.004*(1.+fogAmt*6.));
     vec3 fogCol=skyGrad(normalize(vec3(rd.x,.02,rd.z)));
     col=mix(col,fogCol,clamp(fog,0.,1.));
