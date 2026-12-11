@@ -34,6 +34,8 @@ void setScene(float s){
   // cinematic camera: low and intimate at dusk/night/dawn, high survey in storm
   camH=mix(2.2,5.6,storm);camH=mix(camH,2.6,nightF);camH=mix(camH,1.9,dawn);
   camPitch=mix(-.14,-.34,storm);camPitch=mix(camPitch,-.19,nightF);camPitch=mix(camPitch,-.17,dawn);
+  // portrait: the moon sits too high for the top-right control; bring it down in the sky
+  if(nightF>.5){float pt=1.-smoothstep(.5,.85,res.x/res.y);sunDir=normalize(vec3(sunDir.x,sunDir.y-(.05+.11*pt),sunDir.z));}
 }
 vec3 skyGrad(vec3 d){
   float h=clamp(d.y,-.05,1.);
@@ -172,7 +174,7 @@ void main(){
   mat2 rot=mat2(cos(yaw),-sin(yaw),sin(yaw),cos(yaw));
   // portrait: pan the camera so the chapter's light stays in frame (the sun is the subject)
   float portrait=1.-smoothstep(.5,.85,res.x/res.y);
-  float lightU=-1.6*sunDir.x/sunDir.z;
+  float lightU=-1.6*sunDir.x/sunDir.z*(1.-0.15*nightF);
   vec3 rd=normalize(vec3(uv.x+mix(0.,lightU-.5*res.x/res.y,portrait),uv.y+camPitch,-1.6));
   rd.xz=rot*rd.xz;
   vec3 col;vec3 hit;
