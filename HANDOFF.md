@@ -864,3 +864,31 @@ median with it, which is the cost the rule exists to detect.
 
 DPR caveat: these are DPR-1 readings of the candidate, which is enough to compare candidate against
 baseline in the same conditions, and not enough to claim how a 0.6px stroke renders on a real screen.
+
+## CORRECTION: split at the DECLARED waterline, not a derived row (2026-12-11 19:01)
+
+The earlier split used a horizon row derived from luminance gradient (row 494, 66% down the block).
+That row is wrong for this purpose: `.opening h1` declares `--wl: calc(14.5svh)`, so the type's own
+waterline cut sits 14.5svh below the block's top, which at 900 viewport height is row 378 - not 494.
+The derived row was picking up the plate gradient, not the cut.
+
+Re-split at the declared row, DPR 1, core 0.40, er 3, same frame:
+
+  region                     px      p1     median
+  above the cut (sky side)    9,704   3.17   5.30
+  below the cut (water side) 27,462   2.15   4.90
+
+TWO THINGS FOLLOW, AND THEY CHANGE THE DIAGNOSIS:
+
+1. The sky side PASSES on its own: 3.17 against a 3.0 gate. The shortfall is entirely on the water
+   side, at 2.15.
+2. Three quarters of the wordmark's pixels (27,462 of 37,166) sit below the cut. The submerged layer
+   is not a detail of the composition, it is most of the type.
+
+So the defect is the submerged layer's contrast, not the wordmark as a whole and not its placement.
+That layer is the one carrying `filter:url(#sub)` with its own colour and opacity, which is the thing
+to measure next: the same split, with the submerged layer's colour/opacity as the only variable.
+
+The rim result stands and now reads consistently: a rim lifted the sky side (already passing) and did
+nothing below, because below the cut the type is a masked, filtered layer whose edge is not the
+problem - its fill is.
