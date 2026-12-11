@@ -407,3 +407,35 @@ Known remaining defects in the frames: the plate's top edge is a straight line a
 is visible where it crosses the sky/water boundary to the right of the type; the
 bottom fade is still faintly visible as a band edge. Single frozen frame at dawn -
 the animation loop has not been walked on this build.
+
+### Plate, second pass: feathered top edge (Dec 11)
+
+The hard top edge read as a seam because it drew a second boundary on top of the
+waterline. It is now feathered: the plate starts 24px above the waterline with zero
+alpha and reaches full alpha at the line, and the bottom fade runs out past the
+frame. `--pl` .40.
+
+**Measurement warning, and it matters more than the numbers.** The coverage mask in
+`meas3.py` is defined relative to the background (`on > plate + 0.05`). Darken the
+background and more faint antialiased edge pixels qualify as type, so p1 drops as
+the plate gets stronger - the instrument is confounded exactly where it is being
+used to tune. It is repeatable at a fixed build (three independent pairs within
+0.02) but it is not a valid comparator across different plate strengths.
+
+Numbers at `--pl` .40, dawn, scrim and plate in the background render:
+
+| | p1 | p5 | median |
+|---|---|---|---|
+| desktop | 2.74 | 3.43 | 5.70 |
+| phone | 3.63 | 4.39 | 6.70 |
+
+The hard-top version at .30 measured desktop p1 3.26 / p5 3.48 / median 5.17. p5 is
+flat across every variant (3.40-3.48) while p1 swings, which is consistent with p1
+being the mask-sensitive tail rather than a legibility signal. Desktop p1 is under
+3.0 on this instrument and I am not claiming it passes.
+
+**Rule written down: a plate that exists to darken a region must not introduce an
+edge the scene does not already have.** The waterline may have one; the plate's own
+boundary may not.
+
+Still owed: the animation loop walk on this build, both breakpoints.
