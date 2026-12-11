@@ -662,3 +662,16 @@ wiring it, because wiring it would have made it pass. The table survives as HIDE
 a header stating in plain words that nothing enforces it and nothing reads it.
 
 The assertion gets built fresh, from nothing, on the in-image marker route above.
+
+## How to cut the bundle (the artifact must name the destination)
+
+A bundle created with `--all` advertises whatever refs the local clone happens to hold, which after
+the wipe meant it advertised refs/heads/main - the one branch that must not move. The declaration
+in this file and the artifact handed to the relay then disagreed, and the artifact is what travels.
+
+Local branch renamed main -> rebuild-eba3df3, and every bundle is cut with the ref named explicitly:
+
+    git bundle create /downloads/low-tide-<sha>.bundle rebuild-eba3df3
+    git bundle list-heads /downloads/low-tide-<sha>.bundle   # must print exactly one ref
+
+Check list-heads before handing it over. One ref, refs/heads/rebuild-eba3df3, nothing else.
