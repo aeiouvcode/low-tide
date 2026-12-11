@@ -790,3 +790,21 @@ DPR-1 readings were thin-stroke artefacts and were withdrawn. The headline here 
 thin-stroke artefact is unlikely to explain a 0.7 shortfall, but unlikely is not measured. Confirm at
 DPR 2 or 3 before this is treated as final. The mask convergence at desktop (px count 21,955 at 0.30
 to 21,498 at 0.40, 2.1%) says the mask itself is stable; it does not say the renderer is.
+
+## Desktop opening confirmed at DPR 2: 2.20 core, below the gate (2026-12-11 18:57)
+
+Same page, same t, DPR 2, viewport 1440x900 verified:
+
+  threshold   DPR 1    DPR 2
+  blend 0.10  1.85     1.87
+  core  0.30  2.05     1.99
+  core  0.40  2.28     2.20
+
+The DPR-1 caveat is closed: this is not a thin-stroke artefact. The desktop opening headline sits at
+~2.2 on the core rule and does not reach the 3.0 display gate at either density, at any threshold in
+the range. Phone dawn opening reads 3.18-3.20 on the same rule, so the shortfall is specific to the
+desktop composition, not to the wordmark alone.
+
+Recorded as a design question, per the same reasoning as the phone cell: the wordmark edge dissolving
+into water is a look. If it is intended, the gate needs a stated exception for this cell. If it is
+not, the fix is the type's edge, not the water, and not the threshold.
