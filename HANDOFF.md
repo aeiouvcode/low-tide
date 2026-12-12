@@ -2377,3 +2377,16 @@ Three design answers remain, and they are the parent's to choose: move the headl
 change what is under it, or reduce the copy offset at phone so the two copies coincide. The first is
 compositional and changes the page; the third changes the sinking effect at one breakpoint; a scrim is the
 one that shows most while changing least.
+
+### Separation attempt: invalid as run, and why
+
+Hid `.sea` and measured on the SAME coverage mask as the baseline. Result p1 1.33, 56.3% under - which is
+not a measurement of the cream type, because the shared mask still contains the pixels only the sea copy
+covered. With the sea hidden those pixels are background-against-background, score 1.0 and count as
+failures. The population was identical (76712) in both runs, which is the tell.
+
+So the two-population separation the parent asked for has NOT been done. Doing it properly means a
+coverage render per arm: mask A built with the sea visible (the sea copy's own footprint), mask B built
+with it hidden (the air copy's footprint), and each population measured on its own mask. That is the next
+unit, and it is the right one - the frame says the cream letters read and the grey ghost does not, but the
+numbers have not separated them yet.
