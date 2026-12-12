@@ -1569,3 +1569,28 @@ locations with two known causes and one open.
 
 The baseline row of the ablation harness reports "DID NOT APPLY" because a no-op CSS change changes no
 pixels - that is the control working, not a bug.
+
+## The weather filter removal survives the loop and costs nothing measurable (2026-12-12 08:03)
+
+DENSE SWEEP of the candidate (`.stage h2.cut .sea{filter:none}`), phone 390x844 DPR 3, coverage mask:
+
+  t    p1     p5     median   % below floor   band % below
+  0    4.71   4.83   5.63     0.00            0.00
+  12   4.71   4.83   5.65     0.00            0.00
+  20   4.71   4.81   5.57     0.00            0.00
+
+Baseline for comparison: p1 1.25, 1.84% below floor, band 7.02%. So the candidate takes the cell from
+failing to clean at every instant, with a spread of 0.00 across the sweep and the median unchanged.
+
+LOOK CHECK, MEASURED RATHER THAN FELT. A displacement filter does two things - it moves the type and it
+softens it. Moving destroys legibility; softening is the look. Edge sharpness with and without it, same
+frame, same region:
+
+  variant            mean |grad L|   p90      p99      max
+  with sub filter    0.0161         0.0029   0.3886   0.564
+  filter removed     0.0160         0.0030   0.3859   0.564
+
+Indistinguishable. At this frame the filter is displacing, not softening, so the "underwater" read is
+not carried by edge softness and removing it costs nothing this instrument can see.
+
+NOT SHIPPED. It is a candidate with a clean dense sweep and a null look-cost, waiting on the parent.
