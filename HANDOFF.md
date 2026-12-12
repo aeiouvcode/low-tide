@@ -1096,3 +1096,29 @@ t20 3.13, so the cell swings 1.43 across the loop and t20 is its worst.
 NEW THINNEST CELL: desktop weather at 3.13, margin 0.13 - thinner than the desktop opening that was
 just fixed. It passes, so it is not a defect, but it is now the cell to watch and it is a coverage find
 rather than a regression: it was never loop-measured before today.
+
+## Desktop weather's t20 dip is 76 pixels, not a scene change (2026-12-12 06:38)
+
+Diffed the t20 frame against t12 rather than guessing. 525,150 px of 1,501,920 changed, spread across
+the lower two thirds - so the scene does move. But the statistics that matter did not:
+
+  frame   mask px   eroded   p1     p5     median   type L mean   background mean L
+  t12     21,498    7,640    4.56   5.28   6.50     0.8323        0.1032
+  t20     21,495    7,634    3.13   5.09   6.53     0.8322        0.1023
+
+Same mask size, same type luminance, same median, same background. The only thing that moved is the
+bottom of the distribution: p1 on 7,634 eroded pixels is a 76-pixel statistic, and at t20 a few dozen
+of those pixels sit over a locally bright wave highlight that has moved under them.
+
+SO: not a composition change (nothing entered), not a fill change (the type and background are
+identical), and --wl would not touch it. The cliff is a handful of pixels over moving water.
+
+THE INSTRUMENT POINT, which outlives the cell: p1 is a percentile over the eroded mask, so its
+stability scales with mask size. Phone weather has 31,143 eroded px and reads 4.71-4.73 across the loop
+(spread 0.02). Desktop weather has 7,634 and reads 4.29-3.13 (spread 1.43). Same metric, same page,
+different population. A p1 on a few thousand pixels is a statistic about the worst ~70 pixels, and the
+worst ~70 pixels are exactly the ones a moving highlight can own.
+
+That is worth settling before more cells are judged on p1 alone: either report the eroded-pixel count
+next to every p1 (so the reader can see how many pixels the number speaks for), or use a lower
+percentile that is stable at this population. Not changed yet - recorded as a decision.
