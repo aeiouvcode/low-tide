@@ -2330,3 +2330,31 @@ what the block's other cells do.
 
 That is the standing target's real defect: not a hairline seam at a crossing, but the largest type in the
 block losing a tenth of its pixels at the smallest viewport.
+
+### Phone opening h1: the failure is a band, not edges
+
+Computed on the device-frame renders already captured (no new chrome). Box 68,840,982,1097; coverage mask,
+3 px erosion; 76712 covered pixels, 9306 under 3.0 (12.1%).
+
+| rows (device px) | n | share under 3.0 | median |
+|---|---|---|---|
+| 840-900 | 5823 | 0.0% | 4.62 |
+| 900-960 | 8499 | 0.0% | 4.39 |
+| 960-1020 | 9116 | 3.9% | 3.82 |
+| 1020-1080 | 10371 | 19.4% | 3.99 |
+| 1080-1140 | 15384 | 32.4% | 4.66 |
+| 1140-1200 | 9301 | 7.3% | 5.62 |
+| 1200-1260 | 8415 | 4.5% | 6.91 |
+| 1260-1320 | 9803 | 9.1% | 7.02 |
+
+A BAND, with a healthy median inside it: rows 1080-1140 carry 32.4% under while the band's median is
+4.66. So it is a sub-population inside those rows, not a flat wash - the same shape as the desktop
+opening, much larger.
+
+NOT AN ANTIALIASING ARTEFACT: of the first 4000 failing pixels, only 369 (9%) sit within 3 px of a
+coverage edge. The other 91% are inside the type. This is a region of the frame where the headline sits
+over something bright, not the price of drawing letters at 69.94 px.
+
+Next: the background under rows 1020-1140, and the clamp floor - `clamp(66px,17vw,98px)` is already at
+its 66 px minimum at 411.43, so the question is whether a smaller floor clears the band or whether the
+band is over a background no size survives.
