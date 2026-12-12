@@ -1044,10 +1044,13 @@ THE CHANGE IS 1.96 -> 3.38, NOT "3.38". Before: the desktop opening failed the 3
 worst 1.96 overall at t20. After: below-cut p1 3.38 / 3.38 / 3.40 across the same loop, worst 3.38.
 That before-number is what makes the after-number mean anything.
 
-WHY DESKTOP ONLY - the true reason: the phone cell has no problem to solve. The same fill moves the
-phone's below-cut p1 by 0.02 and costs 0.30 of median, so it would pay the cost without the gain. The
-treatment is not withheld from the phone because the phone cannot afford it; it is withheld because
-there is nothing there to fix.
+WHY DESKTOP ONLY - the true reason, stated narrowly: THIS FILL IS NOT THE LEVER ON PHONE. It moves the
+phone's below-cut p1 by 0.02 and costs 0.30 of median, so it pays without the gain. The phone does have
+a thin margin of its own (3.17-3.20 below the cut across the loop) and that question is OPEN, not
+closed - it simply does not respond to this treatment. Do not read this note as "the phone is fine".
+
+SUPERSEDED WORDING: the commit 7fd268e message says "the phone cell has no problem to solve". That
+sentence is wrong for the reason above; this section replaces it.
 
 REGRESSION CHECK, t=12, both densities, after the change:
 
@@ -1062,3 +1065,15 @@ media query holds.
 
 DPR consistency: 3.53 hard / 3.27 soft16 at DPR 2 against 3.67 / 3.38 at DPR 1. Same ordering, higher
 at DPR 1, which is the known direction for this instrument.
+
+## Phone opening across the loop, core rule (2026-12-12 06:31)
+
+Phone 390x844 DPR 3, declared row 1,063, hour 6, t 0/10/20:
+
+  t0  below p1 3.19  med 4.63  | overall 3.20
+  t10 below p1 3.20  med 4.62  | overall 3.20
+  t20 below p1 3.17  med 4.62  | overall 3.18
+
+The phone opening passes the 3.0 gate across the loop, worst 3.17, margin 0.17. It is thin but it is
+not failing, and the desktop fill is ruled out as its lever (0.02 of p1 for 0.30 of median). Whatever
+lifts it has to be something else, and the elimination is the useful part.
