@@ -2516,3 +2516,25 @@ breakpoint, where the live control already proves a flat composition works, or k
 changes and record the halved presence as a deliberate trade.
 
 Not shipped. The choice is the parent's and the evidence for both is in this file.
+
+### Desktop comparison against the live control: the rebuild's opening is worse at both widths
+
+Same instrument, same instants, per-arm masks, desktop 1440x900 device (dpr 1), boxes read from each page.
+
+| build | width | p1 | p5 | median | under 3.0 |
+|---|---|---|---|---|---|
+| live 621a6b1 | desktop | 15.68 / 15.68 / 15.68 | 17.27 | 17.88 | 0.0% |
+| rebuild | desktop | 1.78 / 1.88 / 1.83 | 2.10-2.49 | 4.90-5.08 | 6.8-10.0% |
+| live 621a6b1 | phone | 11.07 | 16.92 | 17.88 | 0.0% |
+| rebuild | phone | 1.76 | 2.02 | 4.57 | 12.1% |
+
+THE REBUILD'S OPENING IS WORSE THAN THE LIVE ONE AT BOTH BREAKPOINTS, and by a wide margin: 8.8x at desktop
+(15.68 against 1.83) and 6.3x at phone. The live headline sits at 17.88 median with nothing under the floor
+at either width; the rebuild sits at 4.6-5.1 median with 7-12% of its covered pixels under.
+
+This also corrects the earlier "desktop opening accepted at 2.55 / 2.3%" entry: that acceptance was against
+the 3.0 floor, not against the control. Against what ships, desktop is a 8.8x regression.
+
+THE VERDICT, plainly: the rebuild's opening treatment should not ship at either width as it stands. The cut
+is not a desktop-scale idea that the phone cannot carry - it costs contrast at desktop too, where it was
+supposed to do its work. The live composition beats it on both frames a reader actually sees.
