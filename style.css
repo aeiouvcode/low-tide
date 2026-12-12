@@ -65,3 +65,11 @@ mask-image:linear-gradient(to bottom,transparent 0,transparent var(--wl),#000 ca
    (5.65), and changes the type silhouette by 0.2% of area with the same component structure, so it
    costs nothing measurable. Desktop weather reads 4.62 already and keeps its filter. */
 @media(max-width:700px){.stage h2.cut .sea{filter:none}}
+
+/* NIGHT ONLY. Above and below the waterline, .air and .sea each carry a mask that fades their alpha to
+   zero, so at the crossing BOTH layers are partly transparent at once and the type there is a thin
+   wash over the sea instead of a solid mark: phone night measured p1 1.36 with 21.2 percent of the
+   waterline band under the 3.0 floor. Dropping the air mask makes both layers opaque, so what
+   crossfades at the line is the colour of one opaque layer into the colour of another. Scoped to
+   .night on purpose: the same unmasking on weather takes that headline from 4.71 to 3.07. */
+.night .stage h2.cut .air{-webkit-mask-image:none;mask-image:none}
