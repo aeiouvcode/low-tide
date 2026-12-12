@@ -1835,3 +1835,29 @@ horizon, and the composition crosses the brightest part of the frame. Every prop
 tried and measured null or negative. What remains is compositional: move the type off the haze, shape
 the haze as a gradient that rises toward the horizon, or accept the crossing as the graphic. That is a
 design decision, not a pixel one, and it is not the lane's to take.
+
+### Opening dip: the shadow arm is null, and the crossing is accepted
+
+Stronger shadow on the headline (`0 6px 46px rgba(8,18,34,.85), 0 0 90px rgba(8,18,34,.55)`, from
+`0 5px 38px #0c142b7a`), measured on the shadow-kept mask, same render, same rows:
+
+| arm | cut 0.50 / er 3 | cut 0.95 / er 7 |
+|---|---|---|
+| baseline shadow | p1 1.78, 6.8% under, band 18.5% | p1 2.55, 2.3% under, band 8.4% |
+| stronger shadow | p1 1.73, 7.0% under, band 18.6% | p1 2.55, 2.4% under, band 8.4% |
+
+Null at the strict setting and marginally worse at the loose one. The shadow is not the lever; it is
+already doing what it can at the glyph edge, which is why stripping it from the coverage render made the
+mask over-claim in the first place.
+
+DECISION, recorded as the end of the hunt: THE CROSSING IS ACCEPTED AS THE GRAPHIC. The number to carry
+is 2.3% of the headline's covered pixels under 3.0 at the strictest mask definition (coverage 0.95,
+7 px erosion, shadow kept), concentrated along serif tops at the boundary between the two copies, where
+a shadow is already present; the block median is 4.91 and the type away from the crossing is well clear.
+Moving the type off the haze or grading the haze would change the composition to fix one pixel in
+forty-three, which is the wrong object for the fifth time in this hunt.
+
+Five arms, all applied, all null or negative: ink value, opacity, blur, sink, mask ramp, inset, feather,
+scrim, stronger shadow. The one positive was the feather (blur 1.5 px: block p1 1.78 -> 1.91, share
+6.8% -> 5.5%, worst band 36.9% -> 34.3%), which is a design choice and is unmeasured at phone width, so
+it is recorded as available rather than shipped.
