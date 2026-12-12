@@ -2209,3 +2209,26 @@ COMPOSITION FIGURES ARE WITHDRAWN UNTIL RE-MEASURED. Median dominant share 0.75 
 computed on frames that showed a 500-wide, 701-tall document through a 390-wide window, with the
 rightmost 110 CSS px never in the picture. They may survive re-measurement; nobody should cite them
 until they have been re-measured on a frame that shows the whole page at a verified viewport.
+
+### The phone target was wrong before the clamp: it is a Pixel 6, 412x915 at dpr 2.625
+
+"phone 390x844 dpr 3" was an iPhone-class assumption. The device this has to be judged on is a Pixel 6:
+1080x2400 physical at dpr 2.625, which is 411.4 x 914.3 CSS px. So the intended width was wrong before
+headless Chrome clamped anything.
+
+THE HARNESS NOW SETS IT DIRECTLY. `--window-size` is clamped by headless Chrome and cannot express a
+412-wide layout. tests/wrap.html loads the page in an iframe sized to the target viewport, which sets the
+layout viewport exactly - `vw`, `svh`, fixed positioning and intersection all resolve to the iframe - and
+the numbers are read back from inside it rather than assumed:
+
+    asked w=412 h=915 dpr 2.625  ->  iw=412  ih=915  dpr=2.625  (outer window 602)
+
+The capture is the iframe's region of the frame: 1081 x 2402 device px at dpr 2.625. Verified visually -
+/downloads/pixel6-frame-small.png shows the weather chapter at the real target size, eyebrow legible,
+the waterline cut between "When the" and "sky breaks.".
+
+CONSEQUENCE FOR THE RECORD, stated because it changes what earlier phone numbers are about: every
+"phone" figure before this entry describes a 500-wide, 701-tall layout clipped to 390 wide. The block at
+412 may break lines differently, and the composition figures already withdrawn stay withdrawn until they
+are re-measured here. Contrast per glyph is expected to hold - the same dpr, the same type sizes - but it
+is now measurable on the device he actually tests on, which it never was.
