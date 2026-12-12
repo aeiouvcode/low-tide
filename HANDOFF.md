@@ -2638,3 +2638,14 @@ apply the moment one does.
 ALSO RECORDED: the phone arm (sink 0 + sea filter off) is the best arm to date and the first that wins
 anywhere - 3.05 against live 2.89 at phone. It does not clear the bar because desktop p1 is 2.02 against
 2.94. Held, not shipped, per instruction.
+
+### Live headline fix: committed on the public repo, waiting on a push
+
+The lift is committed in the public clone (`~/low-tide`, branch main) at d24ddde, one commit ahead of
+origin/main (621a6b1). It could not be pushed from this box: no credentials, and the GitHub integration is
+read-only for files. The patch is `/downloads/low-tide-headline-lift.patch` and the repo bundle is
+`/downloads/low-tide-public-d24ddde.bundle`.
+
+After the push, verify the served bytes rather than trusting the deploy: fetch
+https://aeiouvcode.github.io/low-tide/style.css and check it contains `#fff8ee` on `.opening h1` and
+`#fffaf4` on `.opening h1 em`, and that index.html is unchanged from 621a6b1.
