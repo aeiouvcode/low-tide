@@ -1196,3 +1196,22 @@ to 3.13-3.28 by t19-21. One narrow dip, roughly two seconds wide, at about t18.
 WHAT THIS MEANS FOR THE METHOD, and it applies to every cell already in the matrix: a three-point loop
 can miss a narrow dip. The matrix rows marked PASS were sampled at 0/10/20 and are only as good as that
 sampling. Every cell needs a finer sweep before its PASS is quoted as final.
+
+## Dense sampling is the value now (2026-12-12 06:46)
+
+tests/dense.py samples a list of instants and reports per-instant p1 with n and median, then the
+MINIMUM p1, the instant it occurred at, and the spread. The cell value is the minimum, because a player
+sees every instant. The three-instant loop stays as a fast smoke test and is no longer the value.
+
+FIRST CELL RUN DENSE: phone opening dawn, 8 instants (t 0,3,6,9,12,15,18,21), DPR 3, core rule:
+
+  t0 3.20 | t3 3.20 | t6 3.20 | t9 3.20 | t12 3.20 | t15 3.20 | t18 3.19 | t21 3.17
+  n 71,779-71,858 throughout
+
+  CELL VALUE 3.17 at t21, n 71,780, spread 0.03 across 8 instants.
+
+So the three-point reading of 3.17 was right for this cell - no hidden dip, and the dense pass confirms
+it rather than revising it. Desktop weather is the opposite case: 3.13 on three points, 2.72 on ten.
+
+The matrix still needs its one dense pass per cell before any PASS is quoted as final. Phone opening
+dawn is done; nine to go.
