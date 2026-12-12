@@ -35,12 +35,6 @@ mask-image:linear-gradient(to bottom,transparent 0,transparent var(--wl),#000 ca
 @media(prefers-reduced-motion:reduce){.opening h1 .sea .ink.lift{filter:none;transform:none}}
 .opening h1{--wl:calc(14.5svh);--sink:5px}
 @media(max-width:700px){.opening h1{--wl:calc(6.8svh)}}
-/* desktop only: the submerged half takes the water's bronze and the cut is graded over 16px.
-   Measured: below-cut p1 2.09 -> 3.38 across the loop (t0 3.38 / t10 3.38 / t20 3.40),
-   worst 3.38 against the 3.0 gate; hard fill without the gradient reads 3.67.
-   Phone is unchanged by design: the same fill there moved p1 by 0.02 and cost 0.30 of median. */
-@media(min-width:701px){.opening h1 .sea{-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent calc(var(--wl) - 16px),#000 calc(var(--wl) + 16px));mask-image:linear-gradient(to bottom,transparent 0,transparent calc(var(--wl) - 16px),#000 calc(var(--wl) + 16px))}.opening h1 .sea .ink,.opening h1 .sea .ink.lift{-webkit-text-fill-color:#9a7350;color:#9a7350}.opening h1 .sea .ink.lift{-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent calc(var(--wl) - 16px),#000 calc(var(--wl) + 16px),#000 calc(var(--wl) + 34px),transparent calc(var(--wl) + 84px));mask-image:linear-gradient(to bottom,transparent 0,transparent calc(var(--wl) - 16px),#000 calc(var(--wl) + 16px),#000 calc(var(--wl) + 34px),transparent calc(var(--wl) + 84px))}}
-
 .opening h1 .plate{position:absolute;z-index:0;left:-34%;right:-34%;top:calc(var(--wl) - 8px);height:calc(100% + 74vh);pointer-events:none;background:linear-gradient(to bottom,rgba(4,12,24,0) 0,rgba(4,12,24,var(--pl,0.36)) 16px,rgba(4,12,24,var(--pl,0.36)) 58%,rgba(4,12,24,calc(var(--pl,0.36)*.55)) 80%,rgba(4,12,24,calc(var(--pl,0.36)*.22)) 92%,rgba(4,12,24,0) 100%);-webkit-mask-image:linear-gradient(to right,transparent 0,#000 34%,#000 66%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 34%,#000 66%,transparent 100%)}
 .opening h1 .wm{display:block}
 .opening h1 .sea{z-index:1}
