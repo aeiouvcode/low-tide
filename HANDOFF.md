@@ -2126,3 +2126,31 @@ two headless invocations.
 Unreconciled, and recorded as unreconciled rather than explained. The fix does not depend on knowing why:
 locate the element INSIDE the captured frame with a marker element or a computed-style read on that frame,
 then measure. Do not measure against a rect from any other invocation, including one that looks identical.
+
+### The headless viewport is not the window we ask for: every "phone" cell was laid out at 500 CSS px
+
+Settled the 43 px discrepancy by burning the viewport numbers into the captured frame instead of reading
+them in another invocation. A fixed overlay reporting `innerHeight`, `innerWidth` and
+`visualViewport.height` was rendered into the page and read off the screenshot:
+
+    ih=844   iw=500   vv=844
+
+The window was requested as `--window-size=390,987` with `--force-device-scale-factor=3`, and the image
+comes back 1170 px wide - but the page laid out at innerWidth 500, not 390. So the frame is a 500 CSS px
+layout rendered into 1170 device px, an effective scale of 2.34, not the dpr 3 the harness assumed.
+
+CONSEQUENCES, stated plainly:
+
+- The media query still applies (500 <= 700), so every "phone" cell really was the mobile layout. The
+  night fix, the weather arms and the dawn numbers are all mobile-layout measurements and their
+  conclusions stand.
+- But they were NOT taken at 390 CSS px. Type sizes, `vw`-based clamps and any 390-specific geometry were
+  laid out at 500. Numbers reported as "phone 390x844 dpr 3" in this file are, strictly, "headless
+  mobile layout at 500 CSS px, scale 2.34".
+- The eyebrow's rect mismatch is explained by the same thing: a rect read in one invocation and a capture
+  in another are two different zoom states of the same document, and neither is the viewport the flags
+  asked for.
+
+The durable fix is not a flag tweak to trust blindly: set the viewport explicitly, ASSERT innerWidth
+matches the intended CSS width, and fail the measurement when it does not. Until that assert exists, every
+box in BOX is a coordinate in a frame whose scale is not verified.
