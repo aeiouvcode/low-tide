@@ -1357,3 +1357,24 @@ a second implementation of the mask and running the known-bad input through it.
 
 CURRENT BUILD STATE: pre-fix opening (cream #ecd8c2 / #eddac2, hard cut) on both breakpoints. The
 desktop opening below-cut reads 1.67-1.69 on the coverage mask, which is a failing cell.
+
+## Coverage-mask acceptance: insensitive between 0.50 and 0.60, and why 0.40 is outside the range (2026-12-12 07:47)
+
+Known-bad input (ctl/mixed.html, 22% of the type at 1.66:1), coverage cutoff varied, same renders:
+
+  cutoff   eroded   p1     p5     median
+  0.40     18,699   1.00   1.00   1.00
+  0.50      3,874   1.66   1.66   14.95
+  0.60      3,721   1.66   1.66   14.95
+
+0.50 and 0.60 agree EXACTLY, to two decimals, on p1, p5 and median. That is the acceptance property: the
+mask's answer does not depend on where its cutoff sits, over a working range.
+
+0.40 is outside the range and the reason is mechanical, not a matter of taste: at 0.40 the mask admits
+partial-coverage pixels along the glyph boundary, where the rendered pixel is a blend of type and
+background by construction. Their ratio is 1.00 because the same blend appears in both the text-on and
+text-off renders. Including them drags every statistic to 1.00 and the measurement stops discriminating.
+
+RULE: coverage cutoff 0.50, erosion 3, and the cutoff may be moved to 0.60 without changing any answer.
+It must not be moved below 0.50. That is now the mask's stated operating range rather than a value
+chosen to suit a result.
