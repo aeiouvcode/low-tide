@@ -1472,3 +1472,38 @@ aimed at the crossfade would close night and leave the other two untouched.
 HAIRLINE RULE-OUT CONFIRMED BY MEASUREMENT, as asked: hiding `.stage h2.cut::after` changes 3,063
 pixels in the frame (max channel difference 101), so the hide took effect - and the statistics came back
 identical to the digit. The hairline is visible in the image and irrelevant to the numbers.
+
+## Depth profile refutes the fade hypothesis; the plate is part of the cause (2026-12-12 07:57)
+
+DESKTOP OPENING, contrast vs depth below the cut (row 378), 30px bands, coverage mask:
+
+  depth      n      p5     median   % below floor
+  +  0- 30   3,165  3.89    4.73      0.0
+  + 30- 60   3,607  3.40    4.21      0.2
+  + 60- 90   4,375  1.91    3.97     12.3
+  + 90-120   6,900  1.84    4.58     23.1   <- worst
+  +120-150   3,595  2.50    6.43      9.3
+  +150-180   3,190  3.42    8.16      3.0
+  +180-210   3,883  3.28    7.98      2.9
+  +210-240   3,039  2.84    8.23      5.5
+
+NOT a monotonic depth fade. It is a BAND from +60 to +150 px below the cut, peaking at +90-120 with
+23.1% below the floor, with clean values above and below it. The fade hypothesis is refuted for this
+cell; the lower-block defect is a second localised band, and it sits exactly where the plate is at full
+strength.
+
+THE PLATE TEST - the plate is a contributor, not the whole cause:
+
+  build          p1     p5     median   % below floor
+  baseline       1.73   2.17   4.78      8.99
+  plate 0.55     1.14   1.94   4.77      9.62
+  plate 0.75     1.22   1.91   4.76     10.50
+  plate removed  1.92   2.93   4.83      5.24
+
+Raising the plate's opacity makes the below-floor share WORSE (8.99 -> 9.62 -> 10.50), and removing it
+takes the share from 8.99% to 5.24% with the median unchanged at ~4.8. So the plate is darkening the
+TYPE at least as much as the water behind it, which is the opposite of what a scrim behind type is for.
+Removing it does not cost the image anything measurable (median 4.78 -> 4.83).
+
+Remaining after removing the plate: 5.24% below floor in the same band, so something else contributes
+there as well.
