@@ -2578,3 +2578,27 @@ WHERE THE TWO BUILDS STAND: as-is the rebuild's opening loses at both widths (1.
 1.76 against 2.89 phone). With the phone arm it beats live at phone for the first time (3.05 against 2.89,
 and 0.9% under against 5.4%). The arm's desktop cell is the one number that decides whether the treatment
 survives at desktop, and it is not measured.
+
+### The arm's desktop cell, and the live build does not carry the filter
+
+THE LIVE BUILD HAS NO filter:url(#sub), NO .sea/.ink/.air AND NO --sink. 621a6b1's opening headline is a
+single `.opening h1` with `text-shadow:0 5px 38px #0c142b7a` (a wide soft dark halo). The crossfade
+composite, the ghost and the sea filter are all rebuild inventions. So there is no self-contained live fix
+to be had: the live page's 5.4% phone / 3.0% desktop under the floor is plain cream serif over water with a
+soft shadow, which is a different and much harder problem than removing a defective filter.
+
+THE ARM AT DESKTOP (sink 0 + sea filter off), t12, same instrument, shared box, canvas kept in the reference:
+
+| build | p1 | p5 | median | under 3.0 | n |
+|---|---|---|---|---|---|
+| live | 2.94 | 3.06 | 4.61 | 3.0% | 36774 |
+| rebuild as-is | 1.78 | 2.49 | 4.93 | 6.8% | 42299 |
+| rebuild arm | 2.02 | 3.30 | 5.01 | 3.4% | 38132 |
+
+The arm improves the rebuild at desktop (p1 1.78 -> 2.02, share 6.8% -> 3.4%) but still loses to live at p1
+(2.02 against 2.94), while matching live on share under (3.4% against 3.0%) and beating live on p5 (3.30
+against 3.06) and median (5.01 against 4.61).
+
+STANDING, corrected: at phone the arm beats live outright (3.05 / 0.9% against 2.89 / 5.4%). At desktop it
+closes most of the gap without overtaking. The treatment is a phone win and a desktop near-miss, and the
+"drop it below the breakpoint" instruction now rests on a measured cell rather than a guess.
