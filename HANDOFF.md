@@ -987,3 +987,28 @@ That path is still open and it now has a passing number to protect rather than a
 
 Read the candidate the way the failure was read: across the loop (t0 2.00 / t10 2.46 / t20 1.96 for the
 baseline), not from a single frame.
+
+## Soft cut: the width curve (2026-12-12 06:25)
+
+Desktop, DPR 2, declared row 757, fill #9a7350 on the submerged layer, mask gradient width varied.
+Everything else held. Applied-check on the hard-fill variant: 160,855 px changed against baseline, so
+the injection is in the frame this time.
+
+  mask width   overall p1/med   above p1/med   below p1/med
+  none (base)  2.20 / 5.05      3.16 / 5.32    2.09 / 4.89
+  0 px (hard)  3.22 / 4.78      3.16 / 5.32    3.53 / 4.56
+  10 px        3.21 / 4.80      3.16 / 5.32    3.44 / 4.59
+  16 px        3.19 / 4.81      3.16 / 5.32    3.27 / 4.59
+  24 px        3.11 / 4.82      3.16 / 5.32    3.03 / 4.37
+
+Reading the curve: softening costs p1 almost linearly (3.53 -> 3.03 over 24px) and buys back very
+little median (4.56 -> 4.82, with 24px actually worse than 16px at 4.37, because a wide gradient pulls
+water brightness into the type). The sky side is untouched at 3.16 throughout.
+
+FRAMES: seam-0 / seam-10 / seam-16 / seam-24 in /downloads. At 0px the bottom of the letters ends in a
+crisp horizontal step. At 10px the step is visibly graded. At 24px the letters fade into the water over
+a band, which reads as type entering water rather than type meeting a line - but it is the thinnest
+passing number in the column at 3.03.
+
+Not shipped. The choice between 10 and 24 is a design call with a price attached: 10px keeps 3.44 of
+below-cut p1 and 0.41 of margin over the gate; 24px gives the intended look and 0.03 of margin.
