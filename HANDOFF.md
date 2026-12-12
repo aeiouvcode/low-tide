@@ -1729,3 +1729,46 @@ Measured rather than left open, same coverage mask, 1440x1043 dpr 1, t12/18/24:
 Desktop moves 10.35 -> 10.39. The mask population falls again (8580 -> 7267) for the same reason as on
 phone: removing the 4 px sink makes the two type copies coincide, so the coverage render has fewer
 type pixels. p1 rose on the smaller population and the band share stayed at zero.
+
+### The opening dip: five no-ops, one wrong layer, and a corrected model
+
+The desktop opening has a dark band at rows 465-480 of the crop: p5 1.71, 36.9% of the band under the
+3.0 floor, against a block median of 4.91. Localised by cropping the band (the wordmark's lower third
+crossing the horizon) and then by painting the 112 pixels at or below the p5 threshold red
+(/downloads/opening-p5-pixels.png): they are a thin horizontal line at the boundary between the two
+copies of the type, type L 0.386 over background L 0.268, x 228-626.
+
+Everything below was proven applied by pixel diff before its result was read:
+
+| intervention | applied | band 465-480 |
+|---|---|---|
+| .sea ink colour, three steps to #ffffff | yes | p5 1.73 at every step; median 3.87 -> 5.27 |
+| .sea .ink opacity .97 -> 1 | yes | unchanged to the decimal |
+| .sea .ink blur filter removed | yes | unchanged, population unchanged |
+| .sea .ink sink offset removed | yes | 34.9% on the same mask (was 36.9%), worse below 480 |
+| .sea mask ramp moved 1 px / overlapped 2 px / dissolved 40 px | yes (6418, 11494 px) | unchanged to two decimals |
+
+The ablation table that first reported "sink removed: 36.9% -> 10.5%" was WRONG and is withdrawn: it
+measured how much the coverage mask moved when the sink moved, not the cost of the sink. On one fixed
+mask the sink is worth 2 points. RULE: when an ablation changes the mask, the mask is the variable and
+the term is not yet measured.
+
+WHY EVERY INTERVENTION MISSED. All five are properties of `.sea`. The failing rows are drawn by the
+h1's own text, which has no `.air` element on the opening at all (`grep "opening h1 .air"` returns
+zero) - it is unmasked and fully opaque, and the band is where a partially transparent `.sea` copy
+composites over it. Five interventions, all applied, all on the layer that was not failing. The step
+that was missing: after painting the failing pixels, map them to a layer BEFORE ablating any property.
+
+Coverage-threshold sweep on the same renders, which says how much of the band is edge rather than
+solid: cutoff 0.50 -> 36.9% under, 0.70 -> 37.1%, 0.85 -> 37.2%, 0.95 -> 25.2%. So the dip is not an
+antialias artifact (it survives at 37% with only 85%-covered pixels counted), but about a third of the
+population is partially covered edge pixels.
+
+NOT USABLE AS A NUMBER, recorded rather than deleted: hiding `.sea` gives p5 1.08 with 99.9% under in
+rows 450-465. The fixed mask includes pixels only the sea copy covers, and with sea hidden those are
+background against background, score 1.0, and count as failures. The 45059-pixel diff proves the change
+applied; the figure cannot attribute the band.
+
+Next: the layer map. Three paints, one render each - the 112 at the p5 threshold, the pixels that change
+when `.sea` is hidden, and the pixels that change when the 40 px dissolve is applied. The intersection
+of the first and third is the only set worth ablating.
