@@ -44,6 +44,13 @@ def chrome(url, out, dpr, win):
 def main():
     ch, hr, dpr, win = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
     ts = [int(x) for x in sys.argv[5].split(',')]
+    # --below-cut ROW restricts the mask to rows at or below ROW (device px). Required for any cell
+    # whose gate figure is defined on a region rather than the whole block - the opening's gate is the
+    # below-cut p1, and a whole-block p1 of the same frame is a different, lower number. Tabulating
+    # the two together would be a definition swap.
+    cut = None
+    if '--below-cut' in sys.argv:
+        cut = int(sys.argv[sys.argv.index('--below-cut') + 1])
     box = BOX[ch][dpr]
     sweep.build(ch)
     rows = []
@@ -56,6 +63,10 @@ def main():
         crop = np.zeros_like(m)
         crop[box[1]:box[3], box[0]:box[2]] = True
         m &= crop
+        if cut is not None:
+            above = np.zeros_like(m)
+            above[:cut, :] = True
+            m &= ~above
         e = m.copy()
         for _ in range(3):
             z = e.copy()
@@ -74,8 +85,9 @@ def main():
         return 1
     worst = min(rows, key=lambda x: x[1])
     vals = [r[1] for r in rows]
-    print('\nCELL VALUE (minimum) %.2f at t%d, n %d | spread %.2f across %d instants'
-          % (worst[1], worst[0], worst[2], max(vals) - min(vals), len(rows)))
+    print('\nCELL VALUE (minimum) %.2f at t%d, n %d | spread %.2f across %d instants%s'
+          % (worst[1], worst[0], worst[2], max(vals) - min(vals), len(rows),
+             ' | BELOW CUT row %d' % cut if cut is not None else ' | whole block'))
     return 0
 
 
