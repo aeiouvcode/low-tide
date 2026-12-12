@@ -2013,3 +2013,23 @@ one whose margin a small future change could eat. That is the next target that i
 
 The opening's block figure is the only failing one and it is accepted with its number (see above); the
 rest pass with margin. No other cell in the block is under 4.2.
+
+### Dawn phone: 0.21 of margin, and it cannot be widened without changing the frame
+
+Dawn at phone width is the block's tightest passing cell: p1 3.21-3.26 across t12/18/24, median
+4.33-4.41, 0.00% under the floor. What it is and what it is not:
+
+- It is NOT a cluster. p1 3.26, p5 3.31, median 4.41 - the distribution is narrow and the whole headline
+  sits between 3.2 and 4.4. There is no band, no seam, no localised defect to fix.
+- It is a level: the type's luma is 0.799 against a background of 0.152, and the worst pixels are
+  typeL 0.653 over bgL 0.172 at rows 1122-1127. Cream type on a dawn sky that is already at L 0.17.
+- The text-shadow is not carrying it: removing the dawn h2's shadow leaves p1 at 3.26 and moves the
+  median 4.41 -> 4.49. The change applied (mask 25676 -> 25789). Null, again.
+
+So widening the margin means darkening the dawn sky or changing the type's colour - both change the
+frame, and the frame is the product. The outcome for this cell is the second of the two acceptable ones:
+RECORDED AS THE BLOCK'S KNOWN TIGHTEST POINT, with the reason it is tight (cream over a dawn sky at
+L 0.17, a uniform level rather than a defect) and the standing instruction that any future change to the
+dawn chapter checks this cell first.
+
+That is a different object from a tight margin nobody has measured, which is what it was this morning.
