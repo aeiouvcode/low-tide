@@ -1716,3 +1716,16 @@ contrast. That was wrong. The comparison render in that instrument is the no-typ
 frame, so the ratio is type against background - absolute contrast, not a before/after delta. The
 caution is withdrawn. The independent absolute run above confirms it, and the two instruments agree
 to two decimals because they are the same measurement.
+
+### Desktop for the shadow-and-sink step (b535f49)
+
+Measured rather than left open, same coverage mask, 1440x1043 dpr 1, t12/18/24:
+
+| cell | p1 | median | share under floor | eroded n |
+|---|---|---|---|---|
+| desktop night, after sink + shadow removal | 10.39 / 10.39 / 10.39 | 10.89 / 10.88 / 10.87 | 0.00% | 7267 |
+| desktop night, before (4d24ef6) | 10.36 / 10.35 / 10.35 | 10.87 / 10.86 | 0.00% | 8580 |
+
+Desktop moves 10.35 -> 10.39. The mask population falls again (8580 -> 7267) for the same reason as on
+phone: removing the 4 px sink makes the two type copies coincide, so the coverage render has fewer
+type pixels. p1 rose on the smaller population and the band share stayed at zero.
