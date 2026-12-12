@@ -2305,3 +2305,28 @@ more of the sky, so a slightly worse p1 there is consistent.
 
 BOX IS NOW WRONG FOR PHONE and must be re-derived per chapter from this frame; the device boxes for the
 headlines are in CSS rect x 2.625 of the values above. The rest of the ranking is next.
+
+### Phone ranking re-run on the device viewport (411.4286 x 914.2857, dpr 2.625)
+
+Boxes from the page inside the frame (tests/rects.js read through tests/wrap.html), not from the old BOX
+table. One instant each (t12), coverage mask, 3 px erosion, headline boxes only.
+
+| cell | superseded (500-wide clipped frame) | real device | delta |
+|---|---|---|---|
+| opening h1, phone | never measured at phone | p1 1.76, p5 2.02, median 4.57, 12.1% under | new cell |
+| dawn h2, phone | p1 3.21, median 4.33 | p1 3.29, p5 3.35, median 4.49 | +0.08 |
+| weather h2, phone | p1 4.68, median 5.53 | p1 4.75, p5 4.85, median 5.75 | +0.07 |
+| night h2, phone | p1 10.07, median 10.92 | p1 10.21, p5 10.34, median 10.98 | +0.14 |
+
+EVERY SUPERSEDED CELL MOVED UP, by 0.07 to 0.14, in the direction the mechanism predicts: the old frame
+laid out at 500 wide, where 17vw gave larger type (85 px against 69.94 px) covering more of the sky, so a
+slightly worse p1 there is consistent. The ranking is unchanged: night >> weather > dawn >> opening.
+
+THE NEW CELL IS THE FINDING. The opening headline at phone width was never measured - the earlier work was
+all desktop - and it is the worst cell in the block by a wide margin: p1 1.76, 12.1% of its covered pixels
+under 3.0, median 4.57. On the desktop opening the equivalent figure was 2.55 with 2.3% under on the
+strict mask. So the opening is roughly five times worse at phone than at desktop, which is the opposite of
+what the block's other cells do.
+
+That is the standing target's real defect: not a hairline seam at a crossing, but the largest type in the
+block losing a tenth of its pixels at the smallest viewport.
