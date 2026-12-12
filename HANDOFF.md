@@ -2080,3 +2080,25 @@ That is a harness gap, not a contrast result, and it matters because the eyebrow
 critic judged by eye as the reader's first cue. It cannot be measured until the box and the frame come
 from the same build. Next run: locate the eyebrow inside the capture itself - a marker element or a
 computed-style read on the captured frame - rather than trusting a rect from a sibling build.
+
+### The eyebrow is a harness gap, not a product defect - settled by a normal load
+
+Settled the two readings before fixing anything. Loaded S-weather.html with NO clock freeze and NO
+instrument parameter, virtual time 4 s, 390x844 dpr 3, and looked at the frame: the eyebrow renders.
+"02 . PRESSURE FALLING" is visible and readable at 9 px, in the same place and at the same weight the
+critic described. Frame: /downloads/nf-top.png (and the full frame at
+/downloads/eyebrow-normal-load-full.png).
+
+Computed style at that moment, read from the page itself: opacity 1, visibility visible, display block,
+transform none, animation none, colour rgb(255,212,178), font-size 9 px, rect 26,236,463,247, text
+"02  PRESSURE FALLING". So the element is alive, visible and animated by nothing.
+
+WHY THE MEASUREMENT BOX WAS EMPTY: the rect was read in one build (with the instrument parameter and a
+frozen clock) and the capture was taken in another, and the two do not place the eyebrow at the same y.
+The rendered eyebrow sits at roughly device y 836 in the normal-load frame, not at the 708-741 the frozen
+build's rect implied. A rect from a sibling build is a remembered number with extra steps.
+
+THE RULE, and it is the one already written for the vantage dump and the p3 guard: read the element's
+position inside the frame being measured, not from another build. Next run: measure the eyebrow on the
+normal-load frame with the box taken from that same frame, and accept the animated background as noise
+or freeze the sea only.
