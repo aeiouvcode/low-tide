@@ -73,3 +73,16 @@ mask-image:linear-gradient(to bottom,transparent 0,transparent var(--wl),#000 ca
    crossfades at the line is the colour of one opaque layer into the colour of another. Scoped to
    .night on purpose: the same unmasking on weather takes that headline from 4.71 to 3.07. */
 .night .stage h2.cut .air{-webkit-mask-image:none;mask-image:none}
+
+/* NIGHT ONLY, second pass. With both layers opaque the 4 px sink on .sea is no longer masked by the
+   alpha crossfade: it shows at the crossing as a doubled edge, and the dark halo the shadow lays
+   behind the type is what makes the headline read as pasted on rather than set into the page.
+   Measured in three steps on phone night (390x844 dpr 3, t12/18/24, same coverage mask, band +/-45
+   px at row 1081), p1 / band p1, every step 0.00 percent under the floor:
+     shadow as-is         9.46-9.54 / 9.42-9.45
+     shadow at half alpha 9.55-9.61 / 9.55-9.58
+     no shadow            9.57-9.66 / 9.65-9.68
+     no shadow, sink gone 10.07-10.09 / 10.05-10.08
+   The shadow was buying about 0.1 of p1; the sink was costing about 0.4. Both go. */
+.night .stage h2{text-shadow:none}
+.night .stage h2.cut .sea{transform:none}
