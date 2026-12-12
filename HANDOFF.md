@@ -1507,3 +1507,34 @@ Removing it does not cost the image anything measurable (median 4.78 -> 4.83).
 
 Remaining after removing the plate: 5.24% below floor in the same band, so something else contributes
 there as well.
+
+## Phone weather depth profile, and a null that had to be thrown out (2026-12-12 08:00)
+
+PHONE WEATHER depth profile (cut 1,081, DPR 3), same method as the opening:
+
+  depth       n      p5     median   % below
+  -60..-30   4,263   5.45    6.65     0.0
+  -30..  0   3,611   5.54    6.42     0.0
+    0..+30     814   5.32    5.99     0.0
+  +30..+60     115   4.57    5.07     0.0
+  +60..+90     399   5.02    5.66     0.8
+  +90..+120  2,247   1.64    5.34     6.5
+  +120..+150 4,220   1.27    5.20     7.9
+  +150..+180 4,437   4.74    5.10     0.1
+  +180..+210 1,687   4.68    4.98     1.1
+
+SAME SHAPE AS THE OPENING: clean at the top, a band at +90..+150, clean again below. So the opening and
+weather share one defect location - a band 60-150 px below the cut - and night's waterline transition is
+the separate one. Two defects, two locations, one method.
+
+THE LIFT TEST IS INVALID AND IS THROWN OUT. Hiding `.ink.lift` on the weather headline changed the frame
+by ZERO pixels (max channel difference 0), so the intervention never applied - and the identical
+statistics that came back were the statistics of an unchanged page, not a null result. The reason is
+structural: the weather h2 contains `.wm.air` and `.wm.sea > .ink`, and has no `.ink.lift` at all. The
+lift exists only in the opening h1.
+
+So the lift is neither ruled in nor out for the opening, and the weather band's cause is OPEN. Recorded
+as open rather than as "the lift is not it".
+
+This is the second time tonight that identical numbers were nearly reported as a null. The rule stands
+and is now enforced by a pixel diff every time: prove the change took effect, then report the null.
