@@ -1861,3 +1861,28 @@ Five arms, all applied, all null or negative: ink value, opacity, blur, sink, ma
 scrim, stronger shadow. The one positive was the feather (blur 1.5 px: block p1 1.78 -> 1.91, share
 6.8% -> 5.5%, worst band 36.9% -> 34.3%), which is a design choice and is unmeasured at phone width, so
 it is recorded as available rather than shipped.
+
+### Weather's latent backing: three arms measured, all three worse than shipped
+
+Weather passes today: phone, coverage mask, t12/18/24, p1 4.71 / 4.71 / 4.68, median 5.53-5.65, band
+(+/-45 px at row 1081) p1 5.34 / 5.24 / 5.07, 0.00% under the floor at every instant. The risk is that
+its contrast is carried by a partially transparent layer - the same mechanism that failed at night.
+
+Every structural fix was measured against that baseline, same mask, same instants:
+
+| arm | p1 | share under floor | band p1 |
+|---|---|---|---|
+| shipped | 4.68-4.71 | 0.00% | 5.07-5.34 |
+| layers made opaque (air unmasked) | 3.07 | 0.59% | - |
+| dark backing behind the type (stronger shadow) | 4.68-4.71 | 0.00% | 4.77-4.92 |
+| sea copy darkened to #c98f6a | 2.68-2.70 | 28.6-30.1% | 5.07-5.34 |
+
+All three are worse than shipped. Unmasking costs 1.6 of p1 and puts pixels under the floor; a dark
+backing buys nothing and takes the band down a little; darkening the sea copy is the worst of the three
+because below the waterline the background is dark water and the type has to be light there.
+
+So the split colour is not an accident to be removed - it is the thing doing the work: light above for
+the dark sea, light-but-warmer below for the same reason, and the crossing handled by translucency. The
+latent risk is real and recorded; the fix costs more than it gains at every arm measured. Weather stays
+as shipped. If it is ever made structural, the lever is the crossing's geometry (as at night), not the
+layer opacity or the ink.
