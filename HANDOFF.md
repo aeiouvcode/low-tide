@@ -1447,3 +1447,28 @@ to be failed by the current build and passed by the fixed one.
 RULE OUT, measured not assumed: hiding `.stage h2.cut::after` (the white hairline along the cut) changes
 nothing - p1 1.02, median 10.36, identical to the digit. The sliver is not the hairline; it is where the
 air layer fades out and the sea layer takes over.
+
+## The crossing defect is NOT one defect: four cells, four different locations (2026-12-12 07:55)
+
+Coverage mask, cutoff 0.50, er 3, t=12. "Below floor" = share of the eroded mask under 3.0.
+
+  cell                          whole p1   median   % below   crossing p1   crossing % below
+  phone night                     1.02     10.36     5.35       1.01            21.2
+  phone weather                   1.25      5.65     1.84       5.34             0.0
+  phone dawn                      3.26      4.41     0.00       3.31             0.0
+  desktop opening, below cut      1.73      4.78     8.99       3.75             0.0
+
+THE SHARES ARE NOT SIMILAR, SO THIS IS NOT ONE CAUSE. Located by row histogram:
+
+  phone night    below-floor pixels sit AT the waterline (cut row 1,081, band +/-45 -> 21.2% below)
+  phone weather  505 px at y1157-1271, i.e. near the BOTTOM of the submerged block, not at the cut
+  desktop open   8.99% spread through the submerged block; the crossing band itself is clean (0.0%)
+  phone dawn     clean everywhere - 0.00% below floor at every statistic
+
+So there are at least two distinct defects: the air-to-sea transition at the waterline (night), and
+whatever makes the lower part of the submerged type lose contrast (weather, opening). A single fix
+aimed at the crossfade would close night and leave the other two untouched.
+
+HAIRLINE RULE-OUT CONFIRMED BY MEASUREMENT, as asked: hiding `.stage h2.cut::after` changes 3,063
+pixels in the frame (max channel difference 101), so the hide took effect - and the statistics came back
+identical to the digit. The hairline is visible in the image and irrelevant to the numbers.
