@@ -2699,3 +2699,20 @@ frame in more than one respect.
 
 Prior numbers are unaffected only because no earlier cell had a backdrop attached to its own text element; the
 headline has none, so its figures stand.
+
+### Continuity sweeps: dusk is smooth, the night handover is not
+
+Adjacent-frame mean absolute pixel difference, travel and time held constant, scene stepped finely.
+
+DUSK 0.55-1.06 (step 0.03): smooth hump, peak 0.03879 at scene 0.73, neighbours 0.03489 / 0.03725 /
+0.03407 / 0.02944 - peak-to-neighbour 1.04. A gradient, not a step. Continuity settled.
+
+NIGHT 1.30-2.15 (step 0.05): peak 0.05610 at 1.75, neighbours 0.04778 / 0.03751 / 0.02385 / 0.01799 -
+ratio 1.17, and the sequence is jagged through 1.65-1.80 (0.0478, 0.0375, 0.0561, 0.0239) then goes almost
+still. No seam, but the nightF handover does its work in about three steps. Any rebuild crossing nightF must
+slow the motion through 1.65-1.80 or it will read as a cut.
+
+BOTH sweeps were preceded by a bug worth keeping: the page's own scroll handler assigns `window.__scene` on
+load, so a test that sets the scene and does not pin the property measures scene 0 forever. Two runs with and
+without the change produced byte-identical difference series, which is the tell. Pin with a getter that
+returns the requested value and a setter that ignores the page.
