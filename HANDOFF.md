@@ -1330,3 +1330,30 @@ what removed them from its own mask.
 So the phone opening is a badly failing cell, and every figure this lane has quoted for it - 3.17,
 3.19, 3.20, 3.24, and the "thin margin" language - is a censored reading of a cell that is not thin
 but broken.
+
+## THE SHIPPED FIX IS REVERTED: it made the type less legible, not more (2026-12-12 07:47)
+
+Re-read under the coverage mask, desktop opening, below-cut, DPR 1, same frames:
+
+  build        t   p1     p5     median   min
+  shipped fix  12  1.04   1.17   1.96     1.00
+  shipped fix  18  1.06   1.22   2.02     1.00
+  pre-fix      12  1.69   2.07   4.60     1.00
+  pre-fix      18  1.67   2.11   4.69     1.00
+
+The "fix" HALVED the median contrast of the submerged wordmark, 4.60 -> 1.96, and lowered p1 from 1.69
+to 1.04. Darkening the type toward the water's own luminance is exactly what a censored metric reads as
+improvement: the pixels stop differing from the background, so they leave the mask, and the ratio of the
+survivors rises. The old metric called it 2.09 -> 3.53. The truth is the opposite.
+
+REVERTED at b0911b2. The pre-fix build is the better build on the true metric, and the commit 7fd268e
+and its reasoning are withdrawn.
+
+WHAT THIS COSTS AND WHAT IT TEACHES: a change that was measured, proven, loop-checked, regression-checked
+and mirrored was still wrong, because every one of those checks used a metric that could not see the
+thing it was measuring. The process was not the problem; the instrument was, and no amount of extra
+process on top of a censored instrument would have caught it. The only thing that caught it was building
+a second implementation of the mask and running the known-bad input through it.
+
+CURRENT BUILD STATE: pre-fix opening (cream #ecd8c2 / #eddac2, hard cut) on both breakpoints. The
+desktop opening below-cut reads 1.67-1.69 on the coverage mask, which is a failing cell.
