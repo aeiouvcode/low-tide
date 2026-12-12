@@ -2102,3 +2102,27 @@ THE RULE, and it is the one already written for the vantage dump and the p3 guar
 position inside the frame being measured, not from another build. Next run: measure the eyebrow on the
 normal-load frame with the box taken from that same frame, and accept the animated background as noise
 or freeze the sea only.
+
+### Does the freeze move the type? No. And the rect still does not match the frame.
+
+Read the eyebrow's rect in the same build twice, once normally and once with the instrument parameter
+and a frozen clock:
+
+| load | rect (CSS px) | opacity | animation |
+|---|---|---|---|
+| normal | 26,236,463,247 | 1 | none |
+| frozen (`inst=1&clock=freeze&hour=18&t=12`) | 26,236,463,247 | 1 | none |
+
+IDENTICAL. So the freeze does not change layout and is not a fourth instance of the instrument
+participating in what it measures - a frozen frame is the same layout held still, at least here.
+
+BUT THE RECT STILL DOES NOT DESCRIBE THE FRAME. The screenshot places the eyebrow's text about 43 CSS px
+lower than the rect reports (roughly device y 836 against a rect of 708-741), and a crop of the rect's own
+band is empty while the text is plainly visible further down. Both readings come from the same build with
+the same window size, so this is not the freeze and not a sibling build: something between the DOM read
+and the capture differs - most likely the small-viewport unit (`svh`) resolving differently between the
+two headless invocations.
+
+Unreconciled, and recorded as unreconciled rather than explained. The fix does not depend on knowing why:
+locate the element INSIDE the captured frame with a marker element or a computed-style read on that frame,
+then measure. Do not measure against a rect from any other invocation, including one that looks identical.
