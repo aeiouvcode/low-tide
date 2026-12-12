@@ -1416,3 +1416,34 @@ also why the number looks catastrophic while the median says 10.36.
 VERIFICATION THAT THE SLIVER IS REAL, not an artefact of the coverage render: the crop at
 /downloads/night-sliver.png shows the ascender tops of "breaks." crossing a bright horizontal band where
 the glyph and the water meet at the same luminance. The coverage render is the second image.
+
+## The crossing check: the defect is localised at the waterline, and the share below floor (2026-12-12 07:53)
+
+covmask.py now reports two things beyond p1: the SHARE OF THE MASK BELOW THE 3.0 FLOOR, and a CROSSING
+BAND - the type mask intersected with rows around the waterline - with its own p1, median and share.
+
+The invariant the crossing band asserts: at every pixel where the type and the waterline band overlap,
+they must differ by at least the floor. That is a local statement about the crossing, and a
+whole-population statistic cannot tell whether the crossing is fixed.
+
+PHONE NIGHT, t12, DPR 3, cut at row 1,081 (58% of the h2 box 813..1275):
+
+  whole cell       eroded 25,853   p1 1.02   median 10.36   5.35% below floor
+  crossing +/-45   5,545 px        p1 1.01   median  9.81   21.2% below floor
+
+The whole-cell p1 is 1.02 and the median is 10.36, which reads as a catastrophic number attached to an
+excellent page. The crossing band explains it: 21.2% of the type inside 45 px of the waterline is below
+the floor, and that band alone owns the cell's p1. Outside the band the type is fine.
+
+WHY THE SHARE IS REPORTED BESIDE p1: p1 is a statistic about the worst 1% of the population, so when
+the failures are CLUSTERED p1 stops describing the type at all - it becomes a binary "is there a sliver"
+wearing a continuous number's clothes. 355 device px took this cell from 10.36 to 1.02 without the type
+changing. The row should always read median, p5, p1, and share-below-floor together.
+
+NEGATIVE CONTROL FOR THE CROSSING CHECK: the current build FAILS it - 21.2% below floor in the band.
+A fixed build must bring that share down while the whole-cell median stays where it is. The check exists
+to be failed by the current build and passed by the fixed one.
+
+RULE OUT, measured not assumed: hiding `.stage h2.cut::after` (the white hairline along the cut) changes
+nothing - p1 1.02, median 10.36, identical to the digit. The sliver is not the hairline; it is where the
+air layer fades out and the sea layer takes over.

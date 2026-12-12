@@ -92,8 +92,24 @@ def main():
     r = (hi + .05) / (lo + .05)
     print('%s t%d dpr%d  coverage px %d eroded %d%s' % (ch, t, dpr, int(m.sum()), int(e.sum()),
                                                         ' below cut %d' % cut if cut is not None else ''))
-    print('  p1 %.2f  p2 %.2f  p5 %.2f  median %.2f  min %.2f'
-          % (np.percentile(r, 1), np.percentile(r, 2), np.percentile(r, 5), np.median(r), r.min()))
+    share = 100.0 * float((r < 3.0).mean())
+    print('  p1 %.2f  p2 %.2f  p5 %.2f  median %.2f  min %.2f  | %.2f%% below the 3.0 floor'
+          % (np.percentile(r, 1), np.percentile(r, 2), np.percentile(r, 5), np.median(r), r.min(), share))
+    # crossing check: the type mask intersected with a band around the waterline. The invariant is
+    # local - at every pixel where type and the waterline band overlap they must differ by at least the
+    # floor - and a whole-population statistic cannot tell whether the crossing is fixed.
+    if '--band' in sys.argv:
+        half = int(sys.argv[sys.argv.index('--band') + 1])
+        band_row = int(sys.argv[sys.argv.index('--band-at') + 1]) if '--band-at' in sys.argv else cut
+        ys, xs = e.nonzero()
+        near = np.abs(ys - band_row) <= half if band_row is not None else np.zeros(len(ys), bool)
+        if near.sum() == 0:
+            print('  crossing: no mask pixels within %d of the cut' % half)
+        else:
+            rb = r[near]
+            print('  crossing band +/-%dpx: %d px  p1 %.2f  median %.2f  %.1f%% below floor'
+                  % (half, int(near.sum()), np.percentile(rb, 1), np.median(rb),
+                     100.0 * float((rb < 3.0).mean())))
     return 0
 
 
