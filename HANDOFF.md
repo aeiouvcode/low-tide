@@ -2247,3 +2247,21 @@ Two checks, both from inside the frame:
 
 The harness is therefore a faithful viewport, with the single caveat that the page runs in a frame rather
 than a top-level browsing context, which nothing in the page can observe.
+
+### The m412=false readback explained: it was my probe, and the media-query width is fractional
+
+The query was `(max-width:412px)`, a sanity probe written into the harness check - not a breakpoint in
+the page. The page's only relevant breakpoint is `(max-width:700px)`, which resolves true.
+
+Measured inside the 412-wide iframe:
+
+    iw=412  docEl=412  max411=false  max412=false  max413=true
+
+So the media-query viewport is fractional - somewhere in (412, 413) - while `innerWidth` and
+`documentElement.clientWidth` both round to 412. That is why a max-width:412 query does not fire on a
+412-wide frame.
+
+CAVEAT FOR WHOEVER ADDS A BREAKPOINT: a page breakpoint at exactly 412 would NOT fire in this harness even
+though the frame is 412 wide. Breakpoints in the range used today (700) are unaffected. If a
+device-width breakpoint is ever added, the harness needs the fractional width pinned - set the iframe to
+the device's CSS width in a way that lands on an integer, or accept and document the half-pixel.
