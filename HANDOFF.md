@@ -1620,3 +1620,30 @@ any of the four layers tested.
 
 Candidate list for next run, all h1-only: the `--sink` translate on `.sea .ink`, the larger line-height
 and font metrics of the h1, and the sea layer's own colour (#ecd8c2) against the water it sits on.
+
+## Night's crossfade: two candidates both close it, and one is cleaner (2026-12-12 08:05)
+
+Phone night, t12, DPR 3, coverage mask, cut at 1,081, band +/-45. Both interventions gated on a pixel
+diff and both applied.
+
+  variant                     applied      p1     median   % below   band % below
+  baseline                                1.02    10.36     5.35      21.2
+  sea opaque above the cut    63,000 px    8.37    12.57     0.00       0.00
+  air opaque to the cut       28,846 px    9.54    10.88     0.00       0.00
+
+BOTH CLOSE THE DEFECT COMPLETELY: below-floor share 5.35% -> 0.00% and band 21.2% -> 0.00%.
+
+The two differ in what they do to the look:
+- "sea opaque above the cut" starts the submerged layer 16px ABOVE the waterline, so the two-tone begins
+  early and the median rises to 12.57. It keeps the two-tone but moves the boundary.
+- "air opaque to the cut" keeps the air layer at full strength 2px BELOW the waterline, so the sky-side
+  type persists past the cut and the two-tone is reduced. Median 10.88, p1 9.54 - the better numbers, and
+  the more invasive change to the design.
+
+The mechanism is the same in both: at the cut, air is fading out and sea is fading in, and in that overlap
+band the type is partly transparent to the water. Making either layer opaque across the cut removes the
+transparent overlap, which is why both work.
+
+NOT SHIPPED. This one changes the two-tone the design is built on, and the choice between "move the
+boundary" and "reduce the two-tone" is a design call rather than a measurement. It goes to the parent
+with both numbers.
