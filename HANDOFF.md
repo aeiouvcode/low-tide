@@ -2602,3 +2602,37 @@ against 3.06) and median (5.01 against 4.61).
 STANDING, corrected: at phone the arm beats live outright (3.05 / 0.9% against 2.89 / 5.4%). At desktop it
 closes most of the gap without overtaking. The treatment is a phone win and a desktop near-miss, and the
 "drop it below the breakpoint" instruction now rests on a measured cell rather than a guess.
+
+### Live headline defect: the shadow hypothesis is falsified, the colour lift is not
+
+The instruction was to raise the shadow's contrast contribution on the live page. Measured, it makes the
+defect WORSE at both widths:
+
+| variant | phone p1 | phone under | desktop p1 | desktop under |
+|---|---|---|---|---|
+| base `0 5px 38px #0c142b7a` | 2.90 | 5.4% | 2.94 | 2.9% |
+| A `0 6px 40px #0c142bd0` | 2.87 | 6.6% | 2.88 | 4.2% |
+| B tight+wide double shadow | 2.87 | 6.4% | 2.90 | 4.1% |
+
+MECHANISM, and it is a property of the instrument as much as the design: the coverage mask keeps the
+text-shadow on purpose, so shadow pixels are type pixels, and a darker halo lowers their luminance. Contrast
+is |on - off| at those pixels, so a stronger shadow can only reduce the measured type luminance. Any shadow
+change on this metric is a one-way loss. Recorded so nobody spends another unit on it.
+
+THE COLOUR LIFT DOES CLEAR IT. Lift the headline fill from #f6eee0 / #ffe9d6 to #fff8ee / #fffaf4:
+
+| | p1 | p5 | median | under 3.0 |
+|---|---|---|---|---|
+| phone base | 2.89 | 2.99 | 3.97 | 5.4% |
+| phone lifted | 3.17 | 3.26 | 4.40 | 0.0% |
+| desktop base | 2.94 | 3.07 | 4.63 | 2.9% |
+| desktop lifted | 3.21 | 3.35 | 5.08 | 0.0% |
+
+Every axis improves at both widths and nothing regresses, which is the first time that has been true of any
+change in this lane. It is a two-line CSS change to an already-live page and it is NOT DEPLOYED: the standing
+gate requires the user's explicit yes for a go-live, and that yes does not exist. The candidate is ready to
+apply the moment one does.
+
+ALSO RECORDED: the phone arm (sink 0 + sea filter off) is the best arm to date and the first that wins
+anywhere - 3.05 against live 2.89 at phone. It does not clear the bar because desktop p1 is 2.02 against
+2.94. Held, not shipped, per instruction.
