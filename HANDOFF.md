@@ -2390,3 +2390,29 @@ coverage render per arm: mask A built with the sea visible (the sea copy's own f
 with it hidden (the air copy's footprint), and each population measured on its own mask. That is the next
 unit, and it is the right one - the frame says the cream letters read and the grey ghost does not, but the
 numbers have not separated them yet.
+
+### Separation done properly (per-arm coverage masks): the prediction is falsified
+
+Each arm rendered with its own coverage mask, so the population moves with the page - the invariant the
+parent asked for. Populations: baseline 76712, sea-hidden 59173. The mask responds, so the comparison is
+valid.
+
+| arm | own-mask n | p1 | p5 | median | under 3.0 |
+|---|---|---|---|---|---|
+| both copies (as shipped) | 76712 | 1.76 | 2.02 | 4.57 | 12.1% |
+| cream type alone (sea hidden) | 59173 | 1.81 | 1.91 | 3.14 | 46.6% |
+
+THE CREAM TYPE ALONE IS WORSE THAN THE COMPOSITE. Median 3.14 against 4.57, and 46.6% of its own pixels
+under the floor against 12.1%. So the parent's prediction - cream passes, the ghost fails - does not hold:
+each copy is weak on its own, and the composite is better than either.
+
+The reason is visible in the CSS and consistent with the numbers: `.air` carries a mask that fades IT out
+below the waterline (`#000 wl-1px -> transparent wl+2px`), so below the crossing the air copy is a partial
+wash over the background, and `.sea` is the partial one above it. In the band the two partial ramps overlap
+and their sum is what produces the 4.57 median. Neither layer is the "type" and the other the "shadow":
+they are two halves of one crossfade, and the failure is that at phone the ramp is a large fraction of a
+69.94 px headline with .73 leading.
+
+So the defect is the crossfade GEOMETRY at this breakpoint, not a colour and not the headline. The fix
+space is the ramp length and the two copies' offset - the same lever as the night fix - not a scrim and not
+a redesign.
