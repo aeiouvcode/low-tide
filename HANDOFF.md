@@ -1032,3 +1032,33 @@ keeps 0.38 of margin over the gate. It ships as a look, on a cell that is passin
 
 Consistency note: single-frame DPR 2 read 3.53 hard / 3.27 soft16; the DPR-1 loop reads 3.67 / 3.38.
 Same ordering, slightly higher at DPR 1, which is the known direction for this instrument.
+
+## Shipped: desktop fill + 16px graded cut, and the regression check (2026-12-12 06:30)
+
+IN THE BUILD at 7fd268e, desktop breakpoint only (`@media(min-width:701px)`), style.css:
+
+  .opening h1 .sea mask        hard edge at --wl -> gradient, transparent to --wl-16px, opaque from --wl+16px
+  .opening h1 .sea .ink/.lift  #ecd8c2 / #eddac2 -> #9a7350, via -webkit-text-fill-color (the property that paints)
+
+THE CHANGE IS 1.96 -> 3.38, NOT "3.38". Before: the desktop opening failed the 3.0 gate on the loop,
+worst 1.96 overall at t20. After: below-cut p1 3.38 / 3.38 / 3.40 across the same loop, worst 3.38.
+That before-number is what makes the after-number mean anything.
+
+WHY DESKTOP ONLY - the true reason: the phone cell has no problem to solve. The same fill moves the
+phone's below-cut p1 by 0.02 and costs 0.30 of median, so it would pay the cost without the gain. The
+treatment is not withheld from the phone because the phone cannot afford it; it is withheld because
+there is nothing there to fix.
+
+REGRESSION CHECK, t=12, both densities, after the change:
+
+  chapter   desktop core   standing   phone core   standing
+  weather   4.56           4.56       4.73         4.73
+  night     9.79           9.79       9.47         9.47
+  dawn      4.33           4.33       3.26         3.26
+
+Nothing else moved, at either breakpoint. The opening itself: desktop 3.19 overall / 3.27 below-cut at
+DPR 2; phone 3.20 / 3.19 - identical to its pre-change reading, which is the direct evidence that the
+media query holds.
+
+DPR consistency: 3.53 hard / 3.27 soft16 at DPR 2 against 3.67 / 3.38 at DPR 1. Same ordering, higher
+at DPR 1, which is the known direction for this instrument.
