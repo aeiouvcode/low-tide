@@ -2154,3 +2154,32 @@ CONSEQUENCES, stated plainly:
 The durable fix is not a flag tweak to trust blindly: set the viewport explicitly, ASSERT innerWidth
 matches the intended CSS width, and fail the measurement when it does not. Until that assert exists, every
 box in BOX is a coordinate in a frame whose scale is not verified.
+
+### Viewport assert added, and the mechanism corrected
+
+tests/viewport.py renders a probe page, reads `innerWidth`, `innerHeight` and `devicePixelRatio` back from
+the DOM, and exits non-zero when they are not what the flags asked for.
+
+| asked | measured | verdict |
+|---|---|---|
+| 390x844 dpr 3 | innerWidth 500, innerHeight 701, dpr 3.00 | FAILS - width clamped |
+| 500x844 dpr 3 | innerWidth 500, innerHeight 701, dpr 3.00 | passes on width; height still 701 |
+| 1440x1043 dpr 1 | innerWidth 1440, innerHeight 900, dpr 1.00 | passes on width; height still 900 |
+
+CORRECTION TO THE PREVIOUS ENTRY: the device pixel ratio IS honoured (3.00 and 1.00). The earlier
+"effective scale 2.34" reading was wrong. What happens is that headless Chrome clamps the layout width to
+a 500 CSS px minimum and ignores the requested height, so a 390-wide request lays out at 500 and the
+1170-px image is the LEFT 390 CSS px of a 500-wide layout - a clip, not a scale.
+
+WHAT THAT MEANS FOR THE RECORD:
+- Every "phone" frame is a 500 CSS px layout, clipped to its left 390 CSS px, at the correct dpr.
+- Vertical geometry is 701 CSS px tall, not 844, so any box or band expressed in device px is measured
+  against a frame 143 CSS px shorter than intended.
+- Desktop frames are 900 CSS px tall, not 1043 - which is why some desktop boxes ran past the bottom and
+  were padded black in earlier crops.
+
+The assert now fails loudly instead of letting a number be read off a frame that is not the one asked for.
+Re-measuring at a verified viewport is the next unit; until then every position and composition number in
+this file carries the clip-and-height caveat, and contrast numbers carry the conservative note (fewer
+device px per glyph than a real 390-wide device only if the clip changes the glyph - it does not; the
+clip removes columns, so contrast per glyph is unaffected and only coverage of the frame is).
