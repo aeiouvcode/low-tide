@@ -2054,3 +2054,29 @@ inflate the population, not hide a failure. Numbers can be read off small type w
 
 The empty row is a control-page layout artefact, not a finding: the fourth row falls outside the
 captured band. Recorded so it is not read as a mask result.
+
+### Small type, first measurements: body passes, the eyebrow is not measurable in this harness
+
+Boxes were derived from the rendered page (tests/rects.js injected into each chapter's build and read
+back with --dump-dom), not from remembered coordinates. Phone 390x844 dpr 3, weather at hour 18, t12,
+coverage mask, 1 px erosion for type this size.
+
+| element | box (device px) | n | p1 | p5 | median | under 3.0 |
+|---|---|---|---|---|---|---|
+| weather body, 15 px | 78,1347,933,1473 | 2676 | 5.78 | 6.04 | 7.02 | 0.0% |
+| weather eyebrow, 9 px | 78,708,1389,741 | - | - | - | - | not measurable |
+
+The body passes with margin - 5.78 at its worst, median 7.02. That is the smallest type measured on this
+block so far and it is not a problem.
+
+THE EYEBROW IS NOT IN THE FRAME. In the box its own rect reports, zero pixels differ between the
+type-shown and type-hidden renders, so nothing is drawn there at all. Forcing `opacity:1; transform:none;
+visibility:visible` on `.eyebrow` does not bring it into the box either. So either the element is at zero
+opacity through an entrance animation that this harness never runs, or the rects read from one build do
+not describe the build being captured - the two builds differ (the coverage build hides canvas and
+layers), and the eyebrow's position may be established after layout that the coverage build changes.
+
+That is a harness gap, not a contrast result, and it matters because the eyebrow is the element the
+critic judged by eye as the reader's first cue. It cannot be measured until the box and the frame come
+from the same build. Next run: locate the eyebrow inside the capture itself - a marker element or a
+computed-style read on the captured frame - rather than trusting a rect from a sibling build.
