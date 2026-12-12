@@ -2649,3 +2649,27 @@ read-only for files. The patch is `/downloads/low-tide-headline-lift.patch` and 
 After the push, verify the served bytes rather than trusting the deploy: fetch
 https://aeiouvcode.github.io/low-tide/style.css and check it contains `#fff8ee` on `.opening h1` and
 `#fffaf4` on `.opening h1 em`, and that index.html is unchanged from 621a6b1.
+
+### SCROLL TO ENTER: fine at phone, a real defect at desktop
+
+Same coverage-mask instrument, per-element box, freeze at hour 6 t12.
+
+| width | dpr | mask | p1 | p5 | median | under 3.0 |
+|---|---|---|---|---|---|---|
+| phone 411.4286x914.2857 | 2.625 | 1814 (erode 0) / 688 (erode 1) | 7.73 | 8.64 | 12.78 | 0.0% |
+| desktop 1440x1043 | 3 | 2410 (erode 0) / 1108 (erode 1) | 1.02 | - | 7.67 | 23.9% |
+
+So the link is clean at phone - it sits over dark water there - and it fails at desktop, where it crosses the
+specular column under the sun. p1 1.02 means some of its pixels are all but invisible against a glint. The
+frame is `/downloads/scroll-to-enter-desktop.png`: the bright glints run straight through ENTER and the arrow.
+
+INSTRUMENT NOTES, both earned the hard way in this unit:
+1. Erosion 3 removes this type entirely. At 10px with .21em tracking the strokes are 2-3 device px, so three
+   passes of 4-neighbour erosion erase it and the mask comes back empty. Use erode 0 or 1 for small type and
+   report which. A refused measurement is correct behaviour; a zero-population number would not be.
+2. The element probe and the coverage render disagree about where the footer is at desktop by about 166 device
+   px (probe 2055-2166, coverage 2221-2257). The probe reads the rect at 1500ms inside the page; the coverage
+   render is a different page instance. The mask must be taken from the coverage frame's own bbox, and then
+   ALIGNMENT MUST BE ASSERTED: the fraction of mask pixels where |on - off| > 0.05 must be high. Here it is
+   0.97-0.98, so the mask does land on the type in the measured frame. Without that check, a misaligned mask
+   silently measures water.
