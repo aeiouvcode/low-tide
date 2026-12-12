@@ -2673,3 +2673,29 @@ INSTRUMENT NOTES, both earned the hard way in this unit:
    ALIGNMENT MUST BE ASSERTED: the fraction of mask pixels where |on - off| > 0.05 must be high. Here it is
    0.97-0.98, so the mask does land on the type in the measured frame. Without that check, a misaligned mask
    silently measures water.
+
+### SCROLL TO ENTER: shadow and scrim measured, neither clears it, and the reference was wrong
+
+Desktop 1440x1043 at dpr 3, coverage mask on the link, erode 0 and 1.
+
+| variant | p1 | median | under 3.0 |
+|---|---|---|---|
+| base | 1.03 | 8.20 | 17.9% |
+| S1 soft shadow `0 2px 6px rgba(8,16,32,.60)` | 1.27 | 9.22 | 14.3% |
+| S3 scrim `rgba(6,14,26,.45)` behind the link | 2.44 | 11.64 | 5.2% |
+
+The shadow helps a little and the scrim helps a lot, and neither clears the floor.
+
+THE REFERENCE WAS HIDING THE FIX. Both variants first measured as null - S3 read p1 1.02, identical to base -
+because the reference frame hid the whole `.opening-footer` element with `visibility:hidden`, which removes a
+backdrop along with the text. So the field under the glyph was always the bare water, whatever the fix did.
+With the reference changed to hide only the text (`color:transparent` plus `text-shadow:none`, backdrops kept),
+S3 reads 2.44 instead of 1.02 and base reads 1.03 instead of 1.02.
+
+RULE: a reference must remove the TEXT and nothing else. `visibility:hidden` on a container removes its
+backgrounds, borders and pseudo-elements too, so it silently makes every backdrop-based fix invisible to the
+measurement. This is the same family as the canvas bug earlier today: the reference differed from the measured
+frame in more than one respect.
+
+Prior numbers are unaffected only because no earlier cell had a backdrop attached to its own text element; the
+headline has none, so its figures stand.
