@@ -2538,3 +2538,43 @@ the 3.0 floor, not against the control. Against what ships, desktop is a 8.8x re
 THE VERDICT, plainly: the rebuild's opening treatment should not ship at either width as it stands. The cut
 is not a desktop-scale idea that the phone cannot carry - it costs contrast at desktop too, where it was
 supposed to do its work. The live composition beats it on both frames a reader actually sees.
+
+### CORRECTION: the desktop "8.8x" was a broken reference; corrected numbers below
+
+THE DESKTOP COMPARISON ABOVE IS WITHDRAWN. Its live reference frame was built by injecting the coverage
+stylesheet, which hides the canvas as well as the text - so the live build's background under the type was
+BLACK, not sea, and cream on black saturates at 17.88. That ceiling was the live median. The live control was
+measuring type brightness against black, not legibility against water. The rebuild's reference was built
+correctly, which is why only the live side blew up.
+
+RULE (from this failure): a reference frame must differ from the measured frame in exactly one respect. A
+reference that hides the text AND the canvas measures the difference between two scenes, not the
+contribution of one element. Any ratio at or near the cream-on-black ceiling (17.88) is that bug, not a result.
+
+CORRECTED, canvas kept in the reference, same instrument, same instants, per-build box from the page itself.
+
+| build | width | p1 | p5 | median | under 3.0 |
+|---|---|---|---|---|---|
+| live 621a6b1 | desktop | 2.94 | 3.06 | 4.61 | 3.0% |
+| rebuild as-is | desktop | 1.78 / 1.88 | 2.49 / 2.45 | 4.90 / 5.08 | 6.8% / 7.3% |
+| live 621a6b1 | phone | 2.89 | 2.99 | 3.97 | 5.4% |
+| rebuild as-is | phone | 1.76 / 1.74 | 2.02 / 2.09 | 4.57 / 4.55 | 12.1% / 13.2% |
+| rebuild best arm | phone | 3.05 | - | - | 0.9% (presence 19.2%) |
+| rebuild best arm | desktop | NOT MEASURED | | | |
+
+POSITIVE CONTROL for the phone run: the rebuild as-is reproduces the arm harness exactly (1.76 / 12.1% at
+t12), so this instrument is the one the arms were measured on and those arms stand.
+
+WHAT SHIPS IS NOT CLEAN: the live build carries 3.0% of its desktop headline and 5.4% of its phone headline
+under the floor. The bar is "better than a build that is itself imperfect", not "match a clean control".
+
+SEPARATION at desktop (quantile-matched substitution, field only, then type only):
+rebuild with live field 1.78 -> 1.63; rebuild with live type 1.78 -> 2.04; live with rebuild field 2.94 ->
+2.08; live with rebuild type 2.94 -> 1.44. The type term moves the number about twice as far as the field
+term. Field medians under the type: live 0.1467, rebuild 0.1269 - similar spread, no busy-versus-smooth gap
+of the size that would explain a large ratio.
+
+WHERE THE TWO BUILDS STAND: as-is the rebuild's opening loses at both widths (1.78 against 2.94 desktop,
+1.76 against 2.89 phone). With the phone arm it beats live at phone for the first time (3.05 against 2.89,
+and 0.9% under against 5.4%). The arm's desktop cell is the one number that decides whether the treatment
+survives at desktop, and it is not measured.

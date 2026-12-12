@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}iframe{border:0;display:block}</style></head>
+<body><iframe id="f"></iframe><div id="probe">pending</div>
+<script>
+var q=new URLSearchParams(location.search),w=+(q.get('w')||411.4286),h=+(q.get('h')||914.2857),u=q.get('u');
+var f=document.getElementById('f');f.width=w;f.height=h;f.src=u;
+f.addEventListener('load',function(){setTimeout(function(){
+  var W=f.contentWindow,D=W.document,dpr=W.devicePixelRatio;
+  var sel=q.get('sel')||'.opening h1';
+  var n=D.querySelector(sel)||D.querySelector('.opening .stage h1');
+  var r=n.getBoundingClientRect();
+  document.getElementById('probe').textContent=JSON.stringify({sel:sel,iw:W.innerWidth,ih:W.innerHeight,dpr:dpr,
+    x:r.x,y:r.y,w:r.width,h:r.height,
+    dev:[Math.round(r.x*dpr),Math.round(r.y*dpr),Math.round((r.x+r.width)*dpr),Math.round((r.y+r.height)*dpr)]});
+},1800);});
+</script></body></html>
