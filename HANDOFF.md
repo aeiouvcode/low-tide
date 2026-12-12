@@ -2465,3 +2465,24 @@ again.
 Not shipped: this is a design change at one breakpoint (the sink is the sinking) and the numbers are the
 parent's to accept or reject. The arm is measured, reversible, and one line: `.opening h1{--sink:0}` inside
 the phone media query.
+
+### The live build does not have the defect: the cut is a rebuild-only feature
+
+Checked the served baseline 621a6b1 (the live v2.49) at the device viewport 411.4286 x 914.2857 dpr 2.625,
+opening h1 box from the page itself (CSS 26,312,374,486 = device 68,819,982,1276), same coverage-mask
+instrument, per-arm mask:
+
+| build | p1 | p5 | median | under 3.0 |
+|---|---|---|---|---|
+| live 621a6b1, opening h1 at phone | 11.07 | 16.92 | 17.88 | 0.0% |
+| rebuild, opening h1 at phone | 1.76 | 2.02 | 4.57 | 12.1% |
+
+THE LIVE OPENING IS CLEAN, and the frame shows why: it is a different composition - an orange sunset over a
+golden sea with "LOW TIDE." set in cream italic, no waterline cut on the headline at all. The cut, the two
+copies and the ghost are rebuild features.
+
+So there is no one-line defect fix to land on the live build, nothing to deploy tonight, and the sink-0 arm
+stays on the branch where it belongs. The rebuild's opening headline is 6.3x worse than the live one at
+phone, and that is a rebuild regression to fix before any go-live, not a live defect.
+
+FRAME: /downloads/live-opening-phone.png.
