@@ -2265,3 +2265,25 @@ CAVEAT FOR WHOEVER ADDS A BREAKPOINT: a page breakpoint at exactly 412 would NOT
 though the frame is 412 wide. Breakpoints in the range used today (700) are unaffected. If a
 device-width breakpoint is ever added, the harness needs the fractional width pinned - set the iframe to
 the device's CSS width in a way that lands on an integer, or accept and document the half-pixel.
+
+### Target corrected to the device's real CSS width: 411.4286 x 914.2857 at dpr 2.625
+
+1080 physical px at dpr 2.625 is 411.42857 CSS px, and 2400 is 914.28571. The iframe was set to 412 x 915,
+which is 0.57 px WIDER than the device - and that rounding sat on the wrong side of a 412 breakpoint,
+which is why `(max-width:412px)` read false there while it would read TRUE on the real phone.
+
+tests/wrap5.html now sets the fractional size and reads the width back with
+`getBoundingClientRect().width` rather than `clientWidth`, which rounds:
+
+    asked w=411.4286 h=914.2857 -> iw=411  rectW=411.429  max412=TRUE  max411=false  m700=TRUE  dpr=2.625
+
+So a device-width breakpoint at 412 now behaves in the harness exactly as it does on his phone, and the
+caveat recorded in the previous entry is retired rather than lived with.
+
+THE TARGET, in the record's own words: 411.43 by 914.29 CSS px at dpr 2.625 - a Pixel 6 at native
+resolution. "412 x 915" is a rounding that happens to sit on the wrong side of a breakpoint and should not
+be quoted as the target.
+
+`documentElement.getBoundingClientRect().height` reads 0.000 because the page's root collapses to its
+positioned children; the iframe height (914.2857) is the viewport and `innerHeight` reports it. Noted so
+the zero is not read as a failed capture.
