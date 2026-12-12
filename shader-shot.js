@@ -2,6 +2,7 @@ const canvas=document.querySelector('canvas'),gl=canvas.getContext('webgl2',{ant
 window.__gl=gl;window.onerror=(m,s,l,c)=>{document.body.dataset.error=m+" @ "+l+":"+c};
 if(!gl){document.body.classList.add('no-webgl')}else{canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();document.body.classList.add('no-webgl')});
 const vertex=`#version 300 es
+
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`;
 const fragment=`#version 300 es
 precision highp float;
@@ -170,6 +171,17 @@ float march(vec3 ro,vec3 rd,out vec3 hit){
   }
   hit=ro+rd*hi;return -1.;
 }
+float rockHit(vec3 ro, vec3 rd){
+  // one rock standing in the water at z=-46, squashed vertically
+  vec3 c=vec3(13.5,1.1,-52.0);
+  vec3 oc=ro-c; oc.y/=1.9; oc.x/=0.62;
+  vec3 d=rd; d.y/=1.9; d.x/=0.62;
+  float a=dot(d,d), b=2.0*dot(oc,d), cc=dot(oc,oc)-9.0;
+  float disc=b*b-4.0*a*cc;
+  if(disc<0.0) return -1.0;
+  float t=(-b-sqrt(disc))/(2.0*a);
+  return t>0.0?t:-1.0;
+}
 void main(){
   initWaves();setScene(scene);
   vec2 uv=(gl_FragCoord.xy*2.-res)/res.y;
@@ -184,7 +196,19 @@ void main(){
   rd.xz=rot*rd.xz;
   vec3 col;vec3 hit;
   float dist=march(ro,rd,hit);
-  if(dist<0.){
+  float objT=rockHit(ro,rd);
+  if(objT>0.0&&(dist<0.0||objT<dist)){
+    vec3 P=ro+rd*objT;
+    vec3 n=normalize(vec3((P.x-13.5)*1.6,(P.y-1.1)*0.53,P.z+52.0));
+    float lam=max(dot(n,sunDir),0.0);
+    vec3 rock=mix(vec3(.022,.024,.028),vec3(.075,.066,.058),lam);
+    rock+=sunCol*0.45*pow(max(dot(reflect(-rd,n),sunDir),0.),6.0);
+    float wl=waveH(P.xz);
+    float collar=smoothstep(1.6,0.0,abs(P.y-wl));
+    rock+=vec3(.60,.64,.66)*collar*0.55;
+    rock+=sky(rd,0.4)*0.05;
+    col=rock;
+  }else if(dist<0.){
     col=sky(rd,0.);
   }else{
     vec3 n=waveN(hit.xz,.35);
