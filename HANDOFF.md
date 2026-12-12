@@ -1936,3 +1936,33 @@ sits in the head, before style.css's later `.night .stage h2.cut .air{mask-image
 did not change; the coverage population did (14722 against 27099), so the injection reached the coverage
 render but not the type. Any future "before" comparison has to be done by checking out the commit, not by
 injecting a rule.
+
+### The effective-alpha ladder: alpha alone does not predict failure, so the bound is two-dimensional
+
+ctl/alpha.html is five lines of the same serif at opacity .60 / .70 / .80 / .88 / 1.00 on a flat
+#081422 field, rendered at 390x844 dpr 3. The coverage render forces `opacity:1` on the type, because
+otherwise the mask itself is gated by the alpha under test - at 60% white the linear luma is 0.32 and a
+0.50 coverage cutoff excludes the row entirely, which is the same class of error as the censored mask.
+
+| opacity | effective alpha | p1 | share under 3.0 |
+|---|---|---|---|
+| 0.60 | 0.36 | 7.17 | 0.0% |
+| 0.70 | 0.49 | 9.36 | 0.0% |
+| 0.80 | 0.63 | 11.83 | 0.0% |
+| 0.88 | 0.76 | 14.11 | 0.0% |
+| 1.00 | 1.00 | 18.22 | 0.0% |
+
+NOTHING FAILS. At effective alpha 0.36 the type still clears 7:1, because the field under it is very
+dark (L 0.012) and a small absolute gap is a large ratio when the denominator is tiny.
+
+SO THE PREVIOUS UNIT'S RULE IS WITHDRAWN. "Below roughly 0.85 effective alpha the split-colour
+technique will not carry" is not supported: alpha alone does not predict the outcome. Contrast is a
+function of the type's effective alpha AND the background's luminance, and on a dark field even a third
+of the ink clears the floor. Night failed not at a moderate alpha but where the type was effectively
+ABSENT - both masks fading through zero at the same y - over a background that was not that dark.
+
+WHAT SURVIVES: the mechanism (the composite can lose the ink entirely when two partial masks coincide)
+and the measurement (the ratio in the crossing band, which is what the lane already measures). What does
+not survive is the single-parameter check. The ladder's own limit, stated before it was read: it varies
+one dimension and the outcome depends on two, so it can only ever bound a threshold at one background
+luminance - and at this one there is no threshold to find.
