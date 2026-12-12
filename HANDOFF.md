@@ -2287,3 +2287,21 @@ be quoted as the target.
 `documentElement.getBoundingClientRect().height` reads 0.000 because the page's root collapses to its
 positioned children; the iframe height (914.2857) is the viewport and `innerHeight` reports it. Noted so
 the zero is not read as a failed capture.
+
+### First cell re-measured on the real device viewport: weather holds
+
+Frame: 411.4286 x 914.2857 CSS at dpr 2.625, set by tests/wrap.html and read back as iw=411, rectW=411.429.
+Box derived from the page inside that frame (tests/rects.js read through the wrapper), not from the old
+BOX table: weather h2 at CSS [26,290,374,418] = device 68,761,982,1097. Type sizes in this frame are the
+device's: h2 69.94 px (clamp(66px,17vw,98px) at 411.43), eyebrow 9 px, body 15 px.
+
+| cell | superseded (500-wide clipped frame) | real device 411.43 dpr 2.625 |
+|---|---|---|
+| weather h2, phone | p1 4.68, median 5.53, 0.0% under | p1 4.75, p5 4.85, median 5.75, 0.0% under |
+
+The contrast conclusion holds and is marginally better on the real device. That is the expected direction:
+the superseded frame laid the type out at a 500-wide viewport, where 17vw is larger and the glyph covers
+more of the sky, so a slightly worse p1 there is consistent.
+
+BOX IS NOW WRONG FOR PHONE and must be re-derived per chapter from this frame; the device boxes for the
+headlines are in CSS rect x 2.625 of the values above. The rest of the ranking is next.
