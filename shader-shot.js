@@ -206,6 +206,15 @@ void main(){
     float wl=waveH(P.xz);
     float collar=smoothstep(1.6,0.0,abs(P.y-wl));
     rock+=vec3(.60,.64,.66)*collar*0.55;
+    // detail that only resolves up close: strata bands plus a cut seam near the top
+    float dd=smoothstep(46.0,14.0,length(P-ro));
+    float band=0.5+0.5*sin(P.y*4.2+sin(P.x*1.7)*1.6);
+    float band2=0.5+0.5*sin(P.y*11.0+P.x*3.0);
+    rock*=mix(1.0,0.45+0.85*band+0.18*band2,dd);
+    float seam=smoothstep(0.22,0.0,abs(P.y-2.55))*dd;
+    rock+=vec3(.30,.27,.23)*seam*1.2;
+    float crack=smoothstep(0.05,0.0,abs(fract(P.y*0.7+0.3)-0.5)-0.03)*dd;
+    rock*=mix(1.0,0.55,crack*0.6);
     rock+=sky(rd,0.4)*0.05;
     col=rock;
   }else if(dist<0.){
