@@ -1122,3 +1122,55 @@ worst ~70 pixels are exactly the ones a moving highlight can own.
 That is worth settling before more cells are judged on p1 alone: either report the eroded-pixel count
 next to every p1 (so the reader can see how many pixels the number speaks for), or use a lower
 percentile that is stable at this population. Not changed yet - recorded as a decision.
+
+## The gate now has a stability clause, and it finds one failing cell (2026-12-12 06:39)
+
+DECISION, from the parent, recorded with its reason:
+1. KEEP p1. It says the worst one per cent of the text must still be readable; a letter that is
+   unreadable is a fact about the build, not a quirk of the statistic. Do not move the gate to p5.
+2. REPORT n (eroded pixel count) beside every p1, always. 3.13 speaks for 76 pixels; 4.71 on phone
+   speaks for 311. A percentile without its population cannot be checked.
+3. ADD A STABILITY CLAUSE: a cell passes only if it clears the threshold at EVERY instant of the loop
+   AND its spread across the loop is under 0.5. Legibility that exists at one instant and not another
+   is not legibility. This strengthens the gate; it does not weaken it.
+
+MATRIX UNDER THE CLAUSE (worst instant / spread across t 0-10-20):
+
+  cell                phone                      desktop
+  opening dawn        3.17 / 0.03  PASS          3.38 / 0.02  PASS
+  opening dusk        4.11 / 0.02  PASS          4.47 / 0.00  PASS
+  weather             4.71 / 0.02  PASS          3.13 / 1.43  FAIL (stability)
+  night               9.46 / 0.01  PASS          9.79 / 0.00  PASS
+  dawn                3.24 / 0.02  PASS          4.34 / 0.01  PASS
+
+One failing cell: DESKTOP WEATHER, on stability, not on threshold. It clears 3.0 at its worst instant
+(3.13) but swings 1.43 across the loop, because a bright wave highlight passes under a few dozen type
+pixels. The phone weather cell at 31,143 eroded px and spread 0.02 is the control: same page, same
+metric, four times the population, no dip.
+
+PERCENTILE TABLE that settled it (desktop weather, same three instants):
+
+  instant  n      p1     p2     p3     p5     p10
+  t0       7,637  4.29   4.59   4.83   5.31   5.48
+  t12      7,640  4.56   4.75   4.99   5.28   5.48
+  t20      7,634  3.13   4.34   4.62   5.09   5.40
+  spread          1.43   0.41   0.37   0.22   0.08
+
+PLACEMENT TEST ON THE DIP (weather h2 translateY, t12 and t20):
+
+  dy -28px   t12 p1 3.24   t20 p1 2.31
+  dy   0     t12 p1 2.54   t20 p1 2.14
+  dy +28px   t12 p1 3.48   t20 p1 2.20
+
+Vertical placement moves the level at both instants but does NOT remove the dip: t20 stays 2.14-2.31 in
+all three. CAVEAT: this run used a wider crop (y200-620, x600-1360) than the measured rect, so its
+numbers are not comparable with the 4.56/3.13 above - only the comparison within the run is valid.
+
+PHONE --wl SWEEP (side finding, opening at dawn, t0, phone DPR 3):
+
+  --wl 4.5svh  p1 3.28  p5 3.40  med 4.57
+  --wl 6.8svh  p1 3.20  p5 3.47  med 4.63   (current)
+  --wl 9.0svh  p1 3.74  p5 3.93  med 4.67
+
+Raising the phone cut to 9.0svh lifts p1 by 0.54 with the median also rising - not yet loop-checked and
+not shipped.
