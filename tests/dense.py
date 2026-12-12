@@ -1,0 +1,83 @@
+"""Dense sweep: the cell value is the MINIMUM p1 over a dense sample, not a value at three instants.
+
+    python3 tests/dense.py <chapter> <hour> <dpr> <window> <t0,t1,...>
+
+A player sees every instant, so the number that describes what a player sees is the worst one. p1 is
+already a percentile; taking it at one instant and calling it the cell's value is the same category
+error as taking the mean when the unit is the p70.
+
+Reports, per instant: p1, n (eroded pixel count), median. Then the minimum p1, the instant it occurred
+at, and the spread. n is reported beside every p1 because a percentile without its population cannot
+be checked.
+"""
+import sys, subprocess, os
+import numpy as np
+from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sweep
+
+BOX = {'opening': {1: (137, 248, 1310, 620), 3: (78, 891, 1389, 1527)},
+       'weather': {1: (648, 268, 1310, 517), 3: (78, 813, 1389, 1275)},
+       'night':   {1: (137, 313, 1310, 562), 3: (78, 813, 1389, 1275)},
+       'dawn':    {1: (648, 313, 1310, 562), 3: (78, 813, 1389, 1275)}}
+
+
+def lin(c):
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def L(p):
+    x = np.asarray(Image.open(p).convert('RGB'), dtype=np.float32) / 255.
+    l = lin(x)
+    return 0.2126 * l[..., 0] + 0.7152 * l[..., 1] + 0.0722 * l[..., 2]
+
+
+def chrome(url, out, dpr, win):
+    a = ['google-chrome', '--headless=new', '--no-sandbox', '--disable-dev-shm-usage',
+         '--user-data-dir=/tmp/dn%d' % os.getpid(), '--use-angle=swiftshader',
+         '--enable-unsafe-swiftshader', '--hide-scrollbars',
+         '--force-device-scale-factor=%d' % dpr, '--window-size=' + win,
+         '--virtual-time-budget=3000', '--screenshot=' + out]
+    subprocess.run(a + [url], capture_output=True, text=True, timeout=120)
+
+
+def main():
+    ch, hr, dpr, win = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
+    ts = [int(x) for x in sys.argv[5].split(',')]
+    box = BOX[ch][dpr]
+    sweep.build(ch)
+    rows = []
+    for t in ts:
+        chrome('http://localhost:8899/S-%s.html?inst=1&clock=freeze&hour=%d&t=%d' % (ch, hr, t), '/tmp/DN-%s-%d.png' % (ch, t), dpr, win)
+        sweep.assert_no_marker('/tmp/DN-%s-%d.png' % (ch, t), '%s t%d' % (ch, t))
+        chrome('http://localhost:8899/S-%s-nt.html?inst=1&clock=freeze&hour=%d&t=%d' % (ch, hr, t), '/tmp/DN-%s-%d-nt.png' % (ch, t), dpr, win)
+        A, B = L('/tmp/DN-%s-%d.png' % (ch, t)), L('/tmp/DN-%s-%d-nt.png' % (ch, t))
+        m = np.abs(A - B) > 0.40
+        crop = np.zeros_like(m)
+        crop[box[1]:box[3], box[0]:box[2]] = True
+        m &= crop
+        e = m.copy()
+        for _ in range(3):
+            z = e.copy()
+            z[1:-1, 1:-1] = (e[1:-1, 1:-1] & e[:-2, 1:-1] & e[2:, 1:-1] & e[1:-1, :-2] & e[1:-1, 2:])
+            z[0, :] = False; z[-1, :] = False; z[:, 0] = False; z[:, -1] = False
+            e = z
+        if e.sum() == 0:
+            print('t%-3d MASK EMPTY - refusing' % t, flush=True)
+            continue
+        hi = np.maximum(A[e], B[e]); lo = np.minimum(A[e], B[e])
+        r = (hi + .05) / (lo + .05)
+        p1 = float(np.percentile(r, 1))
+        rows.append((t, p1, int(e.sum()), float(np.median(r))))
+        print('t%-3d p1 %.2f  n %6d  median %.2f' % (t, p1, int(e.sum()), np.median(r)), flush=True)
+    if not rows:
+        return 1
+    worst = min(rows, key=lambda x: x[1])
+    vals = [r[1] for r in rows]
+    print('\nCELL VALUE (minimum) %.2f at t%d, n %d | spread %.2f across %d instants'
+          % (worst[1], worst[0], worst[2], max(vals) - min(vals), len(rows)))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
