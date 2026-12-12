@@ -1899,3 +1899,40 @@ Verified live rather than assumed: the change is visible in the mask population 
 10.08 / 10.09 with the band at 10.05-10.08 and 0.00% under, identical to before because night's headline
 carries no text-shadow since b535f49; weather phone p1 4.71 / 4.71 / 4.68, band 5.34 / 5.24 / 5.07,
 0.00% under, unchanged.
+
+### Colour across the crossing: both chapters now sit far above the floor, so the pair no longer brackets a threshold
+
+Phone, 390x844 dpr 3, t12, coverage mask (shadow kept), band +/-30 px around the waterline at row 1081.
+Effective alpha = (typeL - bgL) / (inkL98 - bgL), i.e. how much of the ink's own luminance survives into
+the composite at that pixel.
+
+| chapter | side | n | typeL | bgL | inkL (98th pct) | ratio | mean effective alpha |
+|---|---|---|---|---|---|---|---|
+| night (after 4d24ef6) | above | 3999 | 0.611 | 0.012 | 0.695 | 10.6 | 0.88 |
+| night (after 4d24ef6) | below | 1287 | 0.611 | 0.013 | 0.695 | 10.5 | 0.88 |
+| weather | above | 3610 | 0.850 | 0.092 | 0.861 | 6.3 | 0.98 |
+| weather | below | 811 | 0.837 | 0.099 | 0.861 | 5.9 | 0.97 |
+
+WHAT THIS SAYS. Both chapters now carry the crossing with effective alpha above 0.85 and ratios above
+5.9, so the two of them no longer bracket the failure: night's failure state is gone, and weather never
+failed. A threshold cannot be placed from these two points and fitting one would be inventing it.
+
+WHAT CAN BE SAID. The quantity that matters is not the colour distance between the two backgrounds but
+the EFFECTIVE ALPHA OF THE TYPE AT THE CROSSING - the fraction of the ink's own luminance that survives
+the composite. Night failed when that collapsed (both layers partly transparent at the same y); night
+passes at 0.88; weather passes at 0.97. The rule to run before drawing a new crossing is therefore:
+measure the effective alpha of the type in the +/-30 px band at the crossing; if it falls below roughly
+0.85 the split-colour technique will not carry, because the type is then a wash over the background
+rather than a mark on it.
+
+The 0.85 figure is a BOUND, not a threshold: it comes from one failure (night, before the fix) and two
+passes (night after, weather), and nothing here places it more precisely. Narrowing it needs a
+deliberate intermediate - a crossing built at 0.6, 0.7 and 0.8 effective alpha and measured - which is a
+synthetic test, not a page change.
+
+FAILED REPRODUCTION, recorded so it is not mistaken for a result: injecting the pre-fix air mask back
+with `!important` did NOT restore the failing render (it measured p1 10.08, not 1.36). The injected rule
+sits in the head, before style.css's later `.night .stage h2.cut .air{mask-image:none}`, and the render
+did not change; the coverage population did (14722 against 27099), so the injection reached the coverage
+render but not the type. Any future "before" comparison has to be done by checking out the commit, not by
+injecting a rule.
