@@ -1538,3 +1538,34 @@ as open rather than as "the lift is not it".
 
 This is the second time tonight that identical numbers were nearly reported as a null. The rule stands
 and is now enforced by a pixel diff every time: prove the change took effect, then report the null.
+
+## The two bands look identical and have different causes (2026-12-12 08:01)
+
+PHONE WEATHER, ablated with the pixel-diff gate on every intervention (intervention must change the
+frame, or the result is thrown out):
+
+  variant           applied        whole p1   median   % below   band +60..+150 % below
+  sea filter off    13,233 px      4.71       5.65     0.00      0.00
+  sea mask off      162,373 px     1.24       5.32     2.47      6.78
+  baseline          -              1.25       5.65     1.84      7.02
+
+REMOVING `filter:url(#sub)` FROM THE SEA LAYER FIXES THE PHONE WEATHER CELL COMPLETELY: whole-cell p1
+1.25 -> 4.71, below-floor share 1.84% -> 0.00%, band share 7.02% -> 0.00%, and the median is unchanged
+at 5.65. The displacement filter is the cause of that band, and it is costing nothing visually that the
+median can see.
+
+THE SAME FIX DOES NOTHING FOR THE OPENING:
+
+  opening, sub filter off   5,698 px applied   p1 1.73  p5 2.18  med 4.79  8.90% below  band 16.59%
+  opening, baseline                            p1 1.73  p5 2.17  med 4.78  8.99% below
+
+8.99% -> 8.90%, band 16.59% - no effect. So the opening's band is NOT the sub filter. The plate accounts
+for about 42% of it (8.99 -> 5.24 when removed) and the remaining cause is still unidentified.
+
+SO THE TWO BANDS, WHICH HAVE THE SAME SHAPE AND THE SAME OFFSET FROM THE CUT, HAVE DIFFERENT CAUSES:
+weather's is the displacement filter, the opening's is not. A fix aimed at one does not touch the other,
+which is exactly the trap the "two defects" count was meant to avoid and it turns out to be three
+locations with two known causes and one open.
+
+The baseline row of the ablation harness reports "DID NOT APPLY" because a no-op CSS change changes no
+pixels - that is the control working, not a bug.
