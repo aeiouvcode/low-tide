@@ -2358,3 +2358,22 @@ over something bright, not the price of drawing letters at 69.94 px.
 Next: the background under rows 1020-1140, and the clamp floor - `clamp(66px,17vw,98px)` is already at
 its 66 px minimum at 411.43, so the question is whether a smaller floor clears the band or whether the
 band is over a background no size survives.
+
+### What the phone opening band actually is (frame: /downloads/opening-phone-band.png)
+
+The crop of the h1 box with the two failing rows marked shows: "LOW" above the horizon, "TIDE." below it,
+and the horizon line itself running straight through the band between them. Two things coincide there:
+
+1. The background is at its brightest - the brown horizon wash - exactly where the letters cross it.
+2. The `.sea` copy sits at its 5 px sink offset from the `.air` copy, and at phone size the h1 is 69.94 px
+   with line-height .73, so "LOW" and "TIDE" nearly touch and the two copies overlap across almost the
+   whole band. The visible grey edge under the letters is the sea copy's darker tone.
+
+So the phone failure is the desktop failure magnified by a tighter leading: the crossing band is not a
+2 px seam here, it is a third of the headline's height, because the two copies are stacked closer and the
+horizon runs between them.
+
+Three design answers remain, and they are the parent's to choose: move the headline off the horizon,
+change what is under it, or reduce the copy offset at phone so the two copies coincide. The first is
+compositional and changes the page; the third changes the sinking effect at one breakpoint; a scrim is the
+one that shows most while changing least.
