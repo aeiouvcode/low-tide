@@ -1675,3 +1675,44 @@ across rows 379-462.
 Individual ablations of those three were each small (lift +0.13 points worse, shadow -0.22 points better),
 which is consistent with a cause that is the SUM of several partial contributions rather than any single
 layer - and that is why subtracting one layer at a time kept failing to find it.
+
+## Night waterline: both layers opaque (4d24ef6)
+
+The phone night headline crossed the waterline with both text layers partly transparent at once.
+`.air` (above) and `.sea` (below) each carry an alpha mask that reaches zero at `--wl`, so at the
+crossing the type is a wash of two translucent colours over the sea. Before: phone night p1 1.36,
+21.2 percent of the +/-45 px band under the 3.0 floor. The defect is local to the crossing, which is
+why a whole-block percentile never surfaced it.
+
+Fix: `.night .stage h2.cut .air{mask-image:none}` - air stays opaque below the line, sea draws over
+it, so the crossfade is between two opaque colours instead of two transparent ones.
+
+Measured on the coverage mask (cutoff 0.50, eroded 3 px), three instants each, tests/covfix.py:
+
+| cell | instants | p1 | median | share under floor | eroded n |
+|---|---|---|---|---|---|
+| phone night, fix | t12/18/24 | 9.54 / 9.50 / 9.46 | 10.88 / 10.87 / 10.85 | 0.00% | 31278 |
+| phone night, band +/-45 at row 1081 | t12/18/24 | 9.45 / 9.44 / 9.42 | - | 0.00% | 8743 |
+| desktop night, fix | t12/18/24 | 10.36 / 10.35 / 10.35 | 10.87 / 10.87 / 10.86 | 0.00% | 8580 |
+| desktop night, control (no fix) | t12/18/24 | 9.75 / 9.75 / 9.74 | 10.21 / 10.21 / 10.21 | 0.00% | 6586 |
+
+Desktop is measured, not inferred: BOX['night'][1] in tests/covmask.py at 1440x1043 dpr 1. The fix
+improves desktop too. The two mask populations differ because the coverage render carries the fix as
+well - unmasking air adds pixels that were previously faded out. The mask grows with the change.
+
+SCOPED TO .night ON PURPOSE. Unmasking air on every `.stage h2.cut` fixes night and damages weather:
+phone weather 4.71 -> 3.07 with 0.59 percent under the floor, on a headline that passes clean today.
+Weather's contrast is currently carried by a partially transparent backing - the same mechanism as
+night's defect, still above the floor. Latent version of the same bug; it will not survive the next
+change to that headline's backing. Scoped, weather is untouched: 0 px differ, checked by pixel diff
+rather than by reading the selector.
+
+Dawn does not apply and should not: dawn's h2 carries no `.cut`.
+
+### Correction to the 08:12 report
+
+The 08:12 report called these numbers a change delta and warned they said nothing about absolute
+contrast. That was wrong. The comparison render in that instrument is the no-type render of the same
+frame, so the ratio is type against background - absolute contrast, not a before/after delta. The
+caution is withdrawn. The independent absolute run above confirms it, and the two instruments agree
+to two decimals because they are the same measurement.
