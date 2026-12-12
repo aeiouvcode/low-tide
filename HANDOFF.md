@@ -1647,3 +1647,31 @@ transparent overlap, which is why both work.
 NOT SHIPPED. This one changes the two-tone the design is built on, and the choice between "move the
 boundary" and "reduce the two-tone" is a design call rather than a measurement. It goes to the parent
 with both numbers.
+
+## The opening's band is the TYPE darkening, not the water brightening (2026-12-12 08:06)
+
+Per-row profile, desktop opening, t12, DPR 1, coverage mask, below the cut at 378:
+
+  row   type L   bg L under type   bg L (columns with no type)   median ratio   % below
+  378   0.861    0.151             0.141                          4.73           0.0
+  408   0.816    0.159             0.150                          4.21           0.2
+  438   0.693    0.154             0.133                          3.97          12.3
+  468   0.725    0.148             0.115                          4.58          23.1
+  498   0.820    0.111             0.085                          6.43           9.3
+  528   0.822    0.077             0.064                          8.16           3.0
+  558   0.811    0.075             0.061                          7.98           2.9
+  588   0.821    0.084             0.054                          8.23           5.5
+
+THE BACKGROUND IS SMOOTH AND MONOTONIC: it falls from 0.151 to 0.054 as depth increases, with no local
+maximum anywhere. THE TYPE'S OWN LUMA DIPS: 0.861 -> 0.816 -> 0.693 -> 0.725 -> 0.820, a trough of about
+0.17 luminance at rows 438-468, which is +60..+90 below the cut.
+
+So the opening's band is the type losing its own luminance in a band, not the water brightening behind it.
+Per the parent's decision tree that rules out placement and --sink (a translate moves the type, it does not
+darken it) and points at the h1's own compositing in that band: `opacity:.97` on the sea ink, the
+`text-shadow`, and the `.ink.lift` fade which runs from wl+1 to wl+84 and is therefore fading out exactly
+across rows 379-462.
+
+Individual ablations of those three were each small (lift +0.13 points worse, shadow -0.22 points better),
+which is consistent with a cause that is the SUM of several partial contributions rather than any single
+layer - and that is why subtracting one layer at a time kept failing to find it.
