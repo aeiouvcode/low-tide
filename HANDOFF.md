@@ -2614,10 +2614,12 @@ defect WORSE at both widths:
 | A `0 6px 40px #0c142bd0` | 2.87 | 6.6% | 2.88 | 4.2% |
 | B tight+wide double shadow | 2.87 | 6.4% | 2.90 | 4.1% |
 
-MECHANISM, and it is a property of the instrument as much as the design: the coverage mask keeps the
-text-shadow on purpose, so shadow pixels are type pixels, and a darker halo lowers their luminance. Contrast
-is |on - off| at those pixels, so a stronger shadow can only reduce the measured type luminance. Any shadow
-change on this metric is a one-way loss. Recorded so nobody spends another unit on it.
+MECHANISM, AND THIS IS INSTRUMENT BLINDNESS RATHER THAN A DESIGN FINDING. The coverage mask keeps the
+text-shadow on purpose, so shadow pixels count as type pixels and a darker halo lowers their measured
+luminance; the metric can only ever score a stronger shadow as worse. So what is established is "this
+instrument cannot see what a shadow does", NOT "a shadow does not help". Do not cite the table above as a
+design conclusion. Measuring a shadow needs glyph-edge contrast against the immediately adjacent background
+with the shadow band excluded, or a human read.
 
 THE COLOUR LIFT DOES CLEAR IT. Lift the headline fill from #f6eee0 / #ffe9d6 to #fff8ee / #fffaf4:
 
