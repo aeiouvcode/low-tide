@@ -2432,3 +2432,36 @@ acceptable, not where p1 is best.
 Presence measure, to be defined before the first arm rather than after: the vertical extent over which the
 two copies differ in luminance, as a fraction of the headline's height. If that falls toward zero the sink
 is gone however good p1 looks.
+
+### Phone opening: ramp and offset arms, composite + presence
+
+Device frame 411.4286 x 914.2857 dpr 2.625, per-arm coverage mask, box 68,840,982,1297. Presence = rows
+whose mean type luminance lies between 20% and 80% of the headline's top-to-bottom step, as a share of the
+box height. Every arm reports both.
+
+| arm | n | p1 | p5 | median | under 3.0 | presence |
+|---|---|---|---|---|---|---|
+| baseline (sink 5px, plate .36) | 76712 | 1.76 | 2.02 | 4.57 | 12.1% | 31.5% |
+| plate .55 | 76712 | 1.03 | 1.18 | 4.56 | 15.8% | 32.4% |
+| plate .75 | 76712 | 1.03 | 1.21 | 4.55 | 17.0% | 31.9% |
+| sink 10px | 78992 | 1.72 | 1.95 | 4.47 | 16.4% | 24.4% |
+| sink 3px | 72477 | 1.79 | 2.47 | 4.69 | 6.9% | 30.6% |
+| sink 2px | 68016 | 1.94 | 3.33 | 4.72 | 3.4% | 32.6% |
+| **sink 0px** | 60592 | **3.07** | 3.53 | 4.74 | **0.8%** | 34.4% |
+| sea ramp 40px wide | 75955 | 1.77 | 2.03 | 4.57 | 14.0% | 32.6% |
+| sink 0 + hard sea mask | 60582 | 2.91 | 3.53 | 4.74 | 1.3% | 34.4% |
+
+SINK 0 IS THE ARM WHERE BOTH ARE ACCEPTABLE: composite p1 1.76 -> 3.07, share under 3.0 12.1% -> 0.8%,
+and presence is not spent (34.4% against 31.5% - the transition does not narrow). Across instants: t12
+3.07 / 0.8%, t18 2.98 / 1.1%, t24 2.70 / 1.8%. The minimum is 2.70, so the cell is much improved but does
+NOT clear the floor at every instant; the residual is 1-2% and is not removed by a hard sea mask (2.91 /
+2.69), so it is not the ramp.
+
+THE PLATE IS ABOVE THE TYPE, which is why raising it LOWERS contrast: `.opening h1 .plate{z-index:0}` sits
+later in the DOM than the headline text and paints over it, so `--pl` veils the letters and the background
+together. It is a mood control, not a contrast lever - recorded so nobody tries to fix contrast with it
+again.
+
+Not shipped: this is a design change at one breakpoint (the sink is the sinking) and the numbers are the
+parent's to accept or reject. The arm is measured, reversible, and one line: `.opening h1{--sink:0}` inside
+the phone media query.
