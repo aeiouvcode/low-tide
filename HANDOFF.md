@@ -1077,3 +1077,22 @@ Phone 390x844 DPR 3, declared row 1,063, hour 6, t 0/10/20:
 The phone opening passes the 3.0 gate across the loop, worst 3.17, margin 0.17. It is thin but it is
 not failing, and the desktop fill is ruled out as its lever (0.02 of p1 for 0.30 of median). Whatever
 lifts it has to be something else, and the elimination is the useful part.
+
+## Coverage matrix, core rule, after closing the gaps (2026-12-12 06:36)
+
+Core = threshold 0.40, er 3, guard enforced on every measured frame, rects from the measured page,
+worst across the loop (t 0/10/20) rather than one frame:
+
+  cell                    phone (390x844 DPR 3)      desktop (1440x900 DPR 1)
+  opening, dawn (h6)      3.17  (3.19/3.20/3.17)     3.38  (3.38/3.38/3.40)
+  opening, dusk (h18)     4.11  (4.13/4.11/4.12)     4.47  (4.47/4.47/4.47)
+  weather (h18)           4.71  (4.71/4.73/4.71)     3.13  (4.29/4.49/-/3.13)
+  night (h22)             9.46  (9.47/9.47/9.46)     9.79  (9.79/-/9.79)
+  dawn (h6)               3.26  (single frame)       4.34  (4.35/-/4.34)
+
+Gap still open: phone dawn chapter is a single frame (3.26); desktop weather at t10 reads 4.49 and at
+t20 3.13, so the cell swings 1.43 across the loop and t20 is its worst.
+
+NEW THINNEST CELL: desktop weather at 3.13, margin 0.13 - thinner than the desktop opening that was
+just fixed. It passes, so it is not a defect, but it is now the cell to watch and it is a coverage find
+rather than a regression: it was never loop-measured before today.
