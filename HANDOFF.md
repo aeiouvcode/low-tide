@@ -1215,3 +1215,30 @@ it rather than revising it. Desktop weather is the opposite case: 3.13 on three 
 
 The matrix still needs its one dense pass per cell before any PASS is quoted as final. Phone opening
 dawn is done; nine to go.
+
+## Dense, second cell - and a definitional trap in dense.py (2026-12-12 06:50)
+
+Desktop opening dawn, t 0/3/6/9/12/15/18 (t21 timed out), DPR 1, core rule:
+
+  t0 3.27 | t3 3.22 | t6 3.19 | t9 3.19 | t12 3.22 | t15 3.26 | t18 3.28
+  n ~15,374 throughout
+
+  CELL VALUE 3.19 at t6/t9, spread 0.09 over 7 instants.
+
+TRAP: dense.py takes p1 over the WHOLE block box, while the opening's gate figure has been the
+BELOW-CUT p1 (the type under the waterline). So 3.19 here and the 3.38 recorded earlier are not the
+same measurement - 3.38 was below-cut, 3.19 is whole-block, and the whole-block number includes the
+sky-side type, which is dimmer at dawn.
+
+Fix before the dense matrix is run as a table: dense.py needs a `--below-cut ROW` mode for the opening
+(and any cell whose gate is defined on a region), or the opening's dense numbers will be tabulated
+against a different definition than its three-point ones. Recorded rather than silently reconciled.
+
+DENSE RESOLUTION AND ITS BOUND: eight instants at 3 s intervals is "dense at 3 s", blind to dips
+narrower than about 3 s. State it that way in every table. If a cell's minimum lands on t0 or the last
+instant, that is a signal the dip extends outside the window and the window should be widened for that
+cell rather than reported as a turning point.
+
+METHOD CALIBRATION, the pair that shows it is calibrated rather than merely stricter:
+  phone opening dawn   three-point 3.17  ->  dense 3.17 (confirmed, spread 0.03)
+  desktop weather      three-point 3.13  ->  dense 2.72 (revised, spread 1.43)
