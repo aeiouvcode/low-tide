@@ -1966,3 +1966,28 @@ and the measurement (the ratio in the crossing band, which is what the lane alre
 not survive is the single-parameter check. The ladder's own limit, stated before it was read: it varies
 one dimension and the outcome depends on two, so it can only ever bound a threshold at one background
 luminance - and at this one there is no threshold to find.
+
+### The diagnostic that replaces the threshold, and the family it belongs to
+
+THE CHECK, in place of a floor to sit above: inside a crossing band, does the type's effective alpha
+ever reach ZERO? Night failed where both masks faded through zero at the same y, so the ink stopped
+existing at that point whatever its alpha was either side. A crossing whose ink passes through nothing
+has no ink there. That question can be answered in one pass, needs no curve fitting, and does not invite
+anyone to sit on a number.
+
+THE FAMILY, named once because it has cost this lane three separate corrections in one run: THE
+INSTRUMENT PARTICIPATING IN THE THING IT MEASURES.
+
+1. The censored contrast-difference mask: pixels whose type had collapsed produced no difference when
+   the type was hidden, so they dropped out of the mask and the metric reported the best score for the
+   worst pixel. The mask was defined by the quantity it measured.
+2. The coverage mask that stripped text-shadow: the real render draws a shadow, so the mask's glyph was
+   fatter than the drawn one and mask-interior pixels could be frame-edge pixels. The mask measured a
+   type slightly larger than the one on screen. Fixed in 46046fb.
+3. The alpha ladder's mask: at 60% white the linear luma is 0.32, below the 0.50 coverage cutoff, so the
+   rows under test were excluded from the mask BY the alpha under test. Fixed by forcing opacity:1 in
+   the coverage render.
+
+All three are one shape: a measurement whose instrument shares a parameter with the effect being
+measured. The guard is the same each time - ask what the mask would do to a known-bad input, and prove
+the instrument is independent of the variable under test before reading any number off it.
