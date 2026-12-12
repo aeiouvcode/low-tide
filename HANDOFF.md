@@ -2416,3 +2416,19 @@ they are two halves of one crossfade, and the failure is that at phone the ramp 
 So the defect is the crossfade GEOMETRY at this breakpoint, not a colour and not the headline. The fix
 space is the ramp length and the two copies' offset - the same lever as the night fix - not a scrim and not
 a redesign.
+
+### Constraint for the phone opening fix, and the presence measure
+
+THE COMPOSITE IS THE TARGET. The crossfade is doing real work, not decoration: the composite (p1 1.76,
+12.1% under) is better than either half alone (cream 1.81 / 46.6%). So neither half can be fixed alone and
+neither can be removed, and a half that looks worse while the composite improves is not a reason to stop.
+The number that ships is the composite's.
+
+THE PAIR TO REPORT for any ramp or offset change: composite p1 (and share under 3.0) TOGETHER WITH a
+presence measure for the sinking. If the ramp shortens far enough that the copies stop overlapping, the
+effect stops reading as a sink - a fix that costs the thing it was for. The answer is where both are
+acceptable, not where p1 is best.
+
+Presence measure, to be defined before the first arm rather than after: the vertical extent over which the
+two copies differ in luminance, as a fraction of the headline's height. If that falls toward zero the sink
+is gone however good p1 looks.
