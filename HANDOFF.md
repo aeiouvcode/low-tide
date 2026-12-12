@@ -1991,3 +1991,25 @@ INSTRUMENT PARTICIPATING IN THE THING IT MEASURES.
 All three are one shape: a measurement whose instrument shares a parameter with the effect being
 measured. The guard is the same each time - ask what the mask would do to a known-bad input, and prove
 the instrument is independent of the variable under test before reading any number off it.
+
+### Where the block actually stands: the measured cells, ranked
+
+Coverage mask (shadow kept), three instants each, phone 390x844 dpr 3 and desktop 1440x1043 dpr 1.
+p1 is the cell's minimum over its instants.
+
+| cell | p1 | median | share under 3.0 | margin over the floor |
+|---|---|---|---|---|
+| opening desktop, block, strict mask (0.95 / 7 px) | 2.55 | 4.91 | 2.3% | FAILS, accepted as the crossing |
+| dawn phone | 3.21 | 4.33 | 0.00% | +0.21 |
+| dawn desktop | 4.29 | 4.81 | 0.00% | +1.29 |
+| weather phone | 4.68 | 5.53 | 0.00% | +1.68 |
+| night phone | 10.07 | 10.92 | 0.00% | +7.07 |
+| night desktop | 10.39 | 10.87 | 0.00% | +7.39 |
+
+THE ANSWER TO "WHAT IS NOT IMPRESSIVE", measured rather than asserted: dawn at phone width is the
+thinnest passing cell in the block at 3.21 with a median of 4.33 - a fifth of a ratio point of margin.
+It is not failing and it has never been flagged, but it is the cell closest to the floor and the only
+one whose margin a small future change could eat. That is the next target that is not already closed.
+
+The opening's block figure is the only failing one and it is accepted with its number (see above); the
+rest pass with margin. No other cell in the block is under 4.2.
