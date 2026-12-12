@@ -2232,3 +2232,18 @@ CONSEQUENCE FOR THE RECORD, stated because it changes what earlier phone numbers
 412 may break lines differently, and the composition figures already withdrawn stay withdrawn until they
 are re-measured here. Contrast per glyph is expected to hold - the same dpr, the same type sizes - but it
 is now measurable on the device he actually tests on, which it never was.
+
+### The 412x915 iframe confirmed as the page's viewport
+
+Two checks, both from inside the frame:
+
+    iw=412  ih=915  dpr=2.625  m700=true  m412=false  isTop=false
+
+- The mobile media query resolves TRUE at 412, so the page takes the mobile branch, not whatever the
+  outer 602-wide window would suggest.
+- `svh` resolves against 915, so viewport-height units are the device's.
+- `window.top` and `window.parent` do not appear anywhere in the page source (grep: zero matches), so the
+  one thing that is not device-like - `isTop=false`, because it is an iframe - cannot affect it.
+
+The harness is therefore a faithful viewport, with the single caveat that the page runs in a frame rather
+than a top-level browsing context, which nothing in the page can observe.
