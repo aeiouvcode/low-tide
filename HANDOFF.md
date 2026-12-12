@@ -1012,3 +1012,23 @@ passing number in the column at 3.03.
 
 Not shipped. The choice between 10 and 24 is a design call with a price attached: 10px keeps 3.44 of
 below-cut p1 and 0.41 of margin over the gate; 24px gives the intended look and 0.03 of margin.
+
+## The loop answer: the fill fixes the loop, and the gradient is affordable (2026-12-12 06:26)
+
+Desktop, DPR 1, 1440x900, declared row 378, hour 6, t swept 0/10/20. Below-cut p1 unless marked.
+
+  build                                  t0     t10    t20    worst
+  baseline (no fill change), overall p1  2.00   2.46   1.96   1.96   <- fails on the loop today
+  hard fill #9a7350, below-cut           3.69   3.67   3.71   3.67
+  soft 16px mask + fill, below-cut       3.38   3.38   3.40   3.38
+
+ANSWER TO THE THREE-WAY QUESTION: the loop's worst with the hard fill is 3.67, comfortably above 3.0.
+So the mask is not the lever and the cell does not fail on the loop once the fill is fixed - the cell
+failed on the loop BEFORE the fill change (1.96 overall at t20), which means the fill is the fix and it
+fixes the loop, not just the frame that was tuned.
+
+The gradient is therefore affordable: 16px costs 0.29 of below-cut p1 on the loop (3.67 -> 3.38) and
+keeps 0.38 of margin over the gate. It ships as a look, on a cell that is passing without it.
+
+Consistency note: single-frame DPR 2 read 3.53 hard / 3.27 soft16; the DPR-1 loop reads 3.67 / 3.38.
+Same ordering, slightly higher at DPR 1, which is the known direction for this instrument.
