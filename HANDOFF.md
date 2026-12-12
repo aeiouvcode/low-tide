@@ -1174,3 +1174,25 @@ PHONE --wl SWEEP (side finding, opening at dawn, t0, phone DPR 3):
 
 Raising the phone cut to 9.0svh lifts p1 by 0.54 with the median also rising - not yet loop-checked and
 not shipped.
+
+## Desktop weather, fine time sampling: it FAILS the threshold at t18 (2026-12-12 06:43)
+
+p1 sampled at 10 instants instead of 3, desktop 1440x900 DPR 1, core rule, measured rect, guard enforced:
+
+  t     0     4     8     12    16    17    18    19    20    21
+  p1    4.29  4.44  4.51  4.56  4.41  3.96  2.72  3.13  3.13  3.28
+  n     7 637 7 637 7 643 7 640 7 634 7 638 7 631 7 636 7 634 7 631
+
+THE CELL FAILS THE THRESHOLD, not just the stability clause. t18 reads 2.72 against a 3.0 gate, and the
+three-instant loop (0/10/20) never sampled it - the worst of that loop was 3.13 at t20, which passes.
+
+So the coarse loop understated the defect by 0.41 and turned a failing cell into a passing one with a
+stability warning. The stability clause caught it indirectly (spread 1.43); fine sampling caught it
+directly.
+
+Shape: smooth 4.29 -> 4.56 across t0-12, then a drop through t16 4.41, t17 3.96, t18 2.72, recovering
+to 3.13-3.28 by t19-21. One narrow dip, roughly two seconds wide, at about t18.
+
+WHAT THIS MEANS FOR THE METHOD, and it applies to every cell already in the matrix: a three-point loop
+can miss a narrow dip. The matrix rows marked PASS were sampled at 0/10/20 and are only as good as that
+sampling. Every cell needs a finer sweep before its PASS is quoted as final.
