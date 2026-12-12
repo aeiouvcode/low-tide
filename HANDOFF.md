@@ -2486,3 +2486,33 @@ stays on the branch where it belongs. The rebuild's opening headline is 6.3x wor
 phone, and that is a rebuild regression to fix before any go-live, not a live defect.
 
 FRAME: /downloads/live-opening-phone.png.
+
+### What the cut costs and buys at phone: the live build as control
+
+The live build 621a6b1 is the control: same headline, same words, same viewport, same instrument. It scores
+11.07 with 0.0% under, without a waterline cut, without two copies and without a ghost. So the cut is not
+necessary for a good opening at phone.
+
+| build / arm | p1 (min over t12/18/24) | under 3.0 | presence |
+|---|---|---|---|
+| live 621a6b1 | 11.07 | 0.0% | n/a - no cut |
+| rebuild, as it stands | 1.76 (t12) | 12.1% | 31.5% |
+| rebuild, sink 0 | 2.70 | 1.8% | 34.4% |
+| rebuild, sink 0 + sea filter off | **3.05** | **0.9%** | 19.2% |
+
+TWO PROPERTY CHANGES MEET THE BAR: `--sink:0` and dropping `filter:url(#sub)` from `.sea .ink`. Across
+instants that arm gives p1 3.28 / 3.23 / 3.05 with 0.1% / 0.2% / 0.9% under, so the cell clears at every
+instant rather than on average.
+
+WHAT IT COSTS IS PRESENCE, MEASURED: 31.5% -> 19.2% of the headline's height in transition. The sinking
+survives but is roughly halved. The frame (/downloads/opening-live-vs-arm.png, live above, arm below) shows
+the ghost largely gone and the headline reading as cleanly as the live one, in a cooler palette.
+
+WHAT THE CUT BUYS AT PHONE, on this evidence: at 69.94 px with .73 leading there is no visible waterline
+through the letters to buy anything with - the frame shows type on a field, not type crossing a surface.
+The cut's payoff is a desktop-scale idea that does not survive the phone's type size and leading. So the
+honest reading is option two or three from the parent's list: either drop the treatment below the desktop
+breakpoint, where the live control already proves a flat composition works, or keep it with these two
+changes and record the halved presence as a deliberate trade.
+
+Not shipped. The choice is the parent's and the evidence for both is in this file.
