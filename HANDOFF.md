@@ -1801,3 +1801,37 @@ the band was chasing the symptom.
 Robustness of that block number, since a threshold argument would be next: at coverage 0.95 and 7 px
 erosion the block p1 is 2.00 with 3.7% under, and the band is still 11.1% under. So the block-level
 failure is not an edge artifact either.
+
+### The opening dip: the mask over-claims the glyph, and the residual is the composition
+
+Two more arms, both applied, both null, and then the finding.
+
+SCRIM BEHIND THE TYPE DOES NOTHING (115049 pixels changed, p1 1.78 -> 1.78, band identical). The reason
+is visible in the numbers: the failing pixels are at 1.00 coverage, so the glyph covers them and there
+is no background there for a scrim to darken. A scrim behind type can only help pixels where background
+shows through, and none of these are.
+
+THE MASK OVER-CLAIMS THE GLYPH FOOTPRINT. COVERAGE_CSS strips `text-shadow` to isolate coverage, but
+the real render draws a shadow, so the real glyph is a few pixels thinner than the coverage render says
+it is. At coverage 0.95 with 7 px erosion, painting the 686 still-failing pixels red and looking at them
+at 4x (/downloads/opening-interior-bad.png) shows them sitting in a one-pixel line along the serif tops
+and the boundary between the two copies - "interior" by the mask, edge in the frame.
+
+Rebuilt the mask keeping the text-shadow (tests/cov2.py), same renders, same rows:
+
+| mask | cut | er | block p1 | block under | band p5 | band under |
+|---|---|---|---|---|---|---|
+| shadow stripped (current) | 0.95 | 7 | 2.00 | 3.7% | 2.14 | 11.1% |
+| shadow kept | 0.95 | 7 | 2.55 | 2.3% | 2.70 | 8.4% |
+| shadow stripped | 0.50 | 3 | 1.78 | 6.8% | 1.89 | 18.6% |
+| shadow kept | 0.50 | 3 | 1.78 | 6.8% | 1.89 | 18.5% |
+
+So the mask construction accounts for part of the block-level failure (p1 2.00 -> 2.55, share 3.7% ->
+2.3% at the strict setting) but not all of it. The residual is real: about 8% of the crossing's solid
+type and 2.3% of the block are under 3.0.
+
+CONCLUSION AT THIS POINT. The opening headline is cream over a background that reaches L 0.268 at the
+horizon, and the composition crosses the brightest part of the frame. Every property-level fix has been
+tried and measured null or negative. What remains is compositional: move the type off the haze, shape
+the haze as a gradient that rises toward the horizon, or accept the crossing as the graphic. That is a
+design decision, not a pixel one, and it is not the lane's to take.
