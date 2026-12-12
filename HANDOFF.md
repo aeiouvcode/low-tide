@@ -1772,3 +1772,32 @@ applied; the figure cannot attribute the band.
 Next: the layer map. Three paints, one render each - the 112 at the p5 threshold, the pixels that change
 when `.sea` is hidden, and the pixels that change when the 40 px dissolve is applied. The intersection
 of the first and third is the only set worth ablating.
+
+### The opening dip, arms three and four: inset refuted, feather marginal, block-level finding
+
+Both arms proven applied by pixel diff against the baseline render before their numbers were read.
+
+| arm | pixel diff | block p1 | block under floor | 450 | 465 | 480 | 495 | 510 |
+|---|---|---|---|---|---|---|---|---|
+| baseline | 0 | 1.78 | 6.8% | 16.7% | 36.9% | 18.1% | 9.7% | 9.4% |
+| inset, --sink -4px | 26870 | 1.27 | 11.9% | 24.4% | 58.4% | 39.6% | 14.3% | 12.3% |
+| feather, sea ink blur 1.5px | 23316 | 1.91 | 5.5% | 13.6% | 34.3% | 11.0% | 9.1% | 9.5% |
+
+INSET IS REFUTED and it makes the defect much worse: pulling the sea copy's glyph tops back increases
+the overlap of the two copies' edges, so 58.4% of the worst band goes under. The prediction that
+insetting would hide the edge under the air copy's solid ink does not hold - the air copy has no solid
+ink there either, because the failing pixels sit at the boundary of both copies, not inside one.
+
+FEATHER IS A REAL BUT SMALL GAIN: block p1 1.78 -> 1.91, block share 6.8% -> 5.5%, rows 480-495
+18.1% -> 11.0%, rows 450-465 16.7% -> 13.6%. The worst band, 465-480, moves only 36.9% -> 34.3%. So
+softening the edge helps the shoulders and leaves the core of the crossing where it was. It is also
+the concept ("under water things lose their edges"), so if it ships it ships as design, not as a fix.
+
+THE BLOCK-LEVEL FINDING, which matters more than the band. The opening headline's p1 is 1.78 across the
+WHOLE block, not just at the crossing: 6.8% of every covered pixel in the h1 is under 3.0, against a
+median of 4.91. The dip is a concentration of a defect that is present throughout the headline. Chasing
+the band was chasing the symptom.
+
+Robustness of that block number, since a threshold argument would be next: at coverage 0.95 and 7 px
+erosion the block p1 is 2.00 with 3.7% under, and the band is still 11.1% under. So the block-level
+failure is not an edge artifact either.
