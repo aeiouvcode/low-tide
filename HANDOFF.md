@@ -1378,3 +1378,41 @@ text-off renders. Including them drags every statistic to 1.00 and the measureme
 RULE: coverage cutoff 0.50, erosion 3, and the cutoff may be moved to 0.60 without changing any answer.
 It must not be moved below 0.50. That is now the mask's stated operating range rather than a value
 chosen to suit a result.
+
+## Matrix under the coverage mask, with the old number beside each new one (2026-12-12 07:51)
+
+WITHDRAWN, EXPLICITLY: commit 7fd268e ("Desktop: submerged wordmark takes the water's bronze, cut graded
+over 16px") and the report that called it "1.96 -> 3.38". Both are withdrawn. The change halved the true
+median contrast of the submerged wordmark (4.60 -> 1.96) and the censored metric scored that as an
+improvement. The build is reverted at b0911b2; the public site was never deployed with it.
+
+Coverage mask (cutoff 0.50, er 3), t=12 unless noted. Old = the censored |L(on)-L(off)| mask at 0.40.
+
+  cell                              old p1   new p1   new p5   new median   delta
+  desktop opening, dawn, below cut   3.38*    1.73     2.17      4.78        -1.65
+  desktop weather                    4.56     4.62     5.29      6.49        +0.06
+  desktop weather @t18               2.72     2.67     5.17      6.49        -0.05
+  desktop night                      9.79     9.75     9.88     10.21        -0.04
+  desktop dawn                       4.33     4.33     4.41      4.86         0.00
+  phone opening, dawn, below cut @21 3.17     1.67     1.85      4.36        -1.50
+  phone weather                      4.71     1.25     4.78      5.65        -3.46
+  phone night                        9.47     1.02     2.18     10.36        -8.45
+
+  * the 3.38 was measured on the withdrawn fix; the reverted build reads 1.69-1.73.
+
+TWO DIFFERENT STORIES IN ONE TABLE:
+
+The DESKTOP h2 cells barely move (+0.06, -0.05, -0.04, 0.00). Their worst pixels were above the
+censoring floor, so every desktop conclusion in this file stands.
+
+The PHONE cells move enormously, and the reason is visible in the pixels: at phone width the waterline
+cut passes through the glyphs, and the sliver where the type crosses the line has near-1:1 contrast. On
+phone night that sliver is 355 device px (1.2% of the mask) and it alone drives p1 from 10.36 to 1.02.
+
+So p1 on a phone h2 is currently a statistic about the boundary sliver, not about the type. That is a
+real design defect - the cut makes a band where the type and the water are the same colour - and it is
+also why the number looks catastrophic while the median says 10.36.
+
+VERIFICATION THAT THE SLIVER IS REAL, not an artefact of the coverage render: the crop at
+/downloads/night-sliver.png shows the ascender tops of "breaks." crossing a bright horizontal band where
+the glyph and the water meet at the same luminance. The coverage render is the second image.

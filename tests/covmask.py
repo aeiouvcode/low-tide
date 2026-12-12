@@ -28,7 +28,7 @@ COVERAGE_CSS = ('<style>'
                 '*,*::before,*::after{color:#fff!important;background-color:transparent!important;'
                 'background-image:none!important;border-color:transparent!important;'
                 'box-shadow:none!important;text-shadow:none!important;filter:none!important;'
-                '-webkit-text-fill-color:#fff!important;opacity:1!important}'
+                '-webkit-text-fill-color:#fff!important}'
                 '</style>')
 
 
