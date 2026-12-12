@@ -2183,3 +2183,29 @@ Re-measuring at a verified viewport is the next unit; until then every position 
 this file carries the clip-and-height caveat, and contrast numbers carry the conservative note (fewer
 device px per glyph than a real 390-wide device only if the clip changes the glyph - it does not; the
 clip removes columns, so contrast per glyph is unaffected and only coverage of the frame is).
+
+### Padding audit: no measured band included non-page pixels; the proof crops did
+
+Verified frame sizes against every box in covmask.BOX: desktop frames are 1440x900 device px, phone
+frames 1170x2103 (a 500-wide, 701-tall layout at dpr 3, clipped to the left 390 CSS px).
+
+| chapter | dpr | box | frame | verdict |
+|---|---|---|---|---|
+| opening | 1 | 137,248,1310,620 | 1440x900 | inside |
+| weather | 1 | 648,268,1310,517 | 1440x900 | inside |
+| night | 1 | 137,313,1310,562 | 1440x900 | inside |
+| dawn | 1 | 648,313,1310,562 | 1440x900 | inside |
+| all four | 3 | 78,813..1389,1275 | 1170x2103 | clipped in x at 1170 |
+
+NO MEASURED BAND CROSSED THE VIEWPORT EDGE. Every desktop box lies inside 1440x900, and the phone boxes
+run past the right edge in x only, where numpy's crop clips silently - it does not pad. So no p1 in this
+file was dragged down by padding, and the desktop numbers are not understated.
+
+THE PADDED BLACK WAS IN THE PROOF CROPS, NOT THE MEASUREMENTS: PIL's crop pads out-of-bounds areas with
+black, and the crops I attached (for example the night headline crop taken to x=1389 on a 1170-wide frame)
+included that padding. The images were misleading; the numbers were not.
+
+COMPOSITION FIGURES ARE WITHDRAWN UNTIL RE-MEASURED. Median dominant share 0.75 and 59% two-kind were
+computed on frames that showed a 500-wide, 701-tall document through a 390-wide window, with the
+rightmost 110 CSS px never in the picture. They may survive re-measurement; nobody should cite them
+until they have been re-measured on a frame that shows the whole page at a verified viewport.
