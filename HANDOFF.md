@@ -1594,3 +1594,29 @@ Indistinguishable. At this frame the filter is displacing, not softening, so the
 not carried by edge softness and removing it costs nothing this instrument can see.
 
 NOT SHIPPED. It is a candidate with a clean dense sweep and a null look-cost, waiting on the parent.
+
+## Shipped change verified in the build, and two opening candidates ruled out (2026-12-12 08:04)
+
+VERIFIED FROM THE COMMITTED BUILD (not from an injected variant):
+
+  phone weather, t12, DPR 3     p1 4.71  p2 4.77  p5 4.83  median 5.65  min 4.53  0.00% below floor
+                                crossing band +/-45: p1 5.34  0.0% below
+  desktop weather, t12, DPR 1   p1 4.62  median 6.49  0.00% below floor
+
+The phone cell reads exactly the candidate's numbers and the desktop cell is unchanged, so the media query
+is doing what it says and nothing else moved.
+
+OPENING, TWO MORE CANDIDATES RULED OUT, both with the pixel-diff gate (both applied):
+
+  variant            applied      p1     p5     median   % below   band % below
+  baseline                       1.73   2.17   4.78     8.99      16.59
+  lift hidden        7,704 px    1.74   2.21   4.80     9.12      16.98
+  text-shadow off    6,055 px    1.83   2.31   4.78     8.77      16.24
+
+Neither helps. The lift is RULED OUT on the opening (removing it makes the band very slightly worse), and
+the text-shadow is RULED OUT (8.99 -> 8.77, inside noise). With the plate at ~42% and the sub filter,
+lift and shadow all ruled out, the remaining cause of the opening's band is still unidentified and is not
+any of the four layers tested.
+
+Candidate list for next run, all h1-only: the `--sink` translate on `.sea .ink`, the larger line-height
+and font metrics of the h1, and the sea layer's own colour (#ecd8c2) against the water it sits on.
