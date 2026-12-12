@@ -1257,3 +1257,43 @@ WATCH DATA POINT: the live watch fired at 06:40 while this branch was moving. Al
 match the baseline 621a6b1 (index 98a66ea21123119e, style.css 0ac0ece1d11a5178, site.js 75d3fb36344f07f8,
 shader.js 172e7a08bf670f01). So: the rebuild branch changing and the live site changing are two separate
 signals, and only the second one matters to him. A false fire during active work is evidence, not noise.
+
+## THE GATE IS CENSORED: the mask is defined by contrast, so the worst pixels are the first to vanish (2026-12-12 07:44)
+
+Found by trying to make the measurement fail, per the fleet rule. A synthetic page with a known-bad
+input: "LOW TIDE" at 120px, #f2e6d2 on #0a1424, with a bright patch (#c0b4a0) behind the "L".
+
+  threshold 0.40   mask 9,363  eroded 2,721  p1 14.95   pixels over the bright patch: 0  (0.0%)
+  threshold 0.10   mask 12,776 eroded 4,482  p1  1.66   pixels over the bright patch: 984 (22.0%)
+
+At the gate's threshold the pixels over the patch are ENTIRELY ABSENT from the mask, and p1 reads 14.95 -
+the best possible score - for a word where a fifth of the type sits at 1.66:1 and is effectively
+invisible. At threshold 0.10 those pixels are 22% of the mask and p1 collapses to 1.66.
+
+WHY: the mask is |L(on) - L(off)| > threshold. A pixel where the type has collapsed toward the
+background produces almost no difference when the type is hidden, so it is excluded from the mask.
+The mask is defined BY the contrast it is meant to measure, so low contrast removes its own evidence.
+The censoring floor is a luminance difference of 0.40, which for this type colour is a contrast ratio of
+about 1.74:1 - every pixel worse than that is invisible to the metric.
+
+Calibration ramp, same page, varying background (p1 at threshold 0.40 vs the luminance-correct ratio):
+
+  bg        mask n   p1
+  #0a1424   3,808    14.95
+  #3a3a3a   3,844     9.22
+  #5a544a   3,844     6.08
+  #7a7264   3,802     3.85
+  #9a9080   3,616     2.55
+  #c0b4a0       0    MASK EMPTY
+
+The metric is accurate while the type is legible and blind exactly where it stops being legible. Above
+the censoring floor it tracks the true ratio; below it, the evidence disappears.
+
+CONSEQUENCE FOR EVERY NUMBER IN THE MATRIX: each p1 is an UPPER BOUND on legibility, not a measurement
+of the worst pixels. A cell reporting 3.13 could be hiding pixels at 1.2. The PASS verdicts stand only
+in the sense that nothing above the floor is failing; they say nothing about anything below it.
+
+THE FIX, not yet built: define the mask geometrically instead of by contrast. Render the same text in
+the same layout as a flat white-on-black coverage image and use its luminance as the mask, so coverage
+is independent of the colours being tested. Then compute the contrast ratio on the real render at those
+pixels whatever it is, including 1.0.
