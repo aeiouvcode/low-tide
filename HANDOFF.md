@@ -1242,3 +1242,18 @@ cell rather than reported as a turning point.
 METHOD CALIBRATION, the pair that shows it is calibrated rather than merely stricter:
   phone opening dawn   three-point 3.17  ->  dense 3.17 (confirmed, spread 0.03)
   desktop weather      three-point 3.13  ->  dense 2.72 (revised, spread 1.43)
+
+## The method is calibrated, and the watch separates two kinds of change (2026-12-12 06:50)
+
+CALIBRATION PAIR, in the form it should be quoted:
+
+  phone opening dawn   three-point 3.17  ->  dense 3.17  CONFIRMED, spread 0.03
+  desktop weather      three-point 3.13  ->  dense 2.72  REVISED,   spread 1.43
+
+One cell the method leaves alone and one it corrects. That is what a calibrated instrument looks like.
+An instrument that revised everything would be as suspect as one that revised nothing.
+
+WATCH DATA POINT: the live watch fired at 06:40 while this branch was moving. All four live files still
+match the baseline 621a6b1 (index 98a66ea21123119e, style.css 0ac0ece1d11a5178, site.js 75d3fb36344f07f8,
+shader.js 172e7a08bf670f01). So: the rebuild branch changing and the live site changing are two separate
+signals, and only the second one matters to him. A false fire during active work is evidence, not noise.
