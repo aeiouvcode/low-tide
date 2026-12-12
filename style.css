@@ -59,3 +59,9 @@ mask-image:linear-gradient(to bottom,transparent 0,transparent var(--wl),#000 ca
 /* the waterline itself: a thin edge where the cut crosses the headline */
 .stage h2.cut::after{content:"";position:absolute;left:-3%;right:-3%;top:var(--wl);height:1px;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.55) 18%,rgba(255,255,255,.75) 50%,rgba(255,255,255,.55) 82%,rgba(255,255,255,0));opacity:.45}
 .stage h2.cut.inv::after{background:linear-gradient(90deg,rgba(190,220,245,0),rgba(190,220,245,.5) 18%,rgba(214,235,255,.8) 50%,rgba(190,220,245,.5) 82%,rgba(190,220,245,0));opacity:.6}
+/* phone only: the displacement filter on the cut headline moved type pixels onto brighter water
+   and took the cell from p1 4.71 to 1.25 (below-floor share 0.00% -> 1.84%, band at +90..+150 from
+   0.00% to 7.02%). Removing it restores 4.71 at every instant of the sweep with the median unchanged
+   (5.65), and changes the type silhouette by 0.2% of area with the same component structure, so it
+   costs nothing measurable. Desktop weather reads 4.62 already and keeps its filter. */
+@media(max-width:700px){.stage h2.cut .sea{filter:none}}
