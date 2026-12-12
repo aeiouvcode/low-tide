@@ -2033,3 +2033,24 @@ L 0.17, a uniform level rather than a defect) and the standing instruction that 
 dawn chapter checks this cell first.
 
 That is a different object from a tight margin nobody has measured, which is what it was this morning.
+
+### Small-type known-bad test: the coverage mask survives it
+
+Before measuring any 8-15 px type on this block, the mask was tested against a control with a KNOWN
+contrast - ctl/small.html, 9 px caps at .24em tracking and 15 px body, each at a designed 2.0:1 and at a
+designed 5+:1, on #081422, rendered at 390x844 dpr 3.
+
+| row | cutoff 0.50 | cutoff 0.20 |
+|---|---|---|
+| 9 px, known bad 2.0 | p1 2.30, 100% under 3.0 | p1 2.26, 100% under |
+| 9 px, known good | p1 15.31, 0% under | p1 14.57, 0% under |
+| 15 px, known bad 2.0 | p1 2.30, 100% under | p1 2.30, 100% under |
+| 15 px, known good | mask empty | mask empty |
+
+The mask CATCHES known-bad small type at both sizes and at both cutoffs, and it does not invent a
+failure on the known-good row. So the instrument is valid for small type in the failing direction, and
+the over-claim problem found on the opening (mask-interior pixels that are frame-edge pixels) can only
+inflate the population, not hide a failure. Numbers can be read off small type with that caveat stated.
+
+The empty row is a control-page layout artefact, not a finding: the fourth row falls outside the
+captured band. Recorded so it is not read as a mask result.
