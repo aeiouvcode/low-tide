@@ -1297,3 +1297,36 @@ THE FIX, not yet built: define the mask geometrically instead of by contrast. Re
 the same layout as a flat white-on-black coverage image and use its luminance as the mask, so coverage
 is independent of the colours being tested. Then compute the contrast ratio on the real render at those
 pixels whatever it is, including 1.0.
+
+## The corrected mask, first two cells: the phone opening is far worse than reported (2026-12-12 07:45)
+
+tests/covmask.py builds the mask from a COVERAGE render - the same page, same layout, all text forced
+white on black with every other layer hidden - so the mask is independent of the colours under test.
+The ratio is then computed on the real render at those pixels whatever it is, including 1.0.
+
+VALIDATED ON THE KNOWN-BAD INPUT FIRST (ctl/mixed.html, where 22% of the type sits at 1.66:1):
+
+  old metric, threshold 0.40   p1 14.95   (the collapsed pixels were absent from the mask)
+  old metric, threshold 0.10   p1  1.66
+  coverage mask                p1  1.66   p5 1.66  median 14.95  min 1.66
+
+The new mask reports what the old one could only report at the lowest threshold. The known-bad input is
+caught.
+
+DELTA ON REAL CELLS - old mask vs coverage mask, same frame, same erosion, same region:
+
+  cell                              old p1   new p1   new p2   new p5   new median
+  desktop weather t18 (h18)          2.72     2.67     4.38     5.17     6.49
+  phone opening dawn t21, below cut  3.17     1.67     1.74     1.85     4.36
+
+DESKTOP WEATHER BARELY MOVES (2.72 -> 2.67): its worst pixels were above the censoring floor, so that
+finding stands as reported.
+
+THE PHONE OPENING IS NOT WHAT WAS REPORTED. Old mask 3.17 (passing with 0.17 of margin); coverage mask
+1.67 at p1, 1.74 at p2, 1.85 at p5, median 4.36, min 1.00. A large share of the submerged wordmark at
+phone width sits near 1.7-1.9:1 at dawn. The old metric could not see them because their contrast is
+what removed them from its own mask.
+
+So the phone opening is a badly failing cell, and every figure this lane has quoted for it - 3.17,
+3.19, 3.20, 3.24, and the "thin margin" language - is a censored reading of a cell that is not thin
+but broken.
