@@ -22,14 +22,23 @@ BOX = {'opening': {1: (137, 248, 1310, 620), 3: (78, 891, 1389, 1527)},
        'night':   {1: (137, 313, 1310, 562), 3: (78, 813, 1389, 1275)},
        'dawn':    {1: (648, 313, 1310, 562), 3: (78, 813, 1389, 1275)}}
 
+# The mask render forces white text on black and hides every other layer. It used to strip
+# text-shadow as well, which was wrong: the real render draws a shadow, so the real glyph is a
+# few pixels thinner than the mask claimed and the mask called glyph EDGE pixels interior. On the
+# opening headline that alone moved block p1 from 2.00 to 2.55 and the share under 3.0 from 3.7%
+# to 2.3% at coverage 0.95 with 7 px erosion. COVERAGE_CSS keeps the shadow now.
+# COVERAGE_CSS_STRIPPED reproduces the old behaviour, so numbers recorded before this change can
+# still be re-derived on the mask they were measured on.
 COVERAGE_CSS = ('<style>'
                 'canvas,img,video,svg{visibility:hidden!important}'
                 'html,body{background:#000!important}'
                 '*,*::before,*::after{color:#fff!important;background-color:transparent!important;'
                 'background-image:none!important;border-color:transparent!important;'
-                'box-shadow:none!important;text-shadow:none!important;filter:none!important;'
+                'box-shadow:none!important;filter:none!important;'
                 '-webkit-text-fill-color:#fff!important}'
                 '</style>')
+COVERAGE_CSS_STRIPPED = COVERAGE_CSS.replace('box-shadow:none!important;',
+                                            'box-shadow:none!important;text-shadow:none!important;')
 
 
 def lin(c):

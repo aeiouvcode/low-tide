@@ -1886,3 +1886,16 @@ the dark sea, light-but-warmer below for the same reason, and the crossing handl
 latent risk is real and recorded; the fix costs more than it gains at every arm measured. Weather stays
 as shipped. If it is ever made structural, the lever is the crossing's geometry (as at night), not the
 layer opacity or the ink.
+
+### Instrument fix: the coverage mask now keeps text-shadow
+
+COVERAGE_CSS forced `text-shadow:none`, which made the mask's glyph a few pixels fatter than the glyph
+actually drawn, so mask-interior pixels could be frame-edge pixels. That error sat under every number
+this lane has reported. The default now keeps the shadow; `COVERAGE_CSS_STRIPPED` reproduces the old
+behaviour so pre-change numbers can be re-derived on the mask they were measured on.
+
+Verified live rather than assumed: the change is visible in the mask population (weather phone 27437 ->
+27454 covered pixels), and both shipped cells are unaffected in their numbers - night phone p1 10.07 /
+10.08 / 10.09 with the band at 10.05-10.08 and 0.00% under, identical to before because night's headline
+carries no text-shadow since b535f49; weather phone p1 4.71 / 4.71 / 4.68, band 5.34 / 5.24 / 5.07,
+0.00% under, unchanged.
