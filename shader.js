@@ -224,13 +224,21 @@ let qScale=1;
 function applyScale(){let base=Math.min(devicePixelRatio||1,1.5)*(innerWidth>700?.5:.62);let scale=Math.min(.85,Math.max(.35,base*qScale));canvas.width=Math.max(1,Math.floor(innerWidth*scale));canvas.height=Math.max(1,Math.floor(innerHeight*scale));gl.viewport(0,0,canvas.width,canvas.height);gl.uniform2f(uRes,canvas.width,canvas.height);window.__renderScale=scale}
 function resize(){applyScale()}
 addEventListener('resize',resize);resize();
-let adaptT0=0,adaptF0=0;
-function animate(now){if(!last)last=now;let dt=Math.min(.05,(now-last)/1000);last=now;if(!window.__pauseMotion)elapsed+=dt;gl.uniform1f(uT,elapsed+10.);gl.uniform1f(uTg,now/1000.);gl.uniform1f(uScene,window.__scene||0);gl.drawArrays(gl.TRIANGLES,0,3);frame++;
-if(!adaptT0){adaptT0=now;adaptF0=frame}
-let win=(now-adaptT0)/1000;
-if(win>2.5&&frame-adaptF0>20){let fps=(frame-adaptF0)/win;window.__fps=fps;
-  if(fps<24&&qScale>.42){qScale*=.8;applyScale()}else if(fps>45&&qScale<1.7){qScale*=1.12;applyScale()}
-  adaptT0=now;adaptF0=frame}
+const BUDGET=16.7,GOOD=BUDGET*.8,QMIN=.42,QMAX=1.7,STEP=1.1,RISE=3;
+let winT0=0,winN=0,miss=0,good=0,warmed=false;
+function animate(now){if(!last)last=now;let dt=Math.min(.25,(now-last)/1000);last=now;if(!window.__pauseMotion)elapsed+=dt;gl.uniform1f(uT,elapsed+10.);gl.uniform1f(uTg,now/1000.);gl.uniform1f(uScene,window.__scene||0);gl.drawArrays(gl.TRIANGLES,0,3);frame++;
+if(!winT0)winT0=now;winN++;
+let winMs=now-winT0;
+if(winMs>=500){let avg=winMs/winN;window.__fps=1000/avg;window.__frameMs=avg;
+  if(!warmed){warmed=true}
+  else if(avg>BUDGET*1.5){miss=2}
+  else if(avg>BUDGET){miss++}
+  else{miss=0}
+  if(warmed&&miss>=2&&qScale>QMIN){let nq=Math.min(QMAX,Math.max(QMIN,qScale*Math.sqrt(BUDGET/avg)));if(nq<qScale-.001){qScale=nq;applyScale()}miss=0;good=0}
+  else if(avg<=GOOD&&qScale<QMAX){good++;if(good>=RISE){qScale=Math.min(QMAX,qScale*STEP);applyScale();good=0}}
+  else if(avg>GOOD){good=0}
+  winT0=now;winN=0}
 requestAnimationFrame(animate)}
 requestAnimationFrame(animate);window.__scene=0;window.__probe={gl:gl.getParameter(gl.VERSION),renderer:gl.getParameter(gl.RENDERER),get frames(){return frame},get elapsed(){return elapsed},get fps(){return window.__fps},get scale(){return window.__renderScale}};
 }
+if(/[?&]probe\b/.test(location.search)){const el=document.createElement('div');el.style.cssText='position:fixed;z-index:9999;left:8px;bottom:8px;font:11px/1.5 ui-monospace,monospace;color:#fff;background:#000000b0;padding:4px 7px;border-radius:4px;pointer-events:none;white-space:pre';document.body.appendChild(el);setInterval(()=>{el.textContent='scale '+(window.__renderScale||0).toFixed(2)+'\nfps '+(window.__fps||0).toFixed(1)+'\nframe '+(window.__frameMs||0).toFixed(1)+' ms'},500);}
