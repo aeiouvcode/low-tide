@@ -4378,3 +4378,41 @@ on the water rather than on the typography. It is not yet a fix: the fade exists
 aliases, and the earlier arm showed extending it moves nothing at the horizon. What it needs is a
 time-varying component at distance that does not depend on spatial frequency - the glitter's own animation -
 which is a different lever from the detail budget.
+
+### Two glitter-shimmer arms: faster, still seven times too slow, both reverted (2026-12-15 01:00)
+
+TARGET, stated before the arms: the glitter's half-life must be SHORTER than the near water's, at the same
+dt. The physical reason is in the specular lobe - a narrow lobe turns a small facet tilt into a large
+brightness change, which is why sun glitter is the fastest thing in a real sea - and the measurement this
+replaces had the glitter at >2.0 s against the near water's 0.25 s.
+
+THE LEVER, per the parent: perturb the normal used for the SPECULAR term only, with a coarse field that
+varies in time, so the lobe does the work and no spatial detail is added at distance (detail there is what
+aliases). `vec3 ns = normalize(n + vec3(g0-gx, 0., g0-gz) * A)` from three fbm samples at a coarse spatial
+scale, with the field scrolling at a chosen rate, feeding only the two `pow(dot(ns,hv), ...)` terms.
+
+    arm                      A     temporal rate   glitter half-life   near water half-life
+    baseline                 -         -                >2.00 s              0.25 s
+    arm 1                   0.55     0.55/0.85             >2.00 s              0.25 s
+    arm 2                   1.30     1.60/2.30              1.75 s              0.25 s
+
+Both arms are REVERTED. shader.js is back at 46c590e0107061f8.
+
+WHAT THE ARMS DID AND DID NOT DO. At dt 100 ms the glitter band's correlation against frame 0 fell from
+0.944 / 0.827 / 0.809 / 0.789 (baseline) to 0.831 / 0.712 / 0.628 / 0.622 (arm 1), so the lever moves the
+number in the right direction and by a visible amount. It does not reach the target: the glitter is still
+roughly seven times slower than the near water, and arm 2 buys only 0.25 s of half-life over arm 1 for
+2.4 times the perturbation. Cost is also real - three more fbm evaluations per pixel, about 9 per cent of
+the frame by the profile in this file - and a change that misses its target should not carry that.
+
+THE LONG-SPACING NUMBERS ARE NOT TRUSTWORTHY. Arm 2's dt 500 series came back non-monotonic (0.583, 0.875,
+0.671, 0.834), the same signature as the sleep bug fixed earlier: at long spacings the frame-count wait can
+be satisfied by a frame drawn before the pin took effect. The dt 20 and 100 series are monotone and are the
+ones quoted above; the half-life column for the glitter is therefore "more than 0.40 s" for both arms and
+the 1.75 s figure is an upper-bound estimate, not a measurement.
+
+WHAT THAT MEANS FOR THE DEFECT CLAIM: the far sea's slowness is real and reproduced across runs, but the
+specular-normal lever as tried does not fix it. The next thing to try is not a bigger perturbation - arm 2
+shows the return is already flattening - but a shorter spatial scale for the perturbing field, since the
+lobe's response depends on how fast the normal sweeps through the specular direction, and a coarser field
+sweeps more slowly for the same amplitude.
