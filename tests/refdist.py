@@ -27,10 +27,24 @@ BANDS = [('far', 0.00, 0.10), ('mid', 0.10, 0.30), ('near', 0.30, 0.60), ('front
 LAGS = (2, 4, 8, 16)
 
 def horizon(x):
-    rows = x.mean(axis=1)
-    lo, hi = int(0.10 * len(rows)), int(0.90 * len(rows))
-    g = np.abs(np.gradient(rows))[lo:hi]
-    return lo + int(np.argmax(g))
+    """The horizon is where fine detail STARTS, not where brightness changes.
+
+    A luminance-edge detector is falsified by its own results: on our product frames it lands at 0.45, 0.54, 0.67 and
+    0.81 of the height across four frames of the same sea, because the copy and the HUD are the strongest brightness
+    edges in the picture. It gave a near-band acf8 of 0.00 to 0.10 where a texture-edge detector gives 0.34 to 0.56,
+    and the first of those was briefly reported as a deficit against the reference. The sky is smooth and the water is
+    not, so the first row where the high-pass energy rises is the horizon. Validated on the reference, where this
+    detector lands at 223 against the 224 given in its README.
+    """
+    k = 5
+    pad = np.pad(x, k // 2, mode='edge')
+    hp = x - np.lib.stride_tricks.sliding_window_view(pad, (k, k)).mean(axis=(2, 3))
+    tr = hp.std(axis=1)
+    H = x.shape[0]
+    lo, hi = int(0.05 * H), int(0.95 * H)
+    seg = tr[lo:hi]
+    thr = 0.25 * np.median(seg[seg > 0])
+    return lo + int(np.argmax(seg > thr))
 
 def features(x, hz):
     H, W = x.shape

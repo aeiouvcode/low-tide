@@ -5836,3 +5836,36 @@ CONSEQUENCE FOR THE Hs FIGURES, stated so they are not compared across the chang
 last light 0.64 to 1.08 m, storm 2.71 to 4.87 m - because the fade now begins at 3 wavelengths instead of 1.2, so
 more of the 200 m patch sits at full amplitude. The near field within a couple of wavelengths of the camera is
 unchanged, and the storm-to-last-light ratio is 4.51 against 4.44 before, so the sea state's own proportions hold.
+CORRECTION: THE VERTICAL-COHERENCE DEFICIT WAS THE HORIZON DETECTOR. THERE IS NO DEFICIT.
+
+The distance table recorded above was computed with a luminance-edge horizon and is void. That detector lands at 0.45,
+0.54, 0.67 and 0.81 of the height across four frames of the same sea, because the strongest brightness edges in our
+frames are the copy and the HUD. Bands defined from that row are sometimes sky and sometimes deep water, and the
+"near band" was a different place in every frame. It reported our near-band acf8 at 0.00 to 0.10.
+
+FOUND BY A CONTROL I DID NOT EXPECT. The stretch sweep, at factor 1.0 - the shipped shader, unchanged - measured
+through the same pipeline gave acf8 0.788 on last light and 0.710 on first light for the same water. Two
+measurements of one shader, a factor of twenty apart, is not a subtlety.
+
+THE FIX AND ITS VALIDATION. refdist now uses the texture-edge detector - the first row where high-pass energy rises,
+since the sky is smooth and the water is not - and it lands at 223 on the reference against the 224 its README gives.
+On our four low-sun frames it gives near-band acf8 0.561, 0.553, 0.485, 0.343 against the reference's 0.418: two
+above, one level, one below. The near band is where we are CLOSEST to the reference, not furthest.
+
+THE CORRECTED DISTANCES:
+
+    frame  chapter       far    mid   near  front   TOTAL
+    00     last light   0.51   1.29   1.14   2.57    3.14
+    01     last light   0.50   1.75   0.98   2.62    3.34
+    09     first light  0.68   1.87   0.33   2.01    2.85
+    10     first light  0.70   1.88   0.41   2.78    3.45
+    11     first light  0.62   1.00   0.79   1.67    2.19
+    storm: 3.09 / 2.21 / 2.84 / 1.68 - near band 0.17 to 0.29
+
+The front band (1.67 to 2.78) and the mid (1.00 to 1.88) are where the distance actually sits. No target is named
+from them yet: this instrument has produced one confident finding that a control falsified within the hour, so the
+next run re-takes the distance against the known-horizon control before anything is built on the front band.
+
+LESSON, added to this lane's list: a band-relative statistic inherits every error in its anchor, so the anchor needs
+its own control. Here the control was available from the moment the reference's README was opened - it gives the
+horizon row - and was not used until the numbers disagreed.
