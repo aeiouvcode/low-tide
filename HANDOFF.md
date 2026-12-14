@@ -4590,3 +4590,46 @@ change does not move the centroid, the elevation is not what sets the path's pos
 wrong.
 
 REVERTED. shader.js is back at 46c590e0107061f8.
+
+### The path's position is set by AZIMUTH, not elevation - and the acceptance as written is unreachable (2026-12-15 01:23)
+
+THE CENTROID MEASUREMENT SETTLED IT, and the answer is that the elevation arm was moving a term that does not
+control position at all:
+
+    effective elevation offset    path centroid x    path width
+          0.0 deg                     959.9 px        181.9 px
+          2.0 deg                     959.9 px        181.9 px
+          4.0 deg                     960.0 px        181.6 px
+          6.0 deg                     959.9 px        181.9 px
+
+ZERO PIXELS PER DEGREE, to within a tenth of a pixel over six degrees. The reading in the previous section
+was wrong and the code says why: `offPath` is `smoothstep(0.,.45,abs(hd.x*sd2.y - hd.y*sd2.x))` where
+`sd2 = normalize(sunDir.xz)` - HORIZONTAL components only. The path's position is a function of the sun's
+AZIMUTH. The `.17` elevation in `Lr` enters only through `sl = dot(n,Lr) - Lr.y`, which is brightness. So the
+path-motion arm animated the brightness term and left the position exactly where it was, which is precisely
+what its numbers showed.
+
+THE AZIMUTH ARM: rotating only the comparison direction by `az = 0.026*sin(0.22 t) + 0.014*sin(0.11 t + 0.7)`
+- about 1.5 degrees, so the sun in the sky does not move - gives
+
+    glitter   20 ms  0.990 0.882 0.879 0.866     100 ms  0.854 0.840 0.823 0.820     500 ms  0.877 0.862 0.814 0.778
+    near      20 ms  0.968 0.890 0.864 0.824     100 ms  0.799 0.517 0.286 0.105     500 ms  0.076 0.015 0.087 0.156
+
+No improvement at two seconds (0.778 against the shipped build's 0.708) and the plateau survives. REVERTED,
+shader.js at 46c590e0107061f8.
+
+AND THE REASON IS THE ACCEPTANCE ITSELF, not the arm. Over two seconds this wobble moves the path by about
+0.65 degrees, which at roughly 77 px per degree is 50 px - a quarter of the path's own 182 px width. A band
+that shifts by less than its width stays correlated with where it was, and that is a property of the band's
+SIZE, not of the animation.
+
+WHICH MAKES "GLITTER HALF-LIFE SHORTER THAN THE NEAR WATER'S" UNREACHABLE BY ANY HONEST MOTION. The near water
+decorrelates in about 0.1 s because its texture is fine. For a 182-px-wide band to decorrelate in 0.1 s it
+would have to travel 182 px in 0.1 s - about 1,800 px per second, a violent sweep across a 1,236-px frame,
+not a swell. Matching the near water's timescale is a demand that the path move like fine texture, and a path
+is not fine texture.
+
+THE ACCEPTANCE SHOULD BE RESTATED in the band's own terms: the path must travel a measurable fraction of its
+own width over a few seconds - say a quarter of 182 px, about 45 px, which this arm already achieves - and the
+correlation at two seconds should then be REPORTED rather than required to fall below the near water's. The
+old acceptance could only be satisfied by a camera move, which the parent's own rate guidance rules out.
