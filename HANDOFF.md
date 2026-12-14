@@ -3452,3 +3452,57 @@ contrast therefore only means anything at the opening, where it reads 13.01:1 bo
 Instruments: `tests/sea5.py` (explicit scroll offsets, boxes for `.opening h1`, `.mast .brand` and the
 forecast line, a screenshot per step; `YS` and `SETTLE` env vars for the offsets and the settle time).
 The 4 s settle run reproduced the 1.1 s readings exactly, so the fade is not a capture race.
+
+### The interaction, measured (2026-12-14 11:07)
+
+Phone shape 412x915 DPR 2.626, real input through CDP (mouse press/release on the button's own centre,
+Tab/Enter/Space through the key pipeline), frames compared as mean |dL| in linear light over the water
+band (45-95 per cent of viewport height).
+
+MOTION, 4 s between shots, canvas size held constant inside each pair:
+
+| state | canvas | fps | mean abs dL | p99 | water px moved >0.01 |
+|---|---|---|---|---|---|
+| running | 377x838 | 0.97 | 0.0244 | 0.325 | 32.91 % |
+| paused | 193x429 | 2.36 | 0.000713 | 0.00432 | 0.01 % |
+| resumed | 193x429 | 3.63 | 0.0359 | 0.418 | 39.05 % |
+
+Paused against resumed AT THE SAME CANVAS SIZE: the paused frame moves 2.0 per cent as much as the
+running one. The sea is frozen, not slowed, and the residual 0.0007 is compositor rounding. The running
+pair is the positive control: the instrument sees motion when there is motion, so the paused reading
+means something.
+
+STATE MACHINE: one click flips text PAUSE -> PLAY, aria-pressed false -> true, aria-label "Pause
+motion" -> "Play motion", and window.__pauseMotion false -> true, all in the same step; a second click
+reverses all four.
+
+KEYBOARD: Tab reaches the button at the second stop (first is the brand link), focus ring reads
+1.904 px solid rgb(255,209,173). Enter while focused sets paused true / PLAY / pressed true; Space
+reverses it. So the control is operable without a pointer. Full tab order: brand (#opening) -> PAUSE ->
+SCROLL TO ENTER (#weather) -> BACK TO THE EDGE (#opening) -> wraps.
+
+THE RETURN LINK WORKS: from y=3000 a click on its centre returns the page to y=0 within 4 s and the
+click is received by A.return-link href=#opening. An earlier reading of "it does not move" was a race -
+the rect was read while a smooth scroll was still running, so the click landed where the link had been.
+The instrument was wrong, not the link.
+
+HIT TARGETS, at 412 wide: PAUSE 80x32 px, PLAY 71x32, return link 186x37. The only control a phone
+visitor gets is 32 px tall, under the 44 px touch guidance. The button also reflows 9 px horizontally
+when its label changes (left edge 402 -> 410).
+
+PAUSE DOES NOT STOP THE RENDERER: while paused the adaptive scale kept shrinking (0.85 -> 0.744 ->
+0.5952 -> 0.381) and __fps kept updating, which only happens if frames are still being drawn. So a
+pause costs the same GPU time as running, and the sea comes back at a lower render scale than it left
+at. Both are measurable facts, neither is a defect I would change without a decision.
+
+NO-WEBGL FALLBACK, measured by accident and worth keeping: this chrome refuses software WebGL unless
+--enable-unsafe-swiftshader is passed (NULL CONTEXT without it), and the page then sets body.no-webgl
+and draws a CSS gradient. In that state the PAUSE button is still offered, still announces itself, and
+still toggles - with nothing to pause. My first two motion runs were void for exactly this reason: the
+"running" pair was identical because there was no sea at all. Every harness in tests/ that needs a sea
+must pass the flag AND assert the canvas is bigger than its 300x150 default; window.__gl is NOT the
+check, it is null on a page that is drawing fine.
+
+Instruments: tests/sea6.py (state, clicks, tab order, return link), sea7.py (tab order and click
+delivery), sea8.py (precondition then a motion pair), sea9.py (motion pairs that discard and retake a
+pair whose canvas size changed inside it), sea10.py (keyboard activation and the focus ring).
