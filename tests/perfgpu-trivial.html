@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><title>P</title></head><body>
+<canvas id="c" width="640" height="400"></canvas>
+<script>
+/* The trivial control for perfgpu: a real WebGL clear of the same canvas size, timed the same way.
+   If this cannot produce a number, a refusal from the real page means "broken", not "refused". */
+addEventListener('load', function(){
+  try {
+    var c=document.getElementById('c');
+    var gl=c.getContext('webgl2');
+    if(!gl){document.title='GPU no-context';return}
+    var K=40; var px=new Uint8Array(4); var sync=function(){gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}; gl.clearColor(0.03,0.08,0.13,1); gl.clear(gl.COLOR_BUFFER_BIT); sync();
+    var t0=performance.now();
+    for(var i=0;i<K;i++){gl.clear(gl.COLOR_BUFFER_BIT)}
+    sync();
+    var ms=(performance.now()-t0)/K;
+    document.title='GPU ms_per_pass='+ms.toFixed(4)+' canvas='+c.width+'x'+c.height+' px='+(c.width*c.height);
+  } catch(e){ document.title='GPU ERR '+e.message; }
+});
+</script><img src="/slow" alt=""></body></html>

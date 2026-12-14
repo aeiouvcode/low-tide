@@ -2,22 +2,25 @@
 <body><canvas id="sea" aria-label="sea"></canvas><div class="film" aria-hidden="true"></div>
 <script src="../shader.js" defer></script>
 <script>
-/* Direct GPU-work timing: draw the sea pass K times inside one task and time it with performance.now().
-   rAF-based fps is useless here - at 1280x800 a flat 2D fill and the full raymarched shader both
-   report 48 fps, so that harness measures the compositor's frame scheduler, not the shader. This
-   bypasses vsync entirely. Sensitivity check: the same loop at a quarter of the pixels must cost
-   roughly a quarter as much. */
+/* Direct GPU-work timing, bypassing vsync. Two corrections found by running the trivial control first:
+   window.__probe.gl is the VERSION STRING, not the context - the context is whatever
+   canvas.getContext('webgl2') returns, which is the shader's own live context. And gl.finish() is a
+   no-op in this chrome, so the synchronisation point is a 1x1 readPixels, which forces the pipeline
+   to drain. Sensitivity check: the same loop at a quarter of the pixels must cost about a quarter as
+   much, or the number is refused. */
 addEventListener('load', function(){
-  var p = window.__probe;
-  if (!p || !p.gl) { document.title = 'GPU no-context'; return; }
-  var gl = p.gl, K = 40, t0, t1;
-  gl.finish(); t0 = performance.now();
-  for (var i = 0; i < K; i++) gl.drawArrays(gl.TRIANGLES, 0, 3);
-  gl.finish(); t1 = performance.now();
-  var ms = (t1 - t0) / K;
-  var c = document.getElementById('sea');
-  document.title = 'GPU ms_per_pass=' + ms.toFixed(3) + ' canvas=' + c.width + 'x' + c.height + ' px=' + (c.width * c.height);
+  try {
+    var c = document.getElementById('sea');
+    var gl = c.getContext('webgl2');
+    if (!gl) { document.title = 'GPU no-context'; return; }
+    var px = new Uint8Array(4), K = 40, i;
+    var sync = function(){ gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px); };
+    gl.drawArrays(gl.TRIANGLES,0,3); sync();
+    var t0 = performance.now();
+    for (i = 0; i < K; i++) gl.drawArrays(gl.TRIANGLES, 0, 3);
+    sync();
+    var ms = (performance.now() - t0) / K;
+    document.title = 'GPU ms_per_pass=' + ms.toFixed(4) + ' canvas=' + c.width + 'x' + c.height + ' px=' + (c.width*c.height);
+  } catch (e) { document.title = 'GPU ERR ' + e.message; }
 });
-</script>
-<img src="/slow" alt="">
-</body></html>
+</script><img src="/slow" alt=""></body></html>

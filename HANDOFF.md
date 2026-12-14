@@ -3170,3 +3170,34 @@ device number stays owed.
 
 The device caveat, wherever a number eventually appears: software rendering holding a rate is
 evidence for a Pixel 6, and the reverse is not evidence of anything.
+
+### Performance: in-task timing works, and it says the shader cannot hold a frame rate in software (2026-12-14 08:41)
+
+Ran the trivial control first, as instructed, and it earned its place twice over.
+
+TWO BUGS FOUND BY RUNNING IT: `window.__probe.gl` is the VERSION STRING, not the context - the
+context is whatever `canvas.getContext('webgl2')` returns, which is the shader's own live context.
+And `gl.finish()` is a no-op in this chrome: the trivial clear timed 0.0000 ms until the sync point
+became a 1x1 `readPixels`, which forces the pipeline to drain. A refusal from the real page and a
+broken page were indistinguishable until the trivial case produced a number.
+
+RESULTS, 40 passes per run, sync by readPixels:
+
+    trivial WebGL clear, canvas 640x400 (256k px)      0.0025 ms/pass
+    sea pass,          canvas 640x400 (256k px)      552.1 and 554.9 ms/pass
+    sea pass,          canvas 396x248  (98k px)      211.8 ms/pass
+
+SENSITIVITY PASSES: 2.61x the pixels costs 2.61x the time (552.1 / 211.8 = 2.61), and the trivial
+control is five orders of magnitude cheaper. The instrument can see the variable.
+
+AND THE NUMBER IT SEES IS THAT THE SEA PASS TAKES ABOUT 550 ms PER FRAME AT 640x400 UNDER SOFTWARE
+RASTERISATION, which is 1.8 fps. That also explains the earlier 47 fps readings: the compositor was
+presenting at its own ceiling while the shader took half a second per frame, so frames coalesced and
+the cost was invisible.
+
+THIS BREAKS THE EARLIER FRAMING OF THE DEVICE CAVEAT AND THE CORRECTION MATTERS: "software rendering
+holding a frame rate is evidence for a Pixel 6" cannot be used here, because software rendering does
+NOT hold a frame rate on this shader - it is 100 to 1000x slower than any phone GPU. So the software
+route gives no evidence about the device in either direction, and the phone number stays owed with
+nothing standing in for it. The useful software figure is the ratio: cost scales exactly with pixels,
+so the render-scale ladder (0.35 to 0.85) is the lever that matters on a weak device.
