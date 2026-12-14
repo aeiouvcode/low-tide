@@ -5784,3 +5784,10 @@ the sky, which cannot be water. The same check applies here before any distance 
 IF NEITHER IS OBTAINABLE next run: report the distance work as blocked on the reference and do the device-size ramp
 table meanwhile. Do not substitute a reference this lane invents - a distance to a made-up target is the same
 failure as a scalar with no labels.
+THE WATER REFERENCE, LOCATION OF RECORD: one still of real ocean surface at low sun, 412x915, third-party footage
+used as a comparison reference. It is being committed by the ocean lane to its private backup repo under
+docs/frames/ - read it from there rather than asking for a copy, so both lanes measure against the same object.
+
+It is ONE frame, not four chapters' worth. Use it for the water distance where a chapter's lighting is close to low
+sun, and report the other chapters as having no reference rather than stretching this one to cover them. A partial
+instrument that works beats a complete one built on a target that does not exist.
