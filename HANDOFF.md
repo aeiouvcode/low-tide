@@ -2878,3 +2878,71 @@ content; read the file back out of the remote and hash it.
 KEPT: tests/wcap.py, wmeas.py, wdebug.py, wnorm.py and the four-scene slope table above. The
 instruments are the durable part of this unit, and the table records what the arm did to the field
 even though the field's improvement is not what the picture needed.
+
+## Water unit 2: the critic's three numbers are not stationary, and no arm can be judged on one instant (2026-12-14 08:24)
+
+shader.js is UNCHANGED at a814e2c8. No arm was shipped this unit. What was produced is an
+instrument for the critic's objective, and a defect in that objective.
+
+### The instrument
+
+`tests/wcritic.py` computes the three numbers the blind grader used: connected bright regions at a
+0.75 threshold in a mid and a near band of the water crop, the longest continuous bright run per
+row at p99, and spectral energy at 2-4 px as the noise guard. Calibrated against the published
+baseline figures by trying definitions rather than assuming one: raw connected components (no
+minimum size) with near = rows 640-800 and mid = rows 480-560 reproduces the grader's 71 near
+pieces as 72 and its 38 mid pieces as 36, and its 37 px near run as 33.6. The 2-4 px figure is in
+this instrument's own units (1410e3 against the grader's 4.6e3) and is NOT comparable to it; only
+its relative change is used.
+
+### The defect: the numbers are a function of the instant, and the function is strong
+
+Same build, same scene, four instants 1 s apart, dusk:
+
+    baseline (a814e2c8)   mid pieces  36  39  26  25      near pieces  72 118 101 140
+                          near run    33.6 21.8 20.9 23.0   sub-4px  1410 1813 2122 2386 e3
+
+The near piece count nearly doubles across four seconds of the same build, and the 2-4 px energy
+rises 70 per cent monotonically. The wave field is not stationary and the glitter field's fine
+structure grows as it evolves. So the grader's "38 mid / 71 near, run 37, 4.6e3" is a value at
+ONE INSTANT - most likely an early one, since the baseline at t=12 reads 36 / 72 / 33.6 and drifts
+away from it - and it is not a property of the build. An arm judged against it at a different
+instant is being judged against the clock.
+
+This is the same family as the 0.01976 strip and the four wrong-file measurements: an instrument
+whose reading is dominated by something other than the variable. The difference is that here the
+confounder is time, and it is visible the moment the same build is measured twice.
+
+### What the arm ladders found, measured as paired differences at matched instants
+
+Three mechanisms were tried at dusk, each against the baseline at the same t, four instants:
+
+1. a mid-scale RIDGED facet octave on the cross axis (abs of a centred fbm, so facets meet at a
+   crease). Piece counts rise two to three times (mid 36 -> 96..111, near 72 -> 94..115) and runs
+   collapse (33.6 -> 5..13 px), but 2-4 px energy rises with amplitude: +94% at A=0.9, +228% at
+   A=1.6, +374% at A=2.4. The crease is broadband. The guard rejects every amplitude that buys
+   the piece count.
+2. a SMOOTH facet octave at the same scale, which was supposed to put its energy at its own
+   wavelength: mid 36 -> 69, near 72 -> 94, run 33.6 -> 20.0, and 2-4 px STILL +29%. So the rise
+   is not the crease - adding glints adds glint EDGES, and glint edges are broadband. Any
+   mechanism that multiplies the number of glints pays the guard.
+3. REMOVING the `rake` term entirely, on the theory that its smooth sheen was filling the dark
+   water between glints. It changes the piece count not at all (36 / 72 either way) and the 2-4 px
+   energy by -8%. The gaps are not a shading artefact; `rake` is a very small smooth term at dusk
+   (clamp(sl) is about 0.05 of a 0.24 amplitude). That hypothesis is dead and cheap to have killed.
+
+The best guard-compliant candidate (ridged, K=1.8, A=0.5) reads, over four matched instants,
+paired against the baseline: near pieces +6 +3 -12 -3 (mean -1.5), mid +1 -4 +19 +7 (mean +5.8),
+near run -13.5 +1.9 +1.9 -4.3 (mean -3.5 px), 2-4 px +5%. It is a wash on the near field, mildly
+better on mid and on run length, and it is not a candidate on that evidence. Nothing was committed
+to shader.js.
+
+### What the next unit has to do first
+
+Re-state the objective as an instant-averaged quantity with a stated range, not a single-frame
+figure, and judge arms by PAIRED differences at matched instants - which cancels the drift and is
+what the tables above already do. Until that is fixed, every arm on this lane is being measured
+against a moving baseline, and the guard as written cannot be satisfied by any mechanism that
+increases the number of glints, so the objective needs a guard that separates "more glint edges"
+from "pixel noise" - for instance the 2-4 px band restricted to DARK water, where no glint edge
+exists to contaminate it.

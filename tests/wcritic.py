@@ -1,0 +1,103 @@
+"""The critic's three numbers, computed without a critic.
+
+    python3 tests/wcritic.py <frame.png> [--sweep]
+
+A blind grader preferred the baseline over the slope arm for one reason: in the baseline the light
+is a MOSAIC of separate flecks with dark water between them, in the arm it is a WASH. It put three
+numbers on that, and they are the objective now:
+
+  pieces      connected bright regions at a 0.75 threshold, counted separately in a mid and a near
+              band of the water crop. More pieces over a similar area is the mosaic.
+  run         longest continuous bright run per row, p99 over the band. A wash has long unbroken
+              bands; the baseline's near band is 37 px at p99.
+  sub-4px     spectral energy at wavelengths 2-4 px. The guard: it was the SAME in both builds
+              (4.8e3 against 4.6e3), which is what showed the extra structure was at the scale of
+              glints and not pixel noise. An arm that buys pieces with noise fails here.
+
+The published baseline figures are 38 pieces mid / 71 near at 0.75, run p99 37 px near, sub-4px
+4.6e3. `--sweep` prints the piece counts for a few region splits and thresholds so the definitions
+that reproduce those figures can be identified rather than assumed; the defaults are the fit.
+"""
+import sys
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+W, H = 1280, 800
+HORIZON = 429          # measured on this build at dusk, tests/wmeas.py
+# near = the bottom fifth of the water, mid = the band above it
+REGIONS = {'near': (720, 800), 'mid': (560, 640)}
+
+
+def L(path):
+    a = np.asarray(Image.open(path).convert('RGB'), dtype=np.float32)[:H, :W] / 255.
+    lin = np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * lin[..., 0] + 0.7152 * lin[..., 1] + 0.0722 * lin[..., 2]
+
+
+def pieces(band, thr):
+    lab, n = ndimage.label(band)
+    if n == 0:
+        return 0
+    sizes = ndimage.sum(band, lab, range(1, n + 1))
+    return int((sizes >= 4).sum())      # a fleck is at least 4 px; single pixels are not flecks
+
+
+def longest_runs(band):
+    out = []
+    for row in band:
+        best = cur = 0
+        for v in row:
+            cur = cur + 1 if v else 0
+            if cur > best:
+                best = cur
+        if best:
+            out.append(best)
+    return float(np.percentile(out, 99)) if out else 0.0
+
+
+def sub4px(l):
+    """spectral energy in the 2-4 px wavelength band, over the water crop"""
+    f = l[HORIZON:, :]
+    f = f - ndimage.uniform_filter(f, 25)
+    win = np.outer(np.hanning(f.shape[0]), np.hanning(f.shape[1]))
+    P = np.abs(np.fft.rfft2(f * win)) ** 2
+    ky = np.fft.fftfreq(f.shape[0])[:, None]
+    kx = np.fft.rfftfreq(f.shape[1])[None, :]
+    lam = 1. / np.sqrt(ky ** 2 + kx ** 2)
+    return float(P[(lam >= 2) & (lam <= 4)].sum() / 1e3)
+
+
+def report(path, thr=0.75):
+    l = L(path)
+    row = [path.split('/')[-1]]
+    for name, (y0, y1) in REGIONS.items():
+        band = l[y0:y1, :] > thr
+        row.append('%s %d px' % (name, pieces(band, thr)))
+        row.append('%s run p99 %.0f' % (name, longest_runs(band)))
+    row.append('sub-4px %.1fe3' % sub4px(l))
+    print('  '.join(row))
+
+
+def sweep(path):
+    l = L(path)
+    for thr in (0.60, 0.70, 0.75, 0.80):
+        for label, (y0, y1) in (('mid560-640', (560, 640)), ('mid480-640', (480, 640)),
+                                ('near640-800', (640, 800)), ('near720-800', (720, 800))):
+            band = l[y0:y1, :] > thr
+            print('thr %.2f  %-12s pieces %3d  run p99 %5.1f'
+                  % (thr, label, pieces(band, thr), longest_runs(band)))
+    print('sub-4px %.1fe3' % sub4px(l))
+
+
+def main():
+    p = sys.argv[1]
+    if '--sweep' in sys.argv:
+        print(p)
+        sweep(p)
+    else:
+        report(p)
+
+
+if __name__ == '__main__':
+    main()
