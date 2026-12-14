@@ -4083,3 +4083,52 @@ at 8.0 against 5 - if that bound is ever tightened, re-check the plant first.
 
 NOT YET IN THE GATE: it costs 99 s for the pair of runs, which is over the smoke tier's whole budget, and
 it measures the shader's cost rather than the page's behaviour. It belongs in full, not in smoke.
+
+### The march step budget is not a lever, and neither is any other single knob (2026-12-14 16:02)
+
+Render scale buys 2.8x, so the weak-device profile had to come from somewhere else. The march loop was the
+obvious candidate: `march()` runs up to 64 fixed steps of 6 units, growing 1.07x per step, capped at 26.
+It is not a lever. Neither are the two other knobs in the surface.
+
+`tests/steps.py` builds shader variants from shader.js at run time (never committed, so a clean clone
+regenerates them), proves each one loaded by reading a marker only that variant can set, and measures
+cost at 125,440 px and 393,824 px plus a look frame at 412x915 dpr 3:
+
+    steps   ms @125k   ms @394k   water diff vs 64
+     64      450.8     1312.9      0.0000
+     48      439.9     1342.6      0.0007
+     32      441.5     1307.8      0.0008
+     16      435.5     1301.1      0.0008
+
+A quarter of the step budget costs the same within noise (435.5 against 450.8, 3 per cent) and looks the
+same: the largest single-pixel difference anywhere in the frame is 2.8 per cent of luminance, in a 42-row
+band at the far horizon where rays are still marching at step 16. Almost every water pixel converges
+inside 16 steps, so the loop was never a measurable share of the frame.
+
+`tests/surface.py` then varies the two remaining knobs one at a time:
+
+    variant    ms @125k   ms @394k   cost vs shipped   water diff vs shipped
+    shipped       452.7     1302.4       1.00x            0.0000
+    fbm4          426.5     1272.9       0.94x            0.0019
+    fbm3          416.7     1244.2       0.92x            0.0041
+    refine4       381.1     1161.1       0.84x            0.0061
+    refine2       360.6     1093.4       0.80x            0.0084
+
+fbm's octaves 5 to 3 buys 8 per cent. The hit-refinement halvings 8 to 2 buys 20 per cent. Both change the
+surface, which is the parent's axis, and neither is a weak-device story on its own.
+
+THE RASTER FLOOR, measured so the shader could be separated from the pipeline: `tests/raster.html` is a
+full-screen quad whose fragment shader computes one constant colour. At the four ladder sizes it costs
+1.10, 2.05, 3.15 and 4.73 ms - 0.008 us/px, flat, and 200 to 300 times cheaper than the sea. So the
+falling per-pixel figure is not the rasteriser and not the march; it is inside the surface evaluation.
+
+WHAT THAT MEANS, and it is the answer to "does LOW TIDE have a weak-device story": not from any single
+knob. March steps 0 per cent, fbm octaves 8 per cent, refinement 20 per cent, and all three together
+would still leave the frame at roughly 0.8x its cost. The only lever that changes the number by multiples
+is render scale, at 2.8x, and even its cheapest setting leaves about 0.4 s per frame under software
+rasterisation on this box.
+
+THE CAVEAT THAT GOES WITH ALL OF IT: every number here is software rasterisation. On a real GPU the
+balance between loop count and pixel count is a different machine, and step count in particular could
+matter far more there, because a GPU pays for divergence across a warp rather than for iterations on one
+pixel. Nothing in this section says what a phone does.
