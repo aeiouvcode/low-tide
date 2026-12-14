@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><title>P</title><link rel="stylesheet" href="../style.css"></head>
+<body><canvas id="sea" aria-label="sea"></canvas><div class="film" aria-hidden="true"></div>
+<script src="../shader.js" defer></script>
+<script>
+/* Direct GPU-work timing: draw the sea pass K times inside one task and time it with performance.now().
+   rAF-based fps is useless here - at 1280x800 a flat 2D fill and the full raymarched shader both
+   report 48 fps, so that harness measures the compositor's frame scheduler, not the shader. This
+   bypasses vsync entirely. Sensitivity check: the same loop at a quarter of the pixels must cost
+   roughly a quarter as much. */
+addEventListener('load', function(){
+  var p = window.__probe;
+  if (!p || !p.gl) { document.title = 'GPU no-context'; return; }
+  var gl = p.gl, K = 40, t0, t1;
+  gl.finish(); t0 = performance.now();
+  for (var i = 0; i < K; i++) gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.finish(); t1 = performance.now();
+  var ms = (t1 - t0) / K;
+  var c = document.getElementById('sea');
+  document.title = 'GPU ms_per_pass=' + ms.toFixed(3) + ' canvas=' + c.width + 'x' + c.height + ' px=' + (c.width * c.height);
+});
+</script>
+<img src="/slow" alt="">
+</body></html>

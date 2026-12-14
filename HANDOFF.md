@@ -3142,3 +3142,31 @@ sizes returned 48.6, 2.07, 1.02 and 15.92 fps for configurations whose pixel cou
 per cent of each other. Two runs of the SAME configuration must agree before any number is reported,
 and the spread says the machine was contended. The first honest step is three repeats of one
 configuration; until then no budget figure exists and the device number stays owed.
+
+### Performance budget: the rAF harness is BLIND, and that is a result (2026-12-14 08:39)
+
+Repeatability and sensitivity were tested separately, as they must be.
+
+REPEATABILITY at 1280x800, one configuration, three sequential runs: 47.29, 47.40, 2.00 fps. Two agree
+to 0.3 per cent; the third collapses to 2 fps. So the harness is stable in a quiet window and
+catastrophically sensitive to contention, and a single run is not a measurement.
+
+SENSITIVITY at the same size: a page that draws a flat 2D fill reads 48.00, 47.75, 48.05 fps against
+the full raymarched sea at 47.44, 46.67, 2.06. A flat fill and a full-screen raymarch are
+indistinguishable. 48 fps is a CEILING imposed by the headless compositor's frame scheduling, not the
+shader's cost, so this harness measures the scheduler and cannot see the variable at all. It passes
+repeatability and fails sensitivity, which is the stable-and-blind case.
+
+AT 4x THE PIXELS (2560x1600, canvas 1280x800) the ceiling lifts and contention takes over: the flat
+fill reads 6.72 fps, the shader 5.13 and 0.46 on two runs of the same build. The size where the
+shader would dominate is the size where the machine dominates.
+
+SO NO BUDGET NUMBER EXISTS, and quoting one from any of these runs would be the fourth constant in a
+different costume. `tests/perfgpu.html` is the attempt at the right method - draw the sea pass 40
+times inside one task and time it with performance.now(), bypassing vsync entirely, with a
+quarter-pixel sensitivity check built in - but it returned no value in the time available (the title
+was never written, so the load handler did not complete). That is the next unit's first step, and the
+device number stays owed.
+
+The device caveat, wherever a number eventually appears: software rendering holding a rate is
+evidence for a Pixel 6, and the reverse is not evidence of anything.
