@@ -4559,3 +4559,34 @@ TWO WAYS OUT, and they are different sizes of change:
 
 Neither is taken in this run. The reading is the deliverable, and it is the cheapest result this lane has
 produced all night: six lines of arithmetic beat four arms of measurement.
+
+### Path-motion arm: the plateau does not budge (2026-12-15 01:10)
+
+The reasoning behind the prescription is right - dimming the static term cannot move a correlation-based
+metric because correlation is scale-invariant, so the path itself has to move. This arm moved it:
+`elev = .17 + 0.018*sin(0.30 t) + 0.010*sin(0.17 t + 1.3)`, about 1.6 degrees peak to peak, slow and
+large-scale, separate from the specular normal's own perturbation.
+
+    region                  dt      series                          half-life   residual
+    glitter (path moving)  20 ms   0.991 0.892 0.890 0.855            0.312 s      0.037
+    glitter (path moving) 100 ms   0.850 0.838 0.816 0.806            3.679 s      0.005
+    glitter (path moving) 500 ms   0.850 0.821 0.797 0.751            8.624 s      0.012
+    near water             20 ms   0.986 0.927 0.888 0.849            0.282 s      0.007
+    near water            100 ms   0.841 0.528 0.186 0.086            0.088 s      0.203
+    near water            500 ms   0.086 0.019 0.092 0.164            not resolvable
+
+THE ACCEPTANCE IS MISSED ON ITS OWN TERMS: after two seconds the glitter band reads 0.751 against the near
+water's 0.164. It is also slightly WORSE than the shipped build at the same lag (0.708), so the path motion
+as tuned does not break the plateau at all - it adds a little slow structure on top of it.
+
+WHY, most likely, and this is a reading rather than a measurement: the elevation change shifts the path by a
+fraction of its own width. The path's angular half-width comes from `smoothstep(0.,.45,abs(...))` on a
+direction cosine, so 1.6 degrees of elevation moves the bright band by a few per cent of the frame - less
+than the band is wide. A path that shifts by less than its width stays correlated with itself.
+
+THE NEXT ARM IS AMPLITUDE OR GEOMETRY, and the cheap experiment first: capture two frames far apart in scene
+time and measure the path's horizontal centroid, rather than guessing from degrees. If a large elevation
+change does not move the centroid, the elevation is not what sets the path's position and this reading is
+wrong.
+
+REVERTED. shader.js is back at 46c590e0107061f8.
