@@ -128,13 +128,9 @@ vec3 waveN(vec2 p,float eps){
     if(cap>0.01){
       vec2 dq3=vec2(p.x*1.3,p.y*2.1)*9.0+vec2(-t*.9,t*1.7);
       float q0=fbm(dq3),qx=fbm(dq3+vec2(.6,0.)),qz=fbm(dq3+vec2(0.,.6));
-      n=normalize(n+vec3((q0-qx)*0.18,0.,(q0-qz)*0.35)*cap);
+      n=normalize(n+vec3(q0-qx,0.,q0-qz)*0.35*cap);
     }
-    // slope distribution: the glitter road's WIDTH is set by cross-axis slope variance, its
-    // length by along-axis. Equal weights give round blobs; the fine octaves are the part that
-    // is sub-pixel here, so they are cut across the axis and kept along it.
-    float ax=.45,az=1.;
-    n=normalize(n+vec3(((n0-nx)*.16+(m0-mx)*.10)*ax,0.,((n0-nz)*.16+(m0-mz)*.10)*az)*det*(1.+nearBoost*.9));
+    n=normalize(n+vec3((n0-nx)*.16+(m0-mx)*.10,0.,(n0-nz)*.16+(m0-mz)*.10)*det*(1.+nearBoost*.9));
   }
   return n;
 }

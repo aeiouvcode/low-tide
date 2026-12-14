@@ -2828,3 +2828,53 @@ The check that caught it is the one that has caught all of them: a hash disagree
 
 This commit applies the arm and changes nothing else. shader.js must hash 1cfbdaa7 for the
 numbers in this unit to describe it.
+
+### The arm is REVERTED: the critic picked the baseline (2026-12-14 07:33)
+
+A blind critic was given the two 1:1 glitter-road crops with no labels, no metadata and no
+knowledge of what changed. It picked the BASELINE. shader.js is reverted to a814e2c8 and the
+build is back to the tip before this unit.
+
+Its reason, in its own framing: both read as water and this is a matter of degree, but the
+baseline's light is broken up by the surface and the arm's is not - "A is a soft column laid
+across the water, B is a path made of many separate flecks with dark water visible between them,
+and on real water the glitter is a mosaic rather than a wash."
+
+Its numbers, which are the useful part and are now the objective:
+
+    separate bright pieces, 0.75 threshold   arm 26 mid / 46 near   baseline 38 mid / 71 near
+    share of frame covered, near             4.67% (arm) vs 5.48% (baseline)
+    longest continuous bright run, near       arm p99 54 px max 67   baseline p99 37 max 54
+      at 0.60 threshold                       arm p99 76 max 88     baseline p99 55 max 75
+    glint edge gradient                      baseline +13%
+    high-pass energy                         baseline +11%
+    energy at 2-4 px                         the same in both (4.8e3 vs 4.6e3)
+    glint core colour, dark water, dynamic range, path placement and width - identical
+
+The 2-4 px line is the one that kills the obvious rebuttal: the baseline's extra structure is at
+8-50 px, the scale of glints, not pixel noise. It is more granular, not noisier.
+
+WHAT THE NEGATIVE RESULT ACTUALLY IS, and it is more interesting than "the arm failed". The arm
+did exactly what the slope field predicted - anisotropy 1.06 -> 1.48, sub-4 px variance halved,
+coherence 7/14 px -> 25/60, on all four scenes - and the picture got worse, because longer
+along-axis structure made glints MERGE rather than separate. The intent was dashes instead of
+blobs; the effect was a wash instead of a mosaic. Anisotropy at 1.48 is too far along that axis.
+The normal-field instrument was not wrong; its improvement is not the picture's improvement.
+
+THE NEXT OBJECTIVE IS THE CRITIC'S THREE NUMBERS, measurable without a critic: separate pieces at
+0.75 up (target the baseline's 38 mid / 71 near or better), longest continuous run p99 down
+(target 37 px near), and 2-4 px energy unchanged so nothing is bought with noise.
+
+COUNTER-CASE ON THE RECORD, kept because it is the axis to watch: the arm's water banding was more
+regular (dominant period 21.7 px, peak-to-mean 14.7) against the baseline's (32.5 px, 10.2), and
+regularity can read as calm swell. It did not outweigh the merged glitter, which sits in the
+brightest part of the frame. If a later arm makes the surface read as choppy, this is where to look.
+
+THE LESSON, in the words that should survive: the way this was caught, and the way every instance
+of measuring the wrong artefact in this project has been caught, was a hash disagreeing with a
+claim - never a re-read of the lane's own work. A push that succeeds proves the push, not the
+content; read the file back out of the remote and hash it.
+
+KEPT: tests/wcap.py, wmeas.py, wdebug.py, wnorm.py and the four-scene slope table above. The
+instruments are the durable part of this unit, and the table records what the arm did to the field
+even though the field's improvement is not what the picture needed.
