@@ -5869,3 +5869,21 @@ next run re-takes the distance against the known-horizon control before anything
 LESSON, added to this lane's list: a band-relative statistic inherits every error in its anchor, so the anchor needs
 its own control. Here the control was available from the moment the reference's README was opened - it gives the
 horizon row - and was not used until the numbers disagreed.
+THE RAMP ACCEPTANCE IS ANCHOR-FREE AND STANDS. CHECKED, NOT ASSUMED.
+
+The reviewer's concern was that the shimmer numbers justifying the widened ramp might be computed per band from the
+same horizon anchor that had just been falsified. They are not. bobsweep's shimmer is a whole-frame difference over
+`slice(int(0.25 * h), h)` - a FIXED fraction of the canvas, no detector anywhere in the path - so it is identical
+across every variant compared and cannot inherit a band-placement error.
+
+Verified the band is water and not sky: on the device canvas at the storm scene the texture-edge horizon sits at row
+34 of 680 (0.050), so the shimmer band starting at row 170 is 136 rows below it and covers water only.
+
+So the acceptance stands as recorded: 1.740 -> 1.473 on frame 03 and 3.634 -> 3.203 on frame 05, both lower than the
+shipped ramp, measured on the committed shader.
+
+STILL OWED, and it is the next run's first job: an anchor control on OUR frames. The reference's README gives its
+horizon row and that validated the detector on one image; our frames have no such row, which is why the luminance
+detector survived as long as it did. The camera is authored, so the horizon row is computable from camPitch and the
+projection - print the computed row beside the detected row on every capture and require them to agree within a
+couple of rows before any band-relative number is believed.
