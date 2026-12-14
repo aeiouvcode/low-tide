@@ -3506,3 +3506,50 @@ check, it is null on a page that is drawing fine.
 Instruments: tests/sea6.py (state, clicks, tab order, return link), sea7.py (tab order and click
 delivery), sea8.py (precondition then a motion pair), sea9.py (motion pairs that discard and retake a
 pair whose canvas size changed inside it), sea10.py (keyboard activation and the focus ring).
+
+### CORRECTION: the phone shape was not 412, and what that changes (2026-12-14 11:12)
+
+The interaction numbers above were measured with CDP emulation `mobile: true`. In this chrome that
+override lays the page out in a viewport 1.23x the visual width: at a 412 px override, `innerWidth`
+reads 508 while `documentElement.clientWidth` reads 412, and the same factor appears at every width
+(412 -> 508, 390 -> 477, 1440 -> 1756). `position:fixed` chrome spans the LAYOUT viewport, so the mast
+measured 508 wide and its right-aligned button sat at x 402..482 - 70 px beyond the visual edge. The
+screenshot of the 412 px visual viewport then showed the button clipped, which is how this was caught.
+
+It is the emulation, not the page. With `mobile: false` the three widths agree - innerWidth 412,
+clientWidth 412, mast 412 - and the button reads x 306..386, fully inside the viewport, with the same
+80x32 px box. Every harness in tests/ now uses `mobile: false`; sea11.py and sea12.py are the probes
+that establish the difference, and the rule to keep: at the top of a phone measurement, assert
+innerWidth === documentElement.clientWidth before trusting any rect.
+
+CORRECTED INTERACTION NUMBERS, 412 px viewport, canvas held constant inside each pair (156x348):
+
+| state | fps | mean abs dL over 4 s | p99 | water px moved >0.01 |
+|---|---|---|---|---|
+| paused | 4.90 | 0.000543 | 0.00351 | 0.00 % |
+| resumed | 4.94 | 0.025099 | 0.279 | 37.09 % |
+
+The paused frame moves 2.2 per cent as much as the running one at the same canvas size, so PAUSE
+freezes the sea rather than slowing it. The click, keyboard and return-link results above are
+unaffected: those are state readings, not geometry. What changes is the hit-target claim - the control
+is 80x32 px at x 306..386, not "clipped at the right edge" - and the 9 px reflow on the label change
+stays (left edge 306 -> 315).
+
+### How many of these checks actually run (2026-12-14 11:12)
+
+Asked for the record, so counted rather than estimated. tests/ holds 48 files besides its README.
+
+ON EVERY GATE: 6 checks, and strictly none of them automatic. There is no CI workflow, no git hook and
+no Makefile target in this repo; tests/run.sh is the gate, and it runs exactly one artifact - wl.html,
+the --wl regression, at two breakpoints. tests/guards.py self-tests five mechanisms, each against a
+mutant that must survive without it. That is 1 page regression + 5 mechanism checks = 6, and all 6 run
+only when a person types the command.
+
+EXISTS BUT RUNS ONLY WHEN SOMEONE REMEMBERS: 45 artifacts. Of those, 11 can actually fail - a verdict
+or a non-zero exit rather than a printed number: covmask.py, dense.py, guard.js, guard_selftest.py,
+meas6.py, sea3.py, sea8.py, sea9.py, sweep.py, viewport.py, wdebug.py. The other 34 print measurements
+and always exit 0: the cov*, meas*, perf* and perfgpu* instruments, the sea3b-12 harnesses that save
+screenshots, wcap, wcritic, wmeas, wnorm, rects.js, and the wrap/shot/light/probe pages.
+
+So the honest split is 6 gated, 11 manual checks that can fail, 34 manual instruments that cannot. Any
+coverage claim that counts the 34 as checks would be overstating it by a factor of about eight.

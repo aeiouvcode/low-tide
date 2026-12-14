@@ -74,7 +74,7 @@ t = send('Target.createTarget', {'url': 'about:blank'})['targetId']
 sess = send('Target.attachToTarget', {'targetId': t, 'flatten': True})['sessionId']
 send('Page.enable', session=sess)
 send('Runtime.enable', session=sess)
-send('Emulation.setDeviceMetricsOverride', {'width': W, 'height': H, 'deviceScaleFactor': DPR, 'mobile': True}, session=sess)
+send('Emulation.setDeviceMetricsOverride', {'width': W, 'height': H, 'deviceScaleFactor': DPR, 'mobile': False}, session=sess)
 send('Page.navigate', {'url': 'http://127.0.0.1:%d/index.html' % srv_port}, session=sess)
 time.sleep(10)
 
