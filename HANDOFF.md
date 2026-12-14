@@ -2812,3 +2812,19 @@ performance measurement, which is still unmeasured on this build.
 A cold critic read of the pair has NOT been done: the lane that made the change is the worst
 judge of whether the picture improved. Unlabelled crops are staged as w-critic-A.png (after) and
 w-critic-B.png (before) for a blind grader.
+
+### CORRECTION, 07:31: the arm was measured but not committed
+
+Both commits before this one (941ea2a and 1d5ba3a) claimed the arm in their messages and did not
+carry it. The arm existed only as /tmp/arm1.js; shader.js in the tree was still a814e2c8, the
+baseline. Every number above is real - the frames were rendered from /tmp/arm1.js and each run
+printed that file's sha256 - but the repository said the change was in the build when it was not.
+
+Found by hashing the file after the commit instead of trusting the commit message: `git status`
+was clean and `sha256sum shader.js` read a814e2c8 against the arm's 1cfbdaa7. That is the same
+failure the previous lane wrote down as its worst habit - measuring confidently the wrong file -
+in its third form here: the measurement was right, the artefact it was credited to was wrong.
+The check that caught it is the one that has caught all of them: a hash disagreeing with a claim.
+
+This commit applies the arm and changes nothing else. shader.js must hash 1cfbdaa7 for the
+numbers in this unit to describe it.
