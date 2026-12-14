@@ -5495,3 +5495,26 @@ number taken at one phase is not a measurement of the frame, it is a measurement
 Caveat on the instrument, stated because it bounds the claim: bobsweep measures the canvas, without the HTML copy
 overlay, upscaled to 1024x768. The copy is static, so the page-level statistic varies with the same underlying
 sea variation, but the absolute values are not the CSS-frame values and the two are not interchangeable.
+THE SPREAD IS THE RENDERER'S, NOT THE SPECTRUM'S. SHIPPED AGAINST CURRENT, SAME SWEEP.
+
+`tests/bobsweep.py --shader PATH` sweeps any build the same way, so the table could be judged against the build
+it replaced on identical frames and phases:
+
+    shipped (one amplitude table)      frame 03  worst 39.5 at 1.88 s  median 34.9  best 22.6  spread 16.9
+                                       frame 05  worst 46.3 at 3.75 s  median 39.2  best 34.7  spread 11.6
+    current (swell 67.4 / wind 32.2)   frame 03  worst 37.7 at 2.81 s  median 28.5  best 20.6  spread 17.0
+                                       frame 05  worst 46.5 at 3.75 s  median 38.0  best 31.9  spread 14.5
+
+The spread survives the change, so it is a property of the renderer and not of the table. The median improves
+where the spectrum can reach it - 34.9 to 28.5 on frame 03, 39.2 to 38.0 on frame 05 - and the worst phase moves
+by less than two points either way. Against a worst-instant gate at 35, both builds fail both frames.
+
+THE MECHANISM IS THE LOD, ARRIVING BY A THIRD ROUTE. The LOD term is a function of distance from the camera, not
+of camera height, but camera height decides how far the water at a given screen row is. The bob moves the camera
+0.89 m on a 7.10 m height - 12.5 per cent - so every visible distance shifts by about a tenth, and the LOD fade
+is steep in distance (half the amplitude at 1.85 wavelengths). That is why a still camera would have a stable
+flat share and this one does not.
+
+Consequence for the unit: the worst-instant gate cannot be closed by the spectrum. The levers that can move it
+are the bob (camH's 0.3 wave term) and the LOD ramp, both upstream. The shipped build's 16.9-point swing is the
+baseline any damping has to beat.

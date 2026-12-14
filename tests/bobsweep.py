@@ -54,7 +54,10 @@ JS = """
 """
 
 def main():
-    a = open(os.path.join(ROOT, 'shader.js')).read()
+    argv = sys.argv[1:]
+    shader = argv[argv.index('--shader') + 1] if '--shader' in argv else os.path.join(ROOT, 'shader.js')
+    a = open(shader).read()
+    print('shader: %s' % shader)
     fa = a.split('const fragment=`', 1)[1].split('`;', 1)[0]
     vert = a.split('const vertex=`', 1)[1].split('`;', 1)[0]
 
@@ -93,10 +96,11 @@ def main():
             im.save(p)
             med, flat = flatshare.flatshare(p)
             vals.append(flat)
+        worst = 100 * max(vals); best = 100 * min(vals); med = 100 * float(np.median(vals))
         print('  frame %02d  scene %-6s  flat share %s' % (idx, info['scene'],
               ' '.join('%5.1f' % (100 * v) for v in vals)))
-        print('             min %.1f  max %.1f  spread %.1f points' % (100 * min(vals), 100 * max(vals),
-                                                                        100 * (max(vals) - min(vals))))
+        print('             worst %.1f at phase %.2f s   median %.1f   best %.1f   spread %.1f points'
+              % (worst, PHASES[int(np.argmax(vals))], med, best, worst - best))
 
 if __name__ == '__main__':
     main()
