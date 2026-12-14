@@ -2946,3 +2946,36 @@ against a moving baseline, and the guard as written cannot be satisfied by any m
 increases the number of glints, so the objective needs a guard that separates "more glint edges"
 from "pixel noise" - for instance the 2-4 px band restricted to DARK water, where no glint edge
 exists to contaminate it.
+
+### Unit 2 continued: the grader rebuilt against the restated objective (2026-12-14 08:27)
+
+The objective is now an instant-averaged quantity judged against the baseline's OWN measured drift,
+by paired differences at matched instants, with the 2-4 px guard measured on dark water only. Six
+instants, t = 12, 16, 20, 24, 28, 32 (6 s of shader time apart, 20 s span):
+
+                     BASELINE mean [min, max]      RIDGED mean [min, max]     paired
+    mid pieces        35.2 [ 26,  44]                76.8 [ 64,  91]          +41.7   ranges DISJOINT
+    mid run           38.1 [ 30.2, 53.0]             25.0 [ 16.9, 39.6]       -13.1   every instant same sign
+    near pieces       73.3 [  1, 136]                85.5 [  6, 153]          +12.2   ranges overlap heavily
+    near run          19.1 [  1.0, 33.6]             15.8 [  7.9, 23.5]        -3.3   every instant same sign
+    sub-4px all       2019 [ 927, 2738] e3           2304 [1099, 2921] e3     +285    ranges overlap
+    sub-4px DARK      2450 [2045, 2863] e3           2858 [2464, 3118] e3     +407    +17%, every instant same sign
+
+THE RIDGED FACET OCTAVE CLEARS THE RESTATED OBJECTIVE ON THE MID BAND, and the old guard was what
+was rejecting it. On mid pieces the two builds' ranges do not overlap at all: the arm's worst
+instant (64) is above the baseline's best (44), across 20 s of drift. Run length shortens at every
+instant. And on the corrected guard the arm costs +17 per cent in dark water against the +94 to
++374 per cent the old guard reported - most of that old number was glint edges, which is exactly
+what the dark-water mask removes. It is still a rise, and it is consistent at every instant, but it
+is smaller than the baseline's own 40 per cent drift across the same window.
+
+THE NEAR BAND IS NOT A USABLE REGION and this needs fixing before it is used again: the baseline
+itself runs 72, 136, 81, 123, 27, 1 pieces across the window. The glitter road leaves the bottom
+band of the frame at late t - near run falls to 1.0 px, i.e. no bright pixels in that band at all.
+A fixed row band at the bottom of the frame is a region the subject sometimes is not in. Until the
+band is defined relative to the road, only the mid band carries a verdict.
+
+STAGED FOR A BLIND READ, and the mapping is: w3-critic-A.png is the ridged facet arm, w3-critic-B.png
+is the baseline, same 1:1 crop, same instant, no labels. The numbers now say the arm changes the
+picture on the mid band by more than the baseline's own drift, so the eye is a tiebreaker again
+rather than a second coin - which is the condition under which a blind read is worth its cost.

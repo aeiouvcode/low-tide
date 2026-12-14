@@ -90,8 +90,58 @@ def sweep(path):
     print('sub-4px %.1fe3' % sub4px(l))
 
 
+
+
+def dark_water(l, thr=0.75, pad=6):
+    """the 2-4 px band measured where there is no glint edge to contaminate it.
+
+    A glint edge is a step from dark water to bright fleck, and a step is broadband: it puts energy
+    into every band including 2-4 px. That is why every mechanism that multiplied glints raised the
+    guard, including the smooth one whose own wavelength was nowhere near 2-4 px. Restricting the
+    band to pixels at least `pad` away from any pixel above the threshold removes the edges from the
+    measurement, so what is left is the fine structure of the water itself.
+    """
+    bright = l > thr
+    keep = ~ndimage.binary_dilation(bright, iterations=pad)   # dark water, away from any glint
+    f = l - np.median(l[keep])
+    f = np.where(keep, f, 0.)
+    win = np.outer(np.hanning(f.shape[0]), np.hanning(f.shape[1])) * keep
+    P = np.abs(np.fft.rfft2(f * win)) ** 2
+    ky = np.fft.fftfreq(f.shape[0])[:, None]
+    kx = np.fft.rfftfreq(f.shape[1])[None, :]
+    lam = 1. / np.sqrt(ky ** 2 + kx ** 2)
+    return float(P[(lam >= 2) & (lam <= 4)].sum() / 1e3), float(keep.mean())
+
+
+def series(paths, thr=0.75):
+    """instant-averaged numbers with their range, plus the dark-water guard"""
+    import statistics
+    rows = []
+    for p in paths:
+        l = L(p)
+        out = {'mid': None, 'near': None}
+        for name, (y0, y1) in REGIONS.items():
+            band = l[y0:y1, :] > thr
+            lab, n = ndimage.label(band)
+            sz = ndimage.sum(band, lab, range(1, n + 1))
+            out[name] = (int((sz >= 1).sum()), longest_runs(band))
+        d, frac = dark_water(l, thr)
+        rows.append((out['mid'][0], out['mid'][1], out['near'][0], out['near'][1],
+                     sub4px(l), d, frac))
+    a = np.array(rows)
+    names = ['mid pieces', 'mid run', 'near pieces', 'near run', 'sub4px e3', 'dark 2-4px e3', 'dark frac']
+    print('%-14s %8s %8s %8s' % ('', 'mean', 'min', 'max'))
+    for i, nm in enumerate(names):
+        print('%-14s %8.1f %8.1f %8.1f' % (nm, a[:, i].mean(), a[:, i].min(), a[:, i].max()))
+    return a
+
+
 def main():
     p = sys.argv[1]
+    if '--series' in sys.argv:
+        paths = sorted(__import__('glob').glob(sys.argv[2]))
+        series(paths)
+        return
     if '--sweep' in sys.argv:
         print(p)
         sweep(p)
