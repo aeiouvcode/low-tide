@@ -138,7 +138,7 @@ def series(paths, thr=0.75):
 
 
 
-def road_bands(l, thr=0.75, rel=0.10):
+def road_bands(l, thr=None, rel=0.10):
     """bands defined RELATIVE TO THE GLITTER ROAD, not to fixed rows.
 
     A fixed row band at the bottom of the frame is a region the subject is sometimes not in: on this
@@ -149,6 +149,8 @@ def road_bands(l, thr=0.75, rel=0.10):
     into an upper (mid) and lower (near) half. Whatever the road does, both bands follow it.
     """
     water = l[HORIZON:, :]
+    if thr is None:
+        thr = float(np.percentile(water, 99.25))
     col = water.sum(axis=0)
     k = max(1, int(round(0.10 * W)))
     cs = np.concatenate([[0.], np.cumsum(col)])
@@ -157,7 +159,11 @@ def road_bands(l, thr=0.75, rel=0.10):
     x0, x1 = max(0, i - 90), min(W, i + 90)
     prof = water[:, x0:x1].sum(axis=1)
     prof = prof / max(1e-9, prof.max())
-    rows = np.where(prof > rel)[0]
+    # ABSOLUTE FLOOR: a row belongs to the road only if it actually contains a pixel above the
+    # threshold. Without it the relative rule keeps a faint tail of rows that carry no bright pixel
+    # at all, which is why the near half collapsed to 1 piece at t=32 in both builds.
+    has_bright = (water[:, x0:x1] > thr).any(axis=1)
+    rows = np.where((prof > rel) & has_bright)[0]
     if len(rows) < 40:
         return None
     y0, y1 = HORIZON + rows[0], HORIZON + rows[-1]

@@ -3052,3 +3052,33 @@ WHAT STORM CAN AND CANNOT BE ASKED. With no glitter field to speak of (cloud cov
 path), "more separate bright pieces" is not a question the storm can answer. Its verdict has to be
 the negative one: that the water's structure did not regress. That needs the percentile threshold
 first, and it has not been taken.
+
+### Corrected four-scene table at the scene-relative threshold, and night's guard cost was partly an artefact (2026-12-14 08:33)
+
+Adopted as the rule: threshold = p99.25 of the water crop per frame, and the road's extent now has an
+ABSOLUTE FLOOR - a row belongs to the road only if it contains a pixel above the threshold. Without
+the floor the relative rule kept a faint tail of rows carrying no bright pixel, which is what
+collapsed the near half to 1 piece at t=32.
+
+Four scenes, baseline against the shipped arm, paired at matched instants:
+
+    scene  n   mid pieces (paired)      mid run (paired)     dark-water 2-4 px (paired)
+    dusk   6   +68 +81 +96 +84 +69 +60  -11 -17 -12 -9 -15 +3   +332 +323 +77 +539 +40 +166  (+9% mean)
+    dawn   1   +54                      -6                        +343  (+8.6%)
+    storm  2   +109 +54                 -20 -19                   +47 +48  (+20%)
+    night  2   +50 +87                  -7 -19                    -265 +563  (-8% and +42%)
+
+NIGHT'S GUARD COST OF +42 AND +54 PER CENT WAS PARTLY AN ARTEFACT OF THE ABSOLUTE THRESHOLD. At 0.75 on
+a scene whose 99th percentile is 0.667 the dark-water mask was built around far fewer bright pixels,
+so glint edges leaked back into it. At the scene-relative threshold night reads -8% and +42% - mixed,
+and its own baseline dark-water energy swings 1352 to 3396 between two instants, a 2.5x drift that
+swamps the effect. So the honest statement is that night's guard cost cannot be separated from its
+own non-stationarity, not that night pays three times dusk. The dusk +9, dawn +8.6, storm +20 and
+night mixed figures are the numbers to carry.
+
+NIGHT VISUAL, matched frame, no crop, baseline left and arm right: the moon path is broken into
+distinct flecks with dark water between, against a smoother continuous column, and the water either
+side carries structure that FOLLOWS the surface - directional, aligned with the swell and the road -
+rather than isotropic speckle. Directionality is the criterion used to call it texture rather than
+grain, and it is stated so it can be argued with. At night this is the hardest pair in the set to
+judge, and the judgement is weaker than dusk's.
