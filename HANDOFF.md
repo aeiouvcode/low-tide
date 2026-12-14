@@ -5634,3 +5634,21 @@ single-sample dips with the surrounding samples normal. They are almost certainl
 likely mechanism is the page's own animation loop drawing between the canvas-size pin and the readback - and an
 autocorrelation computed through two artifacts is not a measurement of the signal. The series needs re-taking with
 that mechanism ruled out before any period is claimed in either direction.
+THE A/A SETTLES IT: THE TWO DIPS ARE REAL FRAMES, NOT CAPTURE ARTIFACTS.
+
+The same 20 s device-size series run a second time, compared sample by sample:
+
+    max |difference| 0.0, mean 0.00, samples differing by more than 1 point: 0 of 41
+
+All forty-one samples match to the printed decimal, so the render is deterministic at 306x680 and the page's own
+animation loop is not interfering with the readback. The two samples I did not believe - 10.7 at t = 1.0 s and 3.9
+at t = 3.5 s - land on exactly the same instants in both runs and are therefore REAL STATES OF THE SEA, not
+artifacts. The paused-loop re-take planned to test the interference hypothesis is unnecessary: the hypothesis is
+dead.
+
+What that means for the series: the flat share has genuine deep minima, and a 3.9 per cent frame is one that is
+almost entirely textured. Those instants are the sea at its most structured, not its least - the good phase of the
+cycle - and they are sharp enough to drive the 2.5 s structure in the autocorrelation. The near-zero readings at
+the 7.5 s and 4 s lags stand as measurements of this series: +0.065 and -0.067, both near zero and similar in
+magnitude, so neither the bob's period nor the wind sea's is evidenced and no period is claimed. A 2.5 s peak at
+0.27, on 41 samples of a signal with two sharp minima, is not enough to name one either.

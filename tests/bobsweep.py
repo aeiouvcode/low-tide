@@ -95,7 +95,7 @@ def main():
                 if tgrid else PHASES
             for ph in phases:
                 b64 = s.evaluate("window.__bobshot(%f,%f)" % (ph if tgrid else 3.0 + ph, info['scene']))
-                b64b = s.evaluate("window.__bobshot(%f,%f)" % ((ph + 0.05) if tgrid else (3.05 + ph), info['scene']))
+                b64b = b64 if '--noshimmer' in argv else s.evaluate("window.__bobshot(%f,%f)" % ((ph + 0.05) if tgrid else (3.05 + ph), info['scene']))
                 out.append((ph, b64, b64b))
             rows[idx] = (info, out)
         return rows
