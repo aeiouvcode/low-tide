@@ -5791,3 +5791,24 @@ docs/frames/ - read it from there rather than asking for a copy, so both lanes m
 It is ONE frame, not four chapters' worth. Use it for the water distance where a chapter's lighting is close to low
 sun, and report the other chapters as having no reference rather than stretching this one to cover them. A partial
 instrument that works beats a complete one built on a target that does not exist.
+THE REFERENCE IS HORIZONTALLY RESAMPLED, SO THE ROW AUTOCORRELATION FEATURE IS OUT.
+
+Location of record: aeiouvcode/ocean-backup, branch lane-2026-12-13,
+docs/frames/reference-ocean-surface-412x915.png - 412x915, 367,349 bytes, md5 e90ff08d, horizon edge at row 224,
+byte-identical to the frame every ocean measurement tonight used. Its README carries the provenance line.
+
+THE CAVEAT THAT CHANGES THE FEATURE SPACE: the frame is not in its own pixel space horizontally. Its sky shows acX
++0.57 at lag 1 with acY at zero in the same region, which cannot be water and is a resampling signature. So NO
+horizontal-scale statistic taken from it is valid - and the feature space named for the per-chapter distance began
+with the row autocorrelation profile.
+
+Revised feature space, all dimensionless and none of it horizontal:
+    vertical autocorrelation profile
+    luminance percentile spread
+    band-pass energy (box 15 minus box 61, divided by the median)
+A horizontal component would need a reference that has not been resampled, which the fleet does not have.
+
+Why this is worth a paragraph rather than a line: it is the same defect that cost the ocean lane a run an hour ago,
+arriving in this lane one step before it would have been used. A reference measured in the wrong raster makes a good
+statistic look wrong and a wrong one look right, and the failure is silent because the numbers come out smooth and
+plausible.
