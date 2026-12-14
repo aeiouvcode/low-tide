@@ -5358,3 +5358,44 @@ immediately behind them, with a stated minimum. That turns "the glow is under th
 number that either passes everywhere or names the frames where it does not.
 
 Parked deliberately: it belongs to the next UI unit and does not displace the sea state.
+THE LOD CUT IS WAVELENGTH-DEPENDENT, AND THE "UNIFORM 1.40x" READING WAS WRONG.
+
+The earlier near/far measurement said the far field is the near field scaled by 1.40 in Hs with the peaks
+unmoved, and I read that as a constant. It is not a constant: it is the swell-dominated field that is uniform.
+The term in waveH is
+
+    lod = smoothstep(gLen*1.2, gLen*4.5, d + gLen);   amplitude *= mix(1., .12, lod)
+
+so a component of wavelength L is at full amplitude at the camera, at 56 per cent of it at d = 1.85L, and at 12
+per cent from d = 3.5L outwards. Per component:
+
+    wavelength    47 m   23 m   13 m   7.5 m   4.9 m   3.2 m   2.2 m
+    50% amplitude 87 m   43 m   24 m    14 m     9 m     6 m     4 m
+    12% from     165 m   80 m   46 m    26 m    17 m    11 m     8 m
+
+The earlier far window's "0 per cent at 12.5 m" was this effect, sitting in the same table as the 1.40x, and I
+read the composite as if it described every component. Same failure mode as the film-grain and 3.53x upscale
+instances: a number about the whole was used as a statement about the parts.
+
+WHAT IT MEANS FOR THE WIND SEA. A 4 to 8 m wind sea exists only in the bottom 10-25 m of the frame, which is a
+thin band at the very bottom, and it is invisible everywhere the storm copy and the horizon sit. Measured, not
+argued: with the storm's wind sea at 7.5 and 4.9 m the rendered spectrum's second peak carried 2 per cent of
+the power. Moving the wind sea to 18 and 12 m raised it to 10 per cent at 20.5 m - better, still not the 30 per
+cent the target asks for, because a 12 m component is already at 12 per cent of its amplitude by 42 m.
+
+AND THE MEASUREMENT ITSELF BREAKS DOWN: because the LOD makes the field non-stationary, a windowed FFT over the
+200 m patch smears every peak. The storm reads 18 per cent at 43.9 m, 10 per cent at 20.5 m and 3 per cent at
+12.3 m, and no component reaches 30 per cent at any window size tried. So "each peak holds at least 30 per cent
+of the spectral power" is not measurable with a windowed FFT on this field, whatever the amplitudes are. Either
+the criterion is stated on the shipped amplitude table, where the shares are exact, or it is measured on a short
+window where the LOD is nearly constant and the wavelength resolution is correspondingly coarse. That is a
+decision for the reviewer, not something to pick silently.
+
+THE HEIGHT TRADE, MEASURED. Paying for the wind sea out of the 47 m share takes the storm's rendered Hs from
+2.84 m to 1.22 m, against last light's 0.64 m - 4.44x becomes 1.9x. Keeping the swell and adding the wind sea
+instead needs more components: five extra Gerstner terms cost 43.8 per cent per pass at 320x200, measured
+against the shipped shader in the same session by tests/nwcost.py (423.8 -> 609.4 ms per pass, repeatable to
+0.5 per cent). That is the price of not losing the height.
+
+shader.js is reverted to the accepted tip: the two experimental tables above are recorded here with their
+numbers, and nothing half-tuned is left in the tree.
