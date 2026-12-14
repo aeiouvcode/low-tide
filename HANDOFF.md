@@ -5307,3 +5307,40 @@ from the storm at every grid tested (night 14.5 / 12.1 / 12.7 against storm 7.8 
 A statistic whose positive control loses to a frame it is supposed to reject does not get a target. It is
 recorded as a baseline for the light-source unit, not as an acceptance for this one, and it needs a sharper
 definition before either.
+THE HEIGHTFIELD, RENDERED RATHER THAN READ. `tests/hprobe.py` compiles the shipped fragment shader with one
+statement inserted immediately after `initWaves();setScene(scene);`, so waveAmp, choppy and windSpd come from
+the shipped code and only the output is replaced:
+
+    vec2 pp = (gl_FragCoord/256 - 0.5) * 200;   // regular world grid, camera at the origin
+    frag = encode(waveH(pp)); return;
+
+Height goes into two channels (coarse and fractional) because 8 bits over an 8 m range is 2.35 cm, a sixth of
+the 2.2 m component's amplitude at storm. 256 x 256 samples over 200 m: Nyquist wavelength 1.56 m, wavenumber
+resolution 0.005 per metre. Sea pinned to (1,1,0), t = 12.
+
+    chapter       Hs = 4 sigma   min / max height      peaks (power share, wavelength)
+    last light        0.64 m     -0.56 / +0.64 m       27% at 43.9 m, 4% at 23.6 m
+    storm             2.84 m     -2.34 / +2.71 m       27% at 43.9 m, 4% at 23.6 m
+    night             0.94 m     -0.83 / +0.94 m       27% at 43.9 m, 4% at 23.6 m
+    first light       0.36 m     -0.32 / +0.36 m       27% at 43.9 m, 4% at 23.6 m
+
+THE SOURCE READ HOLDS. One peak in the same band, the same share of the power, the same second peak, in every
+chapter - the spectrum does not change with the chapter, only its amplitude does. Storm over last light is
+4.44x measured against 4.46x from the constants, the difference being a discrete patch against a continuous
+sum. So "one sea in four colour grades" is now a rendered measurement and not an inference from the code.
+
+THE LOD QUESTION, ANSWERED: THE TARGETS DO NOT MOVE. The shader scales amplitude down with distance
+(`mix(1.,.12,lod)`), so the far field could have had a different spectrum from the near field. It does not.
+Measured on a 100 m window at the camera against a 100 m window 50-100 m out:
+
+    near field (0-50 m)  23% at 37.6 m, 2% at 12.5 m       Hs near / far
+    far field (50-100 m) 29% at 52.6 m, 0% at 12.5 m       1.39-1.42x, identical in all four chapters
+
+The far field is the near field scaled by 1.40 in Hs, with the peak in the same place, and the ratio is the
+same in every chapter. So the arithmetic describes the whole visible sea to within one constant, and a
+per-chapter change to the spectrum will show in the far field where most of the frame is. Nothing in the
+target set changes.
+
+ONE RESOLUTION CAVEAT: on a 100 m window the wavenumber bins are 0.01 per metre, which puts the 47 m peak in
+a 37.6-52.6 m bin. The peak COUNT is robust at this resolution; the peak WAVELENGTH is good to a bin. Any
+final measurement of the two-peak target uses the 200 m window, where the bins are half as wide.
