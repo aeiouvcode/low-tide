@@ -5743,3 +5743,27 @@ peaks 3.9x apart, binding ak 0.356 against 0.44, Hs 2.71 against 2.84, rendered 
 per-component LOD fade distances; the instruments with A/A controls and zero noise floors at device size; and two
 statistics retired on measured grounds - flat share for wrong-sign correlation, the compact-subject measure for
 failing its own positive control on the phone.
+NEXT UNIT: A PER-CHAPTER DISTANCE TO REFERENCE WATER, NOT A GLOBAL TEXTURE SCORE.
+
+The labelled set showed that a scalar which rises with texture cannot order these frames, because it separates them
+on "has the moon in frame" and puts the approved quiet opening below the weak storm. The way out is to stop asking
+for a score and ask a distance: for each chapter, how far is this frame's water from the water in that chapter's
+reference under that lighting. A quiet frame is then close to a quiet reference rather than ranked below a bright
+one, and the number can fall for the right reason without being gamed by brightening a frame or adding a light
+source.
+
+Feature space, all dimensionless and already computed somewhere in this repo: the row autocorrelation profile, the
+luminance percentile spread, and the band-pass energy (box 15 minus box 61, divided by the median). Compare band by
+band - far, mid, near, front - against the same bands in the reference, and report the distance per band and in
+total.
+
+WHAT IS MISSING, and it blocks the first step: this lane has no reference frames. The reviewer has referred to "the
+reference's horizon as a dense band of whitecaps" and the ocean lane is comparing against a reference already, but
+no reference image set exists in this repo or in /downloads. The first step of the next run is therefore to obtain
+the reference frames for the chapters that have one - from the reviewer or from the ocean lane - and to build the
+distance instrument against those. Chapters without a reference are reported as having none; a partial instrument
+that works beats a global one that ranks an approved frame below a storm.
+
+THE FALLBACK, recorded because it is true and because tonight is what made it true: the acceptance for anything the
+reviewer has to look at is a device-size side-by-side with the critic's score, and the numbers explain that
+judgement. They can no longer decide it, and two statistics were retired tonight for claiming they could.
