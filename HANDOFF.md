@@ -4343,3 +4343,38 @@ rows below it so they are water regardless, but that header number should not be
 
 WHAT IS OWED: a translation measurement on bands that contain no type and no mask fill, with a check that
 the estimator can see a known displacement before its result is believed.
+
+### Motion, measured properly: the near water moves, everything past it barely does (2026-12-15 00:57)
+
+`tests/glitter.py` captures a sequence with the clock pinned by a property getter and - after a first
+attempt produced nonsense - waits on the page's own frame count before each screenshot instead of sleeping
+a fixed time. That wait is the difference between a measurement and an artefact: with a 90 ms sleep the
+dt=100 ms series came back non-monotonic (0.038, 0.845, 0.840, 0.038), which is what a screenshot landing
+on the previous frame looks like. With the bounded wait the series decays monotonically.
+
+TYPE-FREE REGIONS ONLY, because the headline has now corrupted four measurements: it spans device columns
+50-830 at rows 1050-1490, so the glitter path's right side is measured instead, and a band below every text
+element is the near control. Correlation of frame j against frame 0:
+
+    region                                  dt 20 ms               dt 100 ms              dt 500 ms
+    glitter right side, no type   0.990 0.873 0.869 0.869   0.944 0.827 0.809 0.789   0.835 0.792 0.754 0.708
+    far water under line, no type 0.987 0.820 0.818 0.819   0.940 0.769 0.753 0.725   0.790 0.739 0.690 0.663
+    near water below all type     0.972 0.913 0.841 0.757   0.650 0.368 0.146 0.097   0.097 0.025 0.121 0.131
+
+WHAT THIS SAYS, and it is not what the previous section claimed: the glitter is NOT frozen. An earlier run
+reported 1.000 correlation at every spacing and I wrote that the sparkle was static by construction. That
+was the capture bug, not the water. What is true is a factor of about seven between the near water and
+everything past the mid field: at 100 ms the near water is at 0.65 while the glitter region is still at
+0.94, and at 500 ms the near water is gone (0.10) while the glitter is still at 0.71.
+
+THE DIRECTION OF THAT IS BACKWARDS FROM A REAL SEA. Sun glitter is the fastest thing in a real frame - each
+highlight is one facet, and facets change as the surface moves - so it should decorrelate BEFORE the broad
+swell does, not three times later. Here the distance fades (wave amplitude to 12 per cent, chop off beyond
+150 m) leave the far surface almost inert, so the part of the frame that should shimmer most is the part
+that changes least.
+
+THAT IS A CANDIDATE DEFECT, and it is the first one this lane has found that is measurable, localised, and
+on the water rather than on the typography. It is not yet a fix: the fade exists because detail at distance
+aliases, and the earlier arm showed extending it moves nothing at the horizon. What it needs is a
+time-varying component at distance that does not depend on spatial frequency - the glitter's own animation -
+which is a different lever from the detail budget.
