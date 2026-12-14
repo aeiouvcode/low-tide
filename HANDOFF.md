@@ -3082,3 +3082,27 @@ side carries structure that FOLLOWS the surface - directional, aligned with the 
 rather than isotropic speckle. Directionality is the criterion used to call it texture rather than
 grain, and it is stated so it can be argued with. At night this is the hardest pair in the set to
 judge, and the judgement is weaker than dusk's.
+
+### The near half is usable now, and it splits by mass rather than by rows (2026-12-14 08:34)
+
+The absolute floor was not enough. With the floor in place the near half still collapsed at t=32 -
+baseline 2 pieces against 75-133 at the other five instants - because the road's LOWER portion
+carries almost no glints at that instant while its upper portion does, so a row-count split puts an
+empty region in the near band.
+
+`mass_bands()` splits where the cumulative bright-pixel count in the road's column window reaches
+half, so each band carries the same amount of subject. Same six dusk instants, same floor, same
+threshold: near pieces 44, 84, 108, 120, 148, 157 instead of 2, 44, 75, 104, 119, 133 with the
+collapse gone. The row split is superseded.
+
+Near-half verdict, baseline against the shipped arm, paired:
+
+    dusk  n=6  pieces +53 +19 -3 +9 -12 +40   (mixed, mean +18)   run shorter at 4 of 6
+    dawn  n=1  +31                                                run 29 -> 19
+    storm n=2  +89 +87                                            run 33 -> 28, 23 -> 23
+    night n=2  -72 -25                                            run 14 -> 15, 26 -> 25
+
+So the near field does NOT simply follow the mid field: it is up strongly in storm and dawn, mixed
+at dusk, and DOWN at night. Night is now the scene where the arm does least for the near field and
+where its road reads most continuously in the lower frame. If the arm is ever damped per scene,
+night is where it starts.
