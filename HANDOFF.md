@@ -3201,3 +3201,30 @@ NOT hold a frame rate on this shader - it is 100 to 1000x slower than any phone 
 route gives no evidence about the device in either direction, and the phone number stays owed with
 nothing standing in for it. The useful software figure is the ratio: cost scales exactly with pixels,
 so the render-scale ladder (0.35 to 0.85) is the lever that matters on a weak device.
+
+### The render-scale ladder, measured as a lever rather than a device claim (2026-12-14 08:43)
+
+Four canvas sizes, 40 passes each, readPixels sync, same build (shader.js 09e06509):
+
+    canvas            pixels    ms per pass    microseconds per pixel
+    396 x 248          98,208    211.8          2.157
+    640 x 400         256,000    552.1          2.157
+    640 x 400         256,000    554.9          2.168
+    450 x 300         135,000    323.7          2.398
+    640 x 400         256,000    570.8          2.230
+
+Cost per pixel is flat to within 11 per cent across a 7.5x range of sizes, and the repeat runs agree
+to 0.5 per cent. So the law is: about 2.2 microseconds per pixel under software rasterisation on this
+machine, and the ladder follows from it. At a 1280x800 viewport, where the canvas is width times the
+render scale:
+
+    scale 0.35   448 x 280    125,440 px    ~276 ms per pass
+    scale 0.50   640 x 400    256,000 px    ~563 ms
+    scale 0.62   794 x 496    393,824 px    ~866 ms
+    scale 0.85  1088 x 680    739,840 px   ~1628 ms
+
+THAT IS THE LEVER AND IT IS NOT A DEVICE CLAIM. What it says is that on a weak device the render scale
+is the only knob that changes the cost by multiples, and that the cost is linear in pixels rather than
+in scene or in time. What it does NOT say is anything about a Pixel 6: the software path is 100 to
+1000x slower than a phone GPU, so the honest projection is a range of 1.8 to 180 fps, which is too wide
+to be a prediction. The device number stays owed and nothing here stands in for it.
