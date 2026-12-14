@@ -3023,3 +3023,32 @@ CHECKED BEFORE SHIPPING: dawn at the phone-free 1280x800 renders as the same imp
 broken into flecks with dark water between and more surface variation either side, no breakage.
 Storm and night were NOT re-judged with the corrected instrument; the arm's evidence is dusk plus a
 dawn visual, and the next unit should carry storm and night through the same road-relative grader.
+
+### Storm and night through the road-relative grader (2026-12-14 08:32)
+
+DUSK is in the previous section and stands: mid pieces 72.3 [49,93] -> 159.2 [128,189], disjoint.
+
+NIGHT, two instants, same absolute 0.75 threshold, road-relative bands:
+    mid pieces   base 178, 51   arm 195, 84     (up at both instants)
+    mid run      base  17, 13   arm  12,  6     (shorter at both)
+    near pieces  base 196, 85   arm 177, 97     (mixed - the near half is still not trustworthy)
+    dark 2-4 px  base 4004, 3778 -> 5669, 5832  (+42% and +54%)
+Night moves the same direction as dusk on the mid band, and costs TWO TO THREE TIMES what dusk cost in
+dark-water fine structure (+17% at dusk). That is the regression to watch, and it is why the
+four-scene check was worth doing: a dusk-only verdict would have called the guard cost 17 per cent.
+
+STORM CANNOT BE MEASURED WITH THIS GRADER AT ALL, and the reason is the threshold rather than the
+storm. At 0.75 the storm returns 0 pieces in BOTH builds - the overcast water's 99th percentile is
+0.175 and its maximum is 0.286, so no pixel in the frame can reach 0.75. A threshold no pixel can
+reach is the 0.01976 signature again: a constant reading, in this case 0.
+
+THE FIX, measured rather than proposed: make the threshold scene-relative. p99.25 of the water crop
+reproduces the dusk instrument exactly - 0.7589 against the 0.75 that has been used all night - and
+it lands at 0.75 on night too, while giving the storm a threshold its pixels can reach. The rule is
+recorded here so the next unit adopts it instead of the absolute value: threshold = p99.25 of the
+water crop's luminance, per frame.
+
+WHAT STORM CAN AND CANNOT BE ASKED. With no glitter field to speak of (cloud cover 0.86, no sun
+path), "more separate bright pieces" is not a question the storm can answer. Its verdict has to be
+the negative one: that the water's structure did not regress. That needs the percentile threshold
+first, and it has not been taken.
