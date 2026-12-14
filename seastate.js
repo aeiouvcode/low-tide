@@ -46,7 +46,11 @@
     return st;
   }
   window.__setHour=setHour;
-  try{const d=new Date();setHour(d.getHours()+d.getMinutes()/60)}catch(e){}
+  // The opening is THE LAST LIGHT always. It used to be chosen by the visitor's clock, which
+  // meant a visitor at 09:00 met a night sea under the words AFTER DARK: internally consistent
+  // and wrong for the page, because the designed first impression is a light almost nobody
+  // would ever see. __setHour stays available for the test harnesses; nothing calls it at load.
+
   try{
     const ctrl=typeof AbortController!=='undefined'?new AbortController():null;
     let to=0;

@@ -3268,3 +3268,15 @@ from the visitor's clock, so at 09:03 the rebuild opens on AFTER DARK while the 
 seastate.js and always opens on THE LAST LIGHT. The sentence is true in both, because scrolling
 carries the light either way, but anyone reading the screenshots should know the opening hour in them
 is the clock's and not the design's.
+
+### The opening is THE LAST LIGHT always (2026-12-14 09:04)
+
+seastate.js used to pick the opening hour from the visitor's clock, so at 09:03 the page opened on
+AFTER DARK with a moon. Removed: the opening is now scene 0, THE LAST LIGHT, at every hour, which is
+what the public build already does and what the design intends. `__setHour` is kept for the test
+harnesses; nothing calls it at load. The live marine forecast half of seastate.js is untouched.
+
+Rendered at 412x915 coarse pointer DPR 2.625: dusk sun, THE LAST LIGHT in the eyebrow, the sentence
+under "The sea is never still.", SCROLL TO ENTER on the first screen. Contrast of the new line on
+this brighter frame is 11.2:1 against a background p25 of 0.0357 - still well clear of 4.5, and the
+dusk frame is the worst case for it, so the line is safe across the arc.
