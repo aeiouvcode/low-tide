@@ -50,10 +50,12 @@ wl_check() {
   for wh in "390 987" "1440 1043"; do
     set -- $wh
     local title
+    prof=/tmp/wltest-$$
     title=$(google-chrome --headless=new --no-sandbox --disable-dev-shm-usage \
-      --user-data-dir=/tmp/wltest-$RANDOM --hide-scrollbars --enable-unsafe-swiftshader \
+      --user-data-dir=$prof --hide-scrollbars --enable-unsafe-swiftshader \
       --force-device-scale-factor=1 --window-size=$1,$2 --virtual-time-budget=3000 --dump-dom \
       "http://localhost:$PORT/tests/wl.html" 2>/dev/null | grep -o '<title>[^<]*</title>' | head -1)
+    rm -rf "$prof"        # the gate's own check leaked a profile per breakpoint until now
     echo "$1 x $2: $title"
     case "$title" in *"WL PASS"*) ;; *) bad=1;; esac
   done

@@ -3929,3 +3929,14 @@ TWO RULES FROM THIS UNIT, in their mechanical form:
    where the code has a defect. That is what happened here: three aborts read as contention when they
    were a false precondition. A bounded wait on a condition, plus a probe that prints the values, is
    the only version that says which of the two you are in.
+
+### The gate's own check was leaking too (2026-12-14 12:45)
+
+Found while sweeping for profiles after the tier work: the wl check in tests/run.sh used
+--user-data-dir=/tmp/wltest-$RANDOM and never removed it, so the gate itself left one profile per
+breakpoint on every run - two per smoke run, and it is the check that runs most often. It now uses a
+$$-scoped directory and removes it immediately after the chrome call. Measured: a smoke run leaves 0
+profiles, and takes 36 s cold (24 s warm).
+
+That closes the loop on the hygiene work: harnesses, cdp.py, sweep.chrome and now the gate script all
+clean up on their own paths, and the only thing left in /tmp from this lane after a run is nothing.
