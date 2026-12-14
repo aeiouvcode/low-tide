@@ -3371,3 +3371,45 @@ timing and a screenshot; `sea3b.py <body-json> <outprefix>` fulfils the page's o
 given body, so a payload that is not a measurement can be tested against the shipped module. Run
 `sea3.py success` first as the positive control: an instrument that has not been seen to draw the
 line cannot be trusted to report its absence.
+
+### The forecast line at night: it is never on screen there (2026-12-14 09:17)
+
+The night state was ordered as the next unit. The answer is geometric rather than photometric, and it
+is the better answer: the line is a dusk-frame element and it leaves with the opening panel before the
+sea changes.
+
+SCROLL SWEEP, 11 steps, 412x915 DPR 2.626, real endpoint, real time:
+
+| scrollY | __scene | line box top (css px) | in viewport |
+|---|---|---|---|
+| 0 | 0.00 | 764 | yes |
+| 300 | 0.00 | 451 | yes |
+| 600 | 0.00 | 138 | yes |
+| 900 | 0.45 | -171 | NO |
+| 1200 | 1.00 | -471 | no |
+| 1500 - 3000 | 1.00 - 2.26 | -771 to -2271 | no |
+
+The line leaves the viewport between y=600 and y=900. At y=780 - the last step where any part of it is
+still on screen - __scene reads 0.025. The first scroll position where the scene reaches night (2.0, at
+y=2400) puts the line 1671 px ABOVE the top of the viewport. So a visitor never sees this line over
+night water, and the night contrast the draft carried as an open blocker cannot arise in this rebuild.
+The only way to put the line over night water is the harness path `__setHour(21)`, which nothing calls
+at load: that would measure a frame no visitor can reach, and it is not owed.
+
+COLLISION: at every step where the box is inside the viewport, `elementFromPoint` at its centre and at
+both corners returns the line itself (`p.seastate`, `span.ss-k`), and the only boxes overlapping it are
+the h1 plate (z 0), `div.film` (z 1) and its own ancestors `main` / `section.panel.opening`. No
+night-only element is anywhere near it.
+
+THE OPENING'S TYPE IS NOT PAINTED ONCE SCROLLED, and this is worth knowing before anyone measures type
+on this page by rect again: at y=600 the DOM puts the line at css 138..169, and that box in three
+screenshots taken 1.4 s apart carries ink p99.9 0.0602 against background p25 0.0486 - 1.12:1, i.e.
+nothing drawn, and the three frames are byte-identical, so it is not a capture race. At y=300 the same
+box reads 1.10:1 while the frame shows the masthead "LT / LOW TIDE" and the horizon where the opening
+headline used to be. The opening type fades out on scroll and the masthead takes over; the mechanism
+(site.js or CSS) is NOT identified here. The positive control for the crop method is the frame at y=0,
+where the same box reads 12.92:1 - the method finds ink where ink is painted.
+
+CONSEQUENCE FOR CONTRAST: the line's measured contrast stands as the opening frame's numbers - body
+13.01:1, label 8.86:1 at y=0 - and the scrolled positions cannot be measured because the type is faded
+there, not because the numbers are good.
