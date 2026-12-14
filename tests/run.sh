@@ -78,8 +78,8 @@ run forecast-absent-offline python3 tests/sea3.py offline "$OUT/sea3-offline" 41
 #   covmask  --plant   dims the stage   -> CONTRAST REFUSED (p1 2.43 against a 3.0 floor)
 #   dense    --plant   dims the stage   -> MASK EMPTY - refusing (the mask is the text/field difference)
 #   viewport 390 987 3 is itself the plant: headless clamps to 500 px and the assert fails
-run contrast-night python3 tests/covmask.py night 21 3 390x844 12
-run contrast-dense python3 tests/dense.py opening 18 3 390x844 12,18,24
+run contrast-night python3 tests/covmask.py night 21 3 412x915 12
+run contrast-dense python3 tests/dense.py opening 18 3 412x915 12,18,24
 # 412 is UNREACHABLE through --window-size: this chrome clamps the window to 500 px wide, which is the
 # defect viewport.py was written to expose. The phone shape is 500 px here; a true 412 needs CDP
 # emulation, which is what the tests/sea*.py harnesses use.

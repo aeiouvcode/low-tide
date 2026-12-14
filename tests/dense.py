@@ -16,9 +16,9 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sweep
 
-BOX = {'opening': {1: (137, 248, 1310, 620), 3: (78, 891, 1389, 1527)},
+BOX = {'opening': {1: (137, 248, 1310, 620), 3: (78, 960, 1125, 1482)},
        'weather': {1: (648, 268, 1310, 517), 3: (78, 813, 1389, 1275)},
-       'night':   {1: (137, 313, 1310, 562), 3: (78, 813, 1389, 1275)},
+       'night':   {1: (137, 313, 1310, 562), 3: (78, 870, 1125, 1254)},
        'dawn':    {1: (648, 313, 1310, 562), 3: (78, 813, 1389, 1275)}}
 
 
@@ -33,12 +33,16 @@ def L(p):
 
 
 def chrome(url, out, dpr, win):
-    a = ['google-chrome', '--headless=new', '--no-sandbox', '--disable-dev-shm-usage',
-         '--user-data-dir=/tmp/dn%d' % os.getpid(), '--use-angle=swiftshader',
-         '--enable-unsafe-swiftshader', '--hide-scrollbars',
-         '--force-device-scale-factor=%d' % dpr, '--window-size=' + win,
-         '--virtual-time-budget=3000', '--screenshot=' + out]
-    subprocess.run(a + [url], capture_output=True, text=True, timeout=120)
+    """Render through CDP, so the layout width is the width asked for.
+
+    --window-size cannot do this: headless chrome clamps the window to 500 px wide, so every 390x844
+    request used to lay out at 500 and every box calibrated against it described a composition nobody
+    sees. Emulation.setDeviceMetricsOverride has no such floor, and mobile stays False because
+    mobile=True inflates the layout a further 1.23x.
+    """
+    w, h = win.lower().split('x')
+    import cdp
+    cdp.shot(url, out, int(w), int(h), dpr)
 
 
 def main():
@@ -95,6 +99,9 @@ def main():
     # The pass condition, on the minimum across instants rather than on the average: this module's
     # whole point is that the cell value is the minimum. 3.0 is this lane's floor for display type
     # (4.5 is the normal-text threshold and does not apply to a headline set at 100 px and up).
+    # 3.0, not 4.5: this is display type set at 100 px and up, where 3.0 is this lane's floor.
+    # 4.5 is the normal-text threshold and does not apply here. Raising this turns a passing
+    # page red, so it is written beside the constant on purpose.
     floor = float(sys.argv[sys.argv.index('--floor') + 1]) if '--floor' in sys.argv else 3.0
     if worst[1] < floor:
         print('DENSE REFUSED: minimum p1 %.2f at t%d is under the %.2f floor' % (worst[1], worst[0], floor))

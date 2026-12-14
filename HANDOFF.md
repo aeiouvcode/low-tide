@@ -3796,3 +3796,37 @@ WHAT I WOULD CUT: contrast-dense is 36 per cent of the gate on its own. Two inst
 catch what the minimum catches and costs about 110 s, saving 55 s; the third buys little because the
 statistic is already the MINIMUM across instants. My proposal is a two-tier gate: the nine fast checks
 (~290 s) before a deploy, and contrast-dense at three instants in a nightly tier. That is his decision.
+
+### CDP emulation for the picture checks: a true 412 at last (2026-12-14 12:29)
+
+The lane has been measuring a composition nobody sees. headless chrome clamps --window-size to a 500 px
+minimum width, so every covmask and dense scenario written as 390x844 laid out at 500, and the BOX
+coordinates were calibrated against that 500 px layout. He judges on a Pixel 6, which lays out at 412.
+
+NEW FILE tests/cdp.py, standard library only: a 40-line WebSocket client plus a session that calls
+Emulation.setDeviceMetricsOverride and Page.captureScreenshot. No third-party package, so the
+dependency-free rule survives. mobile is False: mobile=True makes this chrome lay out at a further
+1.23x the visual width (innerWidth 508 against clientWidth 412), the second silent inflation already
+recorded above. It also removes its own profile on every exit.
+
+PROOF, at a 412x915 dpr 3 request: innerWidth 412, clientWidth 412, visualViewport.width 412 at
+scale 1, viewport meta present, screenshot 1236x2745 device px, no profile left behind.
+
+BOXES RECALIBRATED from rects.js at a true 412 dpr 3: opening h1 is [26,320,375,494] CSS =
+[78,960,1125,1482] device, night h2 is [26,290,375,418] = [78,870,1125,1254]. The old boxes ran to
+x 1389 device = 463 CSS px, 51 px beyond the viewport they were measuring - they included area that
+does not exist at 412.
+
+WHAT CHANGED IN THE NUMBERS, before (500 px layout) -> after (true 412):
+  covmask night t12         p1 10.22 -> 10.14 (-0.8 per cent)
+  dense opening t12         p1 4.25 -> 4.29, type pixels 75,190 -> 82,918 (+10.3 per cent: the
+                            narrower stage wraps more type into the box)
+  dense opening t12/18/24   p1 4.29 / 4.28 / 4.25, minimum 4.25, spread 0.04 - DENSE OK
+  covmask --plant at 412    p1 2.40, CONTRAST REFUSED, rc 2 - the plant still fires
+The contrast conclusions survive, but the pixel populations did not: a fifth of the measured type sat in
+area the 412 px page does not have, and the recalibrated box measures 10 per cent more of what is there.
+
+COST IMPROVED RATHER THAN GREW: covmask 55 s -> 24 s and dense (three instants) 165 s -> 58 s, because
+CDP reuses one browser per session instead of a cold start per shot. Gate total is now about 318 s, five
+and a third minutes - eighteen seconds over the line rather than a minute and a half. Long pole is
+pause-freezes-pairs at 66 s, with contrast-dense at 58 s behind it.
