@@ -5169,3 +5169,39 @@ viewports. Same instrument, 412x915 dpr2, opening pinned to FIRST LIGHT, t=12:
 CORRECTION to the note above: the 7.73 quoted there for the phone cue is the record's figure from the older
 harness at 411x914 dpr 2.625, not a measurement of this build. On this harness the cue reads 12.29. Both are
 above the floor; the number that belongs beside this build is 12.29.
+
+### One right margin: the copy, the control and the track on one line (2026-12-15 02:28)
+
+The right side of the desktop opening carried three right margins - PAUSE at 64.8, the chapter track at 46.1,
+the copy at 26.4 at 1440x1043 - which is what made the copy read as a second column instead of part of the
+frame. All three now sit on the mast's margin, clamp(24px,4.5vw,72px):
+
+    viewport   PAUSE right   track right   copy right      margin
+    1440       1375.2        1375.2        1375.2          64.8
+    1280       1222.4        1222.4        1222.4          57.6
+    1024        977.9         977.9         977.9          46.1
+     768        733.5         733.5         733.4          34.5
+     701        669.5         669.5         669.5          31.5
+
+TWO DEFECTS FOUND WHILE MEASURING THE EDGES, both from the previous placement:
+
+1. THE BLOCK OVERFLOWED THE VIEWPORT by 30.7 px at 1024 wide. It was anchored on the left at 59.5vw with a
+   34vw measure, so between roughly 1024 and 1200 px the copy ran off the right edge of the screen. Nothing
+   in the twelve frames would have shown this: they are 412 wide. Anchoring on the right makes overflow
+   impossible at any width, and the edges above are the proof.
+2. ALIGNING THE BOX WAS NOT ENOUGH. Left-aligned text in a 420 px box put only the invisible box edge on
+   the margin; the longest line stopped 195 device px short of it, which is the same "aligned to nothing"
+   complaint in another form. The block is now text-align:right at desktop, so the visible right edge of
+   every line lands on the line - which is the thing the eye actually follows.
+
+THE CONTRAST DELTA, measured rather than assumed, 1440x1043 dpr3, FIRST LIGHT, t=12, coverage mask:
+
+    paragraph  p1 12.20 -> 10.17  (-2.03)   min 10.43 -> 8.01  (-2.42)   0.0 per cent under the floor
+    cue        p1 12.37 -> 12.21  (-0.38)   min  9.10 -> 11.83 (+2.73)   0.0 per cent under the floor
+
+THE DIRECTION WAS NOT THE ONE PREDICTED. The expectation was that the copy would move right and gain
+contrast. It moved 38.4 px LEFT, because the copy's old right edge was 26.4 from the viewport and the PAUSE
+margin is 64.8 - the copy was outside the margin, not inside it. So the paragraph loses 2.0 of p1 rather
+than gaining, and the background's p95 rises from 0.0211 to 0.0304. It is still 3.4 times the floor with
+nothing under it, so the alignment was taken, but the prediction in the brief was wrong and the record says
+which way it went.

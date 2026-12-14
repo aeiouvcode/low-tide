@@ -127,6 +127,19 @@ mask-image:linear-gradient(to bottom,transparent 0,transparent var(--wl),#000 ca
    band predicts p1 12.87 at css 995,730 - as good as the very best candidate (14.24, hard against the
    bottom edge) and a composition rather than a corner. Placed in vw/svh so it scales: the stage sits at
    left 9.5vw and top 20svh, so 59.5vw and 50svh put the block at 69vw, 70svh. */
+/* ONE RIGHT MARGIN. The copy was placed by search at 69vw and its left edge aligned to nothing, and it
+   overflowed the viewport by 30.7 px at 1024 wide because it was anchored on the left. The right side had
+   three different margins - PAUSE at 64.8, the chapter track at 46.1, the copy at 26.4 at 1440x1043 - so
+   the block read as a second column. All three now sit on the mast's margin, clamp(24px,4.5vw,72px), and
+   the copy is anchored on the right so it cannot overflow at any desktop width. */
 @media(min-width:701px){
-  .opening-footer{position:absolute;left:59.5vw;top:50svh;width:420px;max-width:34vw;margin:0}
+  /* the stage is itself absolutely positioned and inset 9vw on the right, so the viewport margin is
+     the mast's margin minus that inset */
+  /* right-aligned, so the VISIBLE right edge of the copy lands on the margin. Left-aligned text in a
+     420 px box put only the invisible box edge on the line: the longest line stopped 195 device px
+     short of it, which is the same 'aligned to nothing' defect in another form. */
+  .opening-footer{position:absolute;right:calc(clamp(24px,4.5vw,72px) - 9vw);left:auto;top:50svh;width:min(420px,34vw);max-width:none;margin:0;text-align:right}
+  /* the chapter track joins the same line. Scoped to desktop on purpose: the phone keeps right:13px from
+     its own query, and a later unscoped rule would have overridden it. */
+  .rail{right:clamp(24px,4.5vw,72px)}
 }
