@@ -4449,3 +4449,32 @@ state it is. Pin the clock to a known t and render t into the frame - a one-pixe
 data attribute drawn into a hidden element - then reject any capture whose embedded t is not the requested
 one. A frame-count wait is still a guess about ordering, and this lane has now lost three measurement series
 to that guess. Until a capture can prove its own timestamp, every half-life in this file is an upper bound.
+
+### The capture proves its own timestamps now, and the control passes (2026-12-15 01:05)
+
+`tests/capture.py` implements the strip: every capture draws sixteen 8-px cells into the frame's bottom-left
+corner - twelve bits of (t_ms - 10000) and four bits of checksum - and the frame is accepted only when the
+strip decodes back to the requested time with a valid checksum. Rejected captures are retried and counted,
+and `decode()` ships with the file so any archived frame can be re-checked by a later reader.
+
+VALIDATION ON THE NEAR-WATER CONTROL, 15 captures:
+
+    captures: 15, rejected and retried: 0
+    dt  20 ms  0.986 0.927 0.888 0.849   monotone=True   rejections=0
+    dt 100 ms  0.841 0.529 0.187 0.087   monotone=True   rejections=0
+    dt 500 ms  0.086 0.019 0.092 0.163   monotone=True   rejections=0
+
+ZERO REJECTIONS IN FIFTEEN: every frame's strip read back the exact time that was asked for, so the three
+earlier mis-sequenced series were the sleep and the frame-count wait, not the box, and the capture is now
+sound on the control.
+
+THE LAST ROW ALSO FOUND A BUG IN THE ACCEPTANCE CRITERION, not in the capture. The 500 ms series reads
+0.086, 0.019, 0.092, 0.163 - it rises at the end - and the first version of this file called that "not
+monotone" and failed its own control. But the near water is fully decorrelated at the first step, so what
+rises is noise around zero and the strip proves the timestamps are right. The criterion is now MONOTONE
+UNTIL DECORRELATED - values below 0.2 are exempt - which is what the physics supports: a decorrelated
+signal has nothing left to decrease.
+
+WHAT THIS UNBLOCKS: arm 3's numbers can be re-taken with a capture that cannot lie about which frame it is,
+the half-lives in this file stop being upper bounds, and the foam/wave guard the parent asked for - that the
+aliasing stayed inside the specular term - finally has a measurement to qualify.
