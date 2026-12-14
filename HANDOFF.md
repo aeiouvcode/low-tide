@@ -4416,3 +4416,36 @@ specular-normal lever as tried does not fix it. The next thing to try is not a b
 shows the return is already flattening - but a shorter spatial scale for the perturbing field, since the
 lobe's response depends on how fast the normal sweeps through the specular direction, and a coarser field
 sweeps more slowly for the same amplitude.
+
+### Arm 3, fine-scale specular: the biggest single-step change yet, and no half-life can be claimed (2026-12-15 01:02)
+
+The parent's physics is the useful part and it is now in the record: the specular response depends on the
+ANGULAR VELOCITY of the normal, not its amplitude, so a coarse field with a large amplitude sweeps through
+the lobe slowly while a fine field with the same amplitude sweeps fast. Arm 2 flattened because it raised
+amplitude on a COARSER field. And for the specular term specifically, aliasing at distance is not a defect
+to avoid - sub-pixel facets catching the sun below the sampling grid is what sun glitter IS in a
+photograph - so the perturbing field is allowed to alias as long as the aliasing never reaches the
+geometry, the foam or the mask.
+
+Arm 3 did that: same amplitude 0.55, spatial scale 2.6/3.4 per metre instead of 0.16/0.22 (about sixteen
+times finer), temporal rates 2.1/3.2, applied to the specular normal only.
+
+    glitter band, correlation against frame 0
+      dt 20 ms   0.948 0.812 0.799 0.796      (baseline 0.990 0.873 0.869 0.869)
+      dt 100 ms  0.833 0.041 0.716 0.729      NOT MONOTONE - capture failure
+      dt 500 ms  0.751 0.723 0.709 0.690      (baseline 0.835 0.792 0.754 0.708)
+
+THE FIRST STEP IS THE BIGGEST CHANGE ANY ARM HAS PRODUCED - 0.990 to 0.948 at 20 ms, where arm 1 managed
+0.990 to 0.990 and arm 2 sat in between - so the fine field does sweep the normal faster, which is what the
+physics predicts. But NO HALF-LIFE CAN BE CLAIMED: the dt 100 ms series contains a 0.041 where a 0.8
+belongs, which is a frame captured from a different time entirely, and the near-water control fails
+monotonicity in two of three series as well. The capture is still the blocker, not the shader.
+
+REVERTED. shader.js is back at 46c590e0107061f8, and the foam/wave guard the parent asked for was never
+reached because the measurement it would qualify does not exist yet.
+
+THE CAPTURE FIX IS THE NEXT UNIT, and it is the parent's prescription: make the frame carry proof of which
+state it is. Pin the clock to a known t and render t into the frame - a one-pixel encoding in a corner, or a
+data attribute drawn into a hidden element - then reject any capture whose embedded t is not the requested
+one. A frame-count wait is still a guess about ordering, and this lane has now lost three measurement series
+to that guess. Until a capture can prove its own timestamp, every half-life in this file is an upper bound.
