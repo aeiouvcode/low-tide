@@ -3285,3 +3285,29 @@ CORRECTION, same day: the first version of this paragraph said 11.2:1 against a 
 is the p50; the p25 is 0.0274 and the ratio against it is 11.89:1. The sentence was written from a
 mental estimate before the measurement came back, which is the error this lane keeps having to catch -
 the number in the record has to be the number the tool printed.
+
+### The live forecast line cannot appear on the deployed page (2026-12-14 09:09)
+
+seastate.js fetches `http://localhost:8791/ok.json`. On the deployed page - https, and no such service
+on a visitor's machine - that fetch cannot succeed: mixed content is blocked on https, and there is no
+local endpoint to reach. So the sea-state line has never rendered for anyone, and the code that
+renders it is sound.
+
+PROVEN SOUND, with a positive control: served the page locally with a stub on 8791 answering
+`{"current":{"wave_height":0.8,"wave_period":6.2,"wave_direction":225}}`, the line appears as
+"FORECAST" on its own line above "slight sea, 0.8 m, 6.2 s, from the SW". The label is
+`display:block` with a 4px bottom margin, so the missing space in textContent is not a visual defect.
+The formatting, the Douglas scale and the compass word all work.
+
+THE FIX IS A DECISION, NOT A PATCH: either point API at a real endpoint that serves this shape and
+allows the origin, or delete the feature. A dead fetch that silently does nothing is the friendliest
+possible failure, which is why it survived this long - but it also means the page has been claiming a
+live sea state it never had.
+
+A HARNESS ANOMALY NOT REPORTED AS A PAGE DEFECT: in this headless run, with a slow image holding the
+load event open, the whole deferred script queue read as unexecuted at 5 and 8 seconds - site.js's
+window.__scene and window.__pauseMotion were both undefined, not just seastate's. The same module
+executed at 0.5 s when its tag was not deferred, and site.js demonstrably runs on the public page
+under a virtual-time probe. So the anomaly is in the harness, not established in the page, and it is
+written down here so nobody reads it as a finding. The positive control is the reason it was not
+reported as one.
