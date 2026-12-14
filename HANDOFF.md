@@ -3577,3 +3577,38 @@ gradient page renders without offering a motion control it cannot honour.
 HARNESS RULES THAT CAME OUT OF THIS UNIT, now applied everywhere: mobile:false, and assert
 innerWidth === documentElement.clientWidth before trusting any rect; pass --enable-unsafe-swiftshader
 or there is no sea at all; and a pixel pair must not span a canvas resize.
+
+### The shape guard was wrong, and the one that catches the case (2026-12-14 11:17)
+
+The guard this lane adopted an hour ago - innerWidth === documentElement.clientWidth - passes on the
+exact failure it exists to catch. On an untagged page Chrome lays out at its 980 px fallback, and
+innerWidth, clientWidth and visualViewport.width all report that fallback while the visitor sees 412;
+the census lane measured innerWidth 981, clientWidth 980, visualViewport.width 980, scale 0.4204,
+outerWidth 412. Three numbers agreeing with each other and every one of them wrong. The inflation
+factor is not a constant either - LOW TIDE saw 1.23x, that page 2.38x - so a remembered factor cannot
+stand in for the check.
+
+THE GUARD THAT HOLDS compares against the width the run ASKED CDP FOR, and requires the scale to be 1:
+
+    requested == innerWidth == visualViewport.width, and visualViewport.scale == 1
+
+and it reports whether the page carries a viewport meta tag, because that is the cause. Implemented as
+shape_guard() at the top of tests/sea13.py, which exits 4 before measuring anything if it fails.
+Measured on this page: requested 412, innerWidth 412, clientWidth 412, visualViewport 412 at scale 1,
+meta "width=device-width,initial-scale=1,viewport-fit=cover".
+
+### The gate, wired and run (2026-12-14 11:17)
+
+tests/run.sh now runs every check that can run unattended and prints one summary. Three checks, 3
+passed, 111 s total on this box:
+
+    PASS  wl-at-two-breakpoints   23s   390x987 WL PASS wl=57.0 want=57.4 | 1440x1043 WL PASS wl=131.0 want=130.5
+    PASS  guard-selftest          44s   the in-image guard fires on a page whose declaration matches nothing
+    PASS  pause-freezes           44s   precondition (no no-webgl, canvas sized), positive control, paused pair
+
+STILL NOT GATED, and each needs a scenario chosen before it can gate anything: covmask.py (chapter,
+hour, DPR, window, t), dense.py (chapter, hour, DPR, window, timestamps), meas6.py (two images plus a
+region and a floor), viewport.py (width, height, DPR), wdebug.py (a shader in and out - a build step),
+guard.js (runs inside the page, driven by sweep.py), sweep.py (the library, no entry point), sea3.py
+(needs a state and an output prefix, and its success state needs the live endpoint). sea9.py is the
+strongest pause test and only needs an output prefix; it takes about 90 s and is the next one to add.

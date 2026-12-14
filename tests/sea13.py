@@ -22,6 +22,8 @@ GAP = float(os.environ.get('GAP', '4'))
 P = r"""JSON.stringify((()=>{const b=document.querySelector('#motion'),r=b.getBoundingClientRect();
  const cs=getComputedStyle(b),cv=document.querySelector('#sea');
  return {innerWidth,clientWidth:document.documentElement.clientWidth,
+  vv:(window.visualViewport?{w:Math.round(window.visualViewport.width),scale:window.visualViewport.scale}:null),
+  meta:(()=>{const m=document.querySelector('meta[name=viewport]');return m?m.content:null})(),
   paused:(window.__pauseMotion===undefined?null:window.__pauseMotion),
   noWebgl:document.body.classList.contains('no-webgl'),
   display:cs.display,visible:!!(r.width&&r.height)&&cs.display!=='none',
@@ -95,6 +97,26 @@ def click(x, y):
 
 
 out = {'mode': 'nogl' if NOGL else 'webgl', 'start': st()}
+
+
+def shape_guard(s, want):
+    """The width the run ASKED CDP FOR, not the widths agreeing with each other.
+
+    innerWidth === clientWidth === visualViewport.width is satisfied by an untagged page laid out at
+    Chrome's 980 px fallback, where every one of those numbers is the fallback and every one is wrong.
+    So compare to the requested width and require visualViewport.scale to be 1.
+    """
+    vv = s.get('vv') or {}
+    ok = (s['innerWidth'] == want and vv.get('w') == want and abs((vv.get('scale') or 0) - 1) < 1e-6)
+    return {'pass': ok, 'requested': want, 'innerWidth': s['innerWidth'],
+            'clientWidth': s['clientWidth'], 'visualViewport': vv, 'viewportMeta': s.get('meta')}
+
+
+out['shape_guard'] = shape_guard(out['start'], W)
+if not out['shape_guard']['pass']:
+    print(json.dumps(out, indent=1))
+    ws.close(); ch.terminate(); srv.terminate()
+    sys.exit(4)
 if NOGL:
     out['buttonDisplayed'] = out['start']['display'] != 'none' and out['start']['visible']
     out['shot'] = shot('nogl')
