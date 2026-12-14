@@ -5767,3 +5767,20 @@ that works beats a global one that ranks an approved frame below a storm.
 THE FALLBACK, recorded because it is true and because tonight is what made it true: the acceptance for anything the
 reviewer has to look at is a device-size side-by-side with the critic's score, and the numbers explain that
 judgement. They can no longer decide it, and two statistics were retired tonight for claiming they could.
+THE TWO REFERENCES, AND WHICH QUESTION EACH ANSWERS. Do not mix them.
+
+COMPOSITION, per chapter: NOTTURNO EXPERIENCE. The bar the reviewer set for this build on 2026-09-28, in his own
+words - "what I kinda mean, when I say impressive" - and the local rework took its lesson as big editorial serif
+over four framed sea states, sunset through night to morning. Four framed states is exactly the per-chapter
+reference the composition distance needs. A capture from a website carries that site's own post-processing, so it
+is a reference for framing and composition and not for the water's statistics.
+
+WATER QUALITY: the Gruber post of real ocean footage with sun glitter, foam and wet-sand mirror, which he sent with
+"make reality.js"; the reality.js workstream records the footage recovered on 2026-09-29, and the ocean lane has
+been measuring against it. That is the water reference. CHECK ITS OWN RASTER FIRST: the ocean lane has just spent a
+run showing that a reference's horizontal statistics can be a resampling artefact rather than the sea - acX +0.57 in
+the sky, which cannot be water. The same check applies here before any distance is computed against it.
+
+IF NEITHER IS OBTAINABLE next run: report the distance work as blocked on the reference and do the device-size ramp
+table meanwhile. Do not substitute a reference this lane invents - a distance to a made-up target is the same
+failure as a scalar with no labels.
