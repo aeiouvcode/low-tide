@@ -4665,3 +4665,43 @@ NEXT UNIT IS A BETTER POSITION METRIC, not another arm: the peak location, or a 
 correlation of the bright band between two frames, on a band whose width is stable. Until the metric can see a
 known displacement, a travel number means nothing - the same lesson as the coherence estimator that returned
 zero everywhere.
+
+### The metric is validated and it says the path does not move at all - and my earlier attribution was wrong (2026-12-15 01:28)
+
+THE METRIC FIRST. `tests/pathpos.py` tests two estimators against known displacements before either is
+trusted - a shift of a real captured band in both axes, at four magnitudes:
+
+    applied        peak dx,dy        peak error      xcorr dx,dy     xcorr error
+    (  20,   0)   ( 20.0,  0.0)     ( 0.0,  0.0)     ( 20,  0)     ( 0,  0)
+    (  60,   6)   ( 60.0,  6.5)     ( 0.0,  0.5)     ( 60,  6)     ( 0,  0)
+    (   0,  40)   (  0.0, 40.5)     ( 0.0,  0.5)     (  0, 40)     ( 0,  0)
+    ( -45, -12)   ( -45.0,  0.0)     ( 0.0, 12.0)    ( -45,-12)    ( 0,  0)
+
+X-CORRELATION IS KEPT. It recovers every displacement exactly; the peak estimator loses the vertical component
+entirely on a negative shift because the feature moves off the cropped support. Peak location is well defined
+on a smooth hump but it is not robust to the feature leaving the band, which is exactly what a moving path
+does.
+
+WITH THAT METRIC, THE PATH DOES NOT MOVE:
+
+    shipped   band width 393.9 px   travel over 2.0 s: dx 0, dy 0, distance 0.0 px   xcorr peak 0.978
+    azimuth arm (same width)        travel over 2.0 s: dx 0, dy 0, distance 0.0 px   xcorr peak 0.978
+
+Two things follow, and the second is a correction to what this file said an hour ago.
+
+1. The azimuth wobble does not move the visible bright band. Two frames two seconds apart are the same frame
+   to three decimal places of correlation, with and without the arm.
+2. MY EARLIER ATTRIBUTION WAS WRONG. I reported "rake zeroed: centroid 432 -> 960" as evidence that the rake
+   term carries the path, and I implied the arm had moved the centroid to 432. The 432 was the ARM's frame
+   and the 960 was the RAKE-ZEROED frame; the shipped build was never measured in that comparison. So the
+   rake term does carry brightness - zeroing it drops the peak row luminance from 0.683 to 0.494 - but the
+   arm never moved the centroid, and the 527 px I attributed to geometry was the difference between an armed
+   frame and a rake-free one.
+
+WHAT THAT LEAVES: the bright band in the frame is the SPECULAR term, whose position is set by the sun
+direction and the surface normals. `offPath` shapes brightness broadly but does not position the visible path,
+which is why rotating it changed nothing measurable. Moving the visible path therefore needs either the sun
+(shipped fixed, and not this lane's to move) or normals that are not frozen at distance - which is the
+original far-field problem, arriving from the other end.
+
+REVERTED. shader.js at 46c590e0107061f8.
