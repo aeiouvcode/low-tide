@@ -3612,3 +3612,35 @@ region and a floor), viewport.py (width, height, DPR), wdebug.py (a shader in an
 guard.js (runs inside the page, driven by sweep.py), sweep.py (the library, no entry point), sea3.py
 (needs a state and an output prefix, and its success state needs the live endpoint). sea9.py is the
 strongest pause test and only needs an output prefix; it takes about 90 s and is the next one to add.
+
+### The gate is four checks, and the scenario table written down once (2026-12-14 11:21)
+
+sea9.py is now a real check rather than an instrument: it measures its own three pairs and refuses
+(exit 5) if the resumed pair does not move, because a paused reading against a still page means
+nothing, and refuses (exit 6) if the paused pair moves more than a tenth of the resumed one. Its last
+run: paused 0.000000 against resumed 0.023531, ratio 0.0 per cent. Without that assertion it would have
+been a fourth check that could not fail - the exact error this lane was asked to stop making.
+
+THE GATE, run in two parts because one invocation now exceeds the tool's single-call limit:
+  PASS wl-at-two-breakpoints 25s | PASS guard-selftest 45s | PASS pause-freezes 44s
+  PASS pause-freezes-pairs 66s (run alone at the gate's own arguments)
+
+THE SCENARIO TABLE. Which scenario each check gates on every run is a judgement, made once here rather
+than re-made by whoever wires the next check:
+
+| check | gates on | why that scenario |
+|---|---|---|
+| wl-at-two-breakpoints | 390x987 and 1440x1043 | the waterline cut is the page's one geometric invariant, and it is the only thing measured at two shapes |
+| guard-selftest | a page whose declaration matches nothing, then the real page | a guard that has not been seen to fail is not a guard |
+| pause-freezes (sea8) | 412x915 DPR 2.626, opening hour | the state machine and the sea precondition, at the shape the phone gets |
+| pause-freezes-pairs (sea9) | same shape, 3 s between shots, three states | the paused/resumed ratio, refusing when the resumed pair does not move |
+
+PROPOSED, NOT ADOPTED, because each one picks which moment of the page represents it and that is a
+composition judgement rather than an engine one:
+  covmask  phone night, DPR 3, t=12     - the historically worst case for type over water
+  dense    phone dusk, t=12, 18, 24     - density at three instants of the same scene
+  viewport 412x915 and 1440x900         - geometry at the two shapes the page is designed for
+  sea3     blocked and offline only     - deterministic; its success state depends on a third party
+                                          and a gate may not go red because Open-Meteo did
+NOT GATEABLE AS THEY STAND: meas6 (needs two images produced by another check), wdebug (a build step,
+shader in and out), guard.js (runs inside the page, driven by sweep.py), sweep.py (the library).

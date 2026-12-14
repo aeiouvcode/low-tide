@@ -67,6 +67,9 @@ run guard-selftest python3 tests/guard_selftest.py
 
 # 3. the sea has WebGL and the PAUSE control freezes it (precondition, positive control, paused pair)
 run pause-freezes python3 tests/sea8.py "$OUT/sea8" 412 915 2.626
+# the stronger pause test: three states, and every pair is discarded and retaken if the canvas
+# resized inside it, so a paused frame cannot be credited with a resize it did not cause
+run pause-freezes-pairs env MOTION_GAP=3 python3 tests/sea9.py "$OUT/sea9" 412 915 2.626
 
 echo
 echo "---- gate summary ----"

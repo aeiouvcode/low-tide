@@ -120,5 +120,37 @@ click(br[0] + br[2] / 2, br[1] + br[3] / 2)
 time.sleep(1.2)
 out['resumed_state'] = probe()
 out['resumed'] = clean_pair('rs')
-print(json.dumps(out, indent=1))
 ws.close(); ch.terminate(); srv.terminate()
+
+# A check that only prints cannot fail, so it is not a gate. Measure the pairs here and refuse:
+# the paused pair must move less than a tenth of the resumed pair, and the resumed pair must move at
+# all. Linear-light mean |dL| over the water band, the same metric the record quotes.
+import numpy as np
+from PIL import Image
+
+
+def lin(a):
+    a = a / 255.0
+    return np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+
+
+def motion(pair):
+    a = np.asarray(Image.open(pair['a']).convert('RGB'), dtype=np.float64)
+    b = np.asarray(Image.open(pair['b']).convert('RGB'), dtype=np.float64)
+    la = 0.2126 * lin(a[:, :, 0]) + 0.7152 * lin(a[:, :, 1]) + 0.0722 * lin(a[:, :, 2])
+    lb = 0.2126 * lin(b[:, :, 0]) + 0.7152 * lin(b[:, :, 1]) + 0.0722 * lin(b[:, :, 2])
+    h = la.shape[0]
+    return float(np.abs(la[int(h * .45):int(h * .95), :] - lb[int(h * .45):int(h * .95), :]).mean())
+
+
+m_paused, m_resumed = motion(out['paused']), motion(out['resumed'])
+out['motion'] = {'paused': m_paused, 'resumed': m_resumed,
+                 'ratio': (m_paused / m_resumed) if m_resumed else None}
+print(json.dumps(out, indent=1))
+if m_resumed < 0.002:
+    print('REFUSED: the resumed pair does not move (%.6f), so the paused reading means nothing' % m_resumed)
+    sys.exit(5)
+if m_paused > 0.10 * m_resumed:
+    print('REFUSED: paused moves %.6f against resumed %.6f - more than a tenth of it' % (m_paused, m_resumed))
+    sys.exit(6)
+print('OK: paused %.6f is %.1f per cent of resumed %.6f' % (m_paused, 100 * m_paused / m_resumed, m_resumed))
