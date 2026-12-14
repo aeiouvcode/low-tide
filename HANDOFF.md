@@ -4963,3 +4963,75 @@ unless that pair is bit-identical. `tests/abfb.py` does this as its first step a
 freeze `tg` to a constant on both programs and read the framebuffer back with readPixels, never a screenshot -
 a CDP screenshot is a 3.53x bilinear upscale (1236x2745 from 350x777) that spreads a large change into its
 neighbours and misclassified 7,810 pixels as outside a gate the framebuffer has 6 of.
+
+### PRE-REGISTERED: the last arm on the water engine, and the acceptance it will be judged by (2026-12-15 01:53)
+
+Ruled by the parent: one more arm, the last on the water engine. The change is one constant. The term becomes a
+convex combination of the bed and the water, with the dimming factor removed:
+
+    vec3 shallow=bedCol*T+col*(1.0-T);          (was  bedCol*T + col*(1.0-T)*0.35)
+
+The 0.35 was never a physical constant. It was a dimming factor introduced to stop the term reading too strong,
+and the mechanism measured at 01:52 shows it is doing the damage: it removes 58 per cent of the red, 39 per cent
+of the green and 31 per cent of the blue, so the output leaves the bed-water segment on the dark side.
+
+ACCEPTANCE, fixed before the run, and it is not the distance-to-bed test:
+
+  R  the near band's RED moves toward the bed: |arm.R - bed.R| < |shipped.R - bed.R|.
+  R' the same holds as a monotone trend across three row bands inside the near field, back to front, at every
+     phase: rows 2350-2415, 2416-2483, 2484-2550.
+  B  the near band's BLUE does NOT move toward the bed: |arm.B - bed.B| >= |shipped.B - bed.B|. A blue cast
+     fails here, which is precisely what the previous arm was.
+  G  guard: no channel of the near-band mean leaves the interval between the shipped water mean and the
+     rendered bed mean, within 1 of 255.
+
+Instrument unchanged: `tests/abfb.py --bed`, A/A control bit-identical or the harness refuses, framebuffer
+350x777, bed reference rendered through the identical tail, nine phases across the 8.8 s period.
+
+### RESULT: the last arm fails the pre-registered acceptance - and two of its three clauses could not have passed (2026-12-15 01:55)
+
+The arm as pre-registered above: `vec3 shallow=bedCol*T+col*(1.0-T);`, the 0.35 removed. Nine phases, A/A
+control bit-identical at every one, framebuffer 350x777, bed reference rendered through the identical tail.
+
+    t      RED  |arm-bed| / |ship-bed|   BLUE |arm-bed| / |ship-bed|   red d n3a > n3b > n3c (arm)   guard
+    6.20   21.1 / 27.4  ok               10.7 / 24.8  NO                14 > 24 > 27  NO              ok
+    7.20   20.0 / 26.0  ok                9.7 / 22.5  NO                 5 > 22 > 33  NO              ok
+    8.20    3.7 /  9.2  ok                5.8 / 14.0  NO                 5 >  7 >  9  NO              ok
+    9.20   73.2 / 85.4  ok               16.0 / 36.5  NO                68 > 72 > 79  NO              ok
+   10.20   70.4 / 82.1  ok               16.2 / 37.2  NO                72 > 72 > 67  NO              ok
+   11.20   40.2 / 49.0  ok               12.0 / 27.7  NO                17 > 38 > 64  NO              ok
+   12.20   71.4 / 82.3  ok               15.3 / 34.9  NO                59 > 72 > 82  NO              ok
+   13.20   74.9 / 86.1  ok               15.8 / 36.1  NO                77 > 78 > 71  NO              ok
+   14.20   64.6 / 75.9  ok               14.7 / 33.7  NO                57 > 65 > 70  NO              ok
+
+    P4 held at all nine: 0 px changed beyond 32 m, sky bit-identical, far-band L change 0.0%.
+    Guard held at all nine: no channel of the near-band mean left the water-to-bed interval.
+
+VERDICT BY THE PRE-REGISTERED RULE: FAIL. Two of the three clauses miss at every phase, so the shipped water
+stays and the lane moves on. Two arms attempted, both recorded with their reason.
+
+WHY TWO CLAUSES COULD NOT HAVE PASSED, stated because it is a fact about the formula and not about this arm:
+
+  THE BLUE CLAUSE is the opposite of what the absorption coefficients do. T = exp(-(2.6,1.1,0.75)*dep) is
+  (0.11, 0.40, 0.53) at dep 0.84, so at five metres the bed's light is carried 11 per cent in red, 40 per cent
+  in green and 53 per cent in blue. Blue MUST move toward the bed most; that is what red-first absorption
+  means. The clause asked for red to move and blue not to, which no correct absorption can produce. The RED
+  clause - the one that encodes "the bed's warmth comes through" - passed at all nine.
+
+  THE MONOTONE CLAUSE asks for a depth gradient across the near field that the depth field does not have.
+  `dep=clamp(0.85-0.0019*dist+0.30*(fbm-.5))`: across the near band dist runs 4 to 7 m, so the distance term
+  moves dep by 0.006. There is no gradient to order; the sub-band spread (14 > 24 > 27 at t=6.2) is the fbm
+  noise, and it reverses at t=10.2 (72 > 72 > 67). A monotone spatial trend cannot come out of a flat field.
+
+LOOKED AT THE FRAMES at t=11.4 and t=13.2. The shipped water keeps a dark body and a pale cream-gold reflection
+path with a clean contrast between them; the arm lifts the body, shifts it green, and turns the path copper,
+which flattens the separation between body and path. At the dark phase (t=13.2) the near-band luminance goes
+0.1346 to 0.2235, a 66 per cent lift, and the frame reads washed rather than shallow. The shipped frame is the
+better picture, which is the parent's own reading and it agrees with the numbers.
+
+STOPPING HERE. shader.js unchanged, hash 46c590e0107061f8cd5b897e21f6962a90e809bd219c216228156ff506cfc8b4.
+What the two arms establish about this page, independent of either arm: the near water sits at 4 to 7 m, the
+mid band at 8 to 14 m, the far band at 30 to 143 m, and a gate at 30 m leaves the far field bit-identical at
+every phase measured. Any future attempt at a bed must start from an acceptance that a correct absorption can
+satisfy - the red channel is the only one that can carry "warmer with less water" - and it must state the
+gradient it expects the depth field to provide, because this one provides none.

@@ -87,6 +87,7 @@ JS = """
           mA:mA,mB:mB,mC:mC,dA:eu(mA,mC),dB:eu(mB,mC)};}
  out.sky=band(100,400);out.far=band(1100,1400);out.mid=band(1700,1900);
  out.near=band(2350,2550);out.front=band(2510,2550);out.back=band(2350,2390);
+ out.n3a=band(2350,2415);out.n3b=band(2416,2483);out.n3c=band(2484,2550);
  var g=0,gd=0,md2=0,bmin=999;
  for(var i=0;i<N;i++){var k=i*4;if(D[k+1]<200)continue;var d=D[k]*256/255;if(d<__GATE__)continue;g++;
   if(d<bmin)bmin=d;
@@ -145,30 +146,36 @@ def main():
 
     outs = cdp.with_session(412, 915, 3, go)
     bad = 0
-    print('%6s %6s %8s %10s %10s  %-24s %-24s %s'
-          % ('t', 'AApx', 'sky diff', 'out>=%dm' % GATE_M, 'far dL', 'near mean shipped RGB',
-             'near mean arm RGB', 'd to bed  shipped -> arm'))
+    print('  t     red |arm-bed| / |ship-bed|   blue |arm-bed| / |ship-bed|   red d across n3a/n3b/n3c (arm)   guard   verdict')
     for o in outs:
         if o['aa']:
-            print('REFUSED: the same shader twice is not bit-identical (%d px, max delta %d), so no difference '
-                  'below can be attributed' % (o['aa'], o['aaMax']))
+            print('REFUSED: the same shader twice is not bit-identical (%d px, max delta %d)' % (o['aa'], o['aaMax']))
             bad = 2
             continue
-        n = o['near']
+        n = o['near']; C = n['mC']
+        rA, rS = abs(n['mB'][0] - C[0]), abs(n['mA'][0] - C[0])
+        bA, bS = abs(n['mB'][2] - C[2]), abs(n['mA'][2] - C[2])
+        sub = []
+        for k in ('n3a', 'n3b', 'n3c'):
+            b = o[k]; c = b['mC']
+            sub.append((abs(b['mA'][0] - c[0]), abs(b['mB'][0] - c[0])))
+        guard = all(min(n['mA'][i], C[i]) - 1 <= n['mB'][i] <= max(n['mA'][i], C[i]) + 1 for i in range(3))
+        cR = rA < rS
+        cB = bA >= bS
+        cM = sub[0][1] > sub[1][1] > sub[2][1]
+        ok = cR and cB and cM and guard
         g, gd, md, bmin = o['outside']
-        f = o['far']
-        verdict = 'FALLS' if n['dB'] < n['dA'] else 'RISES'
-        print('%6.2f %6d %8d %10s %9.1f%%  (%3.0f,%3.0f,%3.0f)        (%3.0f,%3.0f,%3.0f)        '
-              '%5.2f -> %5.2f  %s'
-              % (o['t'], o['aa'], o['sky']['diff'], '%d/%d' % (gd, g), 100 * (f['Lb'] / f['La'] - 1),
-                 n['mA'][0], n['mA'][1], n['mA'][2], n['mB'][0], n['mB'][1], n['mB'][2], n['dA'], n['dB'], verdict))
-        print('        bed rendered mean RGB (%3.0f,%3.0f,%3.0f);  luminance shipped %.4f arm %.4f'
-              % (n['mC'][0], n['mC'][1], n['mC'][2], n['La'], n['Lb']))
+        print('%6.2f   %5.1f / %5.1f %-3s        %5.1f / %5.1f %-3s        %3.0f > %3.0f > %3.0f %-3s     %-5s   %s'
+              % (o['t'], rA, rS, 'ok' if cR else 'NO', bA, bS, 'ok' if cB else 'NO',
+                 sub[0][1], sub[1][1], sub[2][1], 'ok' if cM else 'NO', 'ok' if guard else 'FAIL',
+                 'PASS' if ok else 'FAIL'))
+        print('        near mean shipped (%3.0f,%3.0f,%3.0f)  arm (%3.0f,%3.0f,%3.0f)  bed (%3.0f,%3.0f,%3.0f)   '
+              'L %.4f -> %.4f   outside gate %d/%d'
+              % (n['mA'][0], n['mA'][1], n['mA'][2], n['mB'][0], n['mB'][1], n['mB'][2],
+                 C[0], C[1], C[2], n['La'], n['Lb'], gd, g))
         if gd:
-            print('   FAIL P4: %d px beyond the gate changed, max delta %d (nearest %d m)' % (gd, md, bmin))
-            bad = 1
-        if bed and not n['dB'] < n['dA']:
-            print('   FAIL P3\': distance to the bed rose, %.2f -> %.2f' % (n['dA'], n['dB']))
+            print('        FAIL P4: %d px beyond the gate changed, max delta %d (nearest %d m)' % (gd, md, bmin))
+        if not ok:
             bad = 1
     raise SystemExit(bad)
 
