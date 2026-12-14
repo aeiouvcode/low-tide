@@ -3734,3 +3734,29 @@ Two things to carry into the plumbing:
   inflation I found came from Emulation mobile:true and not from this path. Still, the requested-width
   guard belongs at the top of each plumbed check, because it costs one line and the failure it catches
   is silent.
+
+### Hygiene: every harness now cleans up on every exit path (2026-12-14 12:16)
+
+FOUND, and it was mine: 49 leftover browser profile directories in /tmp from this lane's harnesses,
+2.0 GB of the box between them, 60-174 MB each. No stray browsers were alive at the check, because the
+sandbox restarts had killed them, but the profiles were left by every run - and the runs that leaked
+worst were the refusal paths, which exit through sys.exit() and never reached the tail that closed the
+session.
+
+FIXED in all 12 tests/sea*.py harnesses: a _cleanup() registered with atexit AND with SIGTERM and
+SIGINT handlers, which kills the browser and the http server, waits for the browser to die, then
+removes its own --user-data-dir - retrying, because a dying chrome recreates a skeleton directory after
+the first removal. sweep.chrome() had the same defect with a fixed /tmp/sw<pid> directory shared across
+calls; it now takes a per-call directory and removes it in a finally block.
+
+MEASURED, four exit paths, profile count before -> after:
+  refusal path, sea3 with PLANT=1, rc 7            0 -> 0
+  killed mid-run, sea4 under timeout, rc 124       0 -> 0
+  normal exit, sea13, rc 0                         0 -> 0
+  normal exit, guard_selftest, rc 0 (uses sweep)   0 -> 0
+and zero browser processes left in all four.
+
+THE RULE, for this lane and any lane copying these files: a harness that leaves a profile behind costs
+the shared box about 0.1-0.2 GB per run and a harness that leaves the browser alive costs a core, so
+cleanup belongs on every exit path including the refusals - and a contention verdict produced by your
+own leftovers is not a result about the thing you were measuring.

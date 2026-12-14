@@ -97,7 +97,7 @@ def click(x, y):
 out = {'pre': probe()}
 if out['pre']['noWebgl'] or (out['pre']['canvas'] or [0])[0] <= 300:
     out['aborted'] = 'no sea to pause'
-    print(json.dumps(out, indent=1)); ws.close(); ch.terminate(); srv.terminate(); sys.exit(3)
+    print(json.dumps(out, indent=1)); _cleanup(); sys.exit(3)
 
 
 def clean_pair(tag, tries=3):
@@ -120,13 +120,68 @@ click(br[0] + br[2] / 2, br[1] + br[3] / 2)
 time.sleep(1.2)
 out['resumed_state'] = probe()
 out['resumed'] = clean_pair('rs')
-ws.close(); ch.terminate(); srv.terminate()
+_cleanup()
 
 # A check that only prints cannot fail, so it is not a gate. Measure the pairs here and refuse:
 # the paused pair must move less than a tenth of the resumed pair, and the resumed pair must move at
 # all. Linear-light mean |dL| over the water band, the same metric the record quotes.
 import numpy as np
 from PIL import Image
+
+# ---- cleanup on EVERY exit path ------------------------------------------------------------
+# A harness that leaves its browser profile behind costs the shared box about 0.1-0.2 GB per run,
+# and a harness that leaves the browser alive costs it a core. Both are removed here, on normal
+# exit, on sys.exit() from an early-refusal path, and on SIGTERM/SIGINT (which is how `timeout`
+# ends a run), because the refusal paths are exactly the ones that used to leak.
+import atexit, shutil, signal, sys as _sys
+
+
+def _profile_of(proc):
+    for a in (getattr(proc, 'args', []) or []):
+        if isinstance(a, str) and a.startswith('--user-data-dir='):
+            return a.split('=', 1)[1]
+    return None
+
+
+def _cleanup(*_a):
+    for name in ('ws', 'ch', 'srv'):
+        o = globals().get(name)
+        if o is None:
+            continue
+        try:
+            if hasattr(o, 'kill'):
+                o.kill()
+            elif hasattr(o, 'close'):
+                o.close()
+        except Exception:
+            pass
+    ch = globals().get('ch')
+    try:
+        if ch is not None:
+            ch.wait(timeout=5)          # let it die before the directory is removed
+    except Exception:
+        pass
+    p = _profile_of(ch)
+    if p:
+        for _ in range(4):              # a dying chrome can recreate a skeleton directory
+            shutil.rmtree(p, ignore_errors=True)
+            if not os.path.exists(p):
+                break
+            time.sleep(0.25)
+
+
+atexit.register(_cleanup)
+
+
+def _on_signal(*_a):
+    _cleanup()
+    _sys.exit(1)
+
+
+signal.signal(signal.SIGTERM, _on_signal)
+signal.signal(signal.SIGINT, _on_signal)
+# ---------------------------------------------------------------------------------------------
+
 
 
 def lin(a):

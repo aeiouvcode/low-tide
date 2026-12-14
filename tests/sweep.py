@@ -1,4 +1,4 @@
-import subprocess, re, os, json, sys
+import subprocess, re, os, json, sys, shutil, time
 
 # Enforced by tests/guard.js, IN THE PAGE THAT IS MEASURED, in the same pass as the
 # measurement: each declaration is checked against the live DOM and any mismatch paints a
@@ -31,12 +31,16 @@ def build(ch):
     open('S-%s-nt.html'%ch,'w').write(idx.replace('</body>', hooks+'</body>').replace('<head>','<head>'+notext,1))
     open('S-%s-r.html'%ch,'w').write(idx.replace('</body>', hooks+'<script src="tests/rects.js"></script></body>').replace('<head>','<head>'+pin,1))
 def chrome(url,out,dom=False):
-    args=['google-chrome','--headless=new','--no-sandbox','--disable-dev-shm-usage','--user-data-dir=/tmp/sw%d'%os.getpid(),
+    prof='/tmp/sw-%d-%d'%(os.getpid(),int(time.time()*1000)%100000)
+    args=['google-chrome','--headless=new','--no-sandbox','--disable-dev-shm-usage','--user-data-dir='+prof,
           '--use-angle=swiftshader','--enable-unsafe-swiftshader','--hide-scrollbars','--force-device-scale-factor=3',
           '--window-size='+W,'--virtual-time-budget=3000']
     args+=['--dump-dom'] if dom else ['--screenshot='+out]
-    r=subprocess.run(args+[url],capture_output=True,text=True,timeout=60)
-    return r.stdout
+    try:
+        r=subprocess.run(args+[url],capture_output=True,text=True,timeout=60)
+        return r.stdout
+    finally:
+        shutil.rmtree(prof,ignore_errors=True)
 
 # The marker is checked before a single pixel is measured. Magenta never appears in this
 # design, so its absence is conclusive rather than probable.

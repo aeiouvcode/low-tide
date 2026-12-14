@@ -11,6 +11,61 @@ is of painted pixels rather than of layout.
 import base64, json, os, socket, subprocess, sys, time, urllib.request
 import websocket
 
+# ---- cleanup on EVERY exit path ------------------------------------------------------------
+# A harness that leaves its browser profile behind costs the shared box about 0.1-0.2 GB per run,
+# and a harness that leaves the browser alive costs it a core. Both are removed here, on normal
+# exit, on sys.exit() from an early-refusal path, and on SIGTERM/SIGINT (which is how `timeout`
+# ends a run), because the refusal paths are exactly the ones that used to leak.
+import atexit, shutil, signal, sys as _sys
+
+
+def _profile_of(proc):
+    for a in (getattr(proc, 'args', []) or []):
+        if isinstance(a, str) and a.startswith('--user-data-dir='):
+            return a.split('=', 1)[1]
+    return None
+
+
+def _cleanup(*_a):
+    for name in ('ws', 'ch', 'srv'):
+        o = globals().get(name)
+        if o is None:
+            continue
+        try:
+            if hasattr(o, 'kill'):
+                o.kill()
+            elif hasattr(o, 'close'):
+                o.close()
+        except Exception:
+            pass
+    ch = globals().get('ch')
+    try:
+        if ch is not None:
+            ch.wait(timeout=5)          # let it die before the directory is removed
+    except Exception:
+        pass
+    p = _profile_of(ch)
+    if p:
+        for _ in range(4):              # a dying chrome can recreate a skeleton directory
+            shutil.rmtree(p, ignore_errors=True)
+            if not os.path.exists(p):
+                break
+            time.sleep(0.25)
+
+
+atexit.register(_cleanup)
+
+
+def _on_signal(*_a):
+    _cleanup()
+    _sys.exit(1)
+
+
+signal.signal(signal.SIGTERM, _on_signal)
+signal.signal(signal.SIGINT, _on_signal)
+# ---------------------------------------------------------------------------------------------
+
+
 OUT = sys.argv[1]
 W = int(sys.argv[2]) if len(sys.argv) > 2 else 412
 H = int(sys.argv[3]) if len(sys.argv) > 3 else 915
@@ -90,4 +145,4 @@ for y in STEPS:
     row['shot'] = png
     rows.append(row)
 print(json.dumps(rows, indent=1))
-ws.close(); ch.terminate(); srv.terminate()
+_cleanup()
