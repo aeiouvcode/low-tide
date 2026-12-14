@@ -3228,3 +3228,43 @@ is the only knob that changes the cost by multiples, and that the cost is linear
 in scene or in time. What it does NOT say is anything about a Pixel 6: the software path is 100 to
 1000x slower than a phone GPU, so the honest projection is a range of 1.8 to 180 fps, which is too wide
 to be a prediction. The device number stays owed and nothing here stands in for it.
+
+### Copy: the mechanism measured, then the true sentence (2026-12-14 09:03)
+
+A blind grader could not establish what moves the page - its tap and drag both changed nothing - and
+left two conditionals instead of a sentence. Measured on the PUBLIC build (fetched from
+aeiouvcode.github.io/low-tide), 412x915 coarse pointer DPR 2.625, one probe, no input except where
+stated:
+
+    load            scene 0.000  elapsed 0.00  frames 1  chapter 1  scrollY 0
+    idle 1.5 s      scene 0.000  elapsed 0.30  frames 3  chapter 1  scrollY 0
+    scroll 1200     scene 0.000  elapsed 0.57  frames 5  chapter 1  scrollY 0
+    tap canvas      scene 0.000  elapsed 0.57  frames 5  chapter 1  scrollY 0
+    click PAUSE     scene 1.000  elapsed 0.57  frames 6  chapter 2  scrollY 1200  paused true
+    pause held 1.2s scene 1.000  elapsed 0.57  frames 6  chapter 2  scrollY 1200  paused true
+
+So: THE WATER MOVES ON ITS OWN (elapsed climbs with no input), AND SCROLL CARRIES THE LIGHT (scene
+0.000 -> 1.000, chapter 1 -> 2 once the scroll commits), AND PAUSE HOLDS IT (elapsed frozen across
+1.2 s). Neither of the grader's two conditionals is true alone; the truth is the conjunction.
+
+A TAP ON THE CANVAS DOES NOTHING, and that is not a defect: there is no gesture handler in the page.
+A DRAG on a touch device IS a scroll, which is the second mechanism - the grader was likely on a
+mouse, where a drag does nothing and is not expected to. The real defect was discoverability: the
+only instruction anywhere was a button labelled PAUSE.
+
+THE SENTENCE, added under "The sea is never still." and true of the page as it is:
+
+    Four hours of one sea, moving on its own. Scroll to carry the light. Tap PAUSE to hold a moment.
+
+Rendered at 412x915 coarse pointer DPR 2.625, before and after: three lines of 11px sans under the
+24px serif line, cream on the water, and the "SCROLL TO ENTER" link moves down without leaving the
+first screen. Contrast against the water under it is about 15:1 (text luminance 0.87 against a
+background p25 of 0.0077), far above the 4.5 the small type has to clear.
+
+NOT DEPLOYED. The change is committed to the mirror only; the public page is untouched.
+
+REBUILD-ONLY DIFFERENCE WORTH KNOWING: the rebuild carries seastate.js, which sets the opening hour
+from the visitor's clock, so at 09:03 the rebuild opens on AFTER DARK while the public build has no
+seastate.js and always opens on THE LAST LIGHT. The sentence is true in both, because scrolling
+carries the light either way, but anyone reading the screenshots should know the opening hour in them
+is the clock's and not the design's.

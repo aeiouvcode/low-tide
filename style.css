@@ -86,3 +86,6 @@ mask-image:linear-gradient(to bottom,transparent 0,transparent var(--wl),#000 ca
    The shadow was buying about 0.1 of p1; the sink was costing about 0.4. Both go. */
 .night .stage h2{text-shadow:none}
 .night .stage h2.cut .sea{transform:none}
+
+.mech{display:block;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:400;letter-spacing:.04em;line-height:1.6;margin-top:16px;max-width:36ch;text-shadow:0 1px 8px #071321,0 0 16px #071321}
+@media(max-width:700px){.mech{font-size:11px;margin-top:14px;max-width:30ch}}
