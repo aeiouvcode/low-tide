@@ -78,7 +78,7 @@ class Session:
             [CHROME, '--headless=new', '--no-sandbox', '--disable-dev-shm-usage',
              '--user-data-dir=' + self.profile, '--enable-unsafe-swiftshader', '--hide-scrollbars',
              '--remote-debugging-port=%d' % self.port, 'about:blank'],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         ws_url = None
         for _ in range(80):
             try:
@@ -134,11 +134,22 @@ class Session:
             self.s.close()
         except Exception:
             pass
+        # SIGTERM first and wait: chrome must reap its own children. A SIGKILLed chrome leaves every
+        # renderer, zygote and crashpad orphaned, and this container's PID 1 does not reap them - 723
+        # zombies accumulated in one session and new browsers then failed to start a GPU process.
+        # killpg is only the fallback, and it is safe because the browser owns its own session.
         try:
-            self.proc.kill()
-            self.proc.wait(timeout=5)
+            self.proc.terminate()
+            self.proc.wait(timeout=10)
         except Exception:
-            pass
+            try:
+                os.killpg(os.getpgid(self.proc.pid), signal.SIGKILL)
+            except Exception:
+                pass
+            try:
+                self.proc.wait(timeout=5)
+            except Exception:
+                pass
         _rm(self.profile)
 
 

@@ -32,7 +32,17 @@ def _cleanup(*_a):
         if o is None:
             continue
         try:
-            if hasattr(o, 'kill'):
+            if name == 'ch' and hasattr(o, 'terminate'):
+                # SIGTERM and wait: a SIGKILLed chrome orphans its renderers, and this
+                # container's PID 1 does not reap them, so they pile up as zombies until
+                # forks start failing.
+                o.terminate()
+                try:
+                    o.wait(timeout=10)
+                except Exception:
+                    import signal as _sig
+                    os.killpg(os.getpgid(o.pid), _sig.SIGKILL)
+            elif hasattr(o, 'kill'):
                 o.kill()
             elif hasattr(o, 'close'):
                 o.close()
@@ -94,7 +104,7 @@ def fp():
 
 sp, dbg = fp(), fp()
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(sp)], cwd=ROOT,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 time.sleep(0.8)
 cmd = ['google-chrome', '--headless=new', '--no-sandbox', '--disable-dev-shm-usage',
        '--user-data-dir=/tmp/sea13-%d' % os.getpid(), '--hide-scrollbars',

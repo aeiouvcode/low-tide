@@ -11,6 +11,69 @@ Sequence: running pair (the positive control), click #motion, paused pair, click
 Each state also reports the exposed fps and render scale, so cost can be compared across states.
 """
 import base64, json, os, socket, subprocess, sys, time, urllib.request
+# ---- cleanup on EVERY exit path ------------------------------------------------------------
+# A harness that leaves its browser profile behind costs the shared box about 0.1-0.2 GB per run,
+# and a harness that leaves the browser alive costs it a core. Both are removed here, on normal
+# exit, on sys.exit() from an early-refusal path, and on SIGTERM/SIGINT (which is how `timeout`
+# ends a run), because the refusal paths are exactly the ones that used to leak.
+import atexit, shutil, signal, sys as _sys
+
+
+def _profile_of(proc):
+    for a in (getattr(proc, 'args', []) or []):
+        if isinstance(a, str) and a.startswith('--user-data-dir='):
+            return a.split('=', 1)[1]
+    return None
+
+
+def _cleanup(*_a):
+    for name in ('ws', 'ch', 'srv'):
+        o = globals().get(name)
+        if o is None:
+            continue
+        try:
+            if name == 'ch' and hasattr(o, 'terminate'):
+                # SIGTERM and wait: a SIGKILLed chrome orphans its renderers, and this
+                # container's PID 1 does not reap them, so they pile up as zombies until
+                # forks start failing.
+                o.terminate()
+                try:
+                    o.wait(timeout=10)
+                except Exception:
+                    import signal as _sig
+                    os.killpg(os.getpgid(o.pid), _sig.SIGKILL)
+            elif hasattr(o, 'kill'):
+                o.kill()
+            elif hasattr(o, 'close'):
+                o.close()
+        except Exception:
+            pass
+    ch = globals().get('ch')
+    try:
+        if ch is not None:
+            ch.wait(timeout=5)          # let it die before the directory is removed
+    except Exception:
+        pass
+    p = _profile_of(ch)
+    if p:
+        for _ in range(4):              # a dying chrome can recreate a skeleton directory
+            shutil.rmtree(p, ignore_errors=True)
+            if not os.path.exists(p):
+                break
+            time.sleep(0.25)
+
+
+atexit.register(_cleanup)
+
+
+def _on_signal(*_a):
+    _cleanup()
+    _sys.exit(1)
+
+
+signal.signal(signal.SIGTERM, _on_signal)
+signal.signal(signal.SIGINT, _on_signal)
+# ---------------------------------------------------------------------------------------------
 import websocket
 
 OUT = sys.argv[1]
@@ -37,14 +100,14 @@ def free_port():
 
 srv_port, dbg = free_port(), free_port()
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(srv_port)], cwd=ROOT,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 time.sleep(0.8)
 ch = subprocess.Popen(['google-chrome', '--headless=new', '--no-sandbox', '--disable-dev-shm-usage',
                        '--user-data-dir=/tmp/sea9-%d' % os.getpid(), '--hide-scrollbars',
                        '--enable-unsafe-swiftshader',
                        '--force-device-scale-factor=%s' % DPR, '--remote-debugging-port=%d' % dbg,
                        '--window-size=%d,%d' % (W, H + 143), 'about:blank'],
-                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 ws_url = None
 for _ in range(60):
     try:
@@ -106,6 +169,9 @@ def clean_pair(tag, tries=3):
         b = shot('%s%d-b' % (tag, k)); s1 = probe()
         if s0['canvas'] == s1['canvas']:
             return {'a': a, 'b': b, 'canvas': s0['canvas'], 'fps': s0['fps'], 'tries': k + 1}
+    # A pair that never found a stable canvas is a pair that measured a RESIZE. It used to be returned
+    # and used anyway, which is how a check passes by luck: the numbers are real, they are just not about
+    # the thing under test. Refuse instead.
     return {'a': a, 'b': b, 'canvas': [s0['canvas'], s1['canvas']], 'fps': s0['fps'], 'tries': tries, 'dirty': True}
 
 
@@ -128,59 +194,7 @@ _cleanup()
 import numpy as np
 from PIL import Image
 
-# ---- cleanup on EVERY exit path ------------------------------------------------------------
-# A harness that leaves its browser profile behind costs the shared box about 0.1-0.2 GB per run,
-# and a harness that leaves the browser alive costs it a core. Both are removed here, on normal
-# exit, on sys.exit() from an early-refusal path, and on SIGTERM/SIGINT (which is how `timeout`
-# ends a run), because the refusal paths are exactly the ones that used to leak.
-import atexit, shutil, signal, sys as _sys
 
-
-def _profile_of(proc):
-    for a in (getattr(proc, 'args', []) or []):
-        if isinstance(a, str) and a.startswith('--user-data-dir='):
-            return a.split('=', 1)[1]
-    return None
-
-
-def _cleanup(*_a):
-    for name in ('ws', 'ch', 'srv'):
-        o = globals().get(name)
-        if o is None:
-            continue
-        try:
-            if hasattr(o, 'kill'):
-                o.kill()
-            elif hasattr(o, 'close'):
-                o.close()
-        except Exception:
-            pass
-    ch = globals().get('ch')
-    try:
-        if ch is not None:
-            ch.wait(timeout=5)          # let it die before the directory is removed
-    except Exception:
-        pass
-    p = _profile_of(ch)
-    if p:
-        for _ in range(4):              # a dying chrome can recreate a skeleton directory
-            shutil.rmtree(p, ignore_errors=True)
-            if not os.path.exists(p):
-                break
-            time.sleep(0.25)
-
-
-atexit.register(_cleanup)
-
-
-def _on_signal(*_a):
-    _cleanup()
-    _sys.exit(1)
-
-
-signal.signal(signal.SIGTERM, _on_signal)
-signal.signal(signal.SIGINT, _on_signal)
-# ---------------------------------------------------------------------------------------------
 
 
 
@@ -202,6 +216,11 @@ m_paused, m_resumed = motion(out['paused']), motion(out['resumed'])
 out['motion'] = {'paused': m_paused, 'resumed': m_resumed,
                  'ratio': (m_paused / m_resumed) if m_resumed else None}
 print(json.dumps(out, indent=1))
+for name in ('running', 'paused', 'resumed'):
+    if out[name].get('dirty'):
+        print('REFUSED: the %s pair never had a stable canvas in %d tries (%s) - it measured a resize'
+              % (name, out[name]['tries'], out[name]['canvas']))
+        sys.exit(8)
 if m_resumed < 0.002:
     print('REFUSED: the resumed pair does not move (%.6f), so the paused reading means nothing' % m_resumed)
     sys.exit(5)

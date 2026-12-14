@@ -3839,3 +3839,43 @@ and sweeps them from an atexit handler and from SIGTERM/SIGINT, and close() retr
 times at 0.3 s. Measured: two normal runs leave 0 profiles, a run killed by timeout at 4 s leaves 0
 profiles and 0 browsers, and both report innerWidth 412 / clientWidth 412 / visualViewport 412 at
 scale 1.
+
+### Why pause-freezes-pairs took 66 s: it was passing by luck (2026-12-14 12:38)
+
+Asked to look at the 66 s before trimming anything else. It is not a timeout waiting for something that
+will never come - it is a 10 s settle plus three pairs, each pair being two screenshots at 1082x2403
+through CDP plus a 3 s gap plus two state reads, with a retry loop when the canvas resizes between the
+two shots. One full run measured 70-78 s.
+
+BUT THE QUESTION FOUND A REAL DEFECT NEXT TO IT. When three retries did not produce a stable canvas,
+clean_pair() returned the pair anyway, flagged dirty, and the check used it. A pair that spans a render
+scale change measures the resize, not the motion - so the check could pass on a frame it should have
+refused. It now refuses: exit 8, with the two canvas sizes in the message.
+
+AND ON THIS BOX IT REFUSES EVERY TIME: the running pair goes 245x544 -> 196x435 across three tries,
+because the adaptive scale is still falling while the pair is taken. So the 66-78 s runs that "passed"
+earlier were all dirty pairs, including the 0.000000-against-0.029770 reading quoted in this file. The
+paused pair is still sound - a paused page does not adapt, because the loop is stopped - so the number
+that survives is the paused one; the resumed one needs the scale settled first.
+
+SO IT IS OUT OF THE GATE, parked in tests/run.sh with that reason and the two fixes named: wait for
+__renderScale to hold still before the first pair, or take the positive control from the resumed state
+only. The gate is six checks again until that is done, and the check says why.
+
+### Environment facts worth starting with (2026-12-14 12:38)
+
+SKELETON AFTER REMOVAL IS A PROPERTY OF THIS CHROME. Removing a --user-data-dir immediately after the
+browser dies leaves a ~32 K skeleton (Default/ and nothing else), because a dying chrome recreates the
+directory. Every harness here removes with a retry loop - twelve tries at 0.3 s in tests/cdp.py - and
+that is what the next harness should start with rather than discover.
+
+CHROME'S CHILDREN OUTLIVE A PARENT-ONLY KILL, AND PID 1 HERE DOES NOT REAP THEM. Killing the browser
+process leaves renderers, zygotes and crashpad orphaned; they reparent to PID 1, which never waits, so
+they stay as zombies. 976 had accumulated in one session. They hold no memory and no CPU - pid_max is
+262144, so they are not the fork exhaustion they look like - but they are a permanent record of every
+browser this lane ever started, and they made the box look contended when it was not. Harnesses now
+give chrome its own session and send SIGTERM and wait before falling back to killpg.
+
+WHAT THE ZOMBIES DID NOT CAUSE: three sea9 runs aborted with "no sea to pause" while the same page had
+WebGL through CDP seconds later. The precondition caught a transient, it did not misdiagnose it. The
+check refusing was correct behaviour; the fault was in the pair logic above, not in the abort.
