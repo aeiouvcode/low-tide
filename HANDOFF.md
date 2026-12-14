@@ -4132,3 +4132,55 @@ THE CAVEAT THAT GOES WITH ALL OF IT: every number here is software rasterisation
 balance between loop count and pixel count is a different machine, and step count in particular could
 matter far more there, because a GPU pays for divergence across a warp rather than for iterations on one
 pixel. Nothing in this section says what a phone does.
+
+### The two candidate reductions are not free, and they buy nothing that matters (2026-12-14 16:10)
+
+The step budget was dead (0 per cent), so the question moved to the two knobs that did move the cost:
+fbm's octaves 5 to 4, and the hit-refinement halvings 8 to 4. Measured against a build rendered twice as a
+self-control, at phone size 412x915 dpr 3, with the clock pinned so the comparison is attributable:
+
+    variant    ms @125k   cost vs shipped   mean water diff   p99.9 diff   px differing >5 per cent
+    shipped2       -           1.00x            0.00074         0.0067         0
+    fbm4          430.3        1.00x            0.00181         0.0720         6,186
+    refine4       383.5        0.89x            0.00597         0.1840        60,724
+    both          370.2        0.86x            0.00708         0.1952        75,524
+
+THE SELF-CONTROL IS THE LINE THAT MAKES THE REST READABLE: the same build rendered twice differs by a mean
+of 0.00074 and a maximum of 0.015, so pin drift is negligible and everything above it is the variant. The
+pin is a property getter on window.__t that holds uT on the target every frame, because setting __t once
+leaves the phase drifting between runs - the earlier A/B in this file was measured without it and its
+diffs cannot be attributed.
+
+WHAT CHANGED, in words: fbm 5 to 4 alters 0.4 per cent of water pixels by more than 5 per cent luminance
+(p99.9 of 7 per cent). Refinement 8 to 4 alters 4 per cent of them (p99.9 of 18 per cent, maxima of 26 per
+cent). Both are a change in glint texture rather than in structure - the wave shapes, the crest line and
+the near field are unchanged - and at phone size the frames are not separable by eye without the numbers
+beside them.
+
+VERDICT, and the reason is not the look: DO NOT TAKE EITHER. fbm 5 to 4 costs the same as shipped
+(430.3 against 430.1 ms), so it is a change to the surface that buys nothing. Refinement 8 to 4 buys 11
+per cent, and both together buy 14 per cent - of a cost that is 10 to 100 times over any frame budget on
+this box. Fourteen per cent does not cross a threshold anywhere: 0.37 s per frame is as unshippable as
+0.43 s. A change to the look that buys no threshold is a cost with no benefit, and the look is not this
+lane's axis to spend.
+
+### Two rules for the record, from the parent (2026-12-14 16:05)
+
+EVERY PERFORMANCE NUMBER IN THIS REPO IS SOFTWARE RASTERISATION, AND THE PRODUCT IS JUDGED ON A PHONE. That
+is a measurement-validity limit that applies fleet-wide, not to LOW TIDE alone: absolute frame times
+measured on SwiftShader are not comparable to anything the user experiences, and frame times from one
+fleet lane are not comparable to another's.
+
+WHAT TRANSFERS AND WHAT DOES NOT. The step result transfers, because convergence is a property of the
+scene - almost every water pixel converges inside 16 steps, so a GPU exits the loop early too. The raster
+floor's conclusion transfers, because a constant-colour quad is cheap on every machine. The absolute
+milliseconds do not, and neither does the ranking of fragment work: a software rasteriser charges per
+iteration on one pixel, a GPU charges for divergence across a warp, so a branch some lanes take costs the
+whole warp the slowest path. A 20 per cent saving here could be 40 or 5 per cent on a Pixel 6.
+
+SO DECIDE ON INSTRUCTION COUNT PER PIXEL AND ON THE VISUAL DIFF, NOT ON MILLISECONDS. Instruction count is
+the machine-independent quantity; the ms column is a proxy valid only within a run on this box. For the
+reference: waveN evaluates fbm 11 times per pixel (3 for the chop gradient, 3 for the second octave, 2 for
+the facet crease, 3 for the near cap), so fbm at 5 octaves is 55 noise evaluations per pixel and at 4 it is
+44 - a 20 per cent cut in the largest single block of per-pixel work, which is why it was worth measuring
+even though the software rasteriser barely notices.
