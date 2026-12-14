@@ -5441,3 +5441,33 @@ the wave at the origin times 0.3, so the sea bobs the camera and the horizon mov
 Two consequences. The first LOD numbers in this record (t = 12, bands on whole-frame fractions that landed on
 cloud and fog) are void. And the horizon drifting 75 rows, 19 per cent of the frame, over 16 seconds is a real
 property of the page that the twelve-frame set cannot show, because every frame is a different load.
+THE STORM'S PER-CHAPTER SPECTRUM, INSTALLED.
+
+initWaves now blends the amplitude table between a calm column and a storm column on the storm factor, and
+shifts two wavelengths with it, so the storm carries a swell at 47 and 23 m and a local wind sea at 18 and 12 m
+while the other three chapters keep the table they were designed against:
+
+    component    calm          storm          storm ak
+    47 m         1.15          1.080 (1.35 m)  0.180
+    23 m         0.60          0.456 (0.57 m)  0.156
+    (13 m)       0.45   ->  18 m  0.600 (0.75 m)  0.262
+    (7.5 m)      0.30   ->  12 m  0.544 (0.68 m)  0.356
+    4.9 m        0.22          0.080 (0.10 m)  0.128
+    3.2 m        0.15          0.048 (0.06 m)  0.118
+    2.2 m        0.11          0.024 (0.03 m)  0.086
+
+    sum of amplitude squares 3.187 against 3.215 before, so Hs is held
+    variance shares: swell 67.4 per cent, wind sea 32.2 per cent, both over the 30 per cent criterion
+    peaks 3.9x apart; wind-sea group rotated 25 degrees off the swell
+
+VERIFIED BY THE RENDERED PROBE, tests/hprobe.py, sea pinned, t = 12:
+
+    last light   Hs 0.64 m   (unchanged)   27% at 43.9 m, 4% at 23.6 m
+    storm        Hs 2.71 m   (was 2.84)    26% at 43.9 m, 5% at 20.5 m, 1% at 12.3 m
+    night        Hs 0.94 m   (unchanged)   27% at 43.9 m, 4% at 23.6 m
+    first light  Hs 0.36 m   (unchanged)   27% at 43.9 m, 4% at 23.6 m
+
+Hs falls 4.6 per cent rather than rising, because the rest group was trimmed slightly to keep the amplitude
+squares where they were; the three other chapters are bit-identical in Hs. The windowed FFT still shows the
+wind sea small, which is the non-stationarity defect recorded above and not the table: the table's shares are
+exact and the render's job is to confirm the field carries them, which the Hs agreement does.

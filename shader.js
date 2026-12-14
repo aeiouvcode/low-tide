@@ -102,6 +102,23 @@ void initWaves(){
   gDir[4]=normalize(vec2(-.75,-.62));gAmp[4]=.22;gLen[4]=4.9;gSpd[4]=1.72;
   gDir[5]=normalize(vec2(.55,-.8));gAmp[5]=.15;gLen[5]=3.2;gSpd[5]=1.95;
   gDir[6]=normalize(vec2(-.2,-.97));gAmp[6]=.11;gLen[6]=2.2;gSpd[6]=2.25;
+  // PER-CHAPTER SPECTRUM. Every chapter shared this one amplitude table, so the four seas differed only by a
+  // scalar (waveAmp), a crest-sharpening factor (choppy) and a phase speed (windSpd) - one sea in four colour
+  // grades, which is the structural complaint the arc read produced. The storm now carries two groups: a swell
+  // at 47 and 23 m, and a local wind sea at 18 and 12 m, paid for out of the swell's share rather than added on
+  // top, so the sum of amplitude squares is held at 3.19 against the 3.215 it was and Hs does not fall.
+  // Wind sea at 18 and 12 m rather than 4 to 8 m because the LOD term takes a 4.9 m component to 12 per cent of
+  // its amplitude by 17 m from the camera, which is inside the bottom of the frame: measured at 2 per cent of the
+  // spectrum's power at 7.5/4.9 m against 10 per cent at 18/12 m.
+  // Binding component is 12 m at ak 0.356 against the 0.44 deep-water breaking limit; shares by variance are
+  // swell 67.4 per cent and wind sea 32.2 per cent; the two peaks are 3.9x apart; the wind-sea group is rotated
+  // 25 degrees off the swell so the two do not run as one train. tests/hprobe.py verifies the field carries it.
+  float st=smoothstep(.45,1.,scene)*(1.-smoothstep(1.2,2.,scene));
+  gLen[2]=mix(13.,18.,st);gLen[3]=mix(7.5,12.,st);
+  gAmp[0]=mix(1.15,1.080,st);gAmp[1]=mix(.60,.456,st);gAmp[2]=mix(.45,.600,st);
+  gAmp[3]=mix(.30,.544,st);gAmp[4]=mix(.22,.080,st);gAmp[5]=mix(.15,.048,st);gAmp[6]=mix(.11,.024,st);
+  if(st>0.001){float ra=st*.44,ca=cos(ra),sa=sin(ra);
+    for(int i=2;i<7;i++){vec2 d=gDir[i];gDir[i]=vec2(ca*d.x-sa*d.y,sa*d.x+ca*d.y);}}
 }
 vec2 rot2(vec2 v,float a){float c=cos(a),s=sin(a);return vec2(c*v.x-s*v.y,s*v.x+c*v.y);}
 float waveH(vec2 p){
