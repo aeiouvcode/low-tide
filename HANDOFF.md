@@ -3311,3 +3311,56 @@ executed at 0.5 s when its tag was not deferred, and site.js demonstrably runs o
 under a virtual-time probe. So the anomaly is in the harness, not established in the page, and it is
 written down here so nobody reads it as a finding. The positive control is the reason it was not
 reported as one.
+
+### The forecast line gets a real source (2026-12-14 09:13)
+
+DECISION TAKEN, on the instruction to make it real: `seastate.js` now fetches the Open-Meteo marine
+model at `https://marine-api.open-meteo.com/v1/marine?latitude=43.35&longitude=-9.0&current=wave_height,wave_period,wave_direction&timezone=UTC`.
+Same point the Douglas words were derived against, so the coordinates stay in the code and out of the
+copy - the page still names no place. No key, no account, no backend of our own: the response carries
+`access-control-allow-origin: *` and allows GET, so the deployed https page can call it from any
+origin.
+
+TIMEOUT 1200 ms -> 4000 ms. That is a bound, not a claim about anyone's network: 0.6 s to first byte
+from a datacentre here, and 1.2 s would not survive a phone. `.seastate` is `position:absolute`, so a
+late arrival shifts nothing, and an expiry draws no line at all - which is the designed failure.
+
+THE HONESTY LABEL NOW CARRIES THE MODEL'S OWN VALID TIME, composed from the response and only when the
+response parses: `Forecast sea state, Open-Meteo marine model for 03:30 GMT. Not a measurement.`
+A label may not state more than the payload did.
+
+#### Three states, measured on the page as deployed
+
+Real `index.html` served over http, real endpoint, chrome driven over CDP in REAL time - no virtual
+time budget, because under one this chrome reads a deferred queue as unexecuted while a slow image
+holds the load event open (see the anomaly above). Viewport 412x915 DPR 2.626.
+
+| state | line | rendered text | request | page |
+|---|---|---|---|---|
+| success, real endpoint | PRESENT | FORECAST / "moderate sea, 1.3 m, 8.7 s, from the WNW" | 607 ms in-page duration; load event at 192 ms | 601 chars of body text, full render |
+| endpoint blocked (host mapped to a dead port) | ABSENT | - | failed in 2 ms | 549 chars, frame identical otherwise, no badge, no placeholder |
+| network off (every host unresolvable except localhost) | ABSENT | - | failed in 2 ms | 549 chars, no badge, no placeholder |
+
+The 52-char difference between 601 and 549 IS the line: nothing else changed in the DOM or the frame.
+
+BYTES: 394 bytes for the whole response, measured with curl (`size_download`). The in-page resource
+timing reports `transferSize 0` because the endpoint sends no `Timing-Allow-Origin` header, so sizes
+are zeroed cross-origin - an instrument limit, not a missing request. The duration figure (607 ms) is
+the in-page one and is the number to trust for what a visitor waits.
+
+#### Condition 3, tested four ways with the request intercepted
+
+CDP `Fetch` interception fulfilled the page's own request, so the module under test is the shipped one.
+POSITIVE CONTROL FIRST: the real payload renders the line, same text as the live run. Then `{}`, then
+`{"current":{"wave_height":99,...}}` (outside the 0..14 m guard), then a body that is not JSON at all:
+all three render NOTHING - no line, no badge, no placeholder, body text 549 chars in every case. The
+label cannot appear on a value that did not arrive and parse.
+
+#### Contrast of the new line on the frame it opens on
+
+Rendered dusk frame, the opening hour and the worst case for it: the body line reads 13.01:1 and the
+FORECAST label 8.86:1 (relative-luminance p99.9 ink against p25 background in linear light, over the
+line's own box). Method note: percentiles over the element's box, not a glyph mask.
+
+NOT MEASURED: the same line at night on phone in this rebuild. The draft carried an open blocker
+there; the rebuild opens on THE LAST LIGHT, so night is reachable only by scrolling.
