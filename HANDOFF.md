@@ -4273,3 +4273,40 @@ WHERE THAT LEAVES THE VERDICT: this lane has not found a defect in the water tha
 has found is that the instrument it needs does not exist yet. The next unit is the band-limited version -
 fine energy against coarse energy per band, over water only, with the type masked out - and the honest
 statement until it runs is that "reads as a shader plane" is not yet a claim this tree can test.
+
+### CORRECTION: the horizon in the previous section was in the sky, and three detectors in a row were wrong (2026-12-15 00:47)
+
+The section above says the horizon sits 4.3 per cent down the opening frame, so 95 per cent of it is water.
+THAT IS WRONG. The sky occupies roughly the top 40 per cent of this frame; the water starts near row 1090
+of 2745 at 412x915 dpr 3, not row 117. Every band in the section above was therefore mislabelled: the "far
+band" rows 248-642 were SKY, and the numbers reported from it - contrast 0.0023, tiling peak 0.850, and
+the FALLOFF pass - describe the sky, not the water.
+
+THREE DETECTORS, THREE WRONG ROWS, EACH PRODUCING A PLAUSIBLE NUMBER:
+
+1. twice the median row deviation of the top rows -> row 117. A sky gradient's own row-to-row deviation
+   beats a very small median.
+2. a quarter of the frame's maximum row deviation -> row 118. The headline type and the sun produce
+   deviations far above the water's, so the threshold sat below the sky.
+3. the steepest fall in the smoothed row-mean luminance -> row 1483. There is a bright-to-dark step inside
+   the water below the sun, and it is steeper than the sky-to-water transition.
+
+The tiling peak of 0.850 that looked like the most trustworthy number was an artefact of searching for an
+autocorrelation peak from a lag of six pixels on a smooth field: the autocorrelation of a slowly varying
+band is still 0.95 at six pixels, so the search found the edge of its own window. With the correlation
+length measured first - 202 px across, 124 px down - and peaks searched only beyond it, the strongest
+secondary peak in that band is 0.084, i.e. no repetition at all.
+
+WHAT IS ESTABLISHED AND WHAT IS NOT:
+
+  ESTABLISHED  the frame has a sky above roughly 40 per cent and water below it. The near water is
+               textured; the water immediately under the horizon is smooth and carries the sun's glitter.
+  NOT ESTABLISHED  every number in the section above. The three targets are unmeasured, not failed, and
+               must not be quoted until the bands are cut from a verified horizon.
+  NOT ESTABLISHED  the horizon row itself. 1090 is read off a drawn line against the picture, not detected
+               by anything: a calibration with visual evidence, weaker than a measurement and stronger
+               than the three detectors it replaces.
+
+THE LESSON, the same one this lane keeps paying for: a detector that returns a row is not a detector that
+found the horizon, and all three returned a row. The next version draws what it found onto the frame and
+has it checked by eye before any band is cut from it.

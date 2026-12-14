@@ -50,17 +50,26 @@ def luminance(png):
 
 
 def horizon_row(L):
-    """The first row where the water starts, from the frame: sustained texture after a smooth sky."""
+    """The row where the water starts, from the frame.
+
+    Two earlier versions were wrong on the same frame. The first fired at row 117 because it compared row
+    deviation to twice the median of the top rows, and a sky gradient beats a very small median. The second
+    fired at 118 because it compared to a quarter of the frame's MAXIMUM row deviation, and the headline
+    type and the sun both produce deviations far above the water's. Both then called the sky "water", and
+    every band below was mislabelled.
+
+    This one uses the thing that is actually discontinuous at a horizon: the row-mean luminance. The sky is
+    the bright part of a sunset frame and the water is darker, so the horizon is the steepest fall in the
+    smoothed row-mean profile, searched where a horizon can be. The row is drawn onto the saved frame so it
+    can be checked against the picture rather than trusted.
+    """
     import numpy as np
-    rows = L.std(axis=1)
-    top = float(np.median(rows[: max(4, len(rows) // 20)]))
-    thresh = max(2.0 * top, 1e-4)
-    run = 0
-    for y, v in enumerate(rows):
-        run = run + 1 if v > thresh else 0
-        if run >= 20:
-            return y - 19, rows
-    return None, rows
+    prof = L.mean(axis=1)
+    sm = np.convolve(prof, np.ones(9) / 9, 'same')
+    grad = np.gradient(sm)
+    lo, hi = int(0.08 * len(sm)), int(0.75 * len(sm))
+    y = lo + int(np.argmin(grad[lo:hi]))
+    return y, grad
 
 
 def band_metrics(L, y0, y1, seed=None):
@@ -165,6 +174,14 @@ def main():
     print('  NO TILING       strongest secondary peak   %.3f  (target <= 0.35)  %s'
           % (max(pn, pf), 'PASS' if max(pn, pf) <= 0.35 else 'FAIL'))
     print()
+    # draw the horizon so the row can be checked against the picture
+    from PIL import Image as _I
+    _a = _I.open(save).convert('RGB'); _p = _a.load()
+    for _x in range(_a.width):
+        for _d in range(3):
+            if 0 <= hy + _d < _a.height: _p[_x, hy + _d] = (255, 0, 0)
+    _a.save('/tmp/seaform-horizon.png')
+    print('horizon drawn at row %d in /tmp/seaform-horizon.png' % hy)
     print('frame saved at %s' % save)
     return 0
 
