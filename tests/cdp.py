@@ -12,7 +12,7 @@ needs no third-party package - the WebSocket client below is 40 lines of stdlib.
 `mobile` is False on purpose: mobile=True makes this chrome lay out at a further 1.23x the visual width
 (innerWidth 508 against clientWidth 412 at a 412 request), which is a second, silent inflation.
 """
-import base64, json, os, socket, subprocess, time, urllib.request
+import atexit, base64, json, os, signal, socket, subprocess, sys, time, urllib.request
 
 CHROME = 'google-chrome'
 
@@ -67,6 +67,9 @@ def _recv(s):
     return json.loads(payload.decode())
 
 
+_SESSIONS = []
+
+
 class Session:
     def __init__(self, width, height, dpr, mobile=False):
         self.profile = '/tmp/cdp-%d-%d' % (os.getpid(), int(time.time() * 1000) % 100000)
@@ -88,6 +91,7 @@ class Session:
             except Exception:
                 time.sleep(0.25)
         assert ws_url, 'no devtools page target'
+        _SESSIONS.append(self)
         self.s = _ws_connect(ws_url)
         self.n = 0
         self.cmd('Page.enable')
@@ -135,12 +139,30 @@ class Session:
             self.proc.wait(timeout=5)
         except Exception:
             pass
-        import shutil
-        for _ in range(4):
-            shutil.rmtree(self.profile, ignore_errors=True)
-            if not os.path.exists(self.profile):
-                break
-            time.sleep(0.25)
+        _rm(self.profile)
+
+
+def _rm(path):
+    import shutil
+    for _ in range(12):            # a dying chrome recreates a skeleton directory for a while
+        shutil.rmtree(path, ignore_errors=True)
+        if not os.path.exists(path):
+            return
+        time.sleep(0.3)
+
+
+def _cleanup_all(*_a):
+    for s in list(_SESSIONS):
+        try:
+            s.close()
+        except Exception:
+            pass
+        _rm(s.profile)
+
+
+atexit.register(_cleanup_all)
+for _sig in (signal.SIGTERM, signal.SIGINT):
+    signal.signal(_sig, lambda *a: (_cleanup_all(), sys.exit(1)))
 
 
 def with_session(width, height, dpr, fn, mobile=False):

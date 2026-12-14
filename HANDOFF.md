@@ -3830,3 +3830,12 @@ COST IMPROVED RATHER THAN GREW: covmask 55 s -> 24 s and dense (three instants) 
 CDP reuses one browser per session instead of a cold start per shot. Gate total is now about 318 s, five
 and a third minutes - eighteen seconds over the line rather than a minute and a half. Long pole is
 pause-freezes-pairs at 66 s, with contrast-dense at 58 s behind it.
+
+### cdp.py cleans up too, on both exit paths (2026-12-14 12:30)
+
+The first version of cdp.py left a 32 K skeleton profile behind on some runs - the same dying-chrome
+recreates-a-directory problem as the sea harnesses, with a shorter retry. It now remembers every session
+and sweeps them from an atexit handler and from SIGTERM/SIGINT, and close() retries the removal twelve
+times at 0.3 s. Measured: two normal runs leave 0 profiles, a run killed by timeout at 4 s leaves 0
+profiles and 0 browsers, and both report innerWidth 412 / clientWidth 412 / visualViewport 412 at
+scale 1.
