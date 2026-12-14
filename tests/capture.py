@@ -1,25 +1,26 @@
-"""capture: a frame that proves which state it is.
+"""capture: a frame that proves which state it is, and a half-life that is fitted rather than assumed.
 
 THE PROBLEM THIS SOLVES. Three measurement series in this lane came back non-monotonic in a way that looks
 exactly like a plausible result - 0.833, 0.041, 0.716, 0.729 - and each time the cause was a screenshot
-carrying a frame drawn before the clock was pinned. A wait on the page's frame count is still a guess about
-ordering, and a guess that fails quietly is worse than one that fails loudly.
+carrying a frame drawn before the clock was pinned.
 
 THE MECHANISM. Every capture draws a binary strip into the frame: sixteen cells of eight CSS pixels in the
-bottom-left corner, twelve bits of (t_ms - 10000) and four bits of checksum. The strip is a DOM element, so
-it appears in the screenshot the same way the page's own type does. After the screenshot the strip is
-decoded from the image; a capture is accepted only when the decoded value equals the requested time and the
-checksum agrees. Anything else is rejected and retried, and the rejection count is printed - a high count is
-itself a finding about this box.
+bottom-left corner, twelve bits of (t_ms - 10000) and four bits of checksum. A capture is accepted only when
+the strip decodes back to the requested time with a valid checksum; anything else is rejected and retried,
+and the rejection count is printed. `decode()` ships with this file so any archived frame can be re-checked.
 
-WHY CELLS AND NOT A PIXEL: a one-pixel mark is fragile under device-pixel scaling, antialiasing and any
-recompression between render and file, and a mis-read mark would be indistinguishable from a mis-sequenced
-frame. Large cells with a checksum fail loudly instead of decoding to a plausible wrong number.
+THE HALF-LIFE IS FITTED, NOT READ OFF A THRESHOLD. Monotonicity is a weaker test than the thing wanted: a
+series that plateaus at 0.5 and never decays passes it, and that is exactly the failure the far field had.
+So the decay is fitted as corr = exp(-k t) by least squares on ln(corr) over the pre-decorrelation range,
+and the report gives the half-life ln2/k plus the worst residual. A plateau shows up as a bad fit.
 
-THE DECODER IS PART OF THE DELIVERABLE. A capture method that cannot be re-checked later is another
-instrument that will be believed on faith; `decode()` below works on any archived frame this file produced.
+THE DECORRELATION THRESHOLD IS DERIVED, NOT CHOSEN. Correlations measured over a region of N_eff independent
+patches have a standard error near 1/sqrt(N_eff). N_eff is taken from the region's own correlation length
+measured on the frame, so the exemption threshold below which a value is noise rather than decay is
+1/sqrt(N_eff) for that region, and it is printed with N_eff beside it.
 
-    python3 tests/capture.py --validate        # the near-water control at three spacings
+    python3 tests/capture.py --validate     # the near-water control, capture soundness
+    python3 tests/capture.py --measure      # glitter band and near control, fitted half-lives
 """
 import json, os, sys, time
 
@@ -29,9 +30,9 @@ import cdp
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
-CELL = 8          # CSS pixels per cell
-NCELL = 16        # 12 data bits + 4 checksum bits
-BASE_MS = 10000   # encoded value is (t_ms - BASE_MS)
+CELL = 8
+NCELL = 16
+BASE_MS = 10000
 
 PIN_AT = """(function(){
   Object.defineProperty(window,'__t',{configurable:true,get:function(){
@@ -53,8 +54,7 @@ STRIP_JS = """
     }
     document.body.appendChild(el);
   }
-  var bits = %(BITS)s;
-  var cells = el.children;
+  var bits = %(BITS)s, cells = el.children;
   for (var i = 0; i < bits.length; i++) {
     cells[i].style.background = bits[i] ? '#ffffff' : '#000000';
   }
@@ -64,17 +64,14 @@ STRIP_JS = """
 
 
 def bits_for(t):
-    """Twelve bits of (t_ms - BASE_MS) and four bits of checksum over them."""
     v = int(round(t * 1000)) - BASE_MS
     assert 0 <= v < 4096, 't outside the encodable window'
     data = [(v >> (11 - i)) & 1 for i in range(12)]
     chk = sum(data) % 16
-    chk_bits = [(chk >> (3 - i)) & 1 for i in range(4)]
-    return data + chk_bits
+    return data + [(chk >> (3 - i)) & 1 for i in range(4)]
 
 
 def decode(png, dpr=3):
-    """Read the strip back out of a captured frame. Returns (t_ms, ok) or (None, False)."""
     import numpy as np
     from PIL import Image
     a = np.asarray(Image.open(png).convert('L'), dtype=np.float32)
@@ -86,20 +83,18 @@ def decode(png, dpr=3):
     bits = []
     for i in range(NCELL):
         cx = int((i + 0.5) * cw)
-        patch = a[row - 2:row + 3, cx - 2:cx + 3]
-        bits.append(1 if patch.mean() > 128 else 0)
+        bits.append(1 if a[row - 2:row + 3, cx - 2:cx + 3].mean() > 128 else 0)
     data, chk = bits[:12], bits[12:]
     v = 0
     for b in data:
         v = (v << 1) | b
-    chk_val = 0
+    c = 0
     for b in chk:
-        chk_val = (chk_val << 1) | b
-    return v + BASE_MS, chk_val == (sum(data) % 16)
+        c = (c << 1) | b
+    return v + BASE_MS, c == (sum(data) % 16)
 
 
 def grab(s, t, scene, out, tries=6):
-    """Pin the clock to t, capture, and accept the frame only if its own strip says t."""
     rejected = 0
     for _ in range(tries):
         before = int(float(s.evaluate('String((window.__probe && window.__probe.frames) || 0)')))
@@ -117,7 +112,7 @@ def grab(s, t, scene, out, tries=6):
         if ok and got == int(round(t * 1000)):
             return rejected
         rejected += 1
-    raise SystemExit('capture refused: %d tries, the strip never read back as %.0f ms' % (tries, t * 1000))
+    raise SystemExit('capture refused after %d tries' % tries)
 
 
 def lum(png):
@@ -134,52 +129,91 @@ def corr(a, b):
     return float((a * b).mean() / (a.std() * b.std() + 1e-12))
 
 
+def corr_len(band):
+    """Correlation length of a band, down and across: the lag where its autocorrelation falls below 0.3."""
+    import numpy as np
+    f = band - band.mean()
+    F = np.fft.rfft2(f)
+    ac = np.fft.irfft2(F * np.conj(F), s=f.shape)
+    ac = ac / (ac[0, 0] + 1e-12)
+    def first(profile):
+        for lag, v in enumerate(profile):
+            if v < 0.3:
+                return max(lag, 1)
+        return len(profile)
+    return first(ac[0, : ac.shape[1] // 2]), first(ac[: ac.shape[0] // 2, 0])
+
+
+def fit_half_life(ts, cs, floor):
+    """corr = exp(-k t) by least squares on ln(corr) over the pre-decorrelation range."""
+    import math
+    pts = [(t, c) for t, c in zip(ts, cs) if c > floor]
+    if len(pts) < 2:
+        return None, None
+    xs = [t for t, _ in pts]
+    ys = [math.log(c) for _, c in pts]
+    n = len(xs)
+    mx, my = sum(xs) / n, sum(ys) / n
+    sxx = sum((x - mx) ** 2 for x in xs)
+    if sxx == 0:
+        return None, None
+    k = -sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
+    b = my + k * mx
+    res = max(abs(y - (b - k * x)) for x, y in zip(xs, ys))
+    if k <= 0:
+        return None, res
+    return math.log(2) / k, res
+
+
+def measure(s, scene, t0, dts, k, regions, tag):
+    shots, rej = {}, {}
+    for dt in dts:
+        for j in range(k + 1):
+            p = '/tmp/%s-%d-%02d.png' % (tag, int(dt * 1000), j)
+            rej[(dt, j)] = grab(s, t0 + j * dt, scene, p)
+            shots[(dt, j)] = p
+    return shots, rej
+
+
 def main():
     argv = sys.argv[1:]
-    if '--validate' not in argv:
+    if not (set(argv) & {'--validate', '--measure'}):
         print(__doc__)
         return 0
-    scene = 0
-    t0 = 12.0
+    scene, t0 = 0, 12.0
     dts = [0.02, 0.10, 0.50]
     k = 4
-    near = (slice(2400, 2600), slice(0, 1236))
+    regions = {
+        'glitter right, no type': (slice(1050, 1450), slice(850, 1200)),
+        'near water, no type':    (slice(2400, 2600), slice(0, 1236)),
+    }
 
     def go(s):
         s.goto('file://' + os.path.join(ROOT, 'index.html'), 2.6)
         s.evaluate(STRIP_JS % {'CELL': CELL, 'NCELL': NCELL, 'BITS': json.dumps([0] * NCELL)})
-        out = {}
-        rej = {}
-        for dt in dts:
-            for j in range(k + 1):
-                p = '/tmp/cap-%d-%02d.png' % (int(dt * 1000), j)
-                rej[(dt, j)] = grab(s, t0 + j * dt, scene, p)
-                out[(dt, j)] = p
-        return out, rej
+        return measure(s, scene, t0, dts, k, regions, 'cap')
 
     shots, rej = cdp.with_session(412, 915, 3, go)
-    total_rej = sum(rej.values())
-    print('captures: %d, rejected and retried: %d' % (len(shots), total_rej))
+    print('captures: %d, rejected and retried: %d' % (len(shots), sum(rej.values())))
 
+    import numpy as np
+    f0 = lum(shots[(dts[0], 0)])
     print()
-    print('near-water control (rows %d-%d) - the region that failed monotonicity in two of three series'
-          % (near[0].start, near[0].stop))
-    all_ok = True
-    for dt in dts:
-        a = lum(shots[(dt, 0)])[near]
-        vals = [corr(a, lum(shots[(dt, j)])[near]) for j in range(1, k + 1)]
-        # MONOTONE UNTIL DECORRELATED, not monotone everywhere: once a series has fallen below 0.2 the
-        # region is decorrelated and the remaining values wobble around zero, which is not a sequencing
-        # failure - the strip proves the timestamps. The first version of this called a fully decorrelated
-        # series "not monotone" and failed its own control.
-        mono = all(vals[i] >= vals[i + 1] - 0.02 for i in range(len(vals) - 1) if vals[i] > 0.2)
-        all_ok = all_ok and mono
-        print('  dt %3d ms  %s   monotone=%s   rejections=%d'
-              % (int(dt * 1000), ' '.join('%.3f' % v for v in vals), mono,
-                 sum(rej[(dt, j)] for j in range(k + 1))))
-    print()
-    print('VERDICT: the capture %s' % ('is trustworthy on the control' if all_ok and total_rej == 0
-                                       else 'is NOT yet trustworthy'))
+    for name, (rr, cc) in regions.items():
+        band = f0[rr, cc]
+        cx, cy = corr_len(band)
+        n_eff = max(1.0, (band.shape[1] / float(cx)) * (band.shape[0] / float(cy)))
+        floor = 1.0 / n_eff ** 0.5
+        print('%s  correlation length %d across, %d down -> N_eff %.1f, noise floor 1/sqrt(N_eff) = %.3f'
+              % (name, cx, cy, n_eff, floor))
+        for dt in dts:
+            a = lum(shots[(dt, 0)])[rr, cc]
+            cs = [corr(a, lum(shots[(dt, j)])[rr, cc]) for j in range(1, k + 1)]
+            hl, res = fit_half_life([j * dt for j in range(1, k + 1)], cs, floor)
+            print('    dt %3d ms  %s   half-life %s   worst residual %s'
+                  % (int(dt * 1000), ' '.join('%.3f' % c for c in cs),
+                     ('%.3f s' % hl) if hl else 'not resolvable at this spacing',
+                     ('%.3f' % res) if res is not None else '-'))
     return 0
 
 

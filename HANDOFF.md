@@ -4478,3 +4478,40 @@ signal has nothing left to decrease.
 WHAT THIS UNBLOCKS: arm 3's numbers can be re-taken with a capture that cannot lie about which frame it is,
 the half-lives in this file stop being upper bounds, and the foam/wave guard the parent asked for - that the
 aliasing stayed inside the specular term - finally has a measurement to qualify.
+
+### Arm 3 re-taken with a capture that cannot lie: 0.25 s against the near water's 0.11 s (2026-12-15 01:07)
+
+The capture carries a strip that proves its own timestamp (0 rejections in 15), the half-life is FITTED rather
+than read off a threshold, and the decorrelation threshold is DERIVED from each region's own correlation
+length rather than chosen:
+
+    glitter right, no type   corr length 79 across, 49 down -> N_eff 36.2, floor 1/sqrt(N_eff) = 0.166
+    near water, no type      corr length 35 across, 11 down -> N_eff 642.1, floor 0.039
+
+    region                  dt      series                          half-life   worst residual
+    glitter (arm 3)        20 ms   0.953 0.829 0.817 0.796            0.250 s        0.048
+    glitter (arm 3)       100 ms   0.788 0.768 0.764 0.754            5.117 s        0.008
+    glitter (arm 3)       500 ms   0.775 0.750 0.737 0.721           14.718 s        0.006
+    near water            20 ms    0.918 0.797 0.695 0.621            0.106 s        0.010
+    near water           100 ms    0.598 0.226 0.068 0.144            0.126 s        0.762 (bad fit)
+    near water           500 ms    0.055 0.152 0.081 0.232            not resolvable
+
+THE TARGET IS STILL MISSED, and now it is missed by a measured factor rather than an upper bound: the
+glitter's fast component is 0.250 s against the near water's 0.106 s, 2.4 times slower, and the glitter also
+keeps a PLATEAU the near water does not have - still at 0.72 after two seconds. Two timescales, one of which
+does not decay at all.
+
+THE THREE GLITTER ROWS DISAGREE BECAUSE THE SERIES IS NOT A SINGLE EXPONENTIAL, and that is the fit telling
+the truth: a fast component dominates the first 20 ms steps, then the series sits on the plateau, so a fit
+started at 100 ms sees only the plateau and returns 5 s and 15 s. The 0.25 s figure describes the fast
+component; the plateau is a separate defect and the next arm has to target it.
+
+THE NEAR-WATER 100 ms ROW SHOWS THE FIT'S OWN LIMIT: half-life 0.126 s with a worst residual of 0.762,
+because that series crosses its noise floor (0.039) inside the fitted range, so the tail is noise and the
+exponential no longer holds. A bad residual is the instrument saying so, which is what the residual is for.
+
+ARM 3 IS REVERTED AGAIN - shader.js is at 46c590e0107061f8 - because it still misses the stated target. Its
+numbers are here with the reason, per the standing rule.
+
+STILL OWED: the foam/wave guard, that the aliasing stayed inside the specular term, and an arm aimed at the
+PLATEAU rather than at the fast component.
