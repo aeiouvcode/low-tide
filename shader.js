@@ -55,10 +55,16 @@ vec3 skyGrad(vec3 d){
 }
 vec3 sky(vec3 d,float gls){
   vec3 col=skyGrad(d);
+  // A light source, not a shape. No limb step and no banded rings: one super-Gaussian core that is flat
+  // at the centre and reaches zero continuously, plus two exponential tails whose widths carry the same
+  // gls dependence the old power terms had. The moon gets limb darkening so it reads as a sphere.
   float sd=dot(d,sunDir);
-  float disc=smoothstep(.99978,.9999,sd);
-  float glow=pow(max(sd,0.),90.)*.28+pow(max(sd,0.),mix(600.,140.,gls))*.9*mix(1.,.5,gls);
-  col+=sunCol*(disc*2.2+glow)*(1.-cloudCov*.9);
+  float ang=acos(clamp(sd,-1.,1.));
+  float rr=ang/.0261;
+  float core=exp(-pow(max(rr,0.)*1.35,5.));
+  float limb=mix(1.,.55+.45*sqrt(max(0.,1.-min(rr,1.)*min(rr,1.))),nightF);
+  float halo=exp(-ang/(.055*mix(1.,1.8,gls)))*.55+exp(-ang/(.155*mix(1.,1.6,gls)))*.26;
+  col+=sunCol*(core*3.0*limb+halo)*(1.-cloudCov*.9);
   if(d.y>0.015){
     vec2 cp=d.xz/(d.y+.12);
     float cl=fbm(cp*.6+vec2(t*.02*windSpd,0.));
@@ -186,7 +192,9 @@ void main(){
   // portrait: pan the camera so the chapter's light stays in frame (the sun is the subject)
   float portrait=1.-smoothstep(.5,.85,res.x/res.y);
   float lightU=-1.6*sunDir.x/sunDir.z*(1.-0.15*nightF);
-  vec3 rd=normalize(vec3(uv.x+mix(0.,lightU-.5*res.x/res.y,portrait),uv.y+camPitch,-1.6));
+  // night: pan a fifth of the frame so the moon and its path sit off centre instead of balanced.
+  float nightPan=-.40*res.x/res.y*smoothstep(.35,.75,nightF)*portrait;
+  vec3 rd=normalize(vec3(uv.x+mix(0.,lightU-.5*res.x/res.y,portrait)+nightPan,uv.y+camPitch,-1.6));
   rd.xz=rot*rd.xz;
   vec3 col;vec3 hit;
   float dist=march(ro,rd,hit);

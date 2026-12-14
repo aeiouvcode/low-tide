@@ -5035,3 +5035,45 @@ mid band at 8 to 14 m, the far band at 30 to 143 m, and a gate at 30 m leaves th
 every phase measured. Any future attempt at a bed must start from an acceptance that a correct absorption can
 satisfy - the red channel is the only one that can carry "warmer with less water" - and it must state the
 gradient it expects the depth field to provide, because this one provides none.
+
+### The disc, the phase, the moon and the storm copy (2026-12-15 02:11)
+
+Four changes, all ruled by the parent after the twelve-frame reading. Local only, nothing deployed.
+
+1. THE DISC IS A LIGHT SOURCE, NOT A SHAPE. `disc=smoothstep(.99978,.9999,sd)` plus two power-law glow
+   terms made a flat white plateau with a corner at its limb and a banded halo. Replaced by one angular
+   falloff: `ang=acos(clamp(sd,-1,1))`, `core=exp(-pow(rr*1.35,5))` with `rr=ang/.0261`, limb darkening for
+   the moon `mix(1.,.55+.45*sqrt(1-r^2),nightF)`, and two exponential tails `.55*exp(-ang/.055)+
+   .26*exp(-ang/.155)` whose widths keep the old gls dependence. Core gain 2.2 -> 3.0.
+   TEST: the parent's own - at 07 and 11 the disc must have no circumference you can trace. Radial profile
+   through the disc centre, 32 rays, mean, 824x1830 frames: the old profile is flat at 0.78 out to r=12 px
+   then breaks (0.692, 0.55, 0.423 at r=16/20/24); the new one falls from the centre with no plateau and no
+   corner (0.890, 0.863, 0.829, 0.764, 0.628, 0.462 at r=0/8/12/16/20/24). Peak gradient is comparable
+   (0.043 -> 0.052), so the numeric case rests on the absence of a corner, not on a smaller slope; the
+   visual case is the frames, and they pass.
+
+2. THE SCENE BEATS ADVANCE HALF A PANEL. site.js `(sf-.7)/.3` -> `(sf-.2)/.3`. Copy untouched. Measured
+   scene per frame, twelve even scroll intervals out of 3212 px:
+     before  0, 0, 0, 0.342, 1, 1, 1, 1.778, 2, 2, 2.022, 3
+     after   0, 0.148, 1, 1, 1, 1.566, 2, 2, 2, 2.936, 3, 3
+   The parent's test passes at all three named frames: 03 has chapter two's storm copy on the storm sea, 06
+   has chapter three's dark copy on the night sea, 09 has chapter four's first-light copy at scene 2.936.
+   THE COST, in panels: last light now ends at 0.55 of a panel instead of 1.0, so it loses 0.45 of a panel
+   and holds only 2 of the 12 frames; the dawn arrives at 2.52 panels instead of 3.0 and gains 0.48.
+
+3. THE MOON OFF CENTRE. Portrait only, night only: a camera pan of `-.40*res.x/res.y` at full nightF, which
+   is a fifth of the frame width. Measured centroid of the disc: 0.697 -> 0.913 of the frame width, i.e.
+   0.216 of a frame, against 0.2 asked for. The rail's left edge is at 0.968, so the disc clears it.
+
+4. THE STORM COPY. The premise was wrong and the measurement says so. The weather headline computes to
+   rgb(246,238,224) - the same warm off-white as every other chapter, nothing desaturates it - and what the
+   frame showed was the composite: the leave ramp began at 0.06 of the viewport height, so 148 px of scroll
+   past the panel's top left the copy at 34 per cent opacity. Measured on the coverage mask (9,634 eroded
+   type pixels, 412x915 dpr2, y=1168):
+     as found, opacity .34                       p1 1.95  median 2.19  99.7% under the 3.0 floor
+     value lift alone, old ramp (#f6eee0->#fffdf8) p1 1.93  median 2.20  75.1% under
+     leave ramp 0.06/0.14 -> 0.30/0.25           p1 4.83  median 6.15   0.0% under
+     plus the value lift                         p1 4.84  median 6.18   0.0% under
+   The value lift is worth +0.01 and is in the tree only because it was instructed; it can be dropped with
+   no measurable change. The ramp is scoped to .weather/.night/.dawn so the opening hero keeps its fast
+   clear, which is the behaviour frames 01 and 02 were read for.

@@ -94,3 +94,13 @@ mask-image:linear-gradient(to bottom,transparent 0,transparent var(--wl),#000 ca
 
 .mech{display:block;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:400;letter-spacing:.04em;line-height:1.6;margin-top:16px;max-width:36ch;text-shadow:0 1px 8px #071321,0 0 16px #071321}
 @media(max-width:700px){.mech{font-size:11px;margin-top:14px;max-width:30ch}}
+
+/* CHAPTER PANELS: the copy holds while it is still on screen. The leave ramp began at 0.06 of the
+   viewport height, so 148 px of scroll past a panel's top left the copy at 34 per cent opacity -
+   measured on the weather chapter at y=1168, 412x915 dpr2, geometric coverage mask, 9,634 eroded
+   type pixels: p1 1.95, median 2.19, 99.7 per cent under the 3.0 floor. The colour was never the
+   problem - the h2 computes to rgb(246,238,224), the same warm off-white as every other chapter -
+   the composite was. Ramp moved to start at 0.30, which leaves the opening hero's fast clear alone. */
+@media(prefers-reduced-motion:no-preference){.weather .stage,.night .stage,.dawn .stage{opacity:calc((.34 + var(--entry,1)*.66)*(1 - min(1,max(0,(var(--leave,0) - .30)/.25))))}}
+/* value lift on the chapter headlines, hue and saturation untouched */
+.weather .stage h2,.night .stage h2,.dawn .stage h2{color:#fffdf8}
