@@ -3278,5 +3278,10 @@ harnesses; nothing calls it at load. The live marine forecast half of seastate.j
 
 Rendered at 412x915 coarse pointer DPR 2.625: dusk sun, THE LAST LIGHT in the eyebrow, the sentence
 under "The sea is never still.", SCROLL TO ENTER on the first screen. Contrast of the new line on
-this brighter frame is 11.2:1 against a background p25 of 0.0357 - still well clear of 4.5, and the
-dusk frame is the worst case for it, so the line is safe across the arc.
+this brighter frame is 11.89:1 against a background p25 of 0.0274 (p50 0.0357) - still well clear of
+4.5, and the dusk frame is the worst case for it, so the line is safe across the arc.
+
+CORRECTION, same day: the first version of this paragraph said 11.2:1 against a p25 of 0.0357. 0.0357
+is the p50; the p25 is 0.0274 and the ratio against it is 11.89:1. The sentence was written from a
+mental estimate before the measurement came back, which is the error this lane keeps having to catch -
+the number in the record has to be the number the tool printed.
