@@ -102,5 +102,7 @@ mask-image:linear-gradient(to bottom,transparent 0,transparent var(--wl),#000 ca
    problem - the h2 computes to rgb(246,238,224), the same warm off-white as every other chapter -
    the composite was. Ramp moved to start at 0.30, which leaves the opening hero's fast clear alone. */
 @media(prefers-reduced-motion:no-preference){.weather .stage,.night .stage,.dawn .stage{opacity:calc((.34 + var(--entry,1)*.66)*(1 - min(1,max(0,(var(--leave,0) - .30)/.25))))}}
-/* value lift on the chapter headlines, hue and saturation untouched */
-.weather .stage h2,.night .stage h2,.dawn .stage h2{color:#fffdf8}
+/* VALUE LIFT: TESTED AND REMOVED. Lifting the chapter headlines from rgb(246,238,224) to #fffdf8 moves
+   p1 from 4.83 to 4.84 at y=1168 with the leave ramp fixed - 0.01, below the quantisation of a 255-level
+   text colour - because the copy was never the problem. Removed so the tree carries no change that cannot
+   move the number. Do not re-add it without a measurement that shows it doing something. */

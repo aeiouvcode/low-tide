@@ -5077,3 +5077,16 @@ Four changes, all ruled by the parent after the twelve-frame reading. Local only
    The value lift is worth +0.01 and is in the tree only because it was instructed; it can be dropped with
    no measurable change. The ramp is scoped to .weather/.night/.dawn so the opening hero keeps its fast
    clear, which is the behaviour frames 01 and 02 were read for.
+
+### The value lift came out again, tested and found worthless (2026-12-15 02:12)
+
+The storm-copy fix is the leave ramp, not the colour. Lifting the chapter headlines to #fffdf8 measures
+p1 4.83 -> 4.84 at y=1168 on the coverage mask with the ramp fixed, which is 0.01 and below the
+quantisation of a 255-level text colour. It is out of the tree, with the reason written where the rule was
+so nobody re-adds it. The twelve frames in the last bundle were captured with it in place; the shipped
+build differs by that 0.01 and by nothing else.
+
+What the storm copy actually was: the type computes to rgb(246,238,224) in every chapter, and the frame was
+showing the composite at 34 per cent opacity. A measurement of the composite was read as a property of the
+type. That is the third time in this lane that a reading of the rendered result was mistaken for a property
+of the thing being rendered, after the film grain and the 3.53x upscale.
