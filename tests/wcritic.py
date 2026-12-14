@@ -219,7 +219,58 @@ def report_road(path, thr=0.75):
     return np.array(out)
 
 
+def compare(base, arm, thr=None, min_gain=0.10, near_tol=0.10, guard_tol=0.15):
+    """The critic's objective as a pass condition, on the three numbers it was decided by.
+
+    The threshold defaults to the SCENE-RELATIVE one the record already says to use - p99.25 of
+    the baseline's water crop, applied to both frames so they are comparable - because the
+    absolute 0.75 this module was written with is one of the five instrument defects this lane
+    found and fixed. Pass --thr to reproduce an old number.
+    """
+    if thr is None:
+        lb = L(base)
+        thr = float(np.percentile(lb[HORIZON:, :], 99.25))
+    print("threshold %.4f" % thr)
+    out = {}
+    for tag, path in (('base', base), ('arm', arm)):
+        l = L(path)
+        mid = l[REGIONS['mid'][0]:REGIONS['mid'][1], :] > thr
+        near = l[REGIONS['near'][0]:REGIONS['near'][1], :] > thr
+        out[tag] = {'mid_pieces': pieces(mid, thr), 'mid_run': longest_runs(mid),
+                    'near_pieces': pieces(near, thr), 'guard': sub4px(l)}
+    b, a = out['base'], out['arm']
+    print('%-8s mid pieces %3d run p99 %5.1f | near pieces %3d | dark-water 2-4px %.1fe3'
+          % ('baseline', b['mid_pieces'], b['mid_run'], b['near_pieces'], b['guard']))
+    print('%-8s mid pieces %3d run p99 %5.1f | near pieces %3d | dark-water 2-4px %.1fe3'
+          % ('arm', a['mid_pieces'], a['mid_run'], a['near_pieces'], a['guard']))
+    gain = (a['mid_pieces'] - b['mid_pieces']) / float(b['mid_pieces'] or 1)
+    print('mid pieces %+.1f per cent, mid run %+.1f px, near %+.1f per cent, guard %+.1f per cent'
+          % (100 * gain, a['mid_run'] - b['mid_run'],
+             100 * (a['near_pieces'] - b['near_pieces']) / float(b['near_pieces'] or 1),
+             100 * (a['guard'] - b['guard']) / float(b['guard'] or 1)))
+    if gain < min_gain or a['mid_run'] >= b['mid_run']:
+        print('REFUSED: the arm does not put more pieces in the mid field with a shorter run '
+              '(gain %.1f per cent against a %.0f per cent floor, run %+.1f px)'
+              % (100 * gain, 100 * min_gain, a['mid_run'] - b['mid_run']))
+        return 2
+    if a['near_pieces'] < b['near_pieces'] * (1 - near_tol):
+        print('REFUSED: the near field lost %.1f per cent of its pieces (tolerance %.0f per cent)'
+              % (100 * (1 - a['near_pieces'] / float(b['near_pieces'] or 1)), 100 * near_tol))
+        return 3
+    if a['guard'] > b['guard'] * (1 + guard_tol):
+        print('REFUSED: the dark-water 2-4 px guard rose %.1f per cent (tolerance %.0f per cent)'
+              % (100 * (a['guard'] / float(b['guard'] or 1) - 1), 100 * guard_tol))
+        return 3
+    print('PASS: mid pieces up %.1f per cent, run shorter by %.1f px, near within tolerance, guard flat'
+          % (100 * gain, b['mid_run'] - a['mid_run']))
+    return 0
+
+
 def main():
+    if '--compare' in sys.argv:
+        i = sys.argv.index('--compare')
+        thr = float(sys.argv[sys.argv.index('--thr') + 1]) if '--thr' in sys.argv else None
+        return compare(sys.argv[i + 1], sys.argv[i + 2], thr)
     p = sys.argv[1]
     if '--road' in sys.argv:
         import glob
@@ -238,4 +289,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

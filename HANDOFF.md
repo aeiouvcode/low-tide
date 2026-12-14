@@ -3955,3 +3955,29 @@ frequency times size, and a sweep sorted by footprint finds the frequent one las
 leaker left was the gate's own wl check, one profile per breakpoint per run, on the check that runs
 constantly. Each individual leak looked trivial; the volume was the largest of any path in the lane.
 The end state is proven rather than claimed: a smoke run leaves zero profiles in /tmp.
+
+### wcritic has a pass condition now - and it refuses the scenario I gave it (2026-12-14 15:46)
+
+wcritic could only print, so it got the critic's objective as an assertion: `--compare BASE ARM` refuses
+(exit 2) unless the arm puts at least 10 per cent more pieces in the mid field WITH a shorter run, and
+refuses (exit 3) if the near field loses more than 10 per cent of its pieces or the dark-water 2-4 px
+guard rises more than 15 per cent.
+
+THE THRESHOLD IS NOW SCENE-RELATIVE, not the absolute 0.75 the module was written with - that absolute
+threshold is one of the five instrument defects this lane already found. The default is p99.25 of the
+baseline's water crop, applied to both frames so they are comparable; --thr reproduces an old number.
+
+THE PLANT WORKS: comparing a frame with itself reads "mid pieces +0.0 per cent, run +0.0 px" and
+REFUSES, rc 2. That is the direction that matters - the assertion can fail.
+
+AND THE REAL PAIR REFUSED TOO, WHICH IS THE FINDING: I rendered the arm and a ridge-off baseline at
+wcritic's own geometry (1280x800, dpr 1, opening frame) and got mid pieces 6 against 6, run 1.9 against
+1.9, near 10 against 10. The arm's mid-field gain recorded in this file (+60 to +96 pieces at dusk) was
+measured at the PHONE shape, 412x915 dpr 3, with the corrected critic that splits bands by mass rather
+than by row. wcritic's hardcoded W, H = 1280, 800 with HORIZON 429 and bands 560-640 / 720-800 does not
+see that effect at the opening frame.
+
+SO IT IS NOT WIRED INTO THE GATE, and wiring it now would have shipped a check that always fails for a
+reason that has nothing to do with the page. What it needs first is the geometry and scene its numbers
+came from: 412x915 dpr 3, the storm and dusk scenes, instants pinned. That is the next unit for this
+file, and the assertion and its plant are ready for it.
