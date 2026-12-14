@@ -4633,3 +4633,35 @@ THE ACCEPTANCE SHOULD BE RESTATED in the band's own terms: the path must travel 
 own width over a few seconds - say a quarter of 182 px, about 45 px, which this arm already achieves - and the
 correlation at two seconds should then be REPORTED rather than required to fall below the near water's. The
 old acceptance could only be satisfied by a camera move, which the parent's own rate guidance rules out.
+
+### Restated acceptance, measured: 0.6 px of travel in two seconds, and the centroid is not a good metric here (2026-12-15 01:26)
+
+THE ACCEPTANCE, RESTATED IN THE BAND'S OWN TERMS: the path must travel at least a third of its own width over
+two seconds - about 60 px of a 182 px band - because a correlation half-life scales with the size of the
+feature being tracked, and comparing the glitter's half-life to the near water's compared two different kinds
+of quantity.
+
+AND IT IS A PROXY, said plainly: this lane's reference is a SINGLE FRAME, so its temporal behaviour cannot be
+measured at all. Nobody here knows whether a real photograph's glitter path also sits still; the path's overall
+position is set by the sun's azimuth, which does not change over seconds in reality either. The number is a
+proxy for "a viewer sees the path move", the reference cannot adjudicate it, and if the frame still looks
+static at the target then the proxy is wrong rather than the frame.
+
+MEASURED, with an azimuth wobble of az = 0.038 sin(0.30 t) + 0.020 sin(0.15 t + 0.7):
+
+    centroid at t=12.0 s: 432.5 px   at t=14.0 s: 433.1 px   width 395.3 px
+    travel over 2.0 s: 0.6 px = 0.00 of the path width     ACCEPTANCE (60 px): FAIL
+
+REVERTED, and the number is softer than it looks. The centroid moved 0.6 px between two frames whose azimuth
+differs by 1.2 degrees - which at the frame's own scale should be about 90 px - and the measured width doubled
+to 395 px against the 182 px the shipped build reads. So the profile under this arm is broad and the centroid
+unstable: a poor metric for a term whose smoothstep(0.,.45,...) ramp spreads brightness over hundreds of pixels.
+
+WHAT THE RAKE TERM CARRIES, measured by zeroing it: peak row luminance drops from 0.683 to 0.494 and the
+measured centroid moves from 432 to 960. So the rake term is a large share of the path's brightness, but its
+POSITION response to azimuth is not something this metric can resolve.
+
+NEXT UNIT IS A BETTER POSITION METRIC, not another arm: the peak location, or a two-dimensional cross
+correlation of the bright band between two frames, on a band whose width is stable. Until the metric can see a
+known displacement, a travel number means nothing - the same lesson as the coherence estimator that returned
+zero everywhere.
