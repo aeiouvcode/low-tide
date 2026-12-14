@@ -5652,3 +5652,36 @@ cycle - and they are sharp enough to drive the 2.5 s structure in the autocorrel
 the 7.5 s and 4 s lags stand as measurements of this series: +0.065 and -0.067, both near zero and similar in
 magnitude, so neither the bob's period nor the wind sea's is evidenced and no period is claimed. A 2.5 s peak at
 0.27, on 41 samples of a signal with two sharp minima, is not enough to name one either.
+THE FLAT-SHARE GATE IS CONFOUNDED BY FRAME BRIGHTNESS. THIS IS THE MOST IMPORTANT THING FOUND TONIGHT.
+
+Flat share is "the share of pixels within 10 per cent of the frame's median luminance". That band is relative to
+the median, so at a median of 53 it is plus or minus 5.3 grey levels and at 117 it is plus or minus 11.7. A
+DARKER frame passes more pixels through a narrower absolute band whatever its texture does, so the statistic
+measures brightness as much as structure.
+
+THE THREE INSTANTS THAT SHOW IT, storm scene, device canvas 306x680:
+
+    t      flat share   water median   glint coverage   hp std / median   (p99-med)/median
+    1.0       15.9%        99.0            7.72%            0.0618            0.70
+    3.5        6.1%       117.0           34.18%            0.0588            0.92
+    6.5       33.5%        53.0           17.37%            0.0881            1.00
+
+The instant flat share calls flattest is the darkest by a factor of two and the MOST textured on every
+brightness-normalised measure: hp std over median 0.0881 against 0.0618 and 0.0588, and the widest contrast range
+of the three.
+
+WHAT IT EXPLAINS, all of which puzzled this record:
+  - why the spread tracks the bob: the bob changes visible distance, fog changes brightness, brightness moves flat share
+  - why every amplitude lever moved the median and never the worst phase
+  - why the night chapter scored 49 to 50 while being the strongest frame on the page - it is the darkest
+
+AND THE PLANARITY HYPOTHESIS IS DEAD, measured on the heightfield at the same three instants (near field r < 30 m):
+mean |grad h| 0.2321 / 0.2437 / 0.2476, Hs 4.39 / 4.46 / 4.75 m, planar fraction within 2 cm of a local plane 0.0
+per cent at all three. The bad instant has the HIGHEST slope, so the components are not cancelling into a plane
+and a missing fine scale is not what makes that phase bad.
+
+CONSEQUENCE: a 35 per cent flat-share gate can be met by brightening the frame without adding a single wave, which
+is the opposite of what the gate was for. It is not sound as an acceptance and nothing further should be built on
+it. This is three instants rather than a law; the confirmation is a correlation of flat share against the
+brightness-normalised texture across the 41-sample series already in hand, and that is the next run's first job.
+No replacement target is proposed until that correlation exists.
