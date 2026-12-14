@@ -5471,3 +5471,27 @@ Hs falls 4.6 per cent rather than rising, because the rest group was trimmed sli
 squares where they were; the three other chapters are bit-identical in Hs. The windowed FFT still shows the
 wind sea small, which is the non-stationarity defect recorded above and not the table: the table's shares are
 exact and the render's job is to confirm the field carries them, which the Hs agreement does.
+THE FLAT-SHARE GATE IS NOT EVALUABLE ON A SINGLE FRAME. SWEPT ACROSS THE BOB, IT MOVES 14 TO 17 POINTS.
+
+The sea bobs the camera (0.3 * waveH(0,0), peak-to-peak 1.78 m, dominant period 7.5 s), so the water's bright
+band moves across the frame and every frame statistic moves with it. `tests/bobsweep.py` renders the shipped
+shader at a chosen t - which the product's own loop will not let you do - and reports flat share at eight phases
+of the 7.5 s cycle for the two storm frames:
+
+    frame 03 (scene 1.000)   flat share  27.4  29.7  36.8  37.7  24.0  20.6  22.6  32.3
+                             min 20.6  max 37.7  spread 17.0 points
+    frame 05 (scene 1.568)   flat share  33.2  35.7  41.5  45.9  46.5  39.9  36.1  31.9
+                             min 31.9  max 46.5  spread 14.5 points
+
+So frame 03 passes a 35 per cent gate at five phases and fails at three, and frame 05 passes at two and fails at
+six, with no change to the build. The single-instant baselines recorded earlier (43.1 for frame 03, 39.2 for
+frame 05) are each one phase of this, and the gate's whole margin - 35 against a 39 to 50 baseline - is smaller
+than the spread the sea itself contributes.
+
+Consequence, and it is the same class of error as the unpinned sea state: the gate has to be stated as a
+statistic across the bob - worst instant, or median with the spread named - before it can be met or missed. A
+number taken at one phase is not a measurement of the frame, it is a measurement of the instant.
+
+Caveat on the instrument, stated because it bounds the claim: bobsweep measures the canvas, without the HTML copy
+overlay, upscaled to 1024x768. The copy is static, so the page-level statistic varies with the same underlying
+sea variation, but the absolute values are not the CSS-frame values and the two are not interchangeable.
