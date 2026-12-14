@@ -3693,3 +3693,27 @@ GATE COST, next to the checks, with the long pole named: wl 25 s, guard-selftest
 44 s, pause-freezes-pairs 66 s (the long pole), forecast-absent-blocked ~25 s, forecast-absent-offline
 ~25 s. Total about 230 s with the two forecast states wired. If trimming is ever needed it comes from
 pause-freezes-pairs first: it is the only check that runs three states with a retry loop.
+
+### What each check would catch that the others would not (2026-12-14 11:24)
+
+Six checks. Six checks that overlap are one check with six names, so this is the line each one holds:
+
+- wl-at-two-breakpoints: the headline's waterline cut drifting from the rendered horizon, at two shapes.
+  Nothing else compares DOM geometry against what the shader drew.
+- guard-selftest: the in-image guard going blind - a declaration that matches nothing and paints no
+  marker. Nothing else tests the instrument; every other check would pass while it lied.
+- pause-freezes (sea8): the state machine disagreeing with itself (text, aria-label, aria-pressed,
+  __pauseMotion), and a page with no sea at all - the no-webgl fallback or an unsized canvas - caught
+  before any pixel is read. Nothing else checks the precondition that makes a pixel reading mean
+  anything.
+- pause-freezes-pairs (sea9): the pause that keeps drawing. A single pair at a short gap can miss it;
+  this one refuses when the paused frame moves more than a tenth of the resumed one, and refuses when
+  the resumed one does not move either.
+- forecast-absent-blocked: the line appearing when the endpoint refuses the connection - the cached,
+  default or placeholder value case.
+- forecast-absent-offline: the same when name resolution is gone entirely. Not a duplicate: it also
+  removes any other network dependency the page may acquire later (a font, a CDN), which a
+  single-host block would leave in place.
+
+CORRECTION to the previous entry: the gate is SIX checks, not five - the hand-timed wl block plus five
+`run` lines.
