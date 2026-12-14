@@ -4834,3 +4834,58 @@ REVERTED ANYWAY, because two of the four predictions did not pass as stated and 
 which misses its acceptance keeps its numbers and its reason. The patch above is exact and can be re-applied in
 one step. The open questions for the parent are whether the vignette-confounded P3 counts as met, and whether a
 0.9 per cent far-band leak is inside tolerance - both are acceptance calls rather than measurement calls.
+
+### The far-band "leak" was the film grain, not the gate - and the front/back differential does not reproduce (2026-12-15 01:48)
+
+Two instrument faults, both of which read as findings, and both are now fixed:
+
+1. THE GRAIN. The film grain is seeded from the wall clock: `hash(gl_FragCoord.xy+floor(tg*11.))`. Two
+   screenshots of the SAME shader therefore differ by up to 4 of 255 in the sky. Freezing that term made an
+   A/A pair bit-identical (max delta 0). Every "the far band moved" number in the record above - far L 0.4189
+   to 0.4151, saturation 0.462 to 0.448, the 0.9 per cent leak, the 3.8 per cent leak of the 130..14 m gate -
+   was that grain. The term was never leaking past its gate. The P4 failure the parent ruled on was an
+   artefact of the measuring instrument.
+
+2. THE UPSCALE. A CDP screenshot is a 3.53x bilinear upscale (1236x2745 from a 350x777 framebuffer), so a
+   large change in the near water bleeds into neighbouring pixels. Classifying screenshot pixels by a probe
+   read from the same upscale put 7,810 far-water pixels outside the gate where the framebuffer has 6, all of
+   them at the boundary, all 1 of 255.
+
+`tests/abfb.py` replaces both: two shaders compiled into one page, identical uniforms including a frozen tg,
+read back with readPixels at native resolution. It runs the A/A control first and refuses (exit 2) if the same
+shader twice is not bit-identical. Pass condition: no pixel at dist >= 32 m may differ at all.
+
+RE-APPLIED the same term, gate tightened from 55..10 m to `smoothstep(30.,8.,dist)`. Measured at three clock
+times, framebuffer 350x777, A/A bit-identical at every one:
+
+    t        sky diff   far-band L change   px changed beyond the gate (>=32 m)   near-band L change
+    12.20    0          -0.0%               0 of 17,953                            +26.9%
+    10.35    0          +0.0%               0 of 16,604                            +23.0%
+     6.20    0          -0.1%               0 of 14,818                            -12.4%
+
+    P4  bit-identical outside the gate                                     PASS, at all three times, exactly.
+        The far band still shows 12 / 547 / 3,401 changed pixels at max delta 1 / 2 / 13, and every one of
+        them is at the band's near edge, where the probe puts dist at 27-32 m - inside the ramp, not past it.
+    P3  the front-of-band rise exceeds the back-of-band rise by 10x     FAIL, and it is not stable.
+        front/back ratio at t = 12.20, 10.35, 6.20 is 4.37, 0.25, 0.44. The 42.8x reported at 01:37 came from
+        the screenshot instrument and does not reproduce even at the same clock time: the exact instrument
+        gives front +47.9 per cent, back +11.0 per cent at t = 12.2.
+
+WHY THE NEAR BAND CHANGES SIGN. `shallow` is a fixed bed colour plus 0.31 of the water colour, so the term
+pulls near water toward the bed: dark water brightens (+26.9, +23.0 per cent), bright water darkens (-12.4 per
+cent). The sea's own near-band mean runs 0.16 to 0.33 depending on the wave phase, so the sign of the change
+is set by the animation, not by the term. That is what transmission means, but it is not what P3 predicted.
+
+REVERTED, again, and for a measurement reason this time: the far band holds exactly, which was the parent's
+operative condition, but the differential that the term was designed to produce does not reproduce under an
+instrument that can be trusted. Patch to re-apply, exact, one step, inserted before the `foamMask` line:
+
+    {
+      float dep=clamp(0.85-0.0019*dist+0.30*(fbm(hit.xz*.06)-.5),0.02,1.30);
+      vec3 bedCol=mix(vec3(.58,.50,.36),vec3(.40,.35,.26),smoothstep(.30,.80,fbm(hit.xz*.45)));
+      vec3 T=exp(-vec3(2.6,1.1,.75)*dep);
+      vec3 shallow=bedCol*T+col*(1.0-T)*.35;
+      col=mix(col,shallow,smoothstep(30.,8.,dist));
+    }
+
+    python3 tests/abfb.py --arm <shader with the block inserted> --times 12,10.35,6.2
