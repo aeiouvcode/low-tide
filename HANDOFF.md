@@ -5713,3 +5713,33 @@ flatness; every eight-phase spread including the 14-to-17-point figure that made
 the ramp table's 4.7 and 3.2 point gains and their 1.2 and 0.3 device-size counterparts; and the 35 per cent gate
 itself. The spectrum table's installation does not depend on any of them - it stands on the amplitude shares and
 the 4.44-against-4.46 Hs agreement.
+THE LABELLED SET: ALL THREE CANDIDATES SEPARATE STRONG FROM WEAK, NONE SEPARATES WEAK FROM APPROVED.
+
+`tests/labelled.py` holds nine frames with their verdicts and the provenance of each label - night 06-08 STRONG
+(the reviewer's words on the 1024 frames), storm 02-04 WEAK (this lane's harsh-reader list), opening 00 APPROVED
+(the reviewer kept the placement), first light 09-10 APPROVED (no objection across two rounds):
+
+    frame  chapter       verdict    hp/median   band-pass   acf length
+     00    opening      approved    0.1828     0.3415       10
+     02    storm        weak        0.0895     0.1133        5
+     03    storm        weak        0.1972     0.2063        4
+     04    storm        weak        0.1681     0.1943        5
+     06    night        strong      0.3039     0.3919       13
+     07    night        strong      0.4328     0.5075        8
+     08    night        strong      0.3814     0.4624        8
+     09    first light  approved    0.0672     0.0770       26
+     10    first light  approved    0.1014     0.1144        7
+
+All three separate the night from the storm. But the approved frames do not sit with the strong ones: the opening
+reads 0.1828, inside the weak range 0.090-0.197, and first light reads 0.0672 and 0.1014, below it. Any threshold
+that passes the night and rejects the storm also rejects two frames the reviewer approved.
+
+What the statistics are separating is "has a light source in frame" - the moon - not "is good". So no single frame
+statistic orders this set, and the acceptance has to be a side-by-side at device size against the critic's score,
+with the numbers explaining it rather than standing in for it.
+
+STANDING AFTER TONIGHT, and it is not nothing: the spectrum table on its own arithmetic (shares 67.4 and 32.2,
+peaks 3.9x apart, binding ak 0.356 against 0.44, Hs 2.71 against 2.84, rendered agreement 4.44 against 4.46); the
+per-component LOD fade distances; the instruments with A/A controls and zero noise floors at device size; and two
+statistics retired on measured grounds - flat share for wrong-sign correlation, the compact-subject measure for
+failing its own positive control on the phone.
