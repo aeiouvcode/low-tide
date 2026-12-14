@@ -3644,3 +3644,31 @@ composition judgement rather than an engine one:
                                           and a gate may not go red because Open-Meteo did
 NOT GATEABLE AS THEY STAND: meas6 (needs two images produced by another check), wdebug (a build step,
 shader in and out), guard.js (runs inside the page, driven by sweep.py), sweep.py (the library).
+
+### Adopted: the scenario table, one entry point, and what is still unwired (2026-12-14 11:23)
+
+A GATE MAY COVER A DEPENDENCY'S ABSENCE, NEVER ITS PRESENCE. That is the rule behind sea3 gating only
+its blocked and offline states: a third party going down must never turn this page's gate red.
+
+THE FOUR SCENARIOS ARE ADOPTED, each on the moment named:
+  covmask  phone night, DPR 3, t=12 - the worst case for type over water, because a gate on a
+           representative moment grades the average and a gate on the worst case grades the product
+  dense    t=12, 18, 24 - deterministic: dense.py freezes the clock in the URL (clock=freeze plus a
+           fixed hour and t), so the invariant is real. It also needs the S-<chapter>.html scenario
+           pages, which are not in this repo as checked in; verify that before wiring it.
+  viewport 412x915 and 1440x900 - the two shapes the page is designed for
+  sea3     blocked and offline only - and it needs a pass condition first: sea3.py prints its JSON and
+           exits 0 in every state, so as it stands it cannot fail.
+
+ONE ENTRY POINT: tests/run.sh already runs all four checks in one invocation and exits with the
+combined status (0 only if every check passed). The two-part run reported above was two tool calls, not
+two scripts - a single invocation takes about 180 s, longer than one call here allows. TOTAL COST at
+the time of writing: wl 25 s, guard-selftest 45 s, pause-freezes 44 s, pause-freezes-pairs 66 s, about
+3 minutes on this box, and it prints one summary line per check plus "N checks, M failed".
+
+STILL UNWIRED, in the order they should be done: sea3 needs an assertion (absent line in the blocked
+and offline states, exit non-zero if a line appears); covmask, dense and viewport need their arguments
+plumbed into run.sh and the scenario pages confirmed; and the three print-only instruments whose
+numbers have actually been quoted in a report need pass conditions - covmask (contrast floor), wcritic
+(pieces up and runs down against the baseline) and perfgpu (the per-pixel law within its tolerance).
+The other 31 stay as exploration, because converting them would be busywork.
