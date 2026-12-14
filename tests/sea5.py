@@ -1,0 +1,93 @@
+"""The handover: ink in the opening headline's box and in the masthead's box, step by step.
+
+    python3 tests/sea5.py <outprefix> [W H DPR]
+
+The question is whether there is a scroll band where the opening type has gone and the masthead has
+not yet arrived - a band where the top of the frame carries neither. Sweeps explicit scroll offsets,
+records the rect of `.opening h1` (the headline), `.mast .brand` (the masthead) and the forecast line,
+and screenshots each step. Ink is measured from the screenshots by the caller, per box, so the reading
+is of painted pixels rather than of layout.
+"""
+import base64, json, os, socket, subprocess, sys, time, urllib.request
+import websocket
+
+OUT = sys.argv[1]
+W = int(sys.argv[2]) if len(sys.argv) > 2 else 412
+H = int(sys.argv[3]) if len(sys.argv) > 3 else 915
+DPR = float(sys.argv[4]) if len(sys.argv) > 4 else 2.626
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STEPS = [int(x) for x in os.environ.get(
+    'YS', '0,50,100,150,200,250,300,350,400,450,500,550,600,650,700,750,800,850,900,1200,1500,2000,2500,3000').split(',')]
+
+PROBE = r"""JSON.stringify((()=>{
+ const box=sel=>{const e=document.querySelector(sel);if(!e)return null;const b=e.getBoundingClientRect();
+   const s=getComputedStyle(e);
+   return [Math.round(b.left),Math.round(b.top),Math.round(b.width),Math.round(b.height),
+           s.display,s.visibility,s.opacity,s.position];};
+ return {y:Math.round(scrollY), scene:(window.__scene===undefined?null:window.__scene),
+   chapter:document.body.getAttribute('data-chapter'),
+   h1:box('.opening h1'), stage:box('.opening .stage'), brand:box('.mast .brand'),
+   mast:box('.mast'), line:box('.opening .seastate'), vh:innerHeight};
+})())"""
+
+
+def free_port():
+    s = socket.socket(); s.bind(('127.0.0.1', 0)); p = s.getsockname()[1]; s.close(); return p
+
+
+srv_port, dbg = free_port(), free_port()
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(srv_port)], cwd=ROOT,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+time.sleep(0.8)
+ch = subprocess.Popen(['google-chrome', '--headless=new', '--no-sandbox', '--disable-dev-shm-usage',
+                       '--user-data-dir=/tmp/sea5-%d' % os.getpid(), '--hide-scrollbars',
+                       '--force-device-scale-factor=%s' % DPR, '--remote-debugging-port=%d' % dbg,
+                       '--window-size=%d,%d' % (W, H + 143), 'about:blank'],
+                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+ws_url = None
+for _ in range(60):
+    try:
+        ws_url = json.load(urllib.request.urlopen('http://127.0.0.1:%d/json/version' % dbg, timeout=1))['webSocketDebuggerUrl']
+        break
+    except Exception:
+        time.sleep(0.25)
+ws = websocket.create_connection(ws_url, timeout=30)
+n = [0]
+
+
+def send(method, params=None, session=None):
+    n[0] += 1
+    m = {'id': n[0], 'method': method, 'params': params or {}}
+    if session:
+        m['sessionId'] = session
+    ws.send(json.dumps(m))
+    while True:
+        r = json.loads(ws.recv())
+        if r.get('id') == n[0]:
+            if 'error' in r:
+                raise RuntimeError('%s: %s' % (method, r['error']))
+            return r.get('result', {})
+
+
+t = send('Target.createTarget', {'url': 'about:blank'})['targetId']
+sess = send('Target.attachToTarget', {'targetId': t, 'flatten': True})['sessionId']
+send('Page.enable', session=sess)
+send('Runtime.enable', session=sess)
+send('Emulation.setDeviceMetricsOverride',
+     {'width': W, 'height': H, 'deviceScaleFactor': DPR, 'mobile': True}, session=sess)
+send('Page.navigate', {'url': 'http://127.0.0.1:%d/index.html' % srv_port}, session=sess)
+time.sleep(8)
+rows = []
+for y in STEPS:
+    send('Runtime.evaluate', {'expression':
+         "window.scrollTo(0,%d);dispatchEvent(new Event('scroll'));" % y}, session=sess)
+    time.sleep(float(os.environ.get('SETTLE','1.1')))
+    r = send('Runtime.evaluate', {'expression': PROBE, 'returnByValue': True}, session=sess)
+    row = json.loads(r['result']['value'])
+    png = '%s-y%04d.png' % (OUT, y)
+    shot = send('Page.captureScreenshot', {'format': 'png'}, session=sess)
+    open(png, 'wb').write(base64.b64decode(shot['data']))
+    row['shot'] = png
+    rows.append(row)
+print(json.dumps(rows, indent=1))
+ws.close(); ch.terminate(); srv.terminate()

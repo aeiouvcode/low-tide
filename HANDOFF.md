@@ -3413,3 +3413,42 @@ where the same box reads 12.92:1 - the method finds ink where ink is painted.
 CONSEQUENCE FOR CONTRAST: the line's measured contrast stands as the opening frame's numbers - body
 13.01:1, label 8.86:1 at y=0 - and the scrolled positions cannot be measured because the type is faded
 there, not because the numbers are good.
+
+### The handover has no hole in it, and the fade's mechanism is found (2026-12-14 09:22)
+
+Ordered: ink in the opening headline's box and in the masthead's box at every scroll position, to
+find whether a band exists where the top of the frame carries neither.
+
+ANSWER: NO GAP. The masthead is `position:fixed` chrome, painted at every one of 24 scroll positions
+from y=0 to y=3000 with the same reading - ink p99.9/p25 11.51:1, glyph coverage 5.60 per cent - and it
+is already there at y=0, where the headline is at full coverage (25.10 per cent, 9.81:1). The two
+overlap for the whole time the headline is on screen, so the width of any band carrying neither is
+0 scroll px. The handover is an overlap, not a gap.
+
+THE HEADLINE'S FADE, MEASURED: `.opening .stage` carries an INLINE scroll-driven opacity, which is the
+mechanism the previous note could not identify:
+
+| scrollY | stage opacity |
+|---|---|
+| 0 | 1.000 |
+| 50 | 0.993 |
+| 100 | 0.550 |
+| 150 | 0.107 |
+| 200 | 0.000, and 0 at every position after |
+
+So the opening's whole stage - eyebrow, headline, mechanism sentence, forecast line, footer - fades to
+nothing over the first 200 px of scroll and is fully transparent from y=200 on. That also settles the
+earlier puzzle: the type is not missing from the DOM and the box is not stale, the ancestor is at
+opacity 0, which is why `elementFromPoint` still returned the line at y=600 while nothing painted. The
+1.1:1 readings were correct and the explanation is opacity, not an instrument fault. The stage opacity
+is set inline by script; site.js contains no reference to `.opening`, so it selects stages generically
+- the selector itself was not traced further, because the mechanism is established by the computed
+value either way.
+
+CONSEQUENCE FOR THE FORECAST LINE: it lives inside that stage, so it fades with it - at y=100 it is at
+55 per cent opacity, at y=150 at 11 per cent, and gone at y=200, long before the sea changes. Its
+contrast therefore only means anything at the opening, where it reads 13.01:1 body and 8.86:1 label.
+
+Instruments: `tests/sea5.py` (explicit scroll offsets, boxes for `.opening h1`, `.mast .brand` and the
+forecast line, a screenshot per step; `YS` and `SETTLE` env vars for the offsets and the settle time).
+The 4 s settle run reproduced the 1.1 s readings exactly, so the fade is not a capture race.
