@@ -53,10 +53,13 @@ def build(shader, css=''):
     return d
 
 
+DPR = 1
+
+
 def chrome(url, out):
     a = ['google-chrome', '--headless=new', '--no-sandbox', '--disable-dev-shm-usage',
          '--user-data-dir=/tmp/wc%d' % os.getpid(), '--use-angle=swiftshader',
-         '--enable-unsafe-swiftshader', '--hide-scrollbars', '--force-device-scale-factor=1',
+         '--enable-unsafe-swiftshader', '--hide-scrollbars', '--force-device-scale-factor=%g' % DPR,
          '--window-size=' + WIN, '--virtual-time-budget=4000', '--screenshot=' + out]
     subprocess.run(a + [url], capture_output=True, text=True, timeout=180)
 
@@ -71,6 +74,17 @@ def main():
     rest = sys.argv[3:]
     shader = os.path.join(ROOT, 'shader.js')
     css = ''
+    global W, H, WIN
+    if '--viewport' in rest:
+        i = rest.index('--viewport')
+        W, H = [int(v) for v in rest[i + 1].split('x')]
+        WIN = '%d,%d' % (W, H + 143)
+        rest = rest[:i] + rest[i + 2:]
+    dpr = 1
+    if '--dpr' in rest:
+        i = rest.index('--dpr')
+        dpr = float(rest[i + 1])
+        rest = rest[:i] + rest[i + 2:]
     if '--css' in rest:
         i = rest.index('--css')
         css = rest[i + 1]
@@ -80,6 +94,7 @@ def main():
         shader = os.path.abspath(rest[i + 1])
         rest = rest[:i] + rest[i + 2:]
     ts = [float(x) for x in rest] or [12.0]
+    globals()['DPR'] = dpr
     d = build(shader, css)
     sha = hashlib.sha256(open(shader, 'rb').read()).hexdigest()
     print('shader %s sha256 %s' % (os.path.relpath(shader, ROOT) if shader.startswith(ROOT) else shader, sha), flush=True)

@@ -2781,3 +2781,34 @@ only a handful of rAF callbacks and all of them early, so a hook installed on `l
 the last frame drawn - four different scenes came back byte-identical until the scene pin was
 installed ahead of shader.js as a `defineProperty`. And this chrome's viewport is 143 px shorter
 than `--window-size`; the screenshot comes back 1280x943 with the page in the top 800 rows.
+
+### Correction to the glitter numbers above, and the rest of the scenes (2026-12-14 07:29)
+
+NAMING, and it is not a formality. The glitter figures in this unit are **LOW TIDE v2
+glitter-baseline, first measurement, new instrument**. They must never be tabulated beside
+37.9 / 57.1 / 66.3 / 94.1: a reader would subtract them and read a 35-point improvement that is
+an instrument change. The within-set pairs (79.0 -> 84.1, 91.6 -> 94.0, p99 .5341 -> .5076,
+mean .0361 -> .0332) are valid because the same instrument measured both arms.
+
+Normal field, arm 1 against the rebuild tip, all four scenes, dusk/storm/night/dawn, t=12:
+
+    scene   sd n.x/n.y        anisotropy      n.x 1/e lag      n.x variance <4 canvas px
+    dusk    .0630 -> .0452    1.06 -> 1.48    7/14 -> 25/60 px  26.1% -> 11.9%
+    storm   .0744 -> .0613    1.03 -> 1.26    22/57 -> 31/60    18.8% ->  7.7%
+    night   .0931 -> .0889    1.99 -> 2.08    25/57 -> 27/60    10.6% ->  7.5%
+    dawn    .0575 -> .0342    1.10 -> 1.84    3/6  -> 12/33    33.7% -> 19.9%
+
+Every scene improves, none regresses, n.z is unchanged to four decimals in all four, and the
+spread is the useful part: dawn was the worst field in the build (a third of its cross-axis slope
+variance below 4 canvas px) and gains the most; night was already anisotropic at 1.99 and gains
+least. One scene would have been one sample and would have misdescribed both ends.
+
+Real-device check at the phone viewport (411.4286 x 914.2857 CSS, dpr 2.625, canvas scale 0.93):
+the dusk pair was rendered at that size and inspected at CSS scale. The road is a continuous
+vertical path with discrete dashes in the arm against a mottled field of roundish highlights in
+the baseline; the improvement survives the phone width. This is a visual check, not a phone-GPU
+performance measurement, which is still unmeasured on this build.
+
+A cold critic read of the pair has NOT been done: the lane that made the change is the worst
+judge of whether the picture improved. Unlabelled crops are staged as w-critic-A.png (after) and
+w-critic-B.png (before) for a blind grader.
