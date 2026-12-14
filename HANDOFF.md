@@ -5157,3 +5157,15 @@ p1 7.73 at the cue.
 ONE THING A DESIGNER WOULD STILL SAY: the block's left edge at 69 per cent of the width aligns to nothing
 else on the page - the eyebrow and the headline share the 9.5vw margin, and the copy now has its own. It
 reads as a second column rather than as part of the grid.
+
+### The phone opening's copy, measured on the same harness (2026-12-15 02:24)
+
+The paragraph was the one piece of text on the page with no number against it; it now has one at both
+viewports. Same instrument, 412x915 dpr2, opening pinned to FIRST LIGHT, t=12:
+
+    phone paragraph  83 eroded px  p1  7.24  p5  8.22  median 11.72  min  6.72  0.0 per cent under 3.0
+    phone cue       144 eroded px  p1 12.29  p5 12.46  median 13.90  min  9.69  0.0 per cent under 3.0
+
+CORRECTION to the note above: the 7.73 quoted there for the phone cue is the record's figure from the older
+harness at 411x914 dpr 2.625, not a measurement of this build. On this harness the cue reads 12.29. Both are
+above the floor; the number that belongs beside this build is 12.29.
