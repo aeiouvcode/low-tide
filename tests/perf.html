@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><title>P</title><link rel="stylesheet" href="../style.css"></head>
+<body><canvas id="sea" aria-label="sea"></canvas><div class="film" aria-hidden="true"></div>
+<script src="../shader.js" defer></script>
+<script>
+/* Real-clock frame budget. The frozen-rAF harness used for pixels cannot report fps at all, and
+   --virtual-time-budget distorts it, so this page counts frames against wall clock and reports into
+   document.title, and the <img> below holds the load event open so --dump-dom reads a measured
+   value rather than the first frame. Caveat: this is software rasterisation (SwiftShader). A page
+   that holds frame rate here holds it on a phone GPU; the reverse is not implied. */
+(function(){var n=0,t0=0;
+ function tick(now){ if(!t0)t0=now; n++;
+   var el=(now-t0)/1000;
+   document.title='PERF frames='+n+' elapsed='+el.toFixed(2)+' fps='+(el>0?(n/el).toFixed(2):'0')+' scale='+(window.__renderScale||'na');
+   requestAnimationFrame(tick)}
+ requestAnimationFrame(tick)})();
+</script>
+<img src="/slow" alt="">
+</body></html>

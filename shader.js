@@ -128,7 +128,7 @@ vec3 waveN(vec2 p,float eps){
       float K=1.80;
       vec2 dq4=vec2(p.x*K,p.y*K*.35)+vec2(-t*.35,t*.45);
       float f0=abs(fbm(dq4)-.5),fx=abs(fbm(dq4+vec2(.3*K,0.))-.5);
-      n=normalize(n+vec3((f0-fx)*1.0,0.,0.)*det);
+      n=normalize(n+vec3((f0-fx)*1.0*(1.-0.9*nightF),0.,0.)*det);
     }
     float nearBoost=smoothstep(40.,8.,d);
     float cap=smoothstep(26.,4.,d);

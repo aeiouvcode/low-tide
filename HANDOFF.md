@@ -3106,3 +3106,39 @@ So the near field does NOT simply follow the mid field: it is up strongly in sto
 at dusk, and DOWN at night. Night is now the scene where the arm does least for the near field and
 where its road reads most continuously in the lower frame. If the arm is ever damped per scene,
 night is where it starts.
+
+### Night damping: the arm is a DUSK-AND-STORM improvement, night is neutral (2026-12-14 08:36)
+
+THE SENTENCE THAT BELONGS AT THE TOP OF THIS RECORD: the mid-field win is NOT a whole-frame win.
+
+Night's near field came back DOWN 26 and 28 per cent against the baseline while every other scene
+was up, and that is a second night result in the same direction after the mid-field guard cost that
+could not be separated from night's own non-stationarity. So the facet octave is damped at night:
+
+    n=normalize(n+vec3((f0-fx)*1.0*(1.-0.9*nightF),0.,0.)*det);
+
+Measured at night, mass-split bands, two instants, baseline / full arm / damped 0.6 / damped 0.9:
+
+    mid pieces   135 117  |  210 219  |  162 143  |  140 116
+    near pieces  273  88  |  201  63  |  242  64  |  257  82
+
+At 0.9 the near field returns to parity (-6%, -7%) and the mid field to parity (+4%, -1%). At 0.6 the
+mid field keeps a gain of +20/+22 per cent but the near field is still -11/-27, which is "less bad"
+rather than parity. 0.9 is chosen because the instruction was parity or better, and because a night
+that is neutral is honest while a night that trades the near field for the mid field is not.
+
+NIGHT IS THEREFORE NEUTRAL, NOT IMPROVED, and the arm ships as a DUSK-AND-STORM improvement: pieces
+up +60 to +96 per cent at dusk, +54 to +109 at storm, +54 at dawn, and night unchanged by
+construction.
+
+THE ISOLATION IS PROVED RATHER THAN ARGUED: with the damping in place the dusk frame at t=12 is
+BYTE-IDENTICAL to the shipped arm's (md5 cd15e6a49b47d88cf08912c186120c84 both), because nightF is
+zero in every scene but night. The change cannot have touched anything else.
+
+PERFORMANCE BUDGET: NOT TAKEN, and the reason is that the harness is not yet repeatable.
+tests/perf.html counts real-clock frames into document.title and holds the load event open with a
+slow image so --dump-dom reads a measured value, which works - but four runs of two builds at two
+sizes returned 48.6, 2.07, 1.02 and 15.92 fps for configurations whose pixel counts are within 30
+per cent of each other. Two runs of the SAME configuration must agree before any number is reported,
+and the spread says the machine was contended. The first honest step is three repeats of one
+configuration; until then no budget figure exists and the device number stays owed.
