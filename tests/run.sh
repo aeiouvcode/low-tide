@@ -13,7 +13,12 @@
 #   - the viewport is 143 px shorter than --window-size in this build.
 #
 # TWO TIERS, and the names mean what they say:
-#   smoke  - under a minute, unconditional, run it before anything else. Catches a broken build.
+#   smoke  - 24 s warm / 36 s cold, unconditional, run it before anything else.
+#            WHAT IT PROVES: build and layout sanity - the page lays out, the shader agrees with the DOM,
+#            and the harness is measuring the shape it asked for.
+#            WHAT IT DOES NOT PROVE: behaviour. The bug that started this tier work - a pause check that
+#            passed on a dirty pair - would sail through smoke green. SMOKE-GREEN IS NOT SHIPPABLE, and
+#            nothing in the pipeline may treat it as the gate before a deploy.
 #   full   - about 400 s, before a deploy. Everything that can run unattended.
 #   bash tests/run.sh smoke   |   bash tests/run.sh full   (default)
 set -u

@@ -3940,3 +3940,18 @@ profiles, and takes 36 s cold (24 s warm).
 
 That closes the loop on the hygiene work: harnesses, cdp.py, sweep.chrome and now the gate script all
 clean up on their own paths, and the only thing left in /tmp from this lane after a run is nothing.
+
+### What smoke proves, and how to sweep for leaks (2026-12-14 12:46)
+
+WHAT SMOKE PROVES: build and layout sanity. The page lays out, the shader agrees with the DOM, and the
+harness is measuring the shape it asked for. WHAT IT DOES NOT PROVE: behaviour. The bug that started
+this tier work - a pause check passing on a dirty pair - would sail through smoke green. SMOKE-GREEN IS
+NOT SHIPPABLE, and nothing in the pipeline may treat it as the gate before a deploy. That sentence is
+in the header of tests/run.sh next to the tier definitions, not only here, because the header is what
+someone reads before they wire it into something.
+
+HOW TO SWEEP FOR LEAKS: by how often the code path RUNS, not by how much it leaks per run. Impact is
+frequency times size, and a sweep sorted by footprint finds the frequent one last - here the biggest
+leaker left was the gate's own wl check, one profile per breakpoint per run, on the check that runs
+constantly. Each individual leak looked trivial; the volume was the largest of any path in the lane.
+The end state is proven rather than claimed: a smoke run leaves zero profiles in /tmp.
