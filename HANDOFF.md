@@ -2716,3 +2716,68 @@ BOTH sweeps were preceded by a bug worth keeping: the page's own scroll handler 
 load, so a test that sets the scene and does not pin the property measures scene 0 forever. Two runs with and
 without the change produced byte-identical difference series, which is the tell. Pin with a getter that
 returns the requested value and a setter that ignores the page.
+
+## Water unit 1: the slope field measured directly, and one geometry arm (2026-12-14 07:30)
+
+Lane resumed from the mirror at `rebuild-eba3df3` = 3520e43 after both water lanes died. The
+previous lane's closing finding: the broad specular term is not the lever, the width of the
+glitter field is set by the distribution of surface normals, our normal field is incoherent at
+the scales that matter. This unit tests that claim on the normal field itself.
+
+### The instrument that does not need a reference image
+
+The water work needs to measure a slope distribution, so the thing measured is the slope field,
+not a shade of it. `tests/wdebug.py` rewrites the real fragment shader by three asserted edits so
+its final output is the normal at the hit point (sky written as n=(0,-1,0) because the canvas has
+no alpha). `tests/wcap.py` captures the delivered 1280x800 frame at a pinned scene and a pinned
+time; `tests/wnorm.py` decodes it and refuses to report unless every non-sky sample is a unit
+normal. `tests/wmeas.py` measures the glitter crop. Every run prints the sha256 of the shader it
+rendered.
+
+Baseline, dusk (scene 0), t=12, 123,770 water samples:
+
+    shader a814e2c8 (rebuild tip)      shader ea2fdcbf (live, t-patched)
+    slope sd  n.x/n.y 0.0630           0.0740
+              n.z/n.y 0.0670           0.0793
+    anisotropy (z/x)  1.06             1.07
+    coherence 1/e lag, n.x  down 7 / across 14 px     down 5 / across 10 px
+                        n.z  down 7 / across 59 px     down 5 / across 21 px
+    variance < 4 canvas px, n.x 26.1%  25.5%
+                            n.z 19.0%  19.0%
+
+So the rebuild is already more coherent than the live page, and a fifth to a quarter of the
+cross-axis slope variance still sits below 4 canvas px - the claim in the handoff holds, and it
+holds as a number.
+
+### Arm 1: anisotropic reweighting of the detail octaves
+
+Only `waveN` changed. The fine chop octaves (`dq`/`dq2` and the `dq3` cap) contributed equally to
+both ground axes, which is why glints were round blobs rather than dashes. Arm 1 scales their
+cross-axis contribution by .45 and the cap octave's x term by .18, leaving the along-axis terms
+untouched: 1cfbdaa7.
+
+    sd n.x/n.y 0.0630 -> 0.0452     anisotropy 1.06 -> 1.48
+    n.x coherence 1/e  7/14 px -> 25/60 px
+    n.x variance < 4 px 26.1% -> 11.9%,  > 20 px 44.8% -> 74.1%
+    n.z numbers identical to four decimals - the change is isolated to one axis
+
+Glitter crop, 1280x800, 4-5 instants: energy 9645 -> 9938, within 3.2%W 79.0% -> 84.1%,
+within 5%W 91.6% -> 94.0%, p99 flicker .5341 -> .5076, mean .0361 -> .0332. Storm scene renders
+unchanged apart from slightly crisper foam trails. Sun, composition and sky untouched.
+
+### A caution that must travel with the glitter numbers
+
+`tests/wmeas.py` is a RECONSTRUCTION, and it does not reproduce the previous lane's recorded
+figures: the same live shader measured here gives 72.7% / 85.4% where the record says 37.9% /
+57.1% (energy 3649 against a recorded 3971). The original instrument - and the definition of
+"within 3.2%W" - died with `/downloads/low-tide-water-target-c437c629.md` (the file is gone; the
+workspace was wiped) and with the two unpushed water branches. So the 66.3% / 94.1% reference
+targets are NOT comparable to the numbers above, and the glitter figures are a fresh baseline on
+a new instrument, not a continuation of the old series. The normal-field numbers are model-free
+and do not have this problem: they measure the thing being changed.
+
+Two harness facts, measured rather than assumed: under `--virtual-time-budget` chrome services
+only a handful of rAF callbacks and all of them early, so a hook installed on `load` lands after
+the last frame drawn - four different scenes came back byte-identical until the scene pin was
+installed ahead of shader.js as a `defineProperty`. And this chrome's viewport is 143 px shorter
+than `--window-size`; the screenshot comes back 1280x943 with the page in the top 800 rows.
