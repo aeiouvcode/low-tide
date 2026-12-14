@@ -119,8 +119,40 @@ DRAWS = """
 """
 
 
+LADDER = [(448, 280), (640, 400), (794, 496), (800, 750)]
+
+
 def url(page):
     return 'file://' + os.path.join(HERE, page)
+
+
+def ladder(passes):
+    """The render-scale ladder, MEASURED at the sizes a 1280x800 viewport would actually render.
+
+    No fit and no extrapolation: every number below is a pass timed at that canvas. The sizes are the
+    four the ladder names (scales 0.35, 0.50, 0.62 and 0.85 of a 1280x800 viewport), and the top of the
+    curve is bracketed by measuring it rather than left to a line.
+    """
+    def go(s):
+        s.goto(url('perfgpu.html'), 3.0)
+        return json.loads(s.evaluate(SEA % {'K': passes, 'SIZES': json.dumps(LADDER)}) or '{}')
+
+    m = cdp.with_session(1280, 800, 1, go)
+    if 'error' in m or 'runs' not in m:
+        print('REFUSED: no measurement (%s)' % m.get('error', 'no value'))
+        return 4
+    print('ladder, %d passes per size, 1x1 readPixels sync, measured not projected:' % passes)
+    prev = None
+    for r in m['runs']:
+        us = r['ms'] * 1000.0 / r['px']
+        note = ''
+        if prev:
+            note = '   %+.0f per cent vs the size below' % (100 * (r['ms'] / prev - 1))
+        print('  %3d x %3d  %7d px  %8.1f ms/pass  %6.3f us/px%s'
+              % (r['w'], r['h'], r['px'], r['ms'], us, note))
+        prev = r['ms']
+    print('the page draws one pass per frame (shader.js:270), so ms per pass is ms per frame')
+    return 0
 
 
 def run():
@@ -128,6 +160,9 @@ def run():
     plant = '--plant' in argv
     passes = int(argv[argv.index('--passes') + 1]) if '--passes' in argv else 8
     tol = float(argv[argv.index('--tol') + 1]) if '--tol' in argv else 0.20
+
+    if '--ladder' in argv:
+        return ladder(passes)
 
     def go(s):
         s.goto(url('perfgpu.html'), 3.0)

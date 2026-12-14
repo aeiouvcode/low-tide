@@ -3982,6 +3982,35 @@ reason that has nothing to do with the page. What it needs first is the geometry
 came from: 412x915 dpr 3, the storm and dusk scenes, instants pinned. That is the next unit for this
 file, and the assertion and its plant are ready for it.
 
+### The render-scale ladder, MEASURED at last: it is a weaker lever than the table claimed (2026-12-14 15:56)
+
+`tests/perfgpu.py --ladder` measures the four sizes a 1280x800 viewport would actually render. No fit,
+no extrapolation - each line is a pass timed at that canvas, 5 passes per size, 1x1 readPixels sync:
+
+    scale 0.35   448 x 280   125,440 px    399.3 ms/pass   3.183 us/px
+    scale 0.50   640 x 400   256,000 px    642.1 ms/pass   2.508 us/px   +61 per cent vs the size below
+    scale 0.62   794 x 496   393,824 px    882.7 ms/pass   2.241 us/px   +37 per cent
+    scale 0.85   800 x 750   600,000 px  1,111.8 ms/pass   1.853 us/px   +26 per cent
+
+THE OLD TABLE IS WRONG AT BOTH ENDS AND THE LADDER IS FLATTER THAN IT SAID:
+
+    scale    old table    measured    error
+    0.35        276 ms     399 ms     the table under-predicted by 45 per cent
+    0.50        563 ms     642 ms     under by 14
+    0.62        866 ms     883 ms     under by 2
+    0.85      1,628 ms   1,112 ms     over by 32
+
+AND THE LEVER IS SMALLER THAN ADVERTISED. Dropping from the top of the ladder to the bottom buys 2.8x
+(1,112 to 399 ms), not the 5.9x the proportional law implied. The per-pixel figure falls monotonically
+across a 4.8x range of pixel counts - 3.18, 2.51, 2.24, 1.85 - so there is no floor and no upward bend
+anywhere in the range, and the top of the curve is now bracketed by a measurement rather than by a line.
+
+WHAT THIS MEANS FOR A WEAK DEVICE, which is the only reason any of it matters: at the cheapest setting
+the page still costs about 0.4 s per frame under software rasterisation, and the setting that most
+reduces resolution buys less than a 3x. Render scale is a real lever but a shallow one; a device that
+cannot hold a frame at scale 0.85 will not be rescued by scale 0.35 either. Whatever the weak-device
+profile ends up being, it cannot be built out of render scale alone.
+
 ### CORRECTION to the section below: the fixed term was an artefact, and the law has no ladder form at all (2026-12-14 15:54)
 
 The 144.4 ms "fixed per pass" in the section below does not extrapolate. Measured at 64x40 - 2,560 px,
