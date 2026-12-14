@@ -139,7 +139,28 @@ send('Page.enable', session=sess)
 send('Runtime.enable', session=sess)
 send('Emulation.setDeviceMetricsOverride', {'width': W, 'height': H, 'deviceScaleFactor': DPR, 'mobile': False}, session=sess)
 send('Page.navigate', {'url': 'http://127.0.0.1:%d/index.html' % srv_port}, session=sess)
-time.sleep(10)
+def wait_for_scale(interval=15, deadline=95, poll=1.0):
+    """Wait until __renderScale has held still across `interval` seconds, or give up at `deadline`.
+
+    Three retries was a guess about how long convergence takes; the probe measured it: the scale falls
+    0.85 -> 0.744 -> 0.5952 -> 0.47616 -> 0.380928 and holds, settling about 33 s after load on this
+    box. So wait on the condition with a deadline, and refuse if the deadline passes rather than
+    measuring a moving canvas.
+    """
+    t0 = time.time()
+    series = []
+    while time.time() - t0 < deadline:
+        time.sleep(poll)
+        r = json.loads(send('Runtime.evaluate', {'expression':
+            "JSON.stringify({s:(window.__renderScale===undefined?null:window.__renderScale)})",
+            'returnByValue': True}, session=sess)['result']['value'])
+        series.append(r['s'])
+        if len(series) >= interval and len(set(series[-int(interval):])) == 1:
+            return series
+    return series
+
+
+SCALE_SERIES = wait_for_scale()
 
 
 def probe():
@@ -157,8 +178,11 @@ def click(x, y):
     send('Input.dispatchMouseEvent', {'type': 'mouseReleased', 'x': x, 'y': y, 'button': 'left', 'clickCount': 1, 'buttons': 0}, session=sess)
 
 
-out = {'pre': probe()}
-if out['pre']['noWebgl'] or (out['pre']['canvas'] or [0])[0] <= 300:
+out = {'pre': probe(), 'scale_series': SCALE_SERIES}
+# The shader sets __renderScale and nothing else does, so it is the honest test of whether there is a
+# sea. Canvas WIDTH is not: the adaptive scale legitimately settles at 0.35, which makes the canvas
+# 144 px wide, and a width test called that 'no sea' three times.
+if out['pre']['noWebgl'] or out['pre']['scale'] is None:
     out['aborted'] = 'no sea to pause'
     print(json.dumps(out, indent=1)); _cleanup(); sys.exit(3)
 

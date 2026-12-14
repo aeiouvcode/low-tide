@@ -74,7 +74,9 @@ run pause-freezes python3 tests/sea8.py "$OUT/sea8" 412 915 2.626
 # spans a resize measures the resize. It used to be used anyway, which is how this check was passing.
 # Fix: wait for __renderScale to settle before the first pair, or take the positive control from the
 # resumed state only. Until then the gate stays six checks.
-# run pause-freezes-pairs env MOTION_GAP=3 python3 tests/sea9.py "$OUT/sea9" 412 915 2.626
+# now honest: it waits for __renderScale to hold still (15 s window, 95 s deadline) and refuses a pair
+# that spans a resize. 88 s on this box, the long pole of the gate.
+run pause-freezes-pairs env MOTION_GAP=3 python3 tests/sea9.py "$OUT/sea9" 412 915 2.626
 # the forecast line may only appear when a response arrived and parsed: these two states must show
 # none, and PLANT=1 proves the assertion can fail
 run forecast-absent-blocked python3 tests/sea3.py blocked "$OUT/sea3-blocked" 412 915 2.626

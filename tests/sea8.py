@@ -166,7 +166,7 @@ def click(x, y):
 
 
 out = {'pre': probe()}
-if out['pre']['noWebgl'] or (out['pre']['canvas'] or [0])[0] <= 300:
+if out['pre']['noWebgl'] or out['pre']['scale'] is None:
     out['aborted'] = 'page fell back to no-webgl: there is no sea to pause'
     print(json.dumps(out, indent=1))
     _cleanup()

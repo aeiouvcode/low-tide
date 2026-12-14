@@ -3879,3 +3879,28 @@ give chrome its own session and send SIGTERM and wait before falling back to kil
 WHAT THE ZOMBIES DID NOT CAUSE: three sea9 runs aborted with "no sea to pause" while the same page had
 WebGL through CDP seconds later. The precondition caught a transient, it did not misdiagnose it. The
 check refusing was correct behaviour; the fault was in the pair logic above, not in the abort.
+
+### The scale converges, so the fix is a wait - and the precondition was wrong too (2026-12-14 12:44)
+
+MEASURED FIRST, with tests/scale_probe.py sampling __renderScale once a second for 45 s at 412x915:
+0.85 for 11 s, then 0.744 (10 s), 0.5952 (7 s), 0.47616 (5 s), and 0.380928 from about 33 s onward,
+stable to the end of the window. It CONVERGES - monotonically, in steps - so a wait works and pinning
+the scale is not needed. The plateaus are 5 to 11 s long.
+
+THE FIX, in sea9: clean_pair's three retries are replaced by wait_for_scale(interval=15, deadline=95),
+which polls once a second and returns when the scale has held still across the interval, or refuses at
+the deadline. 15 s is longer than any observed plateau; my first attempt used 6 s and returned early ON
+a plateau, which is why that first fix still produced a dirty pair. The dirty-pair refusal stays as the
+backstop.
+
+THE PRECONDITION WAS ALSO WRONG, and the wait exposed it: "canvas width <= 300 means no sea" is false
+once the adaptive scale settles, because 412 x 0.35 = 144 px wide. That test called a working page "no
+sea to pause" three times. The honest test is window.__renderScale is None - the shader sets it and
+nothing else does. Fixed in sea9, and in sea8, where the same test sat.
+
+RESULT, the check passing honestly for the first time: rc 0 in 88 s, all three pairs on the FIRST try
+(tries 1/1/1), paused 0.000000 against resumed 0.039844. The earlier 0.000000-against-0.029770 came
+from a dirty pair and is superseded.
+
+COST: 88 s, the long pole. Gate totals now: full run about 400 s (six and two thirds minutes); the fast
+tier without contrast-dense and pause-freezes-pairs is about 260 s.
