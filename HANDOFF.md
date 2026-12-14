@@ -4781,3 +4781,56 @@ BEFORE FITTING A LEVER TO A NUMBER, ESTABLISH THAT THE NUMBER CAN RESPOND TO ANY
 slow because the geometry cannot move it is not a defect. This lane spent two hours treating a projection
 artefact - a distant surface whose motion projects to a fraction of a pixel - as a shading target, and only
 relaxing both fades and measuring no change (0.978 to 0.975) settled it.
+
+### Shallow-water transmission: predictions registered BEFORE the arm (2026-12-15 01:35)
+
+The unit, from the parent and from physics rather than from a picture: the project is LOW TIDE, so the near
+water is SHALLOW, and shallow water is transparent - you see the bed through it. Ours is the darkest band in the
+frame (L 0.1325) and the most saturated (0.565), which is what deep water or a dark reflecting surface looks
+like, not sand under a few centimetres of water. The term to add is depth-dependent transmission with red
+absorbed first, so the shallow edge goes warm and the deeper water goes green-blue.
+
+PREDICTIONS, registered before the run, each allowed to fail:
+
+  P1  near-band mean luminance RISES from 0.1325 toward the bed's luminance. Shallow water over sand should not
+      be the darkest band in the frame.
+  P2  near-band mean saturation FALLS from 0.565. A bed's colour mixed into the water body desaturates it.
+  P3  A DEPTH GRADIENT appears: the front edge (thinnest water) is lighter and warmer than the band's back edge.
+  P4  The mid, far and sky bands are UNCHANGED. If the far band moves, the term is leaking past its depth range.
+
+### The transmission term: 2 of 4 predictions pass, and it is reverted pending the parent's call (2026-12-15 01:36)
+
+The term added, inside the water branch before the foam: a depth field falling with distance and broken up by a
+slow noise, a sand bed colour, per-channel absorption with red first, and a near-field gate.
+
+    float dep=clamp(0.85-0.0019*dist+0.30*(fbm(hit.xz*.06)-.5),0.02,1.30);
+    vec3 bedCol=mix(vec3(.58,.50,.36),vec3(.40,.35,.26),smoothstep(.30,.80,fbm(hit.xz*.45)));
+    vec3 T=exp(-vec3(2.6,1.1,.75)*dep);
+    vec3 shallow=bedCol*T+col*(1.0-T)*.35;
+    col=mix(col,shallow,smoothstep(55.,10.,dist));
+
+MEASURED ON IDENTICAL ROWS, 2350-2550, one frame each, pinned clock:
+
+    build    L mean   L std    sat    front rows 2510-2550 L   back rows 2350-2390 L
+    base     0.1567   0.1106   0.531        0.1207                  0.2216
+    arm      0.1798   0.0854   0.489        0.1631                  0.2234
+
+    P1  near luminance rises from 0.1567 to 0.1798, +15 per cent            PASS
+    P2  near saturation falls from 0.531 to 0.489, -8 per cent              PASS
+    P3  the front edge is lighter and warmer than the back edge             PARTIAL, and the reason is the
+        page: the front edge rises 35 per cent (0.1207 to 0.1631) while the back edge moves 0.8 per cent
+        (0.2216 to 0.2234), so the term does lighten the thinnest water most - but the front stays darker
+        than the back because the page's own bottom vignette dominates the last hundred rows. The
+        differential is right; the absolute comparison is confounded.
+    P4  mid, far and sky unchanged                                          NEAR MISS: mid +0.8 per cent,
+        sky unchanged to four decimals, far band L 0.4189 to 0.4151 (-0.9 per cent) and saturation 0.462
+        to 0.448 (-3 per cent). A small leak, and the first gate (130..14 m) leaked 3.8 per cent before it
+        was tightened to 55..10 m.
+
+LOOKED AT THE FRAME, not only the numbers: the near water reads lighter and slightly warmer toward the bottom,
+the glitter path still reads, and the change is visible without being loud.
+
+REVERTED ANYWAY, because two of the four predictions did not pass as stated and the standing rule is that an arm
+which misses its acceptance keeps its numbers and its reason. The patch above is exact and can be re-applied in
+one step. The open questions for the parent are whether the vignette-confounded P3 counts as met, and whether a
+0.9 per cent far-band leak is inside tolerance - both are acceptance calls rather than measurement calls.
