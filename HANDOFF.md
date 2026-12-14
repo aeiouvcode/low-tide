@@ -5685,3 +5685,31 @@ is the opposite of what the gate was for. It is not sound as an acceptance and n
 it. This is three instants rather than a law; the confirmation is a correlation of flat share against the
 brightness-normalised texture across the 41-sample series already in hand, and that is the next run's first job.
 No replacement target is proposed until that correlation exists.
+THE CONFIRMATION RUN: THE SERIES CANNOT TEST IT, AND FLAT SHARE IS WRONG-SIGNED ANYWAY.
+
+`tests/flatconfound.py` renders 41 instants of frame 05 at 306x680 and reports three correlations:
+
+    flat share against median brightness          -0.334
+    flat share against relative high-pass energy  +0.491
+    median brightness against relative high-pass  -0.533
+
+Neither figure settles the confound, for two reasons. The series has almost no brightness range - median 41.4 to
+41.5 across all 41 samples, because scene 1.5675 sits at one exposure for the whole twenty seconds - so the
+brightness coefficient is a correlation against a constant. And the coefficient that IS readable is the wrong sign:
+flat share rises with relative high-pass energy, +0.491, where a texture measure should fall.
+
+WHAT THAT IS ENOUGH FOR: flat share is retired as a gate. It is wrong-signed against the property it was chosen to
+measure, which does not require the mechanism to be settled first. A brightness-spanning series is still needed
+before relative high-pass energy becomes a gate of its own - it correlates -0.533 with brightness, so it is not as
+brightness-proof as the three instants suggested. The right family, not yet a number.
+
+A reading, offered as a reading: flat share is dominated by the spatial distribution of the light rather than its
+amount or its fine structure. A frame with one concentrated glint sheet over a large uniform dark field scores high
+on both relative high-pass and flat share, which is the positive correlation above, and it is the same shape that
+put the night chapter highest while it was the strongest frame.
+
+WHAT RESTED ON FLAT SHARE, so a reader knows what is now suspect: the night chapter's 49 to 50 as evidence of
+flatness; every eight-phase spread including the 14-to-17-point figure that made a worst-instant gate necessary;
+the ramp table's 4.7 and 3.2 point gains and their 1.2 and 0.3 device-size counterparts; and the 35 per cent gate
+itself. The spectrum table's installation does not depend on any of them - it stands on the amplitude shares and
+the 4.44-against-4.46 Hs agreement.
