@@ -42,8 +42,8 @@ JS = """
  window.__bobshot=function(t,sc){
   // pin the drawing buffer: the page's adaptive scaler can resize the canvas mid-sweep, and a resized buffer
   // silently changes both the statistic and the viewport the shader renders into.
-  if(gl.canvas.width!==512||gl.canvas.height!==384){gl.canvas.width=512;gl.canvas.height=384;}
-  var W=512,H=384;
+  if(gl.canvas.width!==__CW__||gl.canvas.height!==__CH__){gl.canvas.width=__CW__;gl.canvas.height=__CH__;}
+  var W=__CW__,H=__CH__;
   gl.useProgram(p);
   gl.uniform2f(gl.getUniformLocation(p,'res'),W,H);
   gl.uniform1f(gl.getUniformLocation(p,'scene'),sc);
@@ -71,20 +71,31 @@ def main():
     fa = a.split('const fragment=`', 1)[1].split('`;', 1)[0]
     vert = a.split('const vertex=`', 1)[1].split('`;', 1)[0]
 
+    cw, ch = (int(argv[argv.index('--canvas') + 1]), int(argv[argv.index('--canvas') + 2])) \
+        if '--canvas' in argv else (512, 384)
+    js = JS.replace('__CW__', str(cw)).replace('__CH__', str(ch))
+    frames = [int(x) for x in argv[argv.index('--frames') + 1].split(',')] if '--frames' in argv else FRAMES
+    tgrid = None
+    if '--tgrid' in argv:
+        i = argv.index('--tgrid')
+        tgrid = (float(argv[i + 1]), float(argv[i + 2]), float(argv[i + 3]))
+
     def go(s):
         rows = {}
-        for idx in FRAMES:
+        for idx in frames:
             pos = idx / 11.0
             s.goto('file://' + os.path.join(ROOT, 'index.html'), 2.4)
-            s.evaluate(JS.replace('__VERT__', json.dumps(vert)).replace('__FA__', json.dumps(fa)))
+            s.evaluate(js.replace('__VERT__', json.dumps(vert)).replace('__FA__', json.dumps(fa)))
             s.evaluate("(function(){if(window.__setSea){window.__setSea(1.0,10.0,289.0);window.__setSea=function(){};}return 1;})()")
             info = json.loads(s.evaluate(SET % pos))
             time.sleep(0.6)                       # the page computes __scene in its own loop, not in the scroll handler
             info['scene'] = json.loads(s.evaluate("JSON.stringify(window.__scene)"))
             out = []
-            for ph in PHASES:
-                b64 = s.evaluate("window.__bobshot(%f,%f)" % (3.0 + ph, info['scene']))
-                b64b = s.evaluate("window.__bobshot(%f,%f)" % (3.05 + ph, info['scene']))
+            phases = [round(tgrid[0] + k * tgrid[2], 3) for k in range(int((tgrid[1] - tgrid[0]) / tgrid[2]) + 1)] \
+                if tgrid else PHASES
+            for ph in phases:
+                b64 = s.evaluate("window.__bobshot(%f,%f)" % (ph if tgrid else 3.0 + ph, info['scene']))
+                b64b = s.evaluate("window.__bobshot(%f,%f)" % ((ph + 0.05) if tgrid else (3.05 + ph), info['scene']))
                 out.append((ph, b64, b64b))
             rows[idx] = (info, out)
         return rows
@@ -99,8 +110,7 @@ def main():
             n = len(b) // 4
             arr = np.frombuffer(b, dtype=np.uint8)
             # buffer is 512x384: find it from the length
-            h = 384 if n % 384 == 0 else int(round(n / 512))
-            w = n // h
+            w, h = cw, ch
             img = arr.reshape(h, w, 4)[:, :, :3]
             im = Image.fromarray(img).resize((1024, 768), Image.LANCZOS)
             p = '/tmp/bob-%d-%.2f.png' % (idx, ph)
@@ -108,7 +118,7 @@ def main():
             med, flat = flatshare.flatshare(p)
             vals.append(flat)
             n = len(base64.b64decode(b64)) // 4
-            h = 384 if n % 384 == 0 else int(round(n / 512)); w = n // h
+            w = cw; h = ch
             x0 = np.frombuffer(base64.b64decode(b64), dtype=np.uint8).reshape(h, w, 4)[:, :, :3].astype(np.int16)
             x1 = np.frombuffer(base64.b64decode(b64b), dtype=np.uint8).reshape(h, w, 4)[:, :, :3].astype(np.int16)
             water = slice(int(0.25 * h), h)          # the texture-edge horizon sits at 0.25 of the canvas
@@ -117,7 +127,8 @@ def main():
         print('  frame %02d  scene %-6s  flat share %s' % (idx, info['scene'],
               ' '.join('%5.1f' % (100 * v) for v in vals)))
         print('             worst %.1f at phase %.2f s   median %.1f   best %.1f   spread %.1f points   shimmer %.3f'
-              % (worst, PHASES[int(np.argmax(vals))], med, best, worst - best, float(np.mean(shim))))
+              % (worst, (phases[int(np.argmax(vals))] if tgrid else PHASES[int(np.argmax(vals))]),
+                 med, best, worst - best, float(np.mean(shim))))
 
 if __name__ == '__main__':
     main()

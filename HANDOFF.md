@@ -5546,3 +5546,38 @@ table would have been inside the noise without that pin.
 
 Recommendation: ramp to 3.0 - 20.0, the knee, then damp the bob against an 11-to-12-point residual with the
 4.7-point gain already banked.
+THE RAMP KNEE DOES NOT TRANSFER TO THE DEVICE CANVAS, SO IT IS NOT BANKED.
+
+The 4.7 and 3.2 point gains from widening the ramp to 3.0 - 20.0 were measured at a pinned 512x384 buffer. At the
+phone's own canvas, 306x680, the same comparison gives 1.2 and 0.3 points:
+
+    canvas 306x680        frame 03                          frame 05
+    shipped 1.2-4.5       worst 46.4  median 30.7  spread 26.1  shimmer 1.740
+    3.0-20.0              worst 44.9  median 28.1  spread 24.9  shimmer 1.473
+    shipped               worst 48.4  median 37.3  spread 16.2  shimmer 3.634
+    3.0-20.0              worst 48.9  median 40.1  spread 15.9  shimmer 3.203
+
+Frame 05's worst phase gets slightly worse (48.4 to 48.9). The disagreement between the two buffers is larger
+than the effect being measured, so the 512x384 table describes the buffer and not the page, and the knee is not
+banked.
+
+WORSE, AND IT APPLIES TO EVERY EARLIER NUMBER: at device size the spread is 26.1 and 16.2 points against 17.0 and
+14.5 at 512x384, and the shimmer 1.74 and 3.63 against 1.40 and 2.06. Fragment density raises both. So every
+flat-share figure in this record taken on the small buffer understates the swing - including the 14-to-17-point
+figure that made the worst-instant gate necessary in the first place. The gate's problem is bigger at device size
+than anything recorded here.
+
+THE FINE T GRID, WHICH IS INDEPENDENT OF THE BUFFER QUESTION. Shipped ramp, one draw every 0.25 s:
+
+    frame 05, t 5.00-8.50   42.5 44.3 45.9 46.1 45.8 45.3 46.5 46.5 44.6 42.3 40.2 39.6 38.2 36.9 37.0
+    frame 03, t 5.60-8.00   39.2 38.5 36.5 33.8 31.8 29.8 27.8 25.2 23.2 21.5 20.6 20.3 20.4 20.9 20.6 20.7 20.5
+
+A broad 2-to-3 second envelope, peaking mid-window on one frame and decaying to a plateau on the other, with no
+7.5 s periodicity in either. Hypothesis with a number: the texture is carried by the shortest surviving
+components, whose periods are 4.0 s at 12 m and 4.9 s at 18 m (T = sqrt(L)/(0.393*windSpd), windSpd 2.2) against
+7.9 s for the 47 m swell, so a 2-to-3 second envelope is the right order for a group of 4-to-5-second waves and
+the wrong order for the bob. The test is a 20 s window and an autocorrelation read at the 7.5 s lag and at the
+4 s lag - a peak alone cannot distinguish the envelope from the carrier.
+
+NEXT RUN, in order: the full ramp table at 306x680 rather than two ends, then the 20 s autocorrelation, then the
+bob decision with device-size numbers.
