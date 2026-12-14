@@ -4889,3 +4889,77 @@ instrument that can be trusted. Patch to re-apply, exact, one step, inserted bef
     }
 
     python3 tests/abfb.py --arm <shader with the block inserted> --times 12,10.35,6.2
+
+### The transmission term fails the sign-independent acceptance: it is a blue-shifted dimming, not transmission (2026-12-15 01:52)
+
+The acceptance was replaced by the parent, because a single-frame front/back differential on a quantity whose
+sign depends on wave phase was never going to be stable. The new one is physical and sign-independent: the
+near band's mean colour must move TOWARD the bed colour, measured as the Euclidean distance in RGB between the
+near-band mean and the bed colour, and it must fall at every time in a phase series.
+
+THE BED COLOUR IS RENDERED, NOT ASSUMED. `tests/abfb.py --bed` compiles a fourth program: the same arm shader
+with `col=bedCol` at the same point, so the reference goes through the identical tail (foam, fog, tonemap,
+vignette, grain) and the comparison is in one colour space. A/A control bit-identical at every time (0 px, max
+delta 0). Framebuffer 350x777, near band rows 2350-2550, scene 0.
+
+PHASE SERIES, nine times across the 8.8 s period. Means are 8-bit RGB over the near band; d is the distance
+from that mean to the bed colour.
+
+    t      shipped mean RGB    arm mean RGB     d shipped -> d arm   verdict
+    6.20   (103, 83, 60)       ( 80, 75, 62)    46.03 -> 65.65       RISES
+    7.20   ( 97, 80, 59)       ( 74, 71, 60)    42.73 -> 63.68       RISES
+    8.20   (110, 95, 66)       ( 84, 74, 60)    18.49 -> 49.51       RISES
+    9.20   ( 24, 39, 42)       ( 30, 56, 55)   110.66 -> 93.46       falls
+   10.20   ( 36, 43, 44)       ( 39, 60, 57)   108.28 -> 92.38       falls
+   11.20   ( 73, 68, 55)       ( 59, 68, 60)    68.08 -> 76.80       RISES
+   12.20   ( 29, 44, 46)       ( 30, 58, 57)   106.30 -> 95.60       falls
+   13.20   ( 20, 38, 42)       ( 24, 55, 55)   110.89 -> 95.39       falls
+   14.20   ( 35, 45, 45)       ( 37, 58, 55)    98.99 -> 87.52       falls
+
+    P4 held at every one of the nine: 0 px changed beyond 32 m, sky bit-identical, far-band L change -0.1% to 0.0%.
+
+BED REFERENCE MEASURED AT THE FOUR FAILING PHASES, second series, same harness:
+
+    6.40   bed (129,110, 84)   shipped (101, 81, 59)   arm ( 78, 74, 62)   47.69 -> 66.44
+    7.40   bed (122,105, 81)   shipped (103, 84, 61)   arm ( 77, 72, 60)   35.05 -> 59.76
+    8.40   bed (117,102, 80)   shipped ( 95, 85, 62)   arm ( 74, 70, 59)   33.34 -> 56.97
+   11.40   bed (120,106, 83)   shipped ( 70, 68, 56)   arm ( 57, 67, 60)   67.89 -> 77.17
+
+The arm is DARKER than the bed at every failing phase, on all three channels. It does not stop at the bed, it
+goes past it.
+
+THE MECHANISM IS ONE LINE. `shallow = bedCol*T + col*(1-T)*.35`. At dep 0.84 the absorption is per channel,
+T = (0.11, 0.40, 0.53), so shallow carries 0.11 of the bed plus 0.31 of the water in red, 0.40 plus 0.21 in
+green, 0.53 plus 0.16 in blue. Nothing carries the remainder: 58 per cent of the red, 39 per cent of the green
+and 31 per cent of the blue are removed outright. The output is therefore dimmed and blue-shifted relative to
+BOTH inputs, which puts it outside the bed-water segment on the dark side. When the water is already bed-bright
+(the glitter path, near-band mean 95 to 110 against a bed at 117 to 129) the term pulls it away from the bed;
+when the water is dark teal (20 to 36) it pulls it toward. That is the whole of the front/back instability
+reported at 01:48, in one line of arithmetic.
+
+THE GENERAL FORM, worth keeping for the next attempt: any output that is a convex combination of bed and water
+satisfies the distance-to-bed criterion by construction. The `.35` factor is what breaks it. So the criterion
+is really a test of whether the output stays inside the bed-water segment, which is what transmission means.
+
+LOOKED AT THE FRAMES at t=11.4: the shipped frame carries a broad pale gold reflection path; the arm dulls it
+to muddy orange-brown over a teal body and the highlight loses its brightness. The term reads as a blue-cast
+dimmer, not as shallow water.
+
+DROPPED, per the parent's rule for a criterion that falls at some phases and rises at others. `shader.js` is
+unchanged, hash 46c590e0107061f8cd5b897e21f6962a90e809bd219c216228156ff506cfc8b4. A corrected term would have
+to attenuate the water's own colour through T rather than multiply it by a constant, and it should be
+pre-registered as a new arm rather than tuned into this one.
+
+### Fleet-wide: a shader whose noise is seeded from the wall clock cannot be A/B tested by screenshot
+
+`float gr=(hash(gl_FragCoord.xy+floor(tg*11.))-.5)*.014;` - `tg` is `now/1000`, the wall clock. Two screenshots
+of the SAME shader therefore differ by up to 4 of 255 in the sky, which is larger than most of the effects this
+project has been trying to measure. Every screenshot A/B that skipped an A/A control tonight was measuring
+grain, and two conclusions drawn in this lane were wrong for exactly that reason (the 0.9 per cent far-band
+leak, and the 3.8 per cent leak of the 130..14 m gate).
+
+THE RULE. Any visual A/B in this project runs the same shader twice first and refuses to report a difference
+unless that pair is bit-identical. `tests/abfb.py` does this as its first step and exits 2 if the control fails;
+freeze `tg` to a constant on both programs and read the framebuffer back with readPixels, never a screenshot -
+a CDP screenshot is a 3.53x bilinear upscale (1236x2745 from 350x777) that spreads a large change into its
+neighbours and misclassified 7,810 pixels as outside a gate the framebuffer has 6 of.
