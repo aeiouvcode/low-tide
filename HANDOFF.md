@@ -5596,10 +5596,11 @@ CONCLUSIONS IN THIS RECORD THAT REST ON EFFECTS OF A POINT OR TWO AT 512x384, AN
 
   1. THE LOD RAMP TABLE. 17.0 -> 12.3 and 14.5 -> 11.3 at 512x384 become 1.2 and 0.3 at 306x680. The table
      describes the buffer. The knee is not banked and nothing was changed in the shader.
-  2. THE FLAT-SHARE BASELINE AND THE 35 PER CENT GATE. Every number was taken on 1024x768 CSS screenshots, which
-     are upscaled 512x384 buffers. At device size the same frames read 26.1 and 16.2 where the small buffer read
-     17.0 and 14.5, so the gate was anchored on a floor rather than a value and its margin is smaller than
-     recorded.
+  2. THE RECORDED SIZE OF THE GATE'S FAILURE, NOT THE GATE. Every flat-share number was taken on 1024x768 CSS
+     screenshots, which are upscaled 512x384 buffers. At 306x680 the same frames read 26.1 and 16.2 where the
+     small buffer read 17.0 and 14.5. THE GATE STANDS AS AN ACCEPTANCE AND IS NOT LOWERED: what changes is the
+     margin, because the build fails 35 by 11 and 13 points at device size rather than the 3 and 12 the small
+     buffer suggested. The recorded failure was understated, not the target.
   3. THE SUBJECT STATISTIC'S NIGHT-AGAINST-STORM SEPARATION. Night 14.5 against storm 7.6-10.6 at 1/48 is a
      4-point margin, and the phone inversion that retired it (storm 11.5 against night 10.6) is a 0.9-point one.
      Both are inside the class of effect that changes with fragment density.
@@ -5612,3 +5613,24 @@ wavelengths. Those come from the shipped constants and the rendered heightfield,
 
 NEXT RUN: the full ramp table at 306x680 rather than two ends, then the 20 s autocorrelation read at the 7.5 s
 and 4 s lags, then the bob decision with device-size numbers.
+THE 20 SECOND T-SERIES AT DEVICE SIZE: NO CORRELATION AT EITHER LAG, AND TWO CAPTURES THAT NEED EXPLAINING.
+
+Frame 05, 306x680, one draw every 0.5 s from t = 0 to 20, flat share:
+
+    40.2 37.4 10.7 29.3 36.2 38.6 37.9  3.9 34.7 33.5 33.6 35.9 42.0 46.8 46.2 43.9 40.7 37.3 34.8 31.9
+    30.7 29.4 30.0 36.9 36.0 36.9 40.3 41.1 40.4 40.2 40.6 41.4 42.7 45.5 43.5 41.0 43.0 45.2 47.1 47.0 45.5
+
+    autocorrelation at the 7.5 s lag (the bob's period): +0.065
+    autocorrelation at the 4.0 s lag (the 12 m wind-sea period): -0.067
+    first zero crossing 3.0 s; strongest peak 2.5 s at 0.27
+
+Both lags are near zero and similar in magnitude, so neither the bob's 7.5 s nor the wind sea's 4 s is evidenced
+in this series and NO PERIOD IS CLAIMED. The parent's rule for this test was: if both lags are similar, say so and
+do not choose. That is what this says.
+
+TWO SAMPLES ARE NOT BELIEVED: 10.7 at t = 1.0 s and 3.9 at t = 3.5 s. A flat share of 3.9 per cent means a frame
+that is almost entirely textured, which nothing else in twenty seconds approaches, and both are isolated
+single-sample dips with the surrounding samples normal. They are almost certainly capture artifacts - the most
+likely mechanism is the page's own animation loop drawing between the canvas-size pin and the readback - and an
+autocorrelation computed through two artifacts is not a measurement of the signal. The series needs re-taking with
+that mechanism ruled out before any period is claimed in either direction.
