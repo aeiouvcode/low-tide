@@ -4515,3 +4515,47 @@ numbers are here with the reason, per the standing rule.
 
 STILL OWED: the foam/wave guard, that the aliasing stayed inside the specular term, and an arm aimed at the
 PLATEAU rather than at the fast component.
+
+### Read the code: the plateau is a constant base term plus a path that cannot move (2026-12-15 01:09)
+
+The parent asked for the static term to be found by reading rather than sweeping, and the code answers it in
+six lines. The glitter is not one term; it is two.
+
+THE SPECULAR TERM (line 208-211) depends on time only through the normal:
+
+    vec3 hv=normalize(sunDir-rd);
+    float spec=pow(max(dot(n,hv),0.),mix(320.,60.,rough))*mix(3.,.35,rough)+pow(max(dot(n,hv),0.),90.)*.22;
+    col+=sunCol*spec*(1.-cloudCov*.5);
+
+That is the fast component the arms were moving, and it is all facet detail.
+
+THE RAKE TERM (line 226-232) is where the plateau lives:
+
+    float rake=smoothstep(60.,3.,dist);
+    vec3 Lr=normalize(vec3(sunDir.x,.17,sunDir.z));
+    float sl=dot(n,Lr)-Lr.y;
+    vec2 hd=normalize(hit.xz+vec2(1e-4)), sd2=normalize(sunDir.xz+vec2(1e-4));
+    float offPath=smoothstep(0.,.45,abs(hd.x*sd2.y-hd.y*sd2.x));
+    col+=sunCol*clamp(sl,-.35,.35)*(0.24+0.26*offPath)*rake*(1.-nightF*.7)*(1.-cloudCov*.45);
+
+`sunDir` and `sunCol` are set once by setScene() from scene constants (lines 24-28) and never touched by
+time. So `sd2`, `hd` and `offPath` are pure geometry, `rake` is pure distance, and `(0.24 + 0.26*offPath)`
+is a STATIC brightness profile painted along a STATIC path. The only time-varying factor is
+`clamp(sl,-.35,.35)`, which is a function of the normal - and past the distance fades the normal barely
+moves, which is why the path sits at 0.72 correlation after two seconds.
+
+SO THE PARENT'S HYPOTHESIS IS CONFIRMED IN THE CODE, not merely consistent with the numbers: the path's
+POSITION is static by construction, and 0.24 of its brightness is a constant added regardless of the surface
+under it. No amount of normal perturbation removes either - the arms were tuning the one part of the term
+that already moves.
+
+TWO WAYS OUT, and they are different sizes of change:
+  cheap    drop or shrink the constant 0.24 base so the path's brightness comes only from the moving normal.
+           It will dim the path, and dimming the sun's path on a sunset frame is a look decision, not a
+           performance one.
+  larger   make the path itself move - perturb the reflection direction, or the effective sun elevation,
+           over a few seconds, so the path shifts by a few pixels. A real sea does this because the surface
+           the sun reflects off is never the same twice, and it would break the plateau outright.
+
+Neither is taken in this run. The reading is the deliverable, and it is the cheapest result this lane has
+produced all night: six lines of arithmetic beat four arms of measurement.
