@@ -11,7 +11,13 @@
 #     back to body.no-webgl, which makes every pixel reading a reading of the gradient;
 #   - CDP emulation must use mobile:false, because mobile:true lays out at 1.23x the visual width;
 #   - the viewport is 143 px shorter than --window-size in this build.
+#
+# TWO TIERS, and the names mean what they say:
+#   smoke  - under a minute, unconditional, run it before anything else. Catches a broken build.
+#   full   - about 400 s, before a deploy. Everything that can run unattended.
+#   bash tests/run.sh smoke   |   bash tests/run.sh full   (default)
 set -u
+TIER=${1:-full}
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 PORT=${PORT:-8899}
 cd "$ROOT" || exit 1
@@ -63,10 +69,10 @@ fi
 echo "${SUMMARY[-1]}"
 
 # 2. the in-image guard, against a page where a declaration deliberately matches nothing
-run guard-selftest python3 tests/guard_selftest.py
+if [ "$TIER" != smoke ]; then run guard-selftest python3 tests/guard_selftest.py; fi
 
 # 3. the sea has WebGL and the PAUSE control freezes it (precondition, positive control, paused pair)
-run pause-freezes python3 tests/sea8.py "$OUT/sea8" 412 915 2.626
+if [ "$TIER" != smoke ]; then run pause-freezes python3 tests/sea8.py "$OUT/sea8" 412 915 2.626; fi
 # the stronger pause test: three states, and every pair is discarded and retaken if the canvas
 # resized inside it, so a paused frame cannot be credited with a resize it did not cause
 # NOT WIRED - sea9 now REFUSES on this box (exit 8): the running pair never holds a stable canvas in
@@ -76,17 +82,17 @@ run pause-freezes python3 tests/sea8.py "$OUT/sea8" 412 915 2.626
 # resumed state only. Until then the gate stays six checks.
 # now honest: it waits for __renderScale to hold still (15 s window, 95 s deadline) and refuses a pair
 # that spans a resize. 88 s on this box, the long pole of the gate.
-run pause-freezes-pairs env MOTION_GAP=3 python3 tests/sea9.py "$OUT/sea9" 412 915 2.626
+if [ "$TIER" != smoke ]; then run pause-freezes-pairs env MOTION_GAP=3 python3 tests/sea9.py "$OUT/sea9" 412 915 2.626; fi
 # the forecast line may only appear when a response arrived and parsed: these two states must show
 # none, and PLANT=1 proves the assertion can fail
-run forecast-absent-blocked python3 tests/sea3.py blocked "$OUT/sea3-blocked" 412 915 2.626
-run forecast-absent-offline python3 tests/sea3.py offline "$OUT/sea3-offline" 412 915 2.626
+if [ "$TIER" != smoke ]; then run forecast-absent-blocked python3 tests/sea3.py blocked "$OUT/sea3-blocked" 412 915 2.626; fi
+if [ "$TIER" != smoke ]; then run forecast-absent-offline python3 tests/sea3.py offline "$OUT/sea3-offline" 412 915 2.626; fi
 # the three adopted scenarios, each with a plant that must make it refuse:
 #   covmask  --plant   dims the stage   -> CONTRAST REFUSED (p1 2.43 against a 3.0 floor)
 #   dense    --plant   dims the stage   -> MASK EMPTY - refusing (the mask is the text/field difference)
 #   viewport 390 987 3 is itself the plant: headless clamps to 500 px and the assert fails
-run contrast-night python3 tests/covmask.py night 21 3 412x915 12
-run contrast-dense python3 tests/dense.py opening 18 3 412x915 12,18,24
+if [ "$TIER" != smoke ]; then run contrast-night python3 tests/covmask.py night 21 3 412x915 12; fi
+if [ "$TIER" != smoke ]; then run contrast-dense python3 tests/dense.py opening 18 3 412x915 12,18,24; fi
 # 412 is UNREACHABLE through --window-size: this chrome clamps the window to 500 px wide, which is the
 # defect viewport.py was written to expose. The phone shape is 500 px here; a true 412 needs CDP
 # emulation, which is what the tests/sea*.py harnesses use.
@@ -94,7 +100,7 @@ run viewport-phone-clamped python3 tests/viewport.py 500 915 2
 run viewport-desktop python3 tests/viewport.py 1440 900 1
 
 echo
-echo "---- gate summary ----"
+echo "---- gate summary ($TIER) ----"
 printf '%s\n' "${SUMMARY[@]}"
 echo "$n checks, $fail failed"
 echo

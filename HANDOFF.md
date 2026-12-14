@@ -3904,3 +3904,28 @@ from a dirty pair and is superseded.
 
 COST: 88 s, the long pole. Gate totals now: full run about 400 s (six and two thirds minutes); the fast
 tier without contrast-dense and pause-freezes-pairs is about 260 s.
+
+### Two tiers, and the cheap one is actually cheap (2026-12-14 12:45)
+
+The 260 s "fast tier" was not fast: four and a half minutes is the tier people skip, and skipping it is
+the failure the split exists to prevent. So the tiers are now named for what they are, and the cheap one
+is measured:
+
+  bash tests/run.sh smoke   ->  24 s, 3 checks, all passed
+      wl-at-two-breakpoints 21 s | viewport-phone-clamped 2 s | viewport-desktop 1 s
+  bash tests/run.sh full    ->  about 400 s, nine checks, the default
+
+SMOKE IS THE UNCONDITIONAL ONE, chosen for what it catches before anything expensive starts: the
+waterline regression proves the page still lays out and the shader still agrees with the DOM, and the
+two viewport asserts prove the harness is measuring the shape it asked for. A broken build fails in 24 s
+rather than in six minutes.
+
+TWO RULES FROM THIS UNIT, in their mechanical form:
+1. A precondition should read a value NOTHING BUT THE SUBJECT CAN SET. "Test the fact, not a proxy" is
+   hard to apply; "can anything else write this value?" is checkable in a second. Canvas width can be
+   written by layout, so it was a correlate; __renderScale is only ever written by the shader.
+2. A RETRY COUNT CANNOT DISTINGUISH SLOW FROM NEVER, and the cost is not the wasted retry - it is that
+   "this will never work" reads as "it did not work yet", so an operator sees an environment problem
+   where the code has a defect. That is what happened here: three aborts read as contention when they
+   were a false precondition. A bounded wait on a condition, plus a probe that prints the values, is
+   the only version that says which of the two you are in.
