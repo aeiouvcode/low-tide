@@ -5344,3 +5344,17 @@ target set changes.
 ONE RESOLUTION CAVEAT: on a 100 m window the wavenumber bins are 0.01 per metre, which puts the 47 m peak in
 a 37.6-52.6 m bin. The peak COUNT is robust at this resolution; the peak WAVELENGTH is good to a bin. Any
 final measurement of the two-peak target uses the 200 m window, where the bins are half as wide.
+OPEN ITEM, WRITTEN DOWN SO IT DOES NOT GET LOST: THE CONTROL HAS NO CONTRAST GUARANTEE.
+
+Found while opening the pinned storm frames at both widths. At 412 wide, in the storm chapter, the disc sits
+directly behind the PAUSE control - the glow is visibly under the pill in `rev-pin/412-05.png` - while the same
+frame at 1024 has it clear at the top centre. The portrait pan moves the disc right at that scene value.
+
+The fix is the control, not the disc: the disc will move again at other scene values and other chapters, and a
+control that becomes illegible when a bright thing passes behind it has no guarantee at any of them. A scrim,
+a backdrop or a solid fill behind the pill, whichever fits the art direction, and then a check that makes it
+measurable: for every frame at both widths, the contrast between the control's glyphs and the pixels
+immediately behind them, with a stated minimum. That turns "the glow is under the pill in one frame" into a
+number that either passes everywhere or names the frames where it does not.
+
+Parked deliberately: it belongs to the next UI unit and does not displace the sea state.
