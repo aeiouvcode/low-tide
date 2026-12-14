@@ -4743,3 +4743,41 @@ water's 0.11 s). What it did not produce was motion of the path's own position, 
 azimuth and the camera, neither of which this lane may move.
 
 REVERTED. shader.js at 46c590e0107061f8.
+
+### The transparency unit's first check cannot run: there is no reference frame in this lane (2026-12-15 01:33)
+
+The parent asked for a ten-minute check before the subsurface/transparency unit: does the REFERENCE's near band
+show a depth gradient where ours is flat. That check cannot be run here, and the reason is not effort.
+
+THE REFERENCE IS NOT A STILL IN THIS LANE'S MATERIALS. It is NOTTURNO EXPERIENCE, which reached the user as a
+batch of X posts on 2026-09-28 between 16:59 and 17:54 (memory: timeline/daily/2026-09-28.md), described as a
+scroll-driven 3D piece with ink/hatch shading, a hard red-black-white palette, big editorial type and cinematic
+scene cuts. No URL is recorded locally, no screenshot of it exists in this repository, and nothing in /downloads
+is a frame of it. So there is no reference near band to measure a gradient in. Per the iteration procedure's own
+rule - "say when a source can't be read" - this is that.
+
+WHAT CAN BE MEASURED, and it is the "before" the unit needs. One frame, scene 0, 412x915 dpr 3, pinned clock:
+
+    band                 rows        L mean   L std    vertical gradient   sat mean   sat std
+    near water         2400-2600     0.1325   0.0553      -3.01e-04 / row     0.565      0.232
+    mid water          1700-1900     0.2146   0.1539      -1.90e-04 / row     0.271      0.164
+    far/glitter        1100-1400     0.4189   0.2391      -3.39e-04 / row     0.462      0.200
+    sky                 100- 400     0.2649   0.0658      +1.69e-04 / row     0.224      0.056
+
+TWO THINGS THAT MATTER FOR THE UNIT. First, the near band is NOT flat: it carries a vertical luminance gradient
+of -3.0e-4 per row, about 45 per cent of its own mean over 200 rows, and it holds the highest saturation in the
+frame (0.565 against the mid water's 0.271). So "our near water is uniform" is not what the pixels say - what may
+be missing is STRUCTURE UNDER the surface, which is a different claim and one the reference would have to settle.
+Second, the near band's standard deviation (0.055) is close to the sky's (0.066) and far below the mid water's
+(0.154), so whatever the near field is doing, it is doing it smoothly.
+
+WHAT THE UNIT NEEDS BEFORE IT CAN START: the reference. Either the NOTTURNO link, or one screenshot of its water
+at a comparable framing. Without it the acceptance ("colour variance against the reference's in the same rows")
+has no second term, and any number I produce would be a number about our frame alone dressed up as a comparison.
+
+### Canon rule, from the parent (2026-12-15 01:32)
+
+BEFORE FITTING A LEVER TO A NUMBER, ESTABLISH THAT THE NUMBER CAN RESPOND TO ANYTHING AT ALL. A quantity that is
+slow because the geometry cannot move it is not a defect. This lane spent two hours treating a projection
+artefact - a distant surface whose motion projects to a fraction of a pixel - as a shading target, and only
+relaxing both fades and measuring no change (0.978 to 0.975) settled it.
