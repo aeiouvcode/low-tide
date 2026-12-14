@@ -5581,3 +5581,34 @@ the wrong order for the bob. The test is a 20 s window and an autocorrelation re
 
 NEXT RUN, in order: the full ramp table at 306x680 rather than two ends, then the 20 s autocorrelation, then the
 bob decision with device-size numbers.
+A/A AT DEVICE SIZE: THE MEASUREMENT IS REPRODUCIBLE THERE, SO SMALL EFFECTS ARE READABLE.
+
+Two identical runs at 306x680, shipped ramp, same eight phases, printed to one decimal:
+
+    frame 03   27.5 21.1 29.0 41.0 32.3 20.2 46.4 44.8   (both runs identical)
+    frame 05   37.9 34.9 33.6 38.9 48.4 43.6 36.7 32.1   (both runs identical)
+    worst 46.4 / 48.4, median 30.7 / 37.3, spread 26.1 / 16.2, shimmer 1.740 / 3.634 - identical across both runs
+
+The drawing-buffer pin makes the render deterministic, so the noise floor at device size is zero to the printed
+precision and a 1.2-point ramp effect is real rather than lost in run-to-run variation. It is simply small.
+
+CONCLUSIONS IN THIS RECORD THAT REST ON EFFECTS OF A POINT OR TWO AT 512x384, AND ARE NOW SUSPECT:
+
+  1. THE LOD RAMP TABLE. 17.0 -> 12.3 and 14.5 -> 11.3 at 512x384 become 1.2 and 0.3 at 306x680. The table
+     describes the buffer. The knee is not banked and nothing was changed in the shader.
+  2. THE FLAT-SHARE BASELINE AND THE 35 PER CENT GATE. Every number was taken on 1024x768 CSS screenshots, which
+     are upscaled 512x384 buffers. At device size the same frames read 26.1 and 16.2 where the small buffer read
+     17.0 and 14.5, so the gate was anchored on a floor rather than a value and its margin is smaller than
+     recorded.
+  3. THE SUBJECT STATISTIC'S NIGHT-AGAINST-STORM SEPARATION. Night 14.5 against storm 7.6-10.6 at 1/48 is a
+     4-point margin, and the phone inversion that retired it (storm 11.5 against night 10.6) is a 0.9-point one.
+     Both are inside the class of effect that changes with fragment density.
+  4. THE A/A PIXEL-DIFFERENCE FLOOR of 0.98 per cent and mean 1.0 was measured on a 512x384 buffer and is a
+     relative figure only.
+
+NOT SUSPECT, because they are ratios or arithmetic rather than frame statistics: the 4.44 against 4.46 Hs
+agreement, the amplitude-square shares of 67.4 and 32.2, the ak figures, and the LOD fade distances in
+wavelengths. Those come from the shipped constants and the rendered heightfield, not from a frame statistic.
+
+NEXT RUN: the full ramp table at 306x680 rather than two ends, then the 20 s autocorrelation read at the 7.5 s
+and 4 s lags, then the bob decision with device-size numbers.
