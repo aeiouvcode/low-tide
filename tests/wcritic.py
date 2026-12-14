@@ -136,8 +136,60 @@ def series(paths, thr=0.75):
     return a
 
 
+
+
+def road_bands(l, thr=0.75, rel=0.10):
+    """bands defined RELATIVE TO THE GLITTER ROAD, not to fixed rows.
+
+    A fixed row band at the bottom of the frame is a region the subject is sometimes not in: on this
+    build the near band reads 72, 136, 81, 123, 27, 1 pieces across 20 s because the road lifts out
+    of the bottom of the frame as the swell evolves. So the band is found per frame instead: the
+    road is the brightest column window of the water crop, its vertical extent is the rows where the
+    column-summed brightness in that window exceeds `rel` of its own peak, and the extent is split
+    into an upper (mid) and lower (near) half. Whatever the road does, both bands follow it.
+    """
+    water = l[HORIZON:, :]
+    col = water.sum(axis=0)
+    k = max(1, int(round(0.10 * W)))
+    cs = np.concatenate([[0.], np.cumsum(col)])
+    win = cs[k:] - cs[:-k]
+    i = int(np.argmax(win)) + k // 2
+    x0, x1 = max(0, i - 90), min(W, i + 90)
+    prof = water[:, x0:x1].sum(axis=1)
+    prof = prof / max(1e-9, prof.max())
+    rows = np.where(prof > rel)[0]
+    if len(rows) < 40:
+        return None
+    y0, y1 = HORIZON + rows[0], HORIZON + rows[-1]
+    mid = (y0, y0 + (y1 - y0) // 2)
+    near = (y0 + (y1 - y0) // 2, y1)
+    return mid, near, (x0, x1)
+
+
+def report_road(path, thr=0.75):
+    l = L(path)
+    b = road_bands(l, thr)
+    if b is None:
+        print('%s  no road found' % path.split('/')[-1])
+        return None
+    out = []
+    for name, (y0, y1) in (('mid', b[0]), ('near', b[1])):
+        band = l[y0:y1, :] > thr
+        lab, n = ndimage.label(band)
+        sz = ndimage.sum(band, lab, range(1, n + 1))
+        out += [int((sz >= 1).sum()), longest_runs(band)]
+    print('%-22s road rows %4d-%4d cols %4d-%4d | mid %3d pieces run %5.1f | near %3d pieces run %5.1f'
+          % (path.split('/')[-1], b[0][0], b[1][1], b[2][0], b[2][1], out[0], out[1], out[2], out[3]))
+    return np.array(out)
+
+
 def main():
     p = sys.argv[1]
+    if '--road' in sys.argv:
+        import glob
+        for p in sorted(glob.glob(sys.argv[2])):
+            report_road(p)
+        return
     if '--series' in sys.argv:
         paths = sorted(__import__('glob').glob(sys.argv[2]))
         series(paths)

@@ -123,6 +123,13 @@ vec3 waveN(vec2 p,float eps){
     vec2 dq2=vec2(p.x*.45,p.y*.87)*5.5+vec2(t*.35,t*.12);
     float m0=fbm(dq2),mx=fbm(dq2+vec2(e,0.)),mz=fbm(dq2+vec2(0.,e));
 
+    // facet octave: mid-scale, CROSS axis only, ridged so neighbouring facets meet at a crease.
+    {
+      float K=1.80;
+      vec2 dq4=vec2(p.x*K,p.y*K*.35)+vec2(-t*.35,t*.45);
+      float f0=abs(fbm(dq4)-.5),fx=abs(fbm(dq4+vec2(.3*K,0.))-.5);
+      n=normalize(n+vec3((f0-fx)*1.0,0.,0.)*det);
+    }
     float nearBoost=smoothstep(40.,8.,d);
     float cap=smoothstep(26.,4.,d);
     if(cap>0.01){

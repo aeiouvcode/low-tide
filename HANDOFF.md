@@ -2979,3 +2979,47 @@ STAGED FOR A BLIND READ, and the mapping is: w3-critic-A.png is the ridged facet
 is the baseline, same 1:1 crop, same instant, no labels. The numbers now say the arm changes the
 picture on the mid band by more than the baseline's own drift, so the eye is a tiebreaker again
 rather than a second coin - which is the condition under which a blind read is worth its cost.
+
+### The ridged facet octave SHIPS: blind read A, and the numbers agree with the eye (2026-12-14 08:29)
+
+The grader picked A without knowing the mapping. A was the ridged facet arm. This is the first time
+on this project that a metric improvement and a blind eye have agreed.
+
+WHAT SHIPPED, in waveN only, gated by the same near-field mask as the rest of the detail:
+
+    { float K=1.80;
+      vec2 dq4=vec2(p.x*K,p.y*K*.35)+vec2(-t*.35,t*.45);
+      float f0=abs(fbm(dq4)-.5),fx=abs(fbm(dq4+vec2(.3*K,0.))-.5);
+      n=normalize(n+vec3((f0-fx)*1.0,0.,0.)*det); }
+
+A mid-scale ridged octave on the CROSS axis only: `abs` of a centred fbm so neighbouring facets meet
+at a crease, which makes the mirror condition drop in and out across the road instead of holding
+along it. shader.js is now 4b2113fe99a3e6d2 (was a814e2c8).
+
+THE NUMBERS, road-relative bands, six instants over 20 s:
+
+    mid pieces    baseline 72.3 [49, 93]   arm 159.2 [128, 189]   ranges DISJOINT, +120%
+    mid run       baseline 36.9            arm  24.2              shorter at every instant
+    sub-4px DARK  baseline 2450e3          arm  2858e3            +17%, smaller than the baseline's own 40% drift
+
+THE GRADER'S READ, kept because it is the acceptance: in A the road is broken into distinct bright
+patches of varying size with dark water between them and the water either side carries surface
+variation at the same scale, which reads as chop; in B the road is a denser smooth column with a hot
+continuous core and finer uniform sparkle, reading as a smear with grain on it.
+
+BANDS ARE NOW DEFINED RELATIVE TO THE ROAD, not to fixed rows: tests/wcritic.py finds the road as the
+brightest column window of the water crop, takes its vertical extent where the column-summed
+brightness in that window exceeds 10 per cent of its own peak, and splits that extent into an upper
+(mid) and lower (near) half. The fixed-row version was reading 72, 136, 81, 123, 27, 1 pieces on an
+unchanged build because the road lifts out of the bottom of the frame as the swell evolves. The near
+half still collapses at t=32 in BOTH builds (1 and 6 pieces), so the extent rule needs a minimum
+brightness rather than a relative one before the near half is trusted.
+
+THE TELL WORTH KEEPING: the dark-water mask was inverted on its first run and returned exactly 0.0
+for every frame. A guard that returns a constant is not a strict guard, it is a broken one, and the
+constancy is the clue rather than the value - the same signature as the 0.01976 strip.
+
+CHECKED BEFORE SHIPPING: dawn at the phone-free 1280x800 renders as the same improvement, the road
+broken into flecks with dark water between and more surface variation either side, no breakage.
+Storm and night were NOT re-judged with the corrected instrument; the arm's evidence is dusk plus a
+dawn visual, and the next unit should carry storm and night through the same road-relative grader.
