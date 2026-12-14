@@ -3981,3 +3981,46 @@ SO IT IS NOT WIRED INTO THE GATE, and wiring it now would have shipped a check t
 reason that has nothing to do with the page. What it needs first is the geometry and scene its numbers
 came from: 412x915 dpr 3, the storm and dusk scenes, instants pinned. That is the next unit for this
 file, and the assertion and its plant are ready for it.
+
+### The per-pixel law is AFFINE, not proportional - and the ladder numbers move (2026-12-14 15:50)
+
+perfgpu had no pass condition and no driver; the 08:41 and 08:43 numbers in this file came from a one-off
+script that is gone. `tests/perfgpu.py` is now the driver and the assertion, and it produced a different
+law from the one written down above.
+
+MEASURED, 8 passes per size, 1x1 readPixels sync, canvas sizes set on the shader's own live context:
+
+    canvas            pixels    ms per pass    us per pixel
+    396 x 248          98,208    338.0          3.442
+    450 x 300         135,000    401.6          2.974
+    640 x 400         256,000    641.4          2.505
+
+That is NOT flat. Least squares gives 1.937 us per pixel PLUS 144.4 ms fixed per pass, worst residual
+1.1 per cent. The fixed term is 43 per cent of the frame at the smallest size and 23 per cent at the
+largest, which is exactly why the per-pixel figure walks down as the canvas grows. The earlier claim
+"cost per pixel is flat to within 11 per cent across a 7.5x range of sizes" is contradicted by the same
+sizes reading 3.44 / 2.97 / 2.50 here.
+
+IT IS A PER-PASS COST, NOT A ONE-OFF: the same size timed at 8 passes and at 16 passes reads 338.0 and
+332.1 ms per pass, 1.7 per cent apart. So the fixed 144 ms is paid every pass.
+
+THE LADDER FROM THE FIT, at a 1280x800 viewport, replacing the proportional projections above:
+
+    scale 0.35   125,440 px    387 ms    (the old table said 276)
+    scale 0.50   256,000 px    640 ms    (563)
+    scale 0.62   393,824 px    907 ms    (866)
+    scale 0.85   739,840 px  1,578 ms    (1,628)
+
+So the proportional law under-predicts the small end of the ladder by 40 per cent and over-predicts the
+large end slightly. The ladder's SHAPE survives; its numbers at the cheap end do not, and the cheap end
+is the one a weak device would use. This is a correction to the record, not to the shader - nothing in
+the page changed.
+
+THE ASSERTION: cost affine in pixels (residual under 5 per cent), per-pass cost independent of how many
+passes are timed (under 10 per cent), and the trivial control at least 100x cheaper per pixel (it reads
+39,678x). PLANT: the largest canvas reports four times the pixels it drew, and the run REFUSES with
+"cost is not affine in pixels (worst residual 8.0 per cent against 5)", rc 2. The plant's margin is thin
+at 8.0 against 5 - if that bound is ever tightened, re-check the plant first.
+
+NOT YET IN THE GATE: it costs 99 s for the pair of runs, which is over the smoke tier's whole budget, and
+it measures the shader's cost rather than the page's behaviour. It belongs in full, not in smoke.
