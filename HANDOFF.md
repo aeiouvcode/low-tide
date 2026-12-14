@@ -4184,3 +4184,44 @@ reference: waveN evaluates fbm 11 times per pixel (3 for the chop gradient, 3 fo
 the facet crease, 3 for the near cap), so fbm at 5 octaves is 55 noise evaluations per pixel and at 4 it is
 44 - a 20 per cent cut in the largest single block of per-pixel work, which is why it was worth measuring
 even though the software rasteriser barely notices.
+
+### The eleven fbm calls are evenly spread: there is no surgical cut (2026-12-14 16:20)
+
+Each of the eleven fbm call sites in waveN was replaced in turn by the constant 0.5 - a value fbm returns -
+and the frame timed at 448x280 with the min of two visits in one session. Everything else shipped.
+
+    call site      ms      share of frame   mean look diff   px differing >5 per cent
+    facet f0        415.3         3.6 %          0.0116          137,947
+    facet fx        416.3         3.4 %          0.0094          106,285
+    chop nx         417.9         3.0 %          0.0041           32,120
+    chop n0         418.5         2.9 %          0.0048           44,970
+    nearcap q0      418.6         2.8 %          0.0041           33,362
+    octave2 m0      418.7         2.8 %          0.0037           28,949
+    nearcap qx      419.4         2.6 %          0.0034           21,168
+    chop nz         419.4         2.6 %          0.0035           23,047
+    octave2 mx      419.6         2.6 %          0.0030           15,115
+    octave2 mz      419.6         2.6 %          0.0027           12,918
+    nearcap qz      427.4         0.8 %          0.0030           15,827
+    baseline (min of 2 visits) 430.8 ms
+
+THE ANSWER IS NO: nothing dominates. The spread is 0.8 to 3.6 per cent of the frame, the eleven together
+are 29.7 per cent, and no single call is worth more than the facet crease's 3.6 per cent. So a targeted cut
+does not exist - any saving in this block means losing surface detail everywhere, which is exactly what the
+octave experiment measured (a visible softening for 0 to 14 per cent). The search for a free cut in the
+fbm block stops here.
+
+READ THE FINE RANKING WITH CARE, and the reason is the machine, not the method. This box carries 450-odd
+chrome processes that pkill cannot remove (they are not mine to kill), and the first attempt at this
+profile measured the baseline at 1,589 ms while every variant read 1,310 to 1,420 - the spread was larger
+than any single call's share. Min-of-two visits inside one session is what makes the table usable at all,
+and it still leaves a noise floor of a few per cent, which is the same size as the difference between 2.6
+and 3.6 per cent. What survives the noise is the SHAPE - flat, no dominator - not the order within it.
+
+WHAT IS LEFT UNMEASURED, and it is now the only lever with real mass: 70 per cent of the frame is not these
+eleven calls. It is waveH (three calls in waveN plus four in crestF, seven sine terms each), the lighting,
+and the march. If a weak-device cut is ever needed, that is where the mass is, and none of it has been
+profiled.
+
+AND A HYGIENE RULE FOR ANY TIMING RUN ON THIS BOX: count the chrome processes before trusting a number.
+`pgrep -c chrome` returning four hundred means every figure is a min-of-N under contention, and a
+single-visit measurement is not a measurement.
