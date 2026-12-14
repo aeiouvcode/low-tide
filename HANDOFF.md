@@ -5255,3 +5255,55 @@ CONTRAST AT 1024, same instrument as the 1440 delta above (coverage mask, FIRST 
 The copy measures better at 1024 than at 1440 (paragraph p1 11.14 against 10.17) because at the narrower
 width the right column sits over darker water. The 1440 numbers are the worst case of the two, and both
 clear the floor everywhere with nothing under it.
+THE SEA PIN, AND WHY EVERY FLAT-SHARE NUMBER BEFORE IT IS VOID.
+
+The wave field is multiplied by sea.x = clamp(0.6 + 0.4h, 0.7, 1.6) on a live Open-Meteo wave height at
+43.35N 9.0W, and the whole field is rotated up to 20 degrees by the forecast direction. Two runs taken at
+different weather are two different seas, so a before-and-after across them measures the Atlantic rather
+than the change. The first flat-share baseline taken in this lane was recorded without the multiplier, and
+it is void: frames 02-05 read 44.2 / 42.1 / 44.7 / 40.2 unpinned and 48.0 / 43.1 / 49.9 / 39.2 at the pin,
+frames 06-08 read 47.3 / 45.0 / 47.0 and 49.9 / 48.5 / 50.4. The weather was worth 4.4 points on a single
+frame. That number is the reason the pin exists.
+
+`tests/review.py` now forces `__setSea(1.0, 10.0, 289.0)` after load - which resolves to sea = (1.00,
+1.00, 0.000), the same vector the shader initialises and the same one a timed-out fetch leaves - and then
+replaces `__setSea` with a no-op, so a late fetch cannot overwrite the pin mid-frame. Every frame line
+prints the pin. `--pin-h` and `--pin-dir` move it deliberately; `--at P` shoots one frame at a scroll
+fraction and `--only 0,1,2` shoots a subset, so a 12-frame phone set can be taken in two passes without
+re-shooting the first.
+
+THE PIN IS PROVEN IN FORCE, because a pin that is not in force is worse than no pin. At 1024x768, scroll
+0.55, A/A first:
+
+    A/A  same pin twice          0.98% of pixels changed by >2/255, mean difference 1.0, max 4
+    A/B  pin h=1.0 vs h=4.0     33.81% of pixels changed by >2/255, mean difference 11.3, max 222
+
+Not bit-identical under A/A because the sea animates between captures; 0.98 per cent and a mean of 1.0 is
+therefore the noise floor for any before-and-after on this page, and the A/B signal is 34x it in pixel
+share. The 1.0 default is also why the pin is the honest neutral: a timed-out fetch leaves exactly that.
+
+THE PAGE HAS THREE POPULATIONS, NOT ONE SPREAD. Flat share (tests/flatshare.py: share of the frame within
+10 per cent of its own median, HUD band and rail excluded), twelve frames, pinned sea:
+
+    chapter            phone 412x915          desktop 1024x768
+    opening            10.4  17.5              11.7  23.5
+    storm              48.7 44.9 49.4 29.7     48.0 43.1 49.9 39.2
+    night              36.8 36.2 36.2          49.9 48.5 50.4
+    first light        19.4 19.7 25.1          12.2 13.3 12.0
+
+The acceptance for this unit is 35 per cent on the storm frames at both widths. Today three of four phone
+storm frames and all four desktop storm frames fail it. 35 stays below the night at both widths (phone
+36.2-36.8, desktop 48.5-50.4), but the phone margin is 1.2 points and that is thin enough to say out loud.
+The 25 per cent figure that was accepted first was anchored on the bright chapters only; at 25 the storm
+would have to out-texture the opening, which is a different unit.
+
+FLAT SHARE CANNOT SEE A SUBJECT, AND THE STATISTIC THAT WAS SUPPOSED TO IS NOT READY. The night chapter is
+the flattest thing on the page at desktop and it is the strongest frame, because the moon is one compact
+bright subject. `tests/subject.py` was written to measure that: the share of the frame's excess light above
+its own median that lands in the single brightest tile of a g x g grid. On desktop it separates the night
+from the storm at every grid tested (night 14.5 / 12.1 / 12.7 against storm 7.8 / 7.6 / 10.6 / 8.9 at 1/48;
+3.3-4.0 against 1.5-2.6 at 1/384). On the phone it fails its own positive control: storm frame 04 scores
+11.5 at 1/48 against the night's 10.6 / 9.7 / 10.5, and 2.0 at 1/384 against the night's 1.9 / 1.8 / 1.9.
+A statistic whose positive control loses to a frame it is supposed to reject does not get a target. It is
+recorded as a baseline for the light-source unit, not as an acceptance for this one, and it needs a sharper
+definition before either.

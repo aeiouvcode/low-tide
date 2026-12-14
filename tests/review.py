@@ -20,6 +20,10 @@ import json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cdp
 
+PIN_H = 1.0      # metres; 1.0 is the neutral value (sea.x = 1.00) and the timeout default
+PIN_P = 10.0     # seconds; 10 s is the neutral value (sea.y = 1.00)
+PIN_DIR = 289.0  # degrees; 289 is the bearing that resolves to zero rotation
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 WIDTHS = [(412, 915, 2), (1024, 768, 1), (1440, 1043, 1)]
@@ -31,6 +35,20 @@ SET = """JSON.stringify((function(){
   var m=document.documentElement.scrollHeight-innerHeight;
   document.scrollingElement.scrollTop=Math.round(%f*m);
   return {max:m, got:Math.round(scrollY)};})())"""
+# THE SEA PIN. The field is multiplied by sea.x = clamp(0.6 + 0.4h, 0.7, 1.6) on a live Open-Meteo wave
+# height and rotated up to 20 degrees by the forecast direction, so two runs taken at different weather are
+# two different seas and a before-and-after across them is void. Pin h=1.0 m, period 10 s, direction 289
+# degrees, which resolves to sea = (1.00, 1.00, 0.000) - the same vector the shader initialises and the same
+# one a timed-out fetch leaves behind. Replacing __setSea with a no-op afterwards stops a late fetch from
+# overwriting the pin mid-frame. The value is printed with every frame.
+PIN = """(function(){
+  if(!window.__setSea) return 'NO-PIN: __setSea absent';
+  window.__setSea(%f,%f,%f);
+  window.__setSea=function(){};
+  var x=Math.max(.7,Math.min(1.6,.6+.4*%f)), y=Math.max(.6,Math.min(1.5,10/%f));
+  var a=Math.max(-.35,Math.min(.35,(((%f-289)+540)%%360-180)*Math.PI/180));
+  return 'h=%g p=%g dir=%g sea=('+x.toFixed(2)+','+y.toFixed(2)+','+a.toFixed(3)+')';})()"""
+
 PROBE = """JSON.stringify((function(){
   var ps=[].slice.call(document.querySelectorAll('.panel'));
   var best=null,bd=1e9;
@@ -64,24 +82,28 @@ PROBE = """JSON.stringify((function(){
           scale:window.__renderScale, overflow:over.slice(0,4), clipped:clipped.slice(0,3), text:t};})())"""
 
 
-def run(w, h, dpr, out, n=12):
+def run(w, h, dpr, out, n=12, at=None, only=None):
     os.makedirs(out, exist_ok=True)
+    idx = only if only is not None else list(range(n))
+    positions = [(i, (at if at is not None else i / float(max(n - 1, 1)))) for i in idx]
 
     def go(s):
         rows = []
-        for i in range(n):
-            p = i / float(n - 1)
+        for i, pos in positions:
+            p = pos
             s.goto('file://' + os.path.join(ROOT, 'index.html'), 2.2)
+            pin = s.evaluate(PIN % (PIN_H, PIN_P, PIN_DIR, PIN_H, PIN_P, PIN_DIR, PIN_H, PIN_P, PIN_DIR))
             a = json.loads(s.evaluate(SET % p))
             time.sleep(0.7)
             d = json.loads(s.evaluate(PROBE))
+            d['pin'] = pin
             path = os.path.join(out, '%d-%02d.png' % (w, i))
             s.screenshot(path)
             rows.append(d)
-            print('  %d-%02d  y=%4d/%4d  scene %-6s ch%s panel %d scale %-5s overflow %-22s runs-past-bottom %s'
+            print('  %d-%02d  y=%4d/%4d  scene %-6s ch%s panel %d scale %-5s overflow %-22s runs-past-bottom %-40s %s'
                   % (w, i, d['y'], a['max'], d['scene'], d['chapter'], d['panel'],
                      d['scale'], d['overflow'] if d['overflow'] else 'none',
-                     d.get('clipped') if d.get('clipped') else '-'))
+                     d.get('clipped') if d.get('clipped') else '-', d['pin']))
         return rows
 
     print('--- %dx%d dpr %d ---' % (w, h, dpr))
@@ -100,4 +122,9 @@ if __name__ == '__main__':
         raise SystemExit(1 if total else 0)
     w, h, dpr = int(a[0]), int(a[1]), int(a[2])
     out = a[a.index('--out') + 1] if '--out' in a else '/downloads/rev'
-    raise SystemExit(1 if run(w, h, dpr, out) else 0)
+    if '--pin-h' in a: PIN_H = float(a[a.index('--pin-h') + 1])
+    if '--pin-dir' in a: PIN_DIR = float(a[a.index('--pin-dir') + 1])
+    n = int(a[a.index('--n') + 1]) if '--n' in a else 12
+    at = float(a[a.index('--at') + 1]) if '--at' in a else None
+    only = [int(x) for x in a[a.index('--only') + 1].split(',')] if '--only' in a else None
+    raise SystemExit(1 if run(w, h, dpr, out, n, at, only) else 0)
