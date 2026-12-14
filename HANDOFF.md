@@ -5205,3 +5205,53 @@ margin is 64.8 - the copy was outside the margin, not inside it. So the paragrap
 than gaining, and the background's p95 rises from 0.0211 to 0.0304. It is still 3.4 times the floor with
 nothing under it, so the alignment was taken, but the prediction in the brief was wrong and the record says
 which way it went.
+THE STANDARD REVIEW FRAME SET. A phone-only review set cannot see a desktop-only defect, and the reverse
+holds too, so the widths are now part of the instrument rather than something a reviewer remembers to add.
+`tests/review.py` captures twelve even scroll intervals at each of the three widths the page is judged at:
+
+    412 x 915  dpr 2   the phone
+   1024 x 768  dpr 1   the narrow desktop
+   1440 x 1043 dpr 1   the wide desktop
+
+    python3 tests/review.py 1024 768 1 --out /downloads/rev      one width
+    python3 tests/review.py --all                                all three, exit 1 if any frame overflows
+
+Each frame is a fresh load so the adaptive render scale starts from the same place, and the line printed
+beside it carries the scroll position, the scene value, the chapter, which panel is centred and the render
+scale, so a defect can be located without guessing which frame it came from. Exit code is 0 only when no
+frame has an element past the viewport edge.
+
+THE OVERFLOW CHECK TOOK THREE PASSES TO MAKE HONEST, and the false positives are recorded because each one
+looked like a defect until the frame was opened:
+
+1. It first flagged `.scrim:1249` and `.plate:1216` on all twelve frames. Those are the headline's
+   decorative layers and they are wider than the frame on purpose. Excluded by skipping aria-hidden
+   elements and anything with no text content.
+2. It then flagged `stage`, `eyebrow`, `cut`, `EM`, `H2` with a bottom edge past 768 on eleven frames.
+   A panel is taller than the frame by design, so every child of a panel that is not centred sits past
+   an edge. Excluded by scoping the check to the panel nearest the centre of the frame, which is the one
+   the reader is looking at.
+3. What remained was a long paragraph starting on screen and running past the bottom edge. On a scrolling
+   page that is the page scrolling, not a defect, so vertical clipping is now printed as "runs-past-bottom"
+   and never counted. Only horizontal overflow - the class that produced the real 30.7 px defect at 1024 -
+   fails a frame.
+
+RESULT AT THE TWO DESKTOP WIDTHS, with the instrument in its final form:
+
+    1024 x 768   12 frames   0 past the viewport edge   exit 0
+    1440 x 1043  12 frames   0 past the viewport edge   exit 0
+
+The horizontal overflow class is empty at both widths, which is the right-margin work holding rather than
+a claim: the copy's right edge measures 977.9 at 1024 and 1375.2 at 1440, inside the viewport at both.
+Vertical runs-past-bottom occurs on three frames at 1024 (chapter three's headline at scroll 1571, and one
+paragraph at 2618) and one at 1440 (chapter three at scroll 2133). Opened and checked: the headline is
+half-entered at that scroll stop and fully framed one stop later, so these are scroll positions, not defects.
+
+CONTRAST AT 1024, same instrument as the 1440 delta above (coverage mask, FIRST LIGHT forced, t=12):
+
+    paragraph  p1 11.14  median 13.51  min 10.24   0.0 per cent under 3.0   bg p95 0.0276
+    cue        p1 11.66  median 14.17  min  8.99   0.0 per cent under 3.0   bg p95 0.0228
+
+The copy measures better at 1024 than at 1440 (paragraph p1 11.14 against 10.17) because at the narrower
+width the right column sits over darker water. The 1440 numbers are the worst case of the two, and both
+clear the floor everywhere with nothing under it.
