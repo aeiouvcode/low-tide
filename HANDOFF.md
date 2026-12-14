@@ -3553,3 +3553,27 @@ screenshots, wcap, wcritic, wmeas, wnorm, rects.js, and the wrap/shot/light/prob
 
 So the honest split is 6 gated, 11 manual checks that can fail, 34 manual instruments that cannot. Any
 coverage claim that counts the 34 as checks would be overstating it by a factor of about eight.
+
+### The three interaction defects, fixed and measured (2026-12-14 11:13)
+
+1. A PAUSE STOPS THE LOOP (shader.js). The frame callback now returns before any draw, any frame count
+and any adaptation while __pauseMotion is set - after at least one frame has been drawn, so a page that
+starts paused under prefers-reduced-motion is not left blank. Measured at 412 px with mobile:false:
+during a 4 s pause the render scale stayed at 0.85 and the canvas at 350x777, where it used to fall
+0.85 -> 0.744 -> 0.5952 -> 0.381 while paused, and the paused pair of frames is BYTE-IDENTICAL (mean
+|dL| 0.000000 over the whole frame, not just the water band). On resume the loop restarts - scale
+0.744, canvas 306x680, fps 1.00 - and the frame moves again: mean |dL| 0.0339 with 42.48 per cent of
+water pixels changed by more than 0.01.
+
+2. THE CONTROL IS 92x44 AND DOES NOT MOVE (style.css). min-width 92 px, min-height 44 px, inline-flex
+centred. PAUSE and PLAY now occupy the same box, x 294..386 by y 22..66, where PLAY used to be 9 px
+narrower and shifted the left edge the finger was aiming at. Screenshot of the mast at 412 px confirms
+the pill sits inside the viewport, clear of the brand.
+
+3. NO CONTROL WITHOUT A SEA (style.css). `body.no-webgl #motion{display:none}`. Measured with WebGL
+refused (no --enable-unsafe-swiftshader): body.no-webgl set, button display none, rect 0x0, and the
+gradient page renders without offering a motion control it cannot honour.
+
+HARNESS RULES THAT CAME OUT OF THIS UNIT, now applied everywhere: mobile:false, and assert
+innerWidth === documentElement.clientWidth before trusting any rect; pass --enable-unsafe-swiftshader
+or there is no sea at all; and a pixel pair must not span a canvas resize.
