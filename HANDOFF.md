@@ -5812,3 +5812,27 @@ Why this is worth a paragraph rather than a line: it is the same defect that cos
 arriving in this lane one step before it would have been used. A reference measured in the wrong raster makes a good
 statistic look wrong and a wrong one look right, and the failure is silent because the numbers come out smooth and
 plausible.
+THE GRIDS MATCH, SO THE VERTICAL-COHERENCE DEFICIT IS NOT A SCALE ARTEFACT.
+
+`tests/refdist.py` now resamples every frame to the reference raster before any lag is taken and asserts the shape
+matches, printing the grid beside each distance. Both sides are 412x915, so a 16-row lag is the same fraction of
+height on both - 1.75 per cent - and the near-band comparison (reference acf8 0.418 and acf16 0.337 against ours
+0.00-0.10 and -0.09 to 0.01) is a real deficit rather than two different physical distances being compared.
+
+THE LOD RAMP IS WIDENED, ON SHIMMER, AS ITS OWN CHANGE.
+
+    lod = smoothstep(gLen*1.2, gLen*4.5, d+gLen)   ->   smoothstep(gLen*3.0, gLen*20.0, d+gLen)
+
+Acceptance is temporal shimmer at the device canvas, 306x680, from tests/bobsweep.py, because flat share is retired:
+
+    frame 03   shimmer 1.740 -> 1.473
+    frame 05   shimmer 3.634 -> 3.203
+
+Both lower than the shipped ramp, measured on the committed shader rather than on a patched variant. The flat-share
+column of that table is diagnostic only and is marked retired in the comment beside the term so a later reader
+cannot re-adopt it.
+
+CONSEQUENCE FOR THE Hs FIGURES, stated so they are not compared across the change: hprobe's patch-wide Hs rises -
+last light 0.64 to 1.08 m, storm 2.71 to 4.87 m - because the fade now begins at 3 wavelengths instead of 1.2, so
+more of the 200 m patch sits at full amplitude. The near field within a couple of wavelengths of the camera is
+unchanged, and the storm-to-last-light ratio is 4.51 against 4.44 before, so the sea state's own proportions hold.

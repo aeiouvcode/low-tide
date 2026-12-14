@@ -126,7 +126,11 @@ float waveH(vec2 p){
   for(int i=0;i<NW;i++){
     float k=6.28318/gLen[i];
     float f=k*dot(gDir[i],pr)-(.131*sqrt(gLen[i]))*k*t*windSpd*3.;
-    float lod=smoothstep(gLen[i]*1.2,gLen[i]*4.5,d+gLen[i]);
+    // the fade floor is 0.12 at any distance; the RAMP was 1.2 to 4.5 wavelengths and is now 3.0 to 20.0. The
+    // acceptance for that change is temporal shimmer at the device canvas, 306x680, measured by tests/bobsweep.py:
+    // 1.740 -> 1.473 on frame 03 and 3.634 -> 3.203 on frame 05, both lower than the shipped ramp. Flat share is
+    // retired as a statistic and its column in that table is diagnostic only - do not re-adopt it from there.
+    float lod=smoothstep(gLen[i]*3.0,gLen[i]*20.0,d+gLen[i]);
     h+=gAmp[i]*waveAmp*mix(1.,.12,lod)*sin(f);
   }
   return h;
