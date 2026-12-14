@@ -38,8 +38,13 @@ JS = """
   var v=gl.createShader(gl.VERTEX_SHADER);gl.shaderSource(v,VS);gl.compileShader(v);
   var f=gl.createShader(gl.FRAGMENT_SHADER);gl.shaderSource(f,fs);gl.compileShader(f);
   gl.attachShader(p,v);gl.attachShader(p,f);gl.linkProgram(p);return p;}
- var p=mk(__FA__), W=gl.drawingBufferWidth, H=gl.drawingBufferHeight;
- window.__bobshot=function(t,sc){gl.useProgram(p);
+ var p=mk(__FA__);
+ window.__bobshot=function(t,sc){
+  // pin the drawing buffer: the page's adaptive scaler can resize the canvas mid-sweep, and a resized buffer
+  // silently changes both the statistic and the viewport the shader renders into.
+  if(gl.canvas.width!==512||gl.canvas.height!==384){gl.canvas.width=512;gl.canvas.height=384;}
+  var W=512,H=384;
+  gl.useProgram(p);
   gl.uniform2f(gl.getUniformLocation(p,'res'),W,H);
   gl.uniform1f(gl.getUniformLocation(p,'scene'),sc);
   gl.uniform1f(gl.getUniformLocation(p,'t'),t);
@@ -57,7 +62,12 @@ def main():
     argv = sys.argv[1:]
     shader = argv[argv.index('--shader') + 1] if '--shader' in argv else os.path.join(ROOT, 'shader.js')
     a = open(shader).read()
-    print('shader: %s' % shader)
+    lod = argv[argv.index('--lod') + 1].split() if '--lod' in argv else None
+    if lod:
+        old = 'smoothstep(gLen[i]*1.2,gLen[i]*4.5,d+gLen[i])'
+        assert a.count(old) == 1, 'the LOD term is not the shape this harness expects'
+        a = a.replace(old, 'smoothstep(gLen[i]*%s,gLen[i]*%s,d+gLen[i])' % (lod[0], lod[1]))
+    print('shader: %s%s' % (shader, ('   LOD ramp %s -> %s wavelengths' % (lod[0], lod[1])) if lod else ''))
     fa = a.split('const fragment=`', 1)[1].split('`;', 1)[0]
     vert = a.split('const vertex=`', 1)[1].split('`;', 1)[0]
 
@@ -74,8 +84,8 @@ def main():
             out = []
             for ph in PHASES:
                 b64 = s.evaluate("window.__bobshot(%f,%f)" % (3.0 + ph, info['scene']))
-                raw = np.frombuffer(base64.b64decode(b64), dtype=np.uint8).reshape(-1, 4)[:, :3]
-                out.append((ph, b64))
+                b64b = s.evaluate("window.__bobshot(%f,%f)" % (3.05 + ph, info['scene']))
+                out.append((ph, b64, b64b))
             rows[idx] = (info, out)
         return rows
 
@@ -83,7 +93,8 @@ def main():
     print('storm frames, sea pinned (1.00,1.00,0.000), eight phases of the 7.5 s bob')
     for idx, (info, out) in sorted(rows.items()):
         vals = []
-        for ph, b64 in out:
+        shim = []
+        for ph, b64, b64b in out:
             b = base64.b64decode(b64)
             n = len(b) // 4
             arr = np.frombuffer(b, dtype=np.uint8)
@@ -96,11 +107,17 @@ def main():
             im.save(p)
             med, flat = flatshare.flatshare(p)
             vals.append(flat)
+            n = len(base64.b64decode(b64)) // 4
+            h = 384 if n % 384 == 0 else int(round(n / 512)); w = n // h
+            x0 = np.frombuffer(base64.b64decode(b64), dtype=np.uint8).reshape(h, w, 4)[:, :, :3].astype(np.int16)
+            x1 = np.frombuffer(base64.b64decode(b64b), dtype=np.uint8).reshape(h, w, 4)[:, :, :3].astype(np.int16)
+            water = slice(int(0.25 * h), h)          # the texture-edge horizon sits at 0.25 of the canvas
+            shim.append(float(np.abs(x1[water] - x0[water]).mean()))
         worst = 100 * max(vals); best = 100 * min(vals); med = 100 * float(np.median(vals))
         print('  frame %02d  scene %-6s  flat share %s' % (idx, info['scene'],
               ' '.join('%5.1f' % (100 * v) for v in vals)))
-        print('             worst %.1f at phase %.2f s   median %.1f   best %.1f   spread %.1f points'
-              % (worst, PHASES[int(np.argmax(vals))], med, best, worst - best))
+        print('             worst %.1f at phase %.2f s   median %.1f   best %.1f   spread %.1f points   shimmer %.3f'
+              % (worst, PHASES[int(np.argmax(vals))], med, best, worst - best, float(np.mean(shim))))
 
 if __name__ == '__main__':
     main()

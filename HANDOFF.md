@@ -5518,3 +5518,31 @@ flat share and this one does not.
 Consequence for the unit: the worst-instant gate cannot be closed by the spectrum. The levers that can move it
 are the bob (camH's 0.3 wave term) and the LOD ramp, both upstream. The shipped build's 16.9-point swing is the
 baseline any damping has to beat.
+THE LOD RAMP SWEEP: THE SWING TRACKS THE RAMP, THEN SATURATES. THE BOB IS BACK IN SCOPE FOR THE RESIDUAL.
+
+`tests/bobsweep.py --lod "A B"` replaces the two wavelengths in `smoothstep(gLen*1.2, gLen*4.5, d+gLen)`, so the
+ramp can be softened without touching the bob. Bob held at 0.3, eight phases per frame, drawing buffer pinned:
+
+    LOD ramp      frame 03 worst / median / spread / shimmer     frame 05 worst / median / spread / shimmer
+    1.2 - 4.5     37.7 / 28.5 / 17.0 / 1.403                      46.5 / 38.0 / 14.5 / 2.059   (shipped)
+    2.0 - 9.0     32.5 / 23.2 / 14.1 / 1.293                      46.2 / 38.8 / 13.4 / 1.980
+    3.0 - 20.0    31.5 / 22.5 / 12.6 / 1.325                      45.0 / 39.2 / 11.8 / 1.917
+    6.0 - 40.0    31.3 / 22.4 / 12.3 / 1.345                      44.4 / 39.3 / 11.3 / 1.877
+
+Frame 03's spread falls 4.7 points, 28 per cent, and frame 05's 3.2 points, 22 per cent, so the ramp is part of
+the cause. But the last doubling - 3-20 to 6-40, which removes almost all of the fade - buys 0.3 and 0.5 points,
+so the ramp is roughly a third of it and 11 to 12 points remain that distance-fade cannot explain.
+
+No discontinuity anywhere in the range, so no level-boundary pop to hunt. Shimmer does not pay for the wider ramp:
+1.403 to 1.345 and 2.059 to 1.877, slightly better at the widest. Frame 03's worst phase drops under the 35 gate
+(37.7 to 31.3); frame 05's does not (46.5 to 44.4) and its worst phase is 3.75 s at every setting, so that
+phase's flatness is not distance-driven at all.
+
+THE NOISE FLOOR, AND WHY THE BUFFER HAD TO BE PINNED. Swept twice before the pin, the same build differed by 12.7
+points at one phase (31.9 then 19.2), because the page's adaptive scaler resizes the canvas mid-sweep and the
+readback then samples a different buffer. With the drawing buffer forced to 512x384 on every shot the baseline
+reproduces exactly (17.0 and 14.5 on both runs), so a 4.7-point change is real. Every number in the first sweep
+table would have been inside the noise without that pin.
+
+Recommendation: ramp to 3.0 - 20.0, the knee, then damp the bob against an 11-to-12-point residual with the
+4.7-point gain already banked.
