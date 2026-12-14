@@ -1,0 +1,120 @@
+"""Measure the live forecast line in three states, on the page as it is deployed.
+
+    python3 /downloads/sea3.py success|blocked|offline <outprefix> [W H DPR]
+
+Serves the repo over http, drives headless chrome over CDP in REAL time (no virtual
+time budget: under one, this chrome reads a deferred queue as unexecuted while a slow
+image holds the load event open - see HANDOFF 09:09), waits for the fetch to settle,
+reads the DOM, the resource timing and a screenshot.
+
+States:
+  success  the real endpoint, unmodified network
+  blocked  the endpoint host mapped to a dead port (connection refused)
+  offline  every host unresolvable except localhost (the page's whole network gone)
+"""
+import base64, json, os, socket, subprocess, sys, time, urllib.request
+import websocket
+
+STATE = sys.argv[1]
+OUT = sys.argv[2]
+W = int(sys.argv[3]) if len(sys.argv) > 3 else 412
+H = int(sys.argv[4]) if len(sys.argv) > 4 else 915
+DPR = float(sys.argv[5]) if len(sys.argv) > 5 else 2.626
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WAIT = float(os.environ.get('WAIT', '9'))
+
+PROBE = r"""JSON.stringify((()=>{
+ const el=document.querySelector('.opening .seastate');
+ const r=el?el.getBoundingClientRect():null;
+ const res=performance.getEntriesByType('resource')
+   .filter(e=>/marine-api|open-meteo|ok\.json/.test(e.name))
+   .map(e=>({url:e.name.slice(0,120),start:Math.round(e.startTime),respStart:Math.round(e.responseStart),
+             dur:Math.round(e.duration),transfer:e.transferSize,encoded:e.encodedBodySize,
+             proto:e.nextHopProtocol||null}));
+ const cv=document.querySelector('canvas');
+ const txt=document.body.innerText||'';
+ const bad=[...document.querySelectorAll('.seastate,.badge,.placeholder,[data-state]')]
+   .map(e=>(e.textContent||'').trim().slice(0,60));
+ return {present:!!el, text:el?el.textContent:null, title:el?el.getAttribute('title'):null,
+   rect:r?[Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]:null,
+   canvas:cv?[cv.width,cv.height]:null, stage:!!document.querySelector('.opening .stage'),
+   h1:(document.querySelector('.opening h1')||{textContent:''}).textContent.replace(/\s+/g,' ').trim().slice(0,60),
+   eyebrow:(document.querySelector('.opening .eyebrow')||{textContent:''}).textContent.replace(/\s+/g,' ').trim().slice(0,40),
+   cue:(document.querySelector('.opening .cue,.opening-footer')||{textContent:''}).textContent.replace(/\s+/g,' ').trim().slice(0,40),
+   mech:(document.querySelector('.mech')||{textContent:''}).textContent.replace(/\s+/g,' ').trim().slice(0,90),
+   bodyChars:txt.length, other:bad, resources:res,
+   load:Math.round(performance.timing.loadEventEnd-performance.timing.navigationStart)};
+})())"""
+
+
+def free_port():
+    s = socket.socket()
+    s.bind(('127.0.0.1', 0))
+    p = s.getsockname()[1]
+    s.close()
+    return p
+
+
+srv_port, dbg = free_port(), free_port()
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(srv_port)],
+                       cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+time.sleep(0.8)
+cmd = ['google-chrome', '--headless=new', '--no-sandbox', '--disable-dev-shm-usage',
+       '--user-data-dir=/tmp/sea3-%d' % os.getpid(), '--hide-scrollbars',
+       '--force-device-scale-factor=%s' % DPR, '--remote-debugging-port=%d' % dbg,
+       '--window-size=%d,%d' % (W, H + 143), 'about:blank']
+if STATE == 'blocked':
+    cmd.insert(-1, '--host-resolver-rules=MAP marine-api.open-meteo.com 127.0.0.1:1')
+elif STATE == 'offline':
+    cmd.insert(-1, '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1')
+ch = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+ws_url = None
+for _ in range(60):
+    try:
+        v = json.load(urllib.request.urlopen('http://127.0.0.1:%d/json/version' % dbg, timeout=1))
+        ws_url = v['webSocketDebuggerUrl']
+        break
+    except Exception:
+        time.sleep(0.25)
+assert ws_url, 'no devtools'
+ws = websocket.create_connection(ws_url, timeout=30)
+n = [0]
+
+
+def send(method, params=None, session=None):
+    n[0] += 1
+    msg = {'id': n[0], 'method': method, 'params': params or {}}
+    if session:
+        msg['sessionId'] = session
+    ws.send(json.dumps(msg))
+    while True:
+        r = json.loads(ws.recv())
+        if r.get('id') == n[0]:
+            if 'error' in r:
+                raise RuntimeError('%s: %s' % (method, r['error']))
+            return r.get('result', {})
+
+
+t = send('Target.createTarget', {'url': 'about:blank'})['targetId']
+sess = send('Target.attachToTarget', {'targetId': t, 'flatten': True})['sessionId']
+send('Page.enable', session=sess)
+send('Runtime.enable', session=sess)
+send('Emulation.setDeviceMetricsOverride',
+     {'width': W, 'height': H, 'deviceScaleFactor': DPR, 'mobile': True}, session=sess)
+t0 = time.time()
+send('Page.navigate', {'url': 'http://127.0.0.1:%d/index.html' % srv_port}, session=sess)
+time.sleep(WAIT)
+r = send('Runtime.evaluate', {'expression': PROBE, 'returnByValue': True,
+                              'awaitPromise': False}, session=sess)
+probe = json.loads(r['result']['value'])
+probe['state'] = STATE
+probe['wall_s'] = round(time.time() - t0, 2)
+probe['viewport'] = [W, H, DPR]
+shot = send('Page.captureScreenshot', {'format': 'png'}, session=sess)
+png = OUT + '.png'
+open(png, 'wb').write(base64.b64decode(shot['data']))
+probe['screenshot'] = png
+print(json.dumps(probe, indent=1))
+ws.close()
+ch.terminate()
+srv.terminate()

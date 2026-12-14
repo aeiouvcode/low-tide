@@ -3364,3 +3364,10 @@ line's own box). Method note: percentiles over the element's box, not a glyph ma
 
 NOT MEASURED: the same line at night on phone in this rebuild. The draft carried an open blocker
 there; the rebuild opens on THE LAST LIGHT, so night is reachable only by scrolling.
+
+Instruments for the three-state check, in `tests/`: `sea3.py <success|blocked|offline> <outprefix>
+[W H DPR]` serves the page and drives chrome over CDP in real time, reading the DOM, the resource
+timing and a screenshot; `sea3b.py <body-json> <outprefix>` fulfils the page's own request with the
+given body, so a payload that is not a measurement can be tested against the shipped module. Run
+`sea3.py success` first as the positive control: an instrument that has not been seen to draw the
+line cannot be trusted to report its absence.
