@@ -4225,3 +4225,51 @@ profiled.
 AND A HYGIENE RULE FOR ANY TIMING RUN ON THIS BOX: count the chrome processes before trusting a number.
 `pgrep -c chrome` returning four hundred means every figure is a min-of-N under contention, and a
 single-visit measurement is not a measurement.
+
+### The verdict's subject is the sea, so the sea got a pre-stated target - and the target failed, not the water (2026-12-15 00:44)
+
+The last verdict on this build is one sentence, and it is in the workstream file rather than in this
+tree: the impressive part has to be the LIVE SEA itself, with a local rework graded "the water still
+reads as a shader plane". So the water is the verdict's subject and the thing a reader meets first - at
+phone size the horizon sits 4.3 per cent down the frame, so 95 per cent of the opening shot is water.
+
+THREE TARGETS, STATED BEFORE THE FIRST MEASUREMENT, and `tests/seaform.py` is the instrument. It renders
+its own frame through this repo's cdp.py against this repo's index.html with its own pinned clock and
+scene, so no image, port or path comes from outside the tree. It finds the horizon from the frame - the
+first row where the across-row deviation rises above twice the sky median and stays there for twenty rows
+- so every band is defined relative to where the water actually starts.
+
+    FORESHORTENING   near/far dominant vertical wavelength ratio >= 2.5
+    FALLOFF          far/near local contrast ratio <= 0.75
+    NO TILING        strongest secondary autocorrelation peak <= 0.35 of zero lag
+
+BEFORE, scene 0, 412x915 dpr 3, render scale 0.85, horizon at row 117 of 2745:
+
+    near field  wavelength  90.0 px   local contrast 0.0163   tiling peak 0.169
+    far  field  wavelength 138.0 px   local contrast 0.0023   tiling peak 0.850
+    control     near wl 10.0 px peak 0.008 | far wl 2.0 px peak 0.007  (same bands, shuffled)
+
+    FORESHORTENING 0.65  FAIL      FALLOFF 0.14  PASS      NO TILING 0.850  FAIL
+
+THE TWO FAILURES ARE THE INSTRUMENT, NOT THE WATER, and this is the finding worth keeping:
+
+1. A DOMINANT-WAVELENGTH RATIO CANNOT TELL A SMOOTH PLANE FROM A DISTANT SEA. The far band's contrast is
+   0.0023 - a fifth of a per cent - so what the autocorrelation locks onto there is the slow swell and the
+   haze gradient, not detail. Any photograph of a sea near the horizon is dominated by long structure too.
+   The tell this was supposed to catch is ABSENCE OF FINE DETAIL at distance, and that needs a
+   band-limited measure - fine energy against coarse energy per band - not a single dominant wavelength.
+2. THE BANDS INCLUDE THE HEADLINE TYPE. Rows 750 to 1650 carry "LOW TIDE." at 6.8svh, and in that range the
+   contrast column reads 0.18 to 0.26 against 0.08 to 0.12 below it. A band that contains typography is
+   not measuring the water, and any number from it is a fact about the type.
+
+THE ARM, and it is a negative: extending the detail fade from `smoothstep(150.,30.,d)` to
+`smoothstep(420.,40.,d)` changes 9,052 pixels in rows 1208-1351 and nothing else - and those rows sit
+directly under the headline. The frame's metrics do not move at all (contrast 0.049292 to 0.049355 in that
+band). So the fade distance is not the lever for how far the water reads as water: at the horizon the
+water is kilometres away, where world-space chop would be sub-pixel and alias rather than resolve. The arm
+is REVERTED, shader.js is unchanged at 46c590e0107061f8.
+
+WHERE THAT LEAVES THE VERDICT: this lane has not found a defect in the water that a reader meets. What it
+has found is that the instrument it needs does not exist yet. The next unit is the band-limited version -
+fine energy against coarse energy per band, over water only, with the type masked out - and the honest
+statement until it runs is that "reads as a shader plane" is not yet a claim this tree can test.
