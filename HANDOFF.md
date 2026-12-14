@@ -4310,3 +4310,36 @@ WHAT IS ESTABLISHED AND WHAT IS NOT:
 THE LESSON, the same one this lane keeps paying for: a detector that returns a row is not a detector that
 found the horizon, and all three returned a row. The next version draws what it found onto the frame and
 has it checked by eye before any band is cut from it.
+
+### The verdict is about motion, and the first motion instrument is half-built (2026-12-15 00:50)
+
+The still-frame statistics are dead as a route to this verdict: three horizon detectors landed in the sky,
+and the one number that looked most trustworthy - a far-band "tiling peak" of 0.850 - was the edge of its
+own search window, 0.084 once the correlation length was measured first. A still of water is also easy to
+get right, and the parent's read of the frame is that it does not look like a plane at all.
+
+So the subject is the ANIMATION. `tests/seamotion.py` captures a sequence at a fixed camera by pinning the
+clock with a property getter to t0 + k*dt for each capture, so every frame is exactly the state at that
+time, then measures three properties real water has and a scrolling texture does not: coherent translation
+with one velocity field, glitter that changes on the surface's timescale, and no repetition.
+
+WHAT THE FIRST RUN ESTABLISHES - 10 frames at dt 0.5 s, scene 0, 412x915 dpr 3, type masked (25 rects,
+13.8 per cent of the frame):
+
+    NO LOOP      frame 0 against each later frame: 0.00000 0.01641 0.02080 0.02306 0.02331 0.02187
+                 0.02061 0.01910 0.01769 0.01708. No dip anywhere in five seconds, so nothing repeats with
+                 a period the sequence can see.
+    GLITTER      consecutive-frame correlation in the glitter band 1.00 to two decimals across the whole
+                 sequence, so the sparkle changes slowly relative to its own structure.
+    COHERENCE    NOT MEASURED. Every band returned a displacement of exactly zero with peaks 0.24, 0.45 and
+                 0.86, and zero in every band is a broken estimator rather than a still sea: the type mask
+                 fills masked pixels with their row mean in every frame, so masked rows are identical
+                 across frames by construction and dominate the correlation surface at zero lag. The
+                 estimator has to run on rows that contain no type at all.
+
+THE WATER LINE IS STILL NOT SETTLED. The sparkle detector put it at row 650 of 2745 (23.7 per cent), above
+where the water visibly begins (near 1090) and probably the top of the haze. The bands are cut 600 to 1700
+rows below it so they are water regardless, but that header number should not be quoted as a horizon.
+
+WHAT IS OWED: a translation measurement on bands that contain no type and no mask fill, with a check that
+the estimator can see a known displacement before its result is believed.
