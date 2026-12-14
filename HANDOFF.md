@@ -4705,3 +4705,41 @@ which is why rotating it changed nothing measurable. Moving the visible path the
 original far-field problem, arriving from the other end.
 
 REVERTED. shader.js at 46c590e0107061f8.
+
+### Prediction tested: relaxing both fades does not restore motion at distance (2026-12-15 01:31)
+
+THE PREDICTION, stated before the arm: if the far normals are frozen beyond the fades in waveN, relaxing those
+fades should restore motion at distance and the two-second x-correlation peak should fall below the near
+water's, with the foam and wave statistics unchanged.
+
+THE ARM relaxed both fades - the per-wave amplitude from mix(1.,.12,lod) to mix(1.,.45,lod), and the detail
+gate from smoothstep(150.,30.,d) to smoothstep(600.,30.,d).
+
+    band                            width px   xcorr peak   dx,dy      hf energy
+    shipped  far/glitter rows 1100-1400   393.8      0.978   (0,0)      0.03391
+    arm      far/glitter rows 1100-1400   382.6      0.975   (0,0)      0.03406
+    shipped  near water rows 2400-2600    421.8      0.074   (0,0)      0.00233
+    arm      near water rows 2400-2600    374.2      0.075   (0,0)      0.00207
+
+THE PREDICTION FAILED: 0.978 to 0.975 in the far band, and the near control did not move either. Relaxing both
+fades by a large factor - nearly quadrupling the distant wave amplitude and quadrupling the detail range - left
+the far field's two-second correlation where it was.
+
+THE GUARD HELD, the one part of the prediction that came true: the far band's high-frequency energy went from
+0.03391 to 0.03406, three tenths of a per cent, so the change stayed in the normal field and did not leak into
+the mask or the foam.
+
+WHY THE PREDICTION WAS WRONG, and it is geometry rather than shading: at that distance the surface's motion in
+world space projects to a fraction of a pixel. Waves travelling at about a metre a second move the far surface
+by a small fraction of one pixel in two seconds, so the frame is unchanged no matter how much normal amplitude
+the shader spends. The fades were never the cause; the projection is. Which means the earlier finding that the
+far field is "seven times slower than the near water" is not a defect in the fade settings - it is what a still
+camera and a distant surface produce.
+
+AND IT EXPLAINS WHY THE ALIASING POINT MATTERED: at distance a real sea's glitter shimmers because facets are
+sub-pixel and the sampling is unstable, not because the surface visibly moves. The shimmer has to come from
+aliasing in the specular term, which is the one arm that produced any fast component (0.25 s against the near
+water's 0.11 s). What it did not produce was motion of the path's own position, and that is set by the sun's
+azimuth and the camera, neither of which this lane may move.
+
+REVERTED. shader.js at 46c590e0107061f8.
