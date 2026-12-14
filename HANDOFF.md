@@ -3717,3 +3717,20 @@ Six checks. Six checks that overlap are one check with six names, so this is the
 
 CORRECTION to the previous entry: the gate is SIX checks, not five - the hand-timed wl block plus five
 `run` lines.
+
+### CORRECTION: dense already generates its scenario pages, and the clean-clone rule is met (2026-12-14 11:25)
+
+My caveat was wrong in the part that mattered. dense.py calls `sweep.build(ch)` before it builds a URL,
+and `sweep.build()` writes S-<ch>.html, S-<ch>-nt.html and S-<ch>-r.html at run time from index.html
+plus the hook scripts lifted out of test3.html. `.gitignore` carries `S-*.html` on purpose: they are
+generated artifacts, not missing files. So dense (and covmask, which uses the same builder) run from a
+clean clone already, and the gate would prove the generator as a side effect - which is the arrangement
+the rule asks for, arrived at before the rule was written.
+
+Two things to carry into the plumbing:
+- `sweep.chrome()` already passes --use-angle=swiftshader --enable-unsafe-swiftshader, so the WebGL
+  trap that voided two of my motion runs is not a hazard for the old instruments;
+- it uses --force-device-scale-factor=3 with --window-size and no CDP emulation, so the 1.23x layout
+  inflation I found came from Emulation mobile:true and not from this path. Still, the requested-width
+  guard belongs at the top of each plumbed check, because it costs one line and the failure it catches
+  is silent.
