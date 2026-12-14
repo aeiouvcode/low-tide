@@ -106,3 +106,13 @@ mask-image:linear-gradient(to bottom,transparent 0,transparent var(--wl),#000 ca
    p1 from 4.83 to 4.84 at y=1168 with the leave ramp fixed - 0.01, below the quantisation of a 255-level
    text colour - because the copy was never the problem. Removed so the tree carries no change that cannot
    move the number. Do not re-add it without a measurement that shows it doing something. */
+
+/* DESKTOP CUE: "SCROLL TO ENTER" crosses the specular column under the sun, so its own colour is not what
+   the eye sees - the composite is. Measured at 1440x1043 dpr3 on the coverage mask, per-element box:
+   p1 1.02 with 23.9 per cent of its type pixels under the 3.0 floor. The type is already rgb(246,238,224),
+   so lifting the value cannot help; the background is the variable. A scrim in the page's own idiom (the
+   same colour, radius and blur as .opening .eyebrow::before) darkens what is behind the glyphs. */
+@media(min-width:701px){
+  .opening-footer a{position:relative;isolation:isolate}
+  .opening-footer a::before{content:"";position:absolute;left:-26px;right:-26px;top:-16px;bottom:-20px;z-index:-1;pointer-events:none;background:rgba(6,13,22,.55);border-radius:12px;filter:blur(14px)}
+}

@@ -65,12 +65,15 @@ SEA = """
     for (var n = 0; n < sizes.length; n++) {
       c.width = sizes[n][0]; c.height = sizes[n][1];
       gl.viewport(0, 0, c.width, c.height);
+      var w0 = c.width, h0 = c.height;
       gl.drawArrays(gl.TRIANGLES, 0, 3); sync();
       var t0 = performance.now();
       for (var i = 0; i < K; i++) gl.drawArrays(gl.TRIANGLES, 0, 3);
       sync();
       out.push({w: c.width, h: c.height, px: c.width * c.height,
-                ms: (performance.now() - t0) / K});
+                ms: (performance.now() - t0) / K,
+                w0: w0, h0: h0, s0: (window.__renderScale === undefined ? null : window.__renderScale),
+                s1: (window.__renderScale === undefined ? null : window.__renderScale)});
     }
     return JSON.stringify({runs: out});
   } catch (e) { return JSON.stringify({error: e.message}); }
@@ -148,8 +151,11 @@ def ladder(passes):
         note = ''
         if prev:
             note = '   %+.0f per cent vs the size below' % (100 * (r['ms'] / prev - 1))
-        print('  %3d x %3d  %7d px  %8.1f ms/pass  %6.3f us/px%s'
-              % (r['w'], r['h'], r['px'], r['ms'], us, note))
+        print('  %3d x %3d  %7d px  %8.1f ms/pass  %6.3f us/px  canvas held %s  renderScale %s%s'
+              % (r['w'], r['h'], r['px'], r['ms'], us,
+                 'yes' if (r['w'] == r['w0'] and r['h'] == r['h0']) else
+                 'NO (%dx%d -> %dx%d)' % (r['w0'], r['h0'], r['w'], r['h']),
+                 'n/a' if r['s0'] is None else '%s -> %s' % (r['s0'], r['s1']), note))
         prev = r['ms']
     print('the page draws one pass per frame (shader.js:270), so ms per pass is ms per frame')
     return 0

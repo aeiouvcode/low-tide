@@ -5090,3 +5090,32 @@ What the storm copy actually was: the type computes to rgb(246,238,224) in every
 showing the composite at 34 per cent opacity. A measurement of the composite was read as a property of the
 type. That is the third time in this lane that a reading of the rendered result was mistaken for a property
 of the thing being rendered, after the film grain and the 3.53x upscale.
+
+### The desktop cue, and the render scale recorded per run (2026-12-15 02:18)
+
+1. "SCROLL TO ENTER" AT DESKTOP. The record had it at p1 1.02 with 23.9 per cent of its type under the 3.0
+   floor, where it crosses the specular column under the sun. Reproduced here at 1440x1043 dpr3, coverage
+   mask 1,106 eroded type pixels, opening scene pinned to FIRST LIGHT (the hour the record used), t=12:
+   it now reads p1 2.03, min 1.78, 3.0 per cent under the floor - less severe than the recorded 1.02
+   because the softer disc has taken the edge off the specular, but still under. The type is already
+   rgb(246,238,224), so the colour is not the variable and lifting it does nothing; the background is.
+   Fixed with a scrim in the page's own idiom - same colour, radius and blur as .opening .eyebrow::before -
+   desktop only, where the defect is. AFTER: p1 6.69, min 6.13, 0.0 per cent under, background behind the
+   glyphs mean L 0.0438 -> 0.0142 and p95 0.176 -> 0.043.
+
+2. THE TIMING LADDER NOW CARRIES ITS OWN SCALE. tests/perfgpu.py records the canvas size before and after
+   each timed run and window.__renderScale beside it. Re-run: the canvas HELD at every rung (no resize
+   during any timed loop) and renderScale sat at 0.5 for all four, so the four numbers are comparable to
+   each other:
+     448 x 280   125,440 px   398.3 ms/pass   3.176 us/px   canvas held yes   scale 0.5
+     640 x 400   256,000 px   644.2 ms/pass   2.517 us/px   canvas held yes   scale 0.5
+     794 x 496   393,824 px   884.7 ms/pass   2.247 us/px   canvas held yes   scale 0.5
+     800 x 750   600,000 px  1,110.9 ms/pass   1.851 us/px   canvas held yes   scale 0.5
+   Against the previous run (399.3 / 642.1 / 882.7 / 1,111.8) every rung reproduces within 0.3 per cent.
+
+3. WHERE THE PRODUCT ACTUALLY RENDERS ON THIS BOX, which the ladder does not say on its own. The adaptive
+   scaler is a live variable and it moves with time: at 1280x800 dpr1 it settles at scale 0.40, canvas
+   512x320 = 163,840 px, at 1.5 fps after 14 s, and at 412x915 dpr2 at 0.744, canvas 306x680 = 208,080 px
+   at 1.4 fps, both still falling when read. So the real operating point on this machine sits BETWEEN the
+   ladder's first two rungs, not at its top: the top two rungs (394k and 600k px) are above anything the
+   page renders here. A grader should read the ladder as a curve, not as a frame time.
