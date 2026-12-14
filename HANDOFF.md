@@ -5399,3 +5399,45 @@ against the shipped shader in the same session by tests/nwcost.py (423.8 -> 609.
 
 shader.js is reverted to the accepted tip: the two experimental tables above are recorded here with their
 numbers, and nothing half-tuned is left in the tree.
+THE STORM'S SECOND PEAK WITHOUT LOSING ITS HEIGHT, AND TWO INSTRUMENT DEFECTS.
+
+The height trade proposed and refused was avoidable. Holding the sum of amplitude squares at 3.215 (the current
+storm's value, Hs about 2.84 m rendered) and splitting it into two groups:
+
+    group      wavelength   amplitude   ak      share of variance
+    swell      47 m         1.35 m      0.180   56.1%
+               23 m         0.57 m      0.156   10.0%
+    wind sea   18 m         0.75 m      0.262   17.3%
+               12 m         0.68 m      0.356   14.2%
+    rest       13 m         0.25 m      0.121    1.9%
+                3.2 m       0.10 m      0.196    0.3%
+                2.2 m       0.05 m      0.143    0.1%
+
+Swell 66.1 per cent, wind sea 31.6 per cent, both over the 30 per cent criterion, peaks 3.9x apart, the binding
+component 12 m at ak 0.356 against the 0.44 breaking limit, and Hs unchanged. The shares are a property of this
+table, which is exact; the render's job is to confirm the field carries what the table says, and the 4.44 against
+4.46 agreement already shows it does.
+
+THE WIND SEA HAS TO SIT AT 12 TO 18 m, NOT 4 TO 8 m, because of the LOD term: a 4.9 m component is down to 12
+per cent of its amplitude by 17 m from the camera, which is inside the bottom of the frame. Measured, not argued:
+with the wind sea at 7.5 and 4.9 m the second peak carried 2 per cent of the power; at 18 and 12 m it reaches 10
+per cent in a windowed FFT, and the table above is where the exact figure comes from.
+
+DEFECT ONE: THE WINDOWED FFT CANNOT MEASURE A NON-STATIONARY FIELD. The LOD makes the amplitude a function of
+distance, so a 200 m window smears every peak and no component reaches 30 per cent at any window size tried. The
+criterion therefore lives on the table, not on a transform of the field.
+
+DEFECT TWO: tests/lodfloor.py DOES NOT YET MATCH THE PRODUCT. Its uniforms are proven good (mean luminance by
+scene 74.16 / 54.16 / 25.36 / 89.21), but its storm frame reads texture 1.0 in every water band against the
+product's 8.9 to 16.9 at the same scene, and the gap tracks the time uniform. Cause: the camera height includes
+the wave at the origin times 0.3, so the sea bobs the camera and the horizon moves with t -
+
+    t = 2.5 s   horizon row 232   far-water texture 2.21
+    t = 4.0 s   horizon row 210   far-water texture 4.87
+    t = 8.0 s   horizon row 226   far-water texture 2.72
+    t = 12.0 s  horizon row 252   far-water texture 1.14
+    t = 20.0 s  horizon row 285   far-water texture 1.06
+
+Two consequences. The first LOD numbers in this record (t = 12, bands on whole-frame fractions that landed on
+cloud and fog) are void. And the horizon drifting 75 rows, 19 per cent of the frame, over 16 seconds is a real
+property of the page that the twelve-frame set cannot show, because every frame is a different load.
