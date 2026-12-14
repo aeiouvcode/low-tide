@@ -104,6 +104,14 @@ send('Emulation.setDeviceMetricsOverride',
 t0 = time.time()
 send('Page.navigate', {'url': 'http://127.0.0.1:%d/index.html' % srv_port}, session=sess)
 time.sleep(WAIT)
+if os.environ.get('PLANT') == '1':
+    # Two-direction standard: a line that IS there must be caught. Planting one in a state that must
+    # show none proves the assertion can fail, which is the only thing that makes its pass mean anything.
+    send('Runtime.evaluate', {'expression':
+         "(()=>{const p=document.createElement('p');p.className='seastate';"
+         "p.textContent='PLANTED';document.querySelector('.opening .stage').appendChild(p)})()"},
+         session=sess)
+    time.sleep(0.4)
 r = send('Runtime.evaluate', {'expression': PROBE, 'returnByValue': True,
                               'awaitPromise': False}, session=sess)
 probe = json.loads(r['result']['value'])
@@ -115,6 +123,12 @@ png = OUT + '.png'
 open(png, 'wb').write(base64.b64decode(shot['data']))
 probe['screenshot'] = png
 print(json.dumps(probe, indent=1))
+# The verdict. Only a state where a response arrived and parsed may carry the line.
+EXPECT = {'success': True, 'blocked': False, 'offline': False}[STATE]
+if probe['present'] != EXPECT:
+    print('REFUSED: state %s expected line=%s, found line=%s' % (STATE, EXPECT, probe['present']))
+    sys.exit(7)
+print('OK: state %s, line %s as expected, %d chars of body text' % (STATE, 'present' if probe['present'] else 'absent', probe['bodyChars']))
 ws.close()
 ch.terminate()
 srv.terminate()

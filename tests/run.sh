@@ -70,6 +70,10 @@ run pause-freezes python3 tests/sea8.py "$OUT/sea8" 412 915 2.626
 # the stronger pause test: three states, and every pair is discarded and retaken if the canvas
 # resized inside it, so a paused frame cannot be credited with a resize it did not cause
 run pause-freezes-pairs env MOTION_GAP=3 python3 tests/sea9.py "$OUT/sea9" 412 915 2.626
+# the forecast line may only appear when a response arrived and parsed: these two states must show
+# none, and PLANT=1 proves the assertion can fail
+run forecast-absent-blocked python3 tests/sea3.py blocked "$OUT/sea3-blocked" 412 915 2.626
+run forecast-absent-offline python3 tests/sea3.py offline "$OUT/sea3-offline" 412 915 2.626
 
 echo
 echo "---- gate summary ----"

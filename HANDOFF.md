@@ -3672,3 +3672,24 @@ plumbed into run.sh and the scenario pages confirmed; and the three print-only i
 numbers have actually been quoted in a report need pass conditions - covmask (contrast floor), wcritic
 (pieces up and runs down against the baseline) and perfgpu (the per-pixel law within its tolerance).
 The other 31 stay as exploration, because converting them would be busywork.
+
+### sea3 can fail now, and the clean-clone rule (2026-12-14 11:24)
+
+A CHECK MUST RUN FROM A CLEAN CLONE. A check that needs files outside its repository passes only on the
+machine that happens to have them and fails on the machine that matters - a fresh one. dense.py is the
+case in hand: it drives S-<chapter>.html pages that are not checked in. Either they get committed or,
+better, generated deterministically from something that is, because then the gate also proves the
+generator.
+
+SEA3 HAS A VERDICT, in both directions:
+  blocked                -> OK, line absent as expected, rc 0
+  offline                -> OK, line absent as expected, rc 0
+  blocked with PLANT=1   -> REFUSED, line present where it must not be, rc 7
+The plant is the second direction: a line that IS there is caught, so the passes mean something. It runs
+by hand (PLANT=1 python3 tests/sea3.py blocked ...) rather than on every gate, because the gate's job is
+the page and the plant's job is the assertion.
+
+GATE COST, next to the checks, with the long pole named: wl 25 s, guard-selftest 45 s, pause-freezes
+44 s, pause-freezes-pairs 66 s (the long pole), forecast-absent-blocked ~25 s, forecast-absent-offline
+~25 s. Total about 230 s with the two forecast states wired. If trimming is ever needed it comes from
+pause-freezes-pairs first: it is the only check that runs three states with a retry loop.
