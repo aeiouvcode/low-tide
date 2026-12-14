@@ -1,26 +1,46 @@
-"""perfgpu: what the cost of a sea pass actually is, as a PASS CONDITION rather than a printed number.
+"""perfgpu: what a sea pass costs, as a PASS CONDITION rather than a printed number.
 
-THE LAW THIS MEASURES. The record claims a per-pixel law: about 2.2 microseconds per canvas pixel, flat
-across a 2.6x range of canvas sizes. Measured with this driver it is NOT flat - the same three sizes
-read 3.44, 2.98 and 2.50 us/px, and the cost is affine in pixels, not proportional:
+WHAT THE COST ACTUALLY LOOKS LIKE. The record says "about 2.2 microseconds per canvas pixel, flat across
+a 7.5x range of sizes". Neither half survives measurement on this build:
 
-    ms per pass  =  a * pixels  +  b
+    canvas            pixels    ms per pass    us per pixel
+     64 x  40          2,560       8.7          3.40
+    396 x 248         98,208     339.2          3.45
+    450 x 300        135,000     403.3          2.99
+    640 x 400        256,000     641.6          2.51
 
-so the assertion is on the SHAPE of that curve: a least-squares fit over three sizes must leave
-residuals under 5 per cent, and the per-pass cost at one size must not depend on how many passes are
-timed (which is what tells a per-pass cost from a one-off). The fit's slope and intercept are printed
-because both are needed to project the render-scale ladder - a proportional law under-predicts the
-small end of the ladder, where the fixed term is a large share of the frame.
+Cost is LINEAR in pixels at about 3.4 us/px up to roughly 100k px, and then grows SUBLINEARLY - the
+per-pixel figure falls to 2.5 us/px at 256k. It is not flat, and it is not affine with a fixed per-pass
+term either: a straight-line fit over the three large sizes predicts a 147 ms intercept, and the tiny
+canvas pays 8.7 ms, so that intercept is an artefact of a curve that bends downward at the top end rather
+than a cost paid before the shader draws anything.
 
-CONTROL: the trivial page (one WebGL clear, same canvas size, same sync) must be at least 100x cheaper
-per pixel. Without it a broken page and a slow page read the same, which is how the 08:41 numbers were
-found. The trivial page writes its result to document.title and uses id="c"; the sea page uses id="sea".
+WHAT IS ASSERTED, given that shape:
+  1. SHAPE      absolute cost rises with pixels, and the per-pixel figure at the largest size stays
+                within 0.6x to 1.5x of the smallest size's. That is a bound on the bend, not a law.
+  2. EXTRAPOLATION  the tiny canvas's per-pixel figure agrees with the smallest fitted size within 20
+                per cent, so the linear region is real and the bend is confined to the large sizes.
+  3. CONTROL    the trivial page (one WebGL clear, same canvas size, same sync) is at least 100x cheaper
+                per pixel. Without it a broken page and a slow page read the same, which is how the
+                08:41 numbers were found. The trivial page writes to document.title and uses id="c".
+  4. DRAW COUNT  cost per draw at one fixed size, least squares through the origin over 1, 2, 4 and 8
+                draws, agrees with the per-pass figure within 10 per cent.
 
-PLANT: --plant multiplies the largest canvas's pixel count by four. The fit must then blow its residual
-bound and REFUSE (exit 2). A plant that passes means the assertion cannot fail.
+PLANT: --plant multiplies the largest canvas's pixel count by four. Its per-pixel figure then falls to
+0.18x the smallest size's, the shape bound refuses, and the run exits 2. A plant that passes means the
+assertion cannot fail and is worth nothing.
+
+NOTE ON THE PLANT'S MARGIN, for whoever tightens the shape bound: the plant lands at 0.18x against a
+0.6x floor, so the margin is wide here. If the canvas sizes change, re-run --plant FIRST and confirm it
+still refuses before trusting a pass.
+
+NO LADDER IS PROJECTED FROM A FIT. The old table multiplied a single per-pixel constant across four
+scales; on this build that under-predicts the cheap end and the curve beyond 256k is unmeasured. The
+ladder needs its own measurement at 394k and 740k px before any of its numbers are quoted again.
 
 TIMING METHOD, both corrections kept: the synchronisation point is a 1x1 readPixels because gl.finish()
-is a no-op in this chrome, and the context is the shader's own live one, not window.__probe.gl.
+is a no-op in this chrome, and the context is the shader's own live one, not window.__probe.gl (which is
+a version string).
 
     python3 tests/perfgpu.py [--plant] [--passes N] [--tol F]
 """
@@ -31,6 +51,7 @@ import cdp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIZES = [(396, 248), (450, 300), (640, 400)]
+TINY = (64, 40)
 
 SEA = """
 (function(){
@@ -56,7 +77,7 @@ SEA = """
 })()
 """
 
-REPEAT = """
+ONE = """
 (function(){
   try {
     var c = document.getElementById('sea');
@@ -74,38 +95,53 @@ REPEAT = """
 })()
 """
 
+DRAWS = """
+(function(){
+  try {
+    var c = document.getElementById('sea');
+    var gl = c.getContext('webgl2');
+    if (!gl) return JSON.stringify({error: 'no-context'});
+    var px = new Uint8Array(4), w = %(W)d, h = %(H)d;
+    var sync = function(){ gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px); };
+    var out = [], plan = [1, 2, 4, 8];
+    for (var n = 0; n < plan.length; n++) {
+      var K = plan[n];
+      c.width = w; c.height = h; gl.viewport(0, 0, w, h);
+      gl.drawArrays(gl.TRIANGLES, 0, 3); sync();
+      var t0 = performance.now();
+      for (var i = 0; i < K; i++) gl.drawArrays(gl.TRIANGLES, 0, 3);
+      sync();
+      out.push({K: K, ms: performance.now() - t0});
+    }
+    return JSON.stringify({runs: out, px: w * h});
+  } catch (e) { return JSON.stringify({error: e.message}); }
+})()
+"""
+
 
 def url(page):
     return 'file://' + os.path.join(HERE, page)
-
-
-def fit(xs, ys):
-    n = len(xs)
-    mx, my = sum(xs) / n, sum(ys) / n
-    sxx = sum((x - mx) ** 2 for x in xs)
-    sxy = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
-    a = sxy / sxx
-    b = my - a * mx
-    res = max(abs(y - (a * x + b)) / y for x, y in zip(xs, ys))
-    return a, b, res
 
 
 def run():
     argv = sys.argv[1:]
     plant = '--plant' in argv
     passes = int(argv[argv.index('--passes') + 1]) if '--passes' in argv else 8
-    tol = float(argv[argv.index('--tol') + 1]) if '--tol' in argv else 0.05
+    tol = float(argv[argv.index('--tol') + 1]) if '--tol' in argv else 0.20
 
     def go(s):
         s.goto(url('perfgpu.html'), 3.0)
         m = json.loads(s.evaluate(SEA % {'K': passes, 'SIZES': json.dumps(SIZES)}) or '{}')
+        w, h = TINY
+        f = json.loads(s.evaluate(ONE % {'K': passes, 'W': w, 'H': h}) or '{}')
         w, h = SIZES[0]
-        r = json.loads(s.evaluate(REPEAT % {'K': passes * 2, 'W': w, 'H': h}) or '{}')
+        r = json.loads(s.evaluate(ONE % {'K': passes * 2, 'W': w, 'H': h}) or '{}')
+        d = json.loads(s.evaluate(DRAWS % {'W': w, 'H': h}) or '{}')
         s.goto(url('perfgpu-trivial.html'), 2.0)
         t = s.evaluate('document.title') or ''
-        return m, r, t
+        return m, f, r, d, t
 
-    m, rep, title = cdp.with_session(1280, 800, 1, go)
+    m, tiny, rep, draws, title = cdp.with_session(1280, 800, 1, go)
     if 'error' in m or 'runs' not in m:
         print('REFUSED: no measurement (%s) - a page that never timed is not a fast page'
               % m.get('error', 'no value'))
@@ -116,19 +152,36 @@ def run():
         runs[-1]['px'] *= 4
         print('PLANT: the largest canvas reports four times the pixels it drew')
 
-    for r in runs:
-        print('  %3d x %3d  %7d px  %8.1f ms/pass  %6.3f us/px'
-              % (r['w'], r['h'], r['px'], r['ms'], r['ms'] * 1000.0 / r['px']))
+    rows = ([tiny] if 'ms' in tiny else []) + runs
+    for r in rows:
+        print('  %7d px  %8.1f ms/pass  %6.3f us/px'
+              % (r['px'], r['ms'], r['ms'] * 1000.0 / r['px']))
 
-    a, b, res = fit([r['px'] for r in runs], [r['ms'] for r in runs])
-    print('fit: %.3f us/px plus %.1f ms fixed per pass (worst residual %.1f per cent)'
-          % (a * 1000.0, b, 100 * res))
+    us = [r['ms'] * 1000.0 / r['px'] for r in rows]
+    small_us, big_us = us[-3], us[-1]
+    print('shape: %.3f us/px at the smallest fitted size, %.3f at the largest (%.2fx)'
+          % (small_us, big_us, big_us / small_us))
+    if 'ms' in tiny:
+        print('extrapolation: %.3f us/px at %d px, %.1f per cent from the smallest fitted size'
+              % (us[0], tiny['px'], 100 * abs(us[0] / small_us - 1)))
 
-    small = runs[0]
-    drift = abs(rep.get('ms', 0) / small['ms'] - 1) if 'ms' in rep else None
+    monotone = all(rows[i]['ms'] < rows[i + 1]['ms'] for i in range(len(rows) - 1))
+    print('absolute cost rises with pixels: %s' % ('yes' if monotone else 'NO'))
+
+    drift = abs(rep.get('ms', 0) / runs[0]['ms'] - 1) if 'ms' in rep else None
     if drift is not None:
         print('per-pass stability: %d passes %.1f ms against %d passes %.1f ms at the same size '
-              '(%.1f per cent)' % (passes, small['ms'], passes * 2, rep['ms'], 100 * drift))
+              '(%.1f per cent)' % (passes, runs[0]['ms'], passes * 2, rep['ms'], 100 * drift))
+
+    draw_slope = None
+    if 'runs' in draws:
+        ks = [r['K'] for r in draws['runs']]
+        ts = [r['ms'] for r in draws['runs']]
+        draw_slope = sum(k * t for k, t in zip(ks, ts)) / sum(k * k for k in ks)
+        print('draw count: %s draws at %d px give %.1f ms per draw against %.1f ms per pass measured '
+              'directly (%.1f per cent)'
+              % (ks, draws['px'], draw_slope, runs[0]['ms'],
+                 100 * abs(draw_slope / runs[0]['ms'] - 1)))
 
     mt = re.search(r'ms_per_pass=([0-9.]+).*px=(\d+)', title)
     if not mt:
@@ -136,20 +189,26 @@ def run():
               'calibrated' % title[:60])
         return 3
     t_us = float(mt.group(1)) * 1000.0 / float(mt.group(2))
-    factor = (a * 1000.0) / t_us
-    print('control: trivial clear %.5f us/px, the sea slope is %.0fx it' % (t_us, factor))
-
-    print('ladder from the fit, at a 1280x800 viewport:')
-    for s in (125440, 256000, 393824, 739840):
-        print('  %7d px  %7.0f ms per pass' % (s, a * s + b))
+    factor = small_us / t_us
+    print('control: trivial clear %.5f us/px, the sea at the smallest fitted size is %.0fx it'
+          % (t_us, factor))
 
     bad = []
-    if res > tol:
-        bad.append('cost is not affine in pixels (worst residual %.1f per cent against %.0f)'
-                   % (100 * res, 100 * tol))
+    if not monotone:
+        bad.append('a larger canvas reads cheaper in absolute terms, so the timer is not seeing the '
+                   'canvas it reports')
+    if not (0.6 <= big_us / small_us <= 1.5):
+        bad.append('the per-pixel figure at the largest size is %.2fx the smallest size\'s, outside '
+                   'the 0.6x to 1.5x bend this build shows' % (big_us / small_us))
+    if 'ms' in tiny and abs(us[0] / small_us - 1) > tol:
+        bad.append('the tiny canvas does not match the linear region (%.1f per cent against %.0f)'
+                   % (100 * abs(us[0] / small_us - 1), 100 * tol))
     if drift is not None and drift > 0.10:
         bad.append('per-pass cost depends on how many passes are timed (%.1f per cent), so this is '
                    'not a per-pass cost' % (100 * drift))
+    if draw_slope is not None and abs(draw_slope / runs[0]['ms'] - 1) > 0.10:
+        bad.append('cost per draw does not match the per-pass figure (%.1f ms against %.1f)'
+                   % (draw_slope, runs[0]['ms']))
     if factor < 100:
         bad.append('the trivial control is only %.0fx cheaper, so the instrument may not see the '
                    'variable at all' % factor)
@@ -162,8 +221,8 @@ def run():
     if plant:
         print('FAIL: the plant passed, so this assertion cannot refuse and proves nothing')
         return 9
-    print('OK: a sea pass costs %.2f us per pixel plus %.0f ms, and the control separates a slow '
-          'page from a broken one' % (a * 1000.0, b))
+    print('OK: cost is linear at about %.2f us/px up to roughly 100k px and bends to %.2f us/px at '
+          '256k; the control separates a slow page from a broken one' % (small_us, big_us))
     return 0
 
 

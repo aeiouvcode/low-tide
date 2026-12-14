@@ -3982,6 +3982,36 @@ reason that has nothing to do with the page. What it needs first is the geometry
 came from: 412x915 dpr 3, the storm and dusk scenes, instants pinned. That is the next unit for this
 file, and the assertion and its plant are ready for it.
 
+### CORRECTION to the section below: the fixed term was an artefact, and the law has no ladder form at all (2026-12-14 15:54)
+
+The 144.4 ms "fixed per pass" in the section below does not extrapolate. Measured at 64x40 - 2,560 px,
+0.04x the smallest size the fit used - a pass costs 8.4 ms, which is 3.27 us/px, within 5 per cent of
+the 3.45 us/px the smallest fitted size reads. So there is no cost paid before the shader draws anything.
+A straight line through 98k / 135k / 256k fits to 1.1 per cent and still means nothing outside its range,
+because the curve BENDS DOWNWARD at the top end rather than rising from a floor:
+
+    canvas            pixels    ms per pass    us per pixel
+     64 x  40          2,560       8.4          3.267
+    396 x 248         98,208     338.5          3.447
+    450 x 300        135,000     402.8          2.984
+    640 x 400        256,000     643.8          2.515
+
+So the honest shape is: LINEAR at about 3.4 us/px up to roughly 100k px, then sublinear, reaching
+2.5 us/px at 256k. That is neither the record's "flat 2.2" nor this lane's own "2.2 plus 144 ms".
+
+WHAT IT MEANS FOR THE LADDER, which is the point of measuring any of this: there is no per-pixel
+constant to multiply, so the ladder cannot be projected from a fit at all. The old table's numbers are
+withdrawn, not corrected - 276 / 563 / 866 / 1628 ms at scales 0.35 to 0.85 - and the two sizes the page
+would actually use on a weak device (125k and 394k px) are the two that have not been measured. That is
+the next measurement, and until it exists no ladder figure goes in front of anyone.
+
+ALSO CORRECTED, the claim that dropping a pass is a cheaper lever than dropping resolution. The build
+draws ONE pass per frame (shader.js:270, a single drawArrays inside animate), so there is no pass to
+drop. What the page does have is a raymarch loop of 64 steps and a facet loop of 8, and those change the
+look - which is not this lane's axis. Cost per draw at 98k px is 332.8 ms by least squares over 1, 2, 4
+and 8 draws, against 338.5 ms measured directly per pass, so a second draw really does cost another full
+pass; there is simply no second draw to remove.
+
 ### The per-pixel law is AFFINE, not proportional - and the ladder numbers move (2026-12-14 15:50)
 
 perfgpu had no pass condition and no driver; the 08:41 and 08:43 numbers in this file came from a one-off
