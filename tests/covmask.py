@@ -96,6 +96,14 @@ def main():
         print('COVERAGE MASK EMPTY - refusing')
         return 1
 
+    if '--plant' in sys.argv:
+        # A dimmed stage: same geometry, a fraction of the contrast. If the floor below does not catch
+        # this, the floor is decoration.
+        for f in ('S-%s.html' % ch, 'S-%s-nt.html' % ch):
+            src = open(f).read()
+            open(f, 'w').write(src.replace('</head>', '<style>.panel .stage{opacity:.35}</style></head>', 1))
+        chrome('http://localhost:8899/S-%s.html?inst=1&clock=freeze&hour=%d&t=%d' % (ch, hr, t), '/tmp/CV-on.png', dpr, win)
+        chrome('http://localhost:8899/S-%s-nt.html?inst=1&clock=freeze&hour=%d&t=%d' % (ch, hr, t), '/tmp/CV-off.png', dpr, win)
     A, B = L('/tmp/CV-on.png'), L('/tmp/CV-off.png')
     hi = np.maximum(A[e], B[e]); lo = np.minimum(A[e], B[e])
     r = (hi + .05) / (lo + .05)
@@ -119,6 +127,18 @@ def main():
             print('  crossing band +/-%dpx: %d px  p1 %.2f  median %.2f  %.1f%% below floor'
                   % (half, int(near.sum()), np.percentile(rb, 1), np.median(rb),
                      100.0 * float((rb < 3.0).mean())))
+    # The pass condition: a floor on the 1st percentile of contrast over the type mask, so the floor
+    # is on the worst pixels rather than on the average.
+    floor = float(sys.argv[sys.argv.index('--floor') + 1]) if '--floor' in sys.argv else 3.0
+    max_below = float(sys.argv[sys.argv.index('--max-below') + 1]) if '--max-below' in sys.argv else 1.0
+    p1 = float(np.percentile(r, 1))
+    if p1 < floor:
+        print('CONTRAST REFUSED: p1 %.2f is under the %.2f floor' % (p1, floor))
+        return 2
+    if share > max_below:
+        print('CONTRAST REFUSED: %.2f%% of type pixels under the 3.0 floor, limit %.2f%%' % (share, max_below))
+        return 3
+    print('CONTRAST OK: p1 %.2f against a %.2f floor, %.2f%% under 3.0 (limit %.2f%%)' % (p1, floor, share, max_below))
     return 0
 
 

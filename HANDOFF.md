@@ -3760,3 +3760,39 @@ THE RULE, for this lane and any lane copying these files: a harness that leaves 
 the shared box about 0.1-0.2 GB per run and a harness that leaves the browser alive costs a core, so
 cleanup belongs on every exit path including the refusals - and a contention verdict produced by your
 own leftovers is not a result about the thing you were measuring.
+
+### Three checks plumbed, each with a plant, and the gate is over five minutes (2026-12-14 12:25)
+
+covmask, dense and viewport are wired into tests/run.sh with the adopted scenarios. Each got a pass
+condition first, because two of them only printed:
+
+| check | gate line | pass condition | plant, and what it does |
+|---|---|---|---|
+| contrast-night | covmask night 21 3 390x844 12 | p1 >= 3.0 and <= 1 per cent of type pixels under 3.0 | --plant dims the stage: p1 10.22 -> 2.43, CONTRAST REFUSED, rc 2 |
+| contrast-dense | dense opening 18 3 390x844 12,18,24 | the MINIMUM p1 across instants >= 3.0 | --plant dims the stage: the text/field difference collapses, MASK EMPTY - refusing, rc 1 |
+| viewport-phone-clamped | viewport 500 915 2 | innerWidth == 500 and devicePixelRatio == 2 | 390 987 3 is itself the plant: the clamp gives innerWidth 500, VIEWPORT ASSERT FAILED, rc 1 |
+| viewport-desktop | viewport 1440 900 1 | innerWidth == 1440, dpr 1 | as above |
+
+MEASURED, both directions: contrast-night p1 10.22 (OK) and 2.43 with the plant (refused);
+contrast-dense p1 4.25 at t12 and 4.22 at t18 (OK) and a refusal with the plant; viewport 1440x900 dpr1
+and 500x915 dpr2 pass, 390x987 dpr3 fails on the clamp.
+
+THE FLOOR IS 3.0, NOT 4.5, and the reason matters: this is display type set at 100 px and up, where
+3.0 is the lane's own floor and 4.5 is the normal-text threshold. Recorded so the next person does not
+"fix" it upward and turn a passing page red.
+
+412 IS UNREACHABLE THROUGH THIS HARNESS. viewport.py asked for 412x915 dpr2 and got innerWidth 500:
+this chrome clamps the window to 500 px wide, which is the exact defect viewport.py exists to expose.
+So every covmask/dense scenario written as 390x844 has been laying out at 500 px wide all along - their
+BOX coordinates were calibrated against that, which is why they still work - and a true 412 px phone
+shape needs CDP emulation, which is what the tests/sea*.py harnesses use.
+
+COST, ARITHMETIC FROM MEASURED PER-CHECK TIMES, not from one timed run: wl 25 + guard-selftest 45 +
+pause-freezes 44 + pause-freezes-pairs 66 + forecast-blocked 25 + forecast-offline 25 + contrast-night
+55 + viewport-phone 3 + viewport-desktop 3 + contrast-dense ~165 = about 456 s, SEVEN AND A HALF
+MINUTES, over the five-minute line. The long pole is contrast-dense at three instants.
+
+WHAT I WOULD CUT: contrast-dense is 36 per cent of the gate on its own. Two instants (t=12,18) still
+catch what the minimum catches and costs about 110 s, saving 55 s; the third buys little because the
+statistic is already the MINIMUM across instants. My proposal is a two-tier gate: the nine fast checks
+(~290 s) before a deploy, and contrast-dense at three instants in a nightly tier. That is his decision.

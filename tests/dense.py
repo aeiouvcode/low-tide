@@ -55,6 +55,10 @@ def main():
     sweep.build(ch)
     rows = []
     for t in ts:
+        if '--plant' in sys.argv:
+            for f in ('S-%s.html' % ch, 'S-%s-nt.html' % ch):
+                src = open(f).read()
+                open(f, 'w').write(src.replace('</head>', '<style>.panel .stage{opacity:.35}</style></head>', 1))
         chrome('http://localhost:8899/S-%s.html?inst=1&clock=freeze&hour=%d&t=%d' % (ch, hr, t), '/tmp/DN-%s-%d.png' % (ch, t), dpr, win)
         sweep.assert_no_marker('/tmp/DN-%s-%d.png' % (ch, t), '%s t%d' % (ch, t))
         chrome('http://localhost:8899/S-%s-nt.html?inst=1&clock=freeze&hour=%d&t=%d' % (ch, hr, t), '/tmp/DN-%s-%d-nt.png' % (ch, t), dpr, win)
@@ -88,6 +92,14 @@ def main():
     print('\nCELL VALUE (minimum) %.2f at t%d, n %d | spread %.2f across %d instants%s'
           % (worst[1], worst[0], worst[2], max(vals) - min(vals), len(rows),
              ' | BELOW CUT row %d' % cut if cut is not None else ' | whole block'))
+    # The pass condition, on the minimum across instants rather than on the average: this module's
+    # whole point is that the cell value is the minimum. 3.0 is this lane's floor for display type
+    # (4.5 is the normal-text threshold and does not apply to a headline set at 100 px and up).
+    floor = float(sys.argv[sys.argv.index('--floor') + 1]) if '--floor' in sys.argv else 3.0
+    if worst[1] < floor:
+        print('DENSE REFUSED: minimum p1 %.2f at t%d is under the %.2f floor' % (worst[1], worst[0], floor))
+        return 2
+    print('DENSE OK: minimum p1 %.2f at t%d against a %.2f floor' % (worst[1], worst[0], floor))
     return 0
 
 
