@@ -112,7 +112,21 @@ mask-image:linear-gradient(to bottom,transparent 0,transparent var(--wl),#000 ca
    p1 1.02 with 23.9 per cent of its type pixels under the 3.0 floor. The type is already rgb(246,238,224),
    so lifting the value cannot help; the background is the variable. A scrim in the page's own idiom (the
    same colour, radius and blur as .opening .eyebrow::before) darkens what is behind the glyphs. */
+/* THE CUE'S SCRIM IS GONE, and it went the same way as the value lift: with the copy out of the light
+   column it measures p1 12.36 with the scrim and 12.37 without, against a background whose p95 is 0.021
+   and whose max is 0.025 - a flat dark field needs no overlay. The scrim was bought at p1 2.03 -> 6.69
+   only because the type was sitting in the specular column in the first place. */
+
+
+/* DESKTOP: THE OPENING COPY LEAVES THE LIGHT COLUMN. Three legibility defects on this page and every fix
+   so far was an overlay or a ramp, which is the sign that the placement was wrong rather than the paint.
+   The copy sat in the specular column, the brightest and most textured part of a moving image.
+   Placement chosen by measurement, not by eye: the rendered glyph pixels were shifted across a 15 px grid
+   of candidate positions and the predicted contrast p1 taken at each, using the frame with the footer
+   hidden as the background. The model reproduces the current position's measured p1 4.22. The middle-right
+   band predicts p1 12.87 at css 995,730 - as good as the very best candidate (14.24, hard against the
+   bottom edge) and a composition rather than a corner. Placed in vw/svh so it scales: the stage sits at
+   left 9.5vw and top 20svh, so 59.5vw and 50svh put the block at 69vw, 70svh. */
 @media(min-width:701px){
-  .opening-footer a{position:relative;isolation:isolate}
-  .opening-footer a::before{content:"";position:absolute;left:-26px;right:-26px;top:-16px;bottom:-20px;z-index:-1;pointer-events:none;background:rgba(6,13,22,.55);border-radius:12px;filter:blur(14px)}
+  .opening-footer{position:absolute;left:59.5vw;top:50svh;width:420px;max-width:34vw;margin:0}
 }

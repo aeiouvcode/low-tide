@@ -5119,3 +5119,41 @@ of the thing being rendered, after the film grain and the 3.53x upscale.
    at 1.4 fps, both still falling when read. So the real operating point on this machine sits BETWEEN the
    ladder's first two rungs, not at its top: the top two rungs (394k and 600k px) are above anything the
    page renders here. A grader should read the ladder as a curve, not as a frame time.
+
+### The opening copy leaves the light column, and the overlay comes out (2026-12-15 02:23)
+
+Three legibility defects on this page - the storm copy, the opening cue, the opening paragraph - and every
+fix so far was an overlay or a ramp. That is the sign the placement was wrong, not the paint: the type was
+sitting in the specular column, the brightest and most textured part of a moving image.
+
+THE PARAGRAPH'S NUMBER, which was the one piece of text on the page with no measurement against it. At
+1440x1043 dpr3, opening pinned to FIRST LIGHT, t=12, coverage mask, 3,551 eroded type pixels:
+
+    as it stood   p1 4.22  min 2.11  0.4 per cent under 3.0  | background behind it p95 0.0558, max 0.3825
+    after the move p1 12.20 min 10.43 0.0 per cent under 3.0  | background p95 0.0200, max 0.0282
+
+So it was NOT under the floor - 4.22 clears 3.0 and 0.4 per cent under is inside the lane's 1 per cent
+tolerance - but its worst pixels were at 2.11, on the bright specular. The move multiplies the margin by
+about three and takes the worst pixel from 2.11 to 10.43. The placement argument was a margin argument, not
+a gate failure, and it is recorded that way.
+
+PLACEMENT CHOSEN BY MEASUREMENT, NOT BY EYE. The rendered glyph pixels were shifted across a 15 px grid of
+candidate positions over the frame with the footer hidden, and the predicted p1 taken at each. The model
+reproduces the current position's measured 4.22. The middle-right band predicts 12.87 at css 995,730,
+against 14.24 for the best candidate of all, which is hard against the bottom edge - so the band costs 1.4
+of p1 and buys a composition instead of a corner. Placed in vw/svh so it scales: the stage sits at left
+9.5vw and top 20svh, so 59.5vw and 50svh put the block at 69vw, 70svh. Measured after: p1 12.20 against the
+12.87 predicted, a 5 per cent over-prediction.
+
+THE CUE'S SCRIM IS OUT, the same way the value lift went: at the new placement it measures p1 12.36 with the
+scrim and 12.37 without, against a background whose p95 is 0.021 and whose max is 0.025. A flat dark field
+needs no overlay. The scrim only ever bought 2.03 -> 6.69 because the type was in the specular column to
+begin with, which is the whole argument in one line.
+
+SCOPE: desktop only, inside the existing min-width 701px query. The phone layout and every phone number in
+this file are unchanged. The mobile opening still stacks the copy under the headline, where it measures
+p1 7.73 at the cue.
+
+ONE THING A DESIGNER WOULD STILL SAY: the block's left edge at 69 per cent of the width aligns to nothing
+else on the page - the eyebrow and the headline share the 9.5vw margin, and the copy now has its own. It
+reads as a second column rather than as part of the grid.
