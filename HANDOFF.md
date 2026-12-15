@@ -7331,3 +7331,30 @@ WHAT I WILL ACCEPT FOR THAT GAIN, written before the frame is captured:
     - the under-8 m count must not fall below half its baseline (178 at k 0.50), because a bright-share gain bought by
       removing pieces is the blob defect in reverse and is not the picture the reference shows.
 An arm that gains the near bright share and breaks any of those is a failed arm and keeps its numbers.
+
+### ARM K, THE LOBE ON THE CORRECTED INSTRUMENT: the best arm of the night, with one condition breached (2026-12-15 09:00)
+
+Change: the specular lobe narrowed, mix(320,60,rough) to mix(760,140,rough), and the broad term from exponent 90 at .22 to
+180 at .14. Nothing else touched. Measured on distance bands, which is the split that can see what a global lever does.
+
+    band      rows   baseline count        arm K count        baseline share  arm K share   baseline ratio  arm K ratio
+    >40 m       36   10 / 21 / 20          23 / 20 / 11        0.0194          0.0066        0.50            2.09
+    8-40 m     168   125 / 100 / 91        91 / 88 / 68        0.0237          0.0087        1.37            1.34
+    <8 m       310   165 / 178 / 151       175 / 149 / 128     0.0296          0.0102        1.09            1.37
+    whole water      307 / 293 / 264       287 / 258 / 214     0.0448          0.0171        1.16            1.34
+
+AGAINST THE TRADE AS WRITTEN BEFORE THE FRAME:
+    - under-8 m bright share 0.0296 to 0.0102, two thirds of the way to the 0.005 target. PASS on direction, short of it.
+    - 8-40 m bright share FELL, 0.0237 to 0.0087, where a fifth rise was allowed. PASS.
+    - whole-water sparsity 1.16 to 1.34. PASS.
+    - >40 m sparsity 0.47 to 2.09, the largest single move of the night and toward the reference's 4.44. PASS.
+    - under-8 m count 178 to 149 at k 0.50, 84 per cent of baseline, above the half held as the floor. PASS.
+    - >40 m count: allowed to fall by up to a third; at k 0.65 it falls from 20 to 11, which is 45 per cent. BREACHED, and
+      stated rather than rounded away.
+
+SO ARM K IS THE FIRST ARM TONIGHT THAT MOVES THE HEADLINE RATIO AND MOVES IT THE RIGHT WAY - 1.16 to 1.34 overall, and the
+band that was worst, above 40 m, goes from 0.50 to 2.09. The bright share falls in all three bands rather than being traded
+between them, which is the outcome the distance bands were built to be able to see. One condition is breached at the tightest
+threshold and that is the parent's to accept or reject, not this file's.
+
+REVERTED pending that decision, shader.js back at 295afa6, numbers kept.
