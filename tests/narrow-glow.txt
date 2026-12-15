@@ -1,0 +1,38 @@
+NARROWING THE GLOW LOBE: THE PREDICTION IS REFUTED, AND THE REFERENCE PROBLEM APPEARS A FOURTH TIME
+2026-12-16 on 3f6aa61 (water 05bfc26a). python3 tests/narrowglow.py, one session, four distinct builds
+(ship fc6737d19f, glow^3 abf904296b, glow^4 b7b3d984e1, glow^6 87a256e131).
+
+THE PREDICTION, WRITTEN BEFORE THE RENDER: our sky glow's half-width is 36.2 per cent against the
+photograph's 23.3, and the low cut's bright mass is that glow mirrored, so narrowing glowAz's azimuthal
+exponent should bring the sky toward 23.3, bring the LOW cut down with it, and leave the high cut and the
+sheet count alone. If the low cut does not move with the glow, the control result is contradicted.
+
+  build        sky half-width   0.15 ABS   0.75 ABS   near comps  largest   meanL near
+  photograph        23.3%
+  ship              36.2%          25.5%       13.8%        573        186     0.2103
+  glow^3            37.1%          25.5%       13.6%        557        185     0.2097
+  glow^4            38.8%          25.2%       13.3%        551        185     0.2090
+  glow^6            41.0%          25.2%       12.9%        552        184     0.2079
+
+BOTH HALVES OF THE PREDICTION FAIL. Raising the glow exponent moves the measured sky half-width the
+WRONG WAY, 36.2 -> 41.0, and moves the low cut by 0.3 of a percentage point, 25.5 -> 25.2. The high cut
+and the sheets barely move either, which at least confirms they are not glow terms.
+
+WHY THE SKY NUMBER MOVES THE WRONG WAY, AND IT IS THE SAME DISEASE AS THE OTHER THREE TONIGHT: the
+half-width is measured against half of the EXCESS over the profile's 5th percentile, and raising the
+exponent darkens the glow's flanks, which LOWERS that floor, which lowers the half-level, which admits
+more columns. The reference moved when the subject changed, so the statistic cannot see the change it is
+supposed to measure. It is the fourth reference failure in one night: MASS50's threshold (absolute), the
+p95 (population changes mid-sweep), the sky floor (subject never reaches zero), and now a floor derived
+from the image being altered.
+The repair is a reference fixed OUTSIDE the build under test - the photograph's own floor, or a level set
+from the shipped build once and held for every arm - not one recomputed per build.
+
+WHAT THE LOW CUT ACTUALLY TRACKS, stated as the best reading the evidence supports: the reflection as a
+WHOLE, at the sky's overall brightness level, not the glow lobe's azimuthal shape. Removing the
+reflection takes the low cut to 6.1 per cent; reshaping the glow moves it by a third of a point. The sky
+LEVEL arms already measured in this lane (held-3 estimate, held-4 measured) are therefore the relevant
+predecessors for the low cut, not a glow reshaping.
+
+NO FRAME GOES TO THE OWNER ON THIS. A narrowed-glow panel would show a change that does not exist in the
+measurement, and the presentation set needs a candidate whose effect is measured first.
