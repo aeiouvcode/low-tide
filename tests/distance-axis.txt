@@ -226,3 +226,41 @@ THE DISTANCE AXIS, THE TWO BAND-1 NUMBERS RECONCILED, BAND 2 DECOMPOSED, AND ONE
     NOT RETIRED YET, because unlike the ratio there is a defensible fix rather than only a caveat: quote the share at a
     threshold scaled to each band's own mean. That needs the parent's ruling on whether a mean-scaled threshold is an
     acceptable comparison or another self-normalised statistic in disguise.
+
+15. THE MEAN-SCALED THRESHOLD, ON THE PARENT'S RULING, MEASURED AT MATCHED k. Band-1 means: ours 0.1237, reference
+    0.0651. Each image measured at the same multiple of its OWN mean:
+
+      k      ours threshold   ours share     reference threshold   reference share   ratio
+      1.50      0.1856          0.1380            0.0977              0.0524          2.63
+      2.02      0.2499          0.0356            0.1316              0.0226          1.58
+      2.50      0.3093          0.0228            0.1629              0.0126          1.81
+      3.00      0.3712          0.0177            0.1954              0.0074          2.39
+      3.84      0.4751          0.0113            0.2502              0.0030          3.84   (this row IS the absolute comparison)
+
+    AT MATCHED RELATIVE LEVEL THE FAR FIELD'S TAIL IS 1.6 TO 2.6 TIMES THE REFERENCE'S, NOT ELEVEN. The eleven was
+    overwhelmingly viewpoint: the fixed 0.25 threshold sits at 2.02 of our band mean and 3.84 of the reference's, so the
+    absolute comparison was made at two different places on the same tail. Both numbers are reported and each says what
+    it is: ABSOLUTE (11 times) is what the viewer sees on our camera; MEAN-SCALED (1.6 to 2.6 times) is the shape of the
+    tail relative to its own level. Neither is a comparison of two far fields, because the bands cover different
+    distances and different reflectances.
+
+16. THE REFERENCE'S CAMERA: THE FORESHORTENING ROUTE FAILS ON THIS IMAGE. Row-to-row correlation down the water, the
+    standard perspective proxy, is non-monotonic and dominated by noise: 0.44, 0.07, 0.19, 0.03, 0.15, 0.20, 0.24,
+    -0.05, 0.64, 0.51, 0.15, 0.20, 0.41 ... through 0.73 at row 948. There is no trend to fit, so the wave pattern's
+    foreshortening does not constrain the camera here: the field is moving, low-contrast and its texture scale is not
+    resolvable at 1280 px. THE REFERENCE'S HEIGHT AND FOCAL LENGTH ARE NOT RECOVERABLE FROM WHAT THIS LANE HOLDS. The
+    remaining route is the original file's metadata on Commons, and the record does not carry the source URL, so that
+    needs the file to be located again before the question can be answered. Until then, matching its camera is a
+    decision that cannot be executed, and any level comparison stays void.
+
+17. THE FACET LEVER POINTS THE OTHER WAY, and the evidence for the direction is the control that surprised: facet
+    ZEROED raises band 1's own tail 24 per cent, so the octave SUPPRESSES the bright population. More facet, not less,
+    is the direction that lowers it. WHERE: in the mid range, 40 to 120 m, which is where band 1 lives (30.9 to 167 m)
+    and where det is still 0.93 down to 0.13 - not beyond 150 m, where det is already zero and the only effect would be
+    sub-pixel detail, the one place the LOD argument still bites even though the full-resolution test showed the
+    population is not aliasing at 412x915.
+    PREDICTION for that arm, before it runs: raising the facet octave's amplitude by half between 40 and 120 m cuts
+    band 1's absolute bright share by 20 per cent or more and its mean-scaled share by 15 per cent or more, raises its
+    tilt sigma 10 to 20 per cent, and leaves bands 2 to 10 unchanged by arithmetic. TOLERANCE: accept at a 20 per cent
+    fall in the absolute share with the band mean within 5 per cent; reject if sigma rises more than 30 per cent, which
+    would put the far field at risk of reading as broken rather than as glitter.
