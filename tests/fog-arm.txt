@@ -1,0 +1,43 @@
+THE FOG ARM IS CLOSED: IT LOWERS BAND 1'S SHARE AND BREAKS THE RATIO IT WAS FITTED TO, AND THE BREAKAGE IS BIGGER (2026-12-15 15:05)
+
+1. WHY, AND THE CONSTRAINT THAT CAME WITH IT. The bisect showed that switching fog off RAISES band 1's share from 1.79 to
+   2.29, so more fog should bring it down. But the fog was FITTED to the reference's far-water-to-sky ratio, so it is not
+   a free knob: a setting that fixes the share and breaks the ratio is a reallocation, not a fix. Every row therefore
+   carries both numbers from the same render.
+
+2. THE PREDICTION, with a falsifier that separates the two hypotheses it names:
+   - H1 more fog brings band 1's share toward the reference;
+   - H2 more fog moves the far-water-to-sky ratio away from it, because the fog colour IS the horizon sky.
+   A FIX requires the share to improve by more than the ratio departs. FALSIFIED IF the ratio's fractional departure grows
+   faster than the share's fractional improvement.
+
+3. THE TABLE. Fog coefficient on the term's own .004, everything else shipped:
+
+     build                  band 1 share  ratio   band 2 ratio   band 1 mean   far/sky   vs reference
+     fog 0.004 (shipped)      0.04269    1.79x      1.73x         0.12266      0.466      +17.6%
+     fog 0.006                0.03893    1.64x      1.68x         0.14040      0.534      +34.6%
+     fog 0.009                0.03441    1.45x      1.57x         0.16076      0.611      +54.1%
+     fog 0.014                0.02970    1.25x      1.38x         0.18292      0.695      +75.3%
+     reference                0.02380    1.00x      1.00x         0.08709      0.396          -
+
+4. THE ANSWER: REALLOCATION, AT EVERY SETTING. The share improves 8.8, 19.4 and 30.4 per cent while the ratio's departure
+   grows from 17.6 to 34.6, 54.1 and 75.3 per cent - the breakage is larger than the gain at every step, and the shipped
+   setting is already the best of the four on the ratio. THE FOG IS NOT THE LEVER FOR BANDS 1 AND 2 AND THE ARM IS CLOSED.
+
+5. AND IT SHOWED THE MECHANISM, which is worth more than the closed door: MORE FOG RAISES BAND 1'S MEAN WHILE LOWERING ITS
+   SHARE. The far water climbs from 0.1227 to 0.1829 toward the horizon sky's 0.2632 while the distribution compresses, so
+   the share falls for the same reason a dimmer falls - the pixels move together toward a value rather than spreading
+   across the threshold. That is the opposite of what band 1 needs: OUR FAR WATER IS ALREADY TOO BRIGHT ON THE MEAN
+   (+17.6 per cent against the sky) AND TOO POPULOUS ON THE SHARE (1.79 times), so both statistics say the far water
+   carries too much light, and fog adds light.
+
+6. WHAT IS LEFT IS THE ONE THE BISECT NAMED FIRST: THE REFLECTION'S GRADIENT WEIGHT IN THE FAR FIELD, which carries 0.63
+   of band 1's ratio excess and sits at nearly full Fresnel because the view is grazing there. That is the next arm and it
+   is the one most likely to be the real answer, because unlike the fog it reduces the light rather than redistributing it.
+
+INSTRUMENTS: tests/fogarm.py, positive control printing four distinct hashes before any number was measured, and one
+correction inside the run: the first table read the near field as the sky because the sky rows sit above the water slice
+and were indexed into it with a negative start - caught because a far-water-to-sky ratio of 6.18 is not a ratio any water
+has. Native 412x915, the page's sea, the shipped sea state, t = 12, scene 0, threshold 0.25 linear on both images,
+reference /downloads/ref-original.jpg resampled in linear float at 412 px over 32.2 degrees. CC BY-SA 4.0,
+Patrickroque01. Nothing shipped.
