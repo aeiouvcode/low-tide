@@ -1,0 +1,46 @@
+THE NEAR-FIELD EXCESS WAS A STALE-FRAME ARTEFACT. THE FRAME SETS PREDATE SEVEN SHADER COMMITS. (2026-12-15 09:54)
+
+WHAT HAPPENED. /downloads/s60L-base was captured at 08:44 and /downloads/s60L-armF at 08:38. The shader has had seven
+commits since: arm L at 09:00, M at 09:01, M2 at 09:03, N at 09:04, R at 09:25, the sky read at 09:37 and the azimuth at
+09:49. EVERY STATISTIC DERIVED FROM THOSE FRAMES DESCRIBES A BUILD THAT NO LONGER EXISTS, and the two arms that
+changed the near field most - N, the specular gain falling with proximity, and R, the gain bump - landed after they
+were captured.
+
+THE PROBE/FRAME GAP IS EXPLAINED BY THAT AND BY NOTHING ELSE. The scale test the parent asked for came back negative:
+rendering at the page's own 255x567 buffer and upscaling to 412x915 reproduces the probe's numbers to three decimals
+(band 9 median/sky 0.081 against 0.081), because a bilinear resample preserves a region's mean and cannot triple a
+median. Reading the page's OWN canvas pixels through a requestAnimationFrame hook gives band 9 at 0.162 on a live
+frame, the probe gives 0.081 to 0.095 at its own sea state, and the stale frames give 0.230 to 0.475. The stale frames
+are the outlier.
+
+THE CURRENT BUILD, measured properly: six frames captured fresh at t = 12 to 17, averaged, linear luminance, ratio to
+the horizon sky, against the water's own Fresnel reflectance at the angle each band is seen at:
+
+  band   median/sky   Fresnel R   median/R   share of pixels above 0.25 L
+    1      0.423        0.531       0.80          0.031
+    2      0.213        0.344       0.62          0.019
+    3      0.111        0.350       0.32          0.006
+    4      0.138        0.347       0.40          0.001
+    5      0.167        0.228       0.73          0.000
+    6      0.157        0.107       1.46          0.000
+    7      0.122        0.069       1.77          0.000
+    8      0.101        0.102       0.99          0.000
+    9      0.092        0.092       1.00          0.000
+   10      0.082        0.050       1.65          0.182   (band 10 contains the timestamp strip: median is the water,
+                                                          the mean and the bright share are not)
+
+THE NEAR FIELD IS AT ITS OWN REFLECTANCE: bands 8 and 9 read 0.99 and 1.00 of Fresnel. There is no additive floor in
+the near field of the shipped build. The excess that was reported at 2.5x and 7.9x, and the bright share that was
+reported at 0.249 against the reference's 0.003, both belong to the pre-N build and are withdrawn.
+
+WHAT THE CURRENT PROFILE DOES SAY, and it is the opposite shape to the withdrawn one:
+  the far field is UNDER its reflectance - 0.80 at band 1, 0.62 at band 2 - and it carries the frame's bright pixels:
+  3.1 per cent of band 1 and 1.9 per cent of band 2 above 0.25 L, against the reference's 0.30 and 3.81 per cent;
+  bands 3 to 9 carry essentially none: 0.6 per cent down to 0.0.
+  SO OUR GLITTER IS CONCENTRATED IN THE TOP TWO TENTHS AND ABSENT FROM THE NEAR WATER, where the reference spreads it
+  down the frame. That is the same defect the critic named - a bright band at the horizon that never breaks into
+  flecks - and it is now stated in the current build's own numbers rather than a stale set's.
+
+RULE FOR THE LANE, from here: a frame set is an instrument reading with a commit attached. Any set older than the last
+commit to shader.js is stale, and its statistics must be re-taken rather than quoted. Every number in the record that
+came from /downloads/s60L-base or /downloads/s60L-armF before 09:00 carries that caveat.
