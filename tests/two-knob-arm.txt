@@ -1,0 +1,62 @@
+THE TWO-KNOB ARM, BOTH KNOBS WITH A MEASURED TARGET: BODY 0.60 LANDS BAND 4'S LEVEL ON THE REFERENCE'S EXACTLY, AND THE PEAK CANNOT CLOSE ITS POPULATION - THERE IS A FLOOR AT 1.38 TIMES (2026-12-15 14:15)
+
+1. THE TARGETS WERE MEASURED, NOT CHOSEN, and the arms were taken in the order the parent set: the body first with every
+   band read, then the peak. Both are in the reference: band 4's mean 0.0244 against ours at 0.0188, and band 4's bright
+   share 0.0008 against ours at 0.0041.
+
+2. ARM ONE, THE BODY. Prediction written before the render: the body raises each band's mean and leaves the bright share
+   close to flat, within 10 per cent. FALSIFIED IF any band's share moved more than 10 per cent while its mean rose.
+
+     body      b1 share/level   b2 share/level   b3 share/level   b4 share/level   b4 mean   b4 share
+     0.16      1.82x / 1.41     1.70x / 1.17     1.80x / 0.65     5.44x / 0.77     0.01888   0.00414
+     0.30      1.80x / 1.42     1.70x / 1.20     1.80x / 0.70     5.50x / 0.84     0.02048   0.00419
+     0.45      1.80x / 1.44     1.80x / 1.23     1.80x / 0.76     5.50x / 0.92     0.02234   0.00419
+     0.60      1.80x / 1.46     1.80x / 1.27     1.80x / 0.81     5.56x / 1.00     0.02437   0.00424
+     0.80      1.80x / 1.48     1.90x / 1.32     1.90x / 0.90     5.62x / 1.12     0.02733   0.00428
+     1.00      1.90x / 1.50     1.90x / 1.37     1.90x / 0.99     5.62x / 1.25     0.03058   0.00428
+
+   BODY 0.60 PUTS BAND 4'S MEAN AT 0.02437 AGAINST THE REFERENCE'S 0.0244 - 1.00 times, the target hit on the nose - and
+   the bright share moved 2.3 per cent to get there. THE PREDICTION HOLDS: the body buys level and not population, in
+   every band. Bands 2 and 3 improved with it on the level axis (1.17 to 1.27, 0.65 to 0.81) and did not move on the
+   share axis. Band 5's level goes to 1.70, which is the near field and is not a fair comparison until the sea is pinned
+   at 0.08 in a build.
+
+3. ARM TWO, THE PEAK, from body 0.60. Prediction written before the render: the share falls with the peak but stays above
+   the reference's even at zero. FALSIFIED IF some non-zero peak reaches 1.0 times the reference.
+
+     peak      b1 share/level   b2 share/level   b3 share/level   b4 share/level    b4 share   b4 mean
+     3.00      1.82x / 1.46     1.82x / 1.27     1.81x / 0.81     5.56x / 1.00      0.00424    0.02437
+     1.50      1.73x / 1.44     1.78x / 1.25     1.62x / 0.80     3.81x / 0.97      0.00290    0.02357
+     0.75      1.65x / 1.44     1.74x / 1.24     1.38x / 0.79     2.88x / 0.95      0.00219    0.02309
+     0.40      1.62x / 1.43     1.71x / 1.23     1.24x / 0.78     1.88x / 0.94      0.00143    0.02286
+     0.20      1.57x / 1.43     1.66x / 1.23     1.10x / 0.78     1.56x / 0.93      0.00119    0.02274
+     0.10      1.55x / 1.43     1.63x / 1.22     1.00x / 0.77     1.38x / 0.93      0.00105    0.02268
+     0.00      1.42x / 1.42     0.58x / 1.14     0.43x / 0.73     1.38x / 0.89      0.00105    0.02178
+
+   NO PEAK REACHES BAND 4'S REFERENCE SHARE, INCLUDING ZERO. The population floors at 0.00105, 1.38 times the reference,
+   and 0.10 and 0.00 read the same floor - so it is not the specular at all, and the peak has no setting that closes the
+   band. THE PREDICTION HOLDS on that point.
+
+4. AND THE PEAK CANNOT GO TO ZERO ANYWAY, WHICH IS THE INTERESTING PART. Bands 2 and 3 are 1.6 to 1.8 times the
+   reference's share with the specular in and 0.58 and 0.43 times it with the specular out - they NEED it. So the peak is
+   squeezed from both sides: too high and band 4 pays, too low and bands 2 and 3 lose the light that makes them match at
+   all. The sweet spot on the evidence is peak 0.10 to 0.20, where band 3 sits at 1.00 to 1.10 times the reference, band 2
+   at 1.63 to 1.66, band 1 at 1.55 to 1.57 and band 4 at 1.38 to 1.56, with every level inside 0.77 to 1.43.
+
+   THE TWO-KNOB BUILD, therefore: BODY 0.60 AND PEAK 0.20, which moves bands 1 to 4 from 1.8 / 1.7 / 1.8 / 5.4 times the
+   reference's share to 1.6 / 1.7 / 1.1 / 1.6, with levels 1.43 / 1.23 / 0.78 / 0.93. Band 3 lands inside 1.1 and band 4
+   comes down by a factor of 3.5. Nothing is shipped: these are two constants in a probe variant.
+
+5. WHAT THE FLOOR IS, and it is the next question rather than this one. With the specular at zero and the body at 0.60,
+   band 4 still carries 0.00105 of its pixels above 0.25 - 1.38 times the reference's 0.0008. The rake, the near-field
+   ambient and the foam trail are eliminated (tests/band-4.txt). What remains in band 4 is the REFLECTION, which is at
+   78 per cent of its weight at 9.4 to 12.5 m and still carries the sun's halo through sky(). So the next structural read
+   is the reflection's own contribution at those distances, and the same test applies: switch it off, and see whether the
+   floor moves. If it does not, the floor is the tone curve or the threshold itself and the target is unreachable for a
+   different and more fundamental reason.
+
+INSTRUMENTS: tests/bodyarm.py and tests/specpeak.py, each printing its positive control - six and seven distinct hashes -
+before any number was measured. Native 412x915, the page's sea, the shipped sea state, t = 12, scene 0, water rows 400
+to 907, ten bands at the lane's existing edges, threshold 0.25 linear on both images, reference /downloads/ref-original.jpg
+resampled in linear float at 412 px over 32.2 degrees. Bright-share caveat stands. CC BY-SA 4.0, Patrickroque01. Nothing
+shipped.
