@@ -7118,8 +7118,10 @@ G1's lobe with the crest-direction stretch raised, dq's x factor from .75 to 1.6
     largest component           37.2 px    7.8 px 6.9 px 9.8 px
     bright share                0.028      0.007  0.006  0.006
 
-Arm I has the narrowest band of any arm at both heights, 0.015 and 0.029 - under the reference at t 0.15 and four times it
-at 0.75 - and the bright share at 0.006. It costs count, 227 against the relative guard of 245.
+Arm I is NOT "the narrowest band yet" and must not be read that way: 0.015 at t 0.15 is UNDER the reference's 0.030 while
+0.029 at t 0.75 stays four times over it. That is a different SHAPE of error rather than a win - too narrow in one place and
+too wide in another - and the next reader who sees 0.015 will otherwise think it beat the reference. It costs count, 227
+against the relative guard of 245, and its bright share is 0.006.
 
 AND THE FAR QUARTER DOES NOT MOVE IN ANY ARM: 88, 83, 81, 83 across baseline, G1, H2 and arm I, while the near quarter moves
 120 to 92. That is not an accident of tuning - the detail octaves that make the dashes are gated by det = smoothstep(150,30,d),
@@ -7131,3 +7133,35 @@ WHICH MATTERS MORE THAN IT LOOKS, because the reference's own split is 152 compo
 (measured at 1280 by this instrument). Ours at dpr 3 is 164 far and 162 near. So the reference puts its flecks in the far
 field and almost none in the near, while we spread them evenly - the near field is where we are 50x over, and the far
 field is already at the reference's count. Every arm so far has been tuning the field that was not the problem.
+
+### THE QUARTER SPLIT SURVIVES THE HORIZON CHECK, AND THE REFERENCE'S NEAR COUNT OF 3 DOES NOT (2026-12-15 08:57)
+
+The parent's two conditions before the near-field arm.
+
+ONE, THE HORIZONS. The reference's horizon is row 452 of 960, 0.471 of frame height; ours at dpr 3 is row 1180 of 2745,
+0.434. They differ, so a split by SCREEN BAND would cover different world regions in the two images and the far-field
+agreement would be a coincidence. IT IS NOT A SCREEN-BAND SPLIT: `glitter_geom.components` is run on the first and last 25
+per cent of the WATER ROWS below each image's own horizon, so the quarters are distance below the horizon as a fraction of
+water depth, which is the only split that means the same thing in both. The comparison stands.
+
+TWO, THE STABILITY OF THE REFERENCE'S NEAR COUNT, at three thresholds:
+
+    threshold k        reference total / far / near      ours dpr 3 total / far / near
+    0.35               559 / 263 / 19                    487 / 150 / 172
+    0.50               295 / 152 /  3                    447 / 164 / 162
+    0.65               126 /  97 /  0                    453 / 179 / 172
+
+3 IS NOT STABLE: the reference's near count runs 19, 3, 0 across the three thresholds, so it is a threshold artefact of a
+sparse glint tail, and quoting it as a target would be quoting a number that is anywhere between 0 and 19. The far count is
+no better behaved - 263, 152, 97 - and it crosses ours: the reference is above us at the loosest threshold and below us at
+the tightest.
+
+WHAT IS STABLE, and it is the reason the near field is still the diagnosis: our counts barely move with the threshold (487,
+447, 453) while the reference's collapse, which is the signature of a broad bright field against a sparse glint field. And
+our near quarter is 172 against the reference's 19 at the most generous threshold - a nine-fold excess at the setting most
+favourable to the reference, against 54-fold at the setting least favourable. The bright share is 0.046 / 0.030 / 0.018
+against 0.005 / 0.002 / 0.0009, nine to twenty times at every threshold.
+
+SO THE NEAR-FIELD TARGET IS A RANGE AND NOT A NUMBER: the near quarter must come down toward 19 pieces at k 0.35 while the
+bright share falls toward 0.005, and the far quarter must not be allowed to fall below its own 150-164 while that happens.
+Two arms, never one, and this is the acceptance for the first of them.
