@@ -1,0 +1,52 @@
+THE NEAR FIELD'S EXCESS LIGHT: WHAT SURVIVES MEASUREMENT, AND WHAT THE PROBE CANNOT REPRODUCE (2026-12-15 09:52)
+
+1. THE PROFILE ON A PHASE AVERAGE, which is the only form this statistic is allowed to take. Six phases spanning the
+s60L set, averaged, linear luminance, bands from the frame-detected horizon, ratio to the horizon sky, against the
+water's own Fresnel reflectance at the angle the band is actually seen at:
+
+  band   median/sky   Fresnel R   ratio to R   share of pixels above 0.25 L
+    1      0.475        0.531        0.89          0.103
+    2      0.258        0.344        0.75          0.089
+    3      0.102        0.350        0.29          0.022
+    4      0.075        0.347        0.22          0.062
+    5      0.095        0.228        0.42          0.011
+    6      0.123        0.107        1.15          0.024
+    7      0.177        0.069        2.57          0.086
+    8      0.232        0.102        2.27          0.249
+    9      0.230        0.092        2.50          0.105
+   10      0.394        0.050        7.88          0.195
+
+  THE SAME FOR THE REFERENCE, for the bright-pixel share only, which is a structural statistic and survives the
+  change of viewpoint:
+    band    1      2      3      4      5      6      7      8      9     10
+    ref   0.003  0.038  0.008  0.012  0.004  0.005  0.006  0.003  0.000  0.000
+    ours  0.103  0.089  0.022  0.062  0.011  0.024  0.086  0.249  0.105  0.195
+
+  THE EXCESS GROWS TOWARD THE CAMERA. Band 6 sits at its own reflectance (1.15x), band 8 at 2.3x, band 10 at 7.9x. The
+  far field is under its reflectance (0.89x at band 1), which is the same finding as the Fresnel validation from the
+  other side. And the bright-pixel share in the near field is ten to seventy times the reference's: a quarter of
+  band 8 is above 0.25 linear where the reference has 0.3 per cent of that band there.
+
+2. A CORRECTION TO THE NUMBER THAT WAS REPORTED. Band 10's excess is partly the timestamp strip: the strip is drawn in
+  the bottom 8 rows of the 915-row frame and band 10 includes them, and its cells run from 0.03 to 0.38 linear with
+  the timestamp. Band 9 is clean of it, and band 9's excess is real on the median (2.5x), not only on the mean.
+
+3. THE PROBE CANNOT REPRODUCE THE FRAMES' NEAR FIELD, AND THAT IS AN OPEN INSTRUMENT GAP. The same shader rendered by
+  the probe at res 412x915 reads band 9 at 0.06 to 0.10 of the sky; the captured frames read 0.23 on the median at the
+  same clock. Ruled out as causes: the clock (probe swept t = 10 to 16, frames span 12 to 24, the probe stays at a
+  trough throughout), the sea amplitude (sea.x swept 0.7 to 1.6, band 9 moves 0.082 to 0.122), and the chapter (both
+  read the same horizon sky to four decimals). Until that is found, no decomposition of the near field can be run on
+  the probe, and the near-field decomposition is therefore NOT ANSWERED.
+
+4. WHAT THE TROUGH-PHASE DECOMPOSITION SHOWED ANYWAY, labelled as unrepresentative: at t = 12 the probe's band 9 is
+  0.0252, and removing one term at a time gives body 53.2 per cent, ambient 23.1, rake 20.5, reflection 15.2,
+  specular 3.6, foam 0.0, subsurface 0.0. Those shares sum past 100 because the terms interact through the tone map.
+  They say what the near field is made of in a state that is NOT the state the frames are in, so they are a lead and
+  not a result.
+
+5. THE NEXT STEP, in order: find why the probe and the frames disagree in the near field - the remaining candidates are
+  the page's render scale (the frames are a 255x567 buffer upscaled to 412x915, the probe renders 412x915 natively)
+  and anything else that differs between a live capture and a probe render; then run the decomposition on captured
+  frames with the page's own state, which is what the acceptance needs; then judge the two failure modes the parent
+  named - the CV must not collapse with the mean, and the above-half fraction must stay roughly put while the mean
+  falls, because the dark should arrive as contrast and not as a uniform dim.
