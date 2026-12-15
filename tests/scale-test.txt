@@ -1,0 +1,38 @@
+THE RENDER SCALE TEST THE PARENT ASKED FOR: NEGATIVE. Upscaling does not brighten the near field. (2026-12-15 09:53)
+
+THE TEST, one render each, nothing else changed, same session, same clock t = 12, same sea (1,1,0), same scene 0:
+
+  build                                  band 8 med/sky  >0.25 L    band 9 med/sky  mean/sky   >0.25 L
+  probe native at 412x915                   0.082       0.0001        0.081        0.095     0.0004
+  255x567 rendered, upscaled bilinear       0.082       0.0000        0.081        0.094     0.0001
+  255x567 rendered, upscaled lanczos        0.081       0.0000        0.081        0.095     0.0004
+
+THE RENDER SCALE IS NOT THE CAUSE OF THE NEAR-FIELD GAP. Rendering at the page's own 255x567 buffer and upscaling it
+to 412x915 the way the page does reproduces the probe's own numbers to three decimals. This is what a resample has to
+do: bilinear interpolation is a weighted average, so it preserves a region's mean and pulls its distribution toward
+the local mean rather than away from it. A 1.6x upscale cannot raise a median by a factor of three, and it did not.
+
+WHAT THE RENDER SCALE DOES DO, which is a different and real defect, and it is not brightness: it removes spatial
+frequency. Fine glitter that lives at one or two buffer pixels cannot survive a 1.6x resample, so what reaches the
+screen is the slowly-varying envelope. That is a plausible reading of "never breaks into flecks" and it deserves its
+own test - but it must not be conflated with the brightness gap, which it does not explain.
+
+WHAT SETS THE CANVAS SIZE, since the parent asked. shader.js, applyScale():
+    let base = Math.min(devicePixelRatio||1, 1.5) * (innerWidth>700 ? .5 : .62);
+    let scale = Math.min(.85, Math.max(.35, base*qScale));
+    canvas.width  = innerWidth * scale;   canvas.height = innerHeight * scale;
+THE CAP IS 0.85 OF A CSS PIXEL AND IT IGNORES THE DEVICE PIXEL RATIO ABOVE 1.5. On the capture machine at dpr 1 the
+buffer is 255x567 for a 412x915 viewport, 62 per cent. On a dpr 2.625 phone the same line gives min(2.625,1.5)*.62 =
+0.93, capped to .85, so the buffer is 350x777 over 1081x2401 device pixels - THE PAGE NEVER RENDERS AT MORE THAN 32 PER
+CENT OF THE DEVICE'S LINEAR RESOLUTION. qScale then multiplies down from there when the frame rate drops.
+
+THE GAP THAT REMAINS, now narrowed: the live frames read band 9 at 0.230 on the median and 0.105 above 0.25 L; the
+same shader in the probe reads 0.081 and 0.0004 at the same clock, sea, scene and resolution. Everything that has been
+ruled out: the clock (t swept 10 to 16), the sea amplitude (sea.x 0.7 to 1.6), the chapter (identical horizon sky to
+four decimals), and now the render scale and the resampler.
+
+THE NEXT TEST, and it is the decisive one: in a live session, let the page draw and read back ITS OWN canvas pixels
+with readPixels, then compare those against a probe render at the same resolution in the same session. If the page's
+own pixels are bright, the difference is in a uniform the app sets and the probe does not, and the uniforms can be
+dumped and compared. If the page's own pixels are dark like the probe's, the difference is in the screenshot path and
+the captured frames are not showing what the page draws.
