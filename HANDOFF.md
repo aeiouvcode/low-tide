@@ -7189,3 +7189,38 @@ fields share one cause rather than having two is supported by this figure.
 
 THE NEAR QUARTER'S REFERENCE RATIO IS A BOUND, NOT A NUMBER, because the tight-threshold count is zero: it reads "at least
 19", and no arm may claim to have matched it by driving our near count to zero.
+
+### ARM J, THE NEAR FIELD ALONE: the count comes down, the bright area does not, and the gate leaks a little (2026-12-15 08:57)
+
+One arm, near-field only: the cap block's normal perturbation cut from .35 to .12 (gated smoothstep(26,4,d)) and the
+near-field detail boost from 1+nearBoost*.9 to 1+nearBoost*.25 (nearBoost = smoothstep(40,8,d)). Both terms are zero
+beyond 40 m by construction, so the far field should be untouched - which is also the parent's free test of whether the
+det gate is leaky.
+
+    dpr 1, sea only, t 10.000    baseline            arm J
+    k 0.35   total/far/near      297 / 88 / 115*     153 / 78 / 40      bright share 0.0463
+    k 0.50   total/far/near      297 / 88 / 115      142 / 79 / 40      bright share 0.0295
+    k 0.65   total/far/near      -   / -  / -        137 / 84 / 37      bright share 0.0179
+    glint sparsity ratio         total 1.08, far 0.84    total 1.12, far 0.93, near 1.08
+    (* the baseline's three-threshold table was not taken at dpr 1; its k 0.50 row is the measured one and the others are
+     owed before the next near-field arm.)
+
+THE COUNT MOVES AND THE BRIGHT AREA DOES NOT. Near count 115 to 40 at k 0.50, a 65 per cent cut toward the 19 target - and
+the bright share is 0.0295 against the baseline's 0.028, unchanged. So the near field lost most of its separate pieces
+without losing any of its bright area: the pieces merged. That is the blob defect reasserting itself under a change aimed at
+the count, and it says the near field's brightness does not come from the detail normals at all - it comes from the
+specular lobe on the base wave, which this arm deliberately did not touch.
+
+SO THE NEAR-FIELD ARM IS A FAILED ARM AND IT KEEPS ITS NUMBERS: it moves the count and leaves the gate. The next near-field
+arm has to take the bright area out of the specular lobe itself, which is a global term, and that means it cannot be done
+without touching the far field at the same time - so the two arms are NOT separable after all, and the parent should know
+before the far arm is designed.
+
+THE GATE LEAKS A LITTLE, which is the free test the parent asked for. The far count fell 88 to 79 and the far ratio moved
+0.84 to 0.93, on a change that is mathematically zero beyond 40 m. Two explanations, and this run does not separate them:
+the far quarter at dpr 1 spans rows 393-521, which is 0-25 per cent of the water, and at a low camera the near-field
+distance gate may reach into it; or the components are counted on a mask whose threshold is set by the whole water region's
+max, so a change in the near field's peak moves the threshold everywhere. The second is likely and is testable: run the
+sweep with a threshold fixed by the far quarter's own statistics.
+
+REVERTED, shader.js back at 295afa6, numbers kept.
