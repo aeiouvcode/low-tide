@@ -1,0 +1,44 @@
+ARM A: THE CONSTANT SECOND LOBE - PREDICTION REFUTED, AND THAT IS THE RESULT
+2026-12-16 on 89f753d (water 05bfc26a). python3 tests/widtharm.py, two independent sessions.
+Instrument spread between sessions: 0.0000 of frame width. Positive control: 3 builds, 3 distinct
+shaders (ship fc6737d19f, A1 96a1e13f06, A2 166a8ee6c1).
+
+THE ARM, from the width model (tests/width-model.txt): the second specular lobe at shader.js:260,
+pow(max(dot(n,hv),0.),240.)*.10, carries no distance or roughness factor, so it is a fixed 4.3 degree
+halo at every distance. Two forms:
+  A1  lobe deleted
+  A2  lobe gain x mix(3.,.35,rough) - the same roughness factor as the first lobe
+
+THE PREDICTION, written before the render: THE HIGH CUT (0.75 down) FALLS MOST, because a constant halo
+is a large share of the bright pixels there. The low cut moves less. If the low cut falls most instead,
+the model is wrong about which term dominates at which depth.
+
+THE RESULT (MASS50, per cent of frame width, mean of two sessions):
+  build                      0.15 down             0.75 down             meanL 0.15 / 0.75
+  shipped                    25.5%                 13.8%                 0.2919 / 0.2103
+  A1 lobe deleted            22.3%  (-12.4%)       12.9%  (-7.0%)        0.2793 (-4.3%) / 0.2048 (-2.6%)
+  A2 lobe roughness-scaled   26.2%  (+2.9%)        17.0%  (+22.8%)       0.3130 (+7.2%) / 0.2207 (+5.0%)
+
+THE PREDICTION IS REFUTED. Deleting the lobe takes 12.4 per cent off the LOW cut and 7.0 per cent off
+the high cut - the low cut moves most, the opposite of the prediction. The model was wrong about which
+depth the constant halo dominates, and the refutation is worth more than the fix: it says the halo is
+not the main term at either depth, only a larger fraction at the low cut.
+
+WHAT THAT MEANS FOR THE MODEL. The lobe accounts for 12.4 per cent of the low cut's width and 7.0 per
+cent of the high cut's. So between 87 and 93 per cent of the width comes from the other two terms: the
+reflection that samples the whole sky, and the rake term that pays more off the path. The model's
+ranking survives as a ranking - the lobe was third - but its reasoning about depth was backwards, and
+term 2 (the reflection) is now the one to attack, which is arm B and was always the real fix.
+
+A2 IS A WARNING ABOUT THE FORM, NOT A CANDIDATE. Giving the second lobe the first lobe's roughness
+factor multiplies its gain by 3 wherever rough is near zero, which is the NEAR field, so the 0.75 cut
+widens 22.8 per cent and the water brightens 5 to 7 per cent. A "same treatment" patch that changes the
+gain's scale rather than its shape is not the same treatment.
+
+WHAT A1 IS WORTH: a real narrowing on both cuts for almost no light (meanL -4.3 and -2.6 per cent), so
+it passes the both-cuts criterion - it is not a subtraction. It is also small: 25.5 to 22.3 per cent
+against a photograph at 0.7. It is kept as a measured, parked arm and NOT shipped; the water stays at
+05bfc26a until the owner chooses.
+
+NEXT: arm B, gating the reflection by the specular cone so the bright region becomes a function of the
+slope distribution. Prediction written first, in the same form.

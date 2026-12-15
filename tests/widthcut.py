@@ -167,4 +167,5 @@ def main():
     print('came from, and the low-cut absolute already differs (photograph 0.97%% here against 1.9%% there).')
 
 
-main()
+if __name__ == '__main__':
+    main()
