@@ -1,0 +1,61 @@
+THE SECOND LIGHT PATH IS ABSENT, AND ADDING IT IS NOT A LEVEL KNOB: IT MOVES THE SHARE TWO TO FOUR TIMES HARDER THAN THE LEVEL (2026-12-15 13:35)
+
+1. THE STRUCTURAL QUESTION, answered by reading the shader before rendering anything. In the water branch there are three
+   terms that carry light, and only one of them has authority in bands 2 and 3:
+
+     refl = sky(r, rough) * fade        Fresnel-weighted SKY COLOUR, but through sky(), so it carries the sun's core and
+                                        halo as well - it is where the bright pixels come from AND where the light is;
+     body = mix(deep, shallow, crest) * 0.16   smooth and sub-threshold, authority measured at a tenth to a third;
+     col += vec3(.020,.028,.033) * (.55+.45*n.y) * smoothstep(60.,4.,dist)   a FIXED constant, not sky-coloured and not
+                                        Fresnel-weighted, gated to 60 m to 4 m, so it contributes NOTHING in bands 2
+                                        and 3, which sit at roughly 12 to 25 m.
+
+   SO THE FRESNEL-WEIGHTED SKY-COLOUR AMBIENT, SEPARATE FROM THE SPECULAR LOBE, IS ABSENT - which is the answer the
+   parent asked for: it is a knob that does not exist yet, and it can be added.
+
+2. AND ADDING IT DOES NOT DO THE JOB. Probe variant, one term added after the water mix, gradient only (skyGrad, not
+   sky(), so it carries the sky's colour and none of the sun's core or halo - the shape that should be sub-threshold):
+
+     col += skyGrad(normalize(vec3(r.x, max(r.y,.05), r.z))) * fres * A
+
+     build                              band 1        band 2        band 3        band 4
+     shipped                            1.8x / 1.41   1.7x / 1.17   1.8x / 0.65   5.4x / 0.77
+     fres x0.50, ambient 0.5            1.3x / 1.19   0.8x / 0.88   1.4x / 0.54   4.4x / 0.65
+     fres x0.50, ambient 1.5            2.3x / 1.47   3.4x / 1.31   2.1x / 0.74   5.3x / 0.89
+     fres x0.50, ambient 3.0            7.6x / 1.95  13.4x / 2.07  11.8x / 1.11  24.3x / 1.34
+
+   (share ratio / level ratio against the reference.) THE AMBIENT MOVES THE SHARE TWO TO FOUR TIMES HARDER THAN THE
+   LEVEL: at ambient 1.5 band 2's level is 1.31 times the reference's and its share is 3.4 times. A sky-coloured
+   ambient is not a sub-threshold term at all in these bands, because the sky's gradient near the horizon is bright
+   enough to lift the whole water across the threshold. It is a share lever wearing a level lever's clothes.
+
+3. SO THE FINDING IS THE ONE THE PARENT SAID WOULD BE A FINDING AND NOT AN ARM. The shader has ONE light path with
+   authority in bands 2 and 3, and the two candidate second paths are both unsuitable: the body is orthogonal but weak,
+   and the sky ambient is strong but not orthogonal. A two-statistic target in those bands is therefore UNREACHABLE
+   FROM THIS FORM by any term the shader contains or by the one term it was missing, and no further weight sweep will
+   reach it. What it needs is a term of a shape that does not exist yet: light below the threshold, with more authority
+   than the body - in practice a dark, smooth, non-sky ambient, which is a design decision about what the water looks
+   like in shadow, not a parameter.
+
+4. THE BEST BUILD IN THE TREE SO FAR, and it is a real improvement on bands 1 and 2:
+
+     fres x0.70, body 0.45   band 1  1.3x share / 1.23 level
+                             band 2  0.9x share / 0.95 level
+                             band 3  1.6x share / 0.63 level
+                             band 4  4.6x share / 0.78 level
+
+   Bands 1 and 2 are inside 1.3 times the reference on the share AND inside 0.95 to 1.23 on the level at once, which is
+   the first time this lane has had both statistics inside 1.3 in the same build. Band 3 is 1.6 on the share and 0.63 on
+   the level - the same conflict, smaller. Band 4 is untouched at 4.6 times and remains its own unit.
+
+5. WHAT I WOULD DO WITH IT. NOTHING IS SHIPPED: fres 0.70 with the body at 0.45 is a probe variant, and the body scale
+   also carries the water's colour, so raising it to 0.45 is a look change that has to be seen rather than adopted from a
+   table. If the parent wants the far-field work to land, the honest next artifact is that build rendered for the eye
+   beside the shipped one, with the numbers attached - the pair is the deliverable, and the two-statistic gap in band 3
+   is stated in it rather than swept at again.
+
+INSTRUMENTS: tests/skyambient.py, built on tests/patchlib.py (sub, keep, distinct), tests/seaderive.py and
+tests/banddist.py, with the positive control printing six distinct hashes before any number was measured. Native
+412x915, the page's sea, the shipped sea state, t = 12, scene 0, water rows 400 to 907, ten bands at the lane's existing
+edges, threshold 0.25 linear on both images, reference /downloads/ref-original.jpg resampled in linear float at 412 px
+over 32.2 degrees. Bright-share caveat stands. CC BY-SA 4.0, Patrickroque01. Nothing shipped.
