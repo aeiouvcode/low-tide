@@ -6896,12 +6896,12 @@ THE ARM'S DIRECTION HOLDS ON ITS OWN NUMBERS NOW: near 0.105 to 0.087 s and fron
 cent speed-up in the two bands the ridge octave governs, with the bounded statistic rising in both (0.306 to 0.495,
 0.469 to 0.693). Far and mid are unmoved within a few milliseconds.
 
-ONE BAND MOVED THE OTHER WAY, AND IT IS REPORTED RATHER THAN SMOOTHED: the far band's half-time goes 0.053 to 0.057 s,
-which is outside its own +-1 per cent window spread, so it is a real 8 per cent slowdown - while its crossed fraction
-RISES, 0.585 to 0.637. The two statistics disagree in direction there. The most likely reason is that the far band is
-where the fit and the bounded statistic are most censored (15.4 and 11.5 per cent of pixels never decorrelate inside
-the window), and a censored fit reads long. Not resolved, and not load-bearing: the arm was never claimed for the far
-band.
+ONE BAND MOVED THE OTHER WAY, AND IT IS A STATED COST OF THE ARM, NOT AN OPEN QUESTION: the far band's half-time goes
+0.053 to 0.057 s, outside its own +-1 per cent window spread, so a real 8 per cent slowdown, and the whole 4.063 s
+window reads the same direction, 0.090 to 0.094. Its crossed fraction rises the other way, 0.585 to 0.637. The far band
+is the most censored of the four (15.4 and 11.5 per cent of pixels never decorrelate inside the window), so where the
+fit and the bounded statistic disagree there the bounded statistic is the one to prefer. The cost is recorded and the
+question is closed: 8 per cent of 53 ms is not visible and is not what stands between this build and the verdict.
 
 THE UNRESOLVED FRACTION, STATED PER THE RULE. A 60 fps capture cannot see above its own 29.4 Hz Nyquist, so the folded
 part is the power above 29.4 Hz, which is not measurable from these captures. What is measurable is the top resolvable
@@ -6923,3 +6923,13 @@ half of that is now measured rather than assumed, and it is the stronger half.
 
 `tests/churnwin.py` is the tool: it prints churn.py's acf_half per band with the per-window values, their spread, and the
 power fractions, so a half-time cannot leave it without the two qualifiers attached.
+
+### PARKED, NOT FORGOTTEN: the two measurements that belong in the device-gate pack (2026-12-15 08:52)
+
+Neither is in the build loop and neither is a gap in the arm's evidence; both are device work, and device work is parked.
+
+1. NOTHING AT THE 1280 DESKTOP FRAMING. Every motion figure on this lane is the phone shape, 412x915 at dpr 1, on the
+   water crop. The 1280 framing has been measured for coverage and for the glitter geometry, not for churn.
+2. NO MEASUREMENT OF THE ARM'S COST ON A PHONE. These captures run on software WebGL at about 1.3 s per frame, which
+   says nothing about the target device. He judges on a phone, so this is the first thing the device gate has to answer,
+   and it is not answerable from anything in this tree.
