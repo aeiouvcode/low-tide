@@ -7287,3 +7287,32 @@ verdict has to be read on bands defined that way, or it is a verdict about rows 
 WHAT THIS DOES NOT CHANGE: the churn work, which is about the water surface's temporal behaviour at the rows it names, and the
 critic's defect, which is a statement about the picture at the rows the critic looked at. It changes how an arm's per-field
 consequences may be read, which is what the lobe arm needs.
+
+### THE PER-FIELD ACCEPTANCE AGAINST THE REFERENCE IS WITHDRAWN, AND OUR OWN DISTANCE BANDS CLEAR THE LEAK (2026-12-15 08:59)
+
+THE WITHDRAWAL, by the parent, and it follows from the distance field: the reference's quarters are ROW BANDS, and a row band
+does not mean the same thing in two images. A photograph gives a horizon row and nothing else - no focal length, no camera
+height, no pitch - so its 152 far and 3 near cannot be mapped to world distances without an assumed camera, and a per-field
+acceptance built on them would be false precision dressed as a measurement. Withdrawn.
+
+WHAT REPLACES IT, both geometry-free:
+    1. the GLOBAL measures - bright share of the water, and the glint sparsity ratio over the whole water region;
+    2. the DESCRIPTION, which is what established that the reference's flecks are a sparse tail and ours are a dense field.
+
+OUR OWN BANDS STAY, as a statement about our scene and not about the reference. `glitter_geom.py --dist camH,camPitch` now
+reports them by distance from the shader's own camera rather than by row, and re-reading arm J on them settles the leak:
+
+    band      rows   baseline count k .35/.50/.65   sparsity   arm J count k .35/.50/.65   sparsity
+    >40 m       36       10 /  21 /  20              0.50          9 /  26 /  19              0.47
+    8-40 m     168      125 / 100 /  91              1.37         89 /  75 /  70              1.27
+    <8 m       310      165 / 178 / 151              1.09         56 /  58 /  40              1.40
+
+ON THE CORRECT SPLIT ARM J IS NEAR-ONLY, AS DESIGNED. The >40 m band barely moves (10 to 9 at the loosest threshold, 21 to 26
+at the middle), the 8-40 m band loses a third, and the under-8 m band loses two thirds, 178 to 58 at k 0.50. The apparent
+leak was the row band's near-field content, and nothing else. So the fields are separable after all - not by the row bands
+this lane has been using, but by distance - and the parent's retraction of the two-arm plan can be revisited on this evidence
+rather than on the row-band evidence that killed it.
+
+AND THE BRIGHT SHARE STILL DOES NOT FOLLOW THE COUNT: under 8 m it goes 0.0296 to 0.0319 while the count falls two thirds. Arm
+J's lesson holds on the corrected split: the count is a measure of fragmentation, not of pieces, so the bright share is the
+gate and the count is the diagnostic.

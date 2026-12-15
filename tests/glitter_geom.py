@@ -129,6 +129,42 @@ def field_count(sub, k, own):
     return len(components(sub > (b + k * (pk - b))))
 
 
+def row_distance(r, H, camH, camPitch):
+    """Distance from the camera to the water at image row r, from the shader's own ray construction.
+
+    ro = (0, camH + waveAmp*1.2 + bob, 0), rd = normalize(uv.x + pan, uv.y + camPitch, -1.6), uv.y = 1 - 2*(r+1)/H.
+    Row bands are the WRONG variable for a per-field verdict: on this camera the bottom of the "far quarter" sits at
+    12.3 m, inside the 40 m detail gate, so a band called far is the near field in the shader's own terms.
+    """
+    uv = 1.0 - 2.0 * (r + 1) / float(H)
+    a = uv + camPitch
+    if a >= -1e-9:
+        return float('inf')
+    return camH * np.sqrt(a * a + 2.56) / (-a)
+
+
+def distbands(g, horizon, label, cam):
+    """Components in distance bands: >40 m, 8-40 m, under 8 m. Our scene only - the reference has no camera."""
+    camH, camPitch = cam
+    H = g.shape[0]
+    rows = np.arange(int(horizon), H)
+    d = np.array([row_distance(r, H, camH, camPitch) for r in rows])
+    bands = [('>40 m', d >= 40), ('8-40 m', (d >= 8) & (d < 40)), ('<8 m', d < 8)]
+    water = g[int(horizon):, :]
+    print('%s  %dx%d  horizon %.1f  camera %.2f m at pitch %.2f' % (label, g.shape[1], H, horizon, camH, camPitch))
+    print('  %-7s %5s  %s' % ('band', 'rows', '   '.join('k %.2f' % k for k in (0.35, 0.50, 0.65))))
+    for name, sel in bands:
+        sub = water[sel]
+        if sub.size == 0:
+            print('  %-7s %5d  none' % (name, 0)); continue
+        b = float(np.median(sub)); pk = float(sub.max())
+        counts = [len(components(sub > (b + k * (pk - b)))) for k in (0.35, 0.50, 0.65)]
+        print('  %-7s %5d  %s   sparsity %s   bright share %.4f'
+              % (name, int(sel.sum()), '  '.join('%5d' % c for c in counts),
+                 sparsity(counts[0], counts[2]), float((sub > (b + 0.5 * (pk - b))).mean())))
+    return 0
+
+
 def sweep(g, horizon, label):
     """The three-threshold table with the sparsity ratio per field. Every fleck claim reports this, not one threshold."""
     water = g[int(horizon):, :]
@@ -160,11 +196,15 @@ def main():
     ap.add_argument('--k', type=float, default=0.5, help='component threshold: median + k*(max-median)')
     ap.add_argument('--sweep', action='store_true',
                     help='three thresholds, far/near quarters, and the glint sparsity ratio')
+    ap.add_argument('--dist', default=None,
+                    help='camH,camPitch - report bands by DISTANCE from the camera instead of by row band')
     args = ap.parse_args()
 
     g = lum(args.image)
     h, w = g.shape
     print('%s  %dx%d  horizon row %.1f  water rows %d' % (args.label, w, h, args.horizon, h - args.horizon))
+    if args.dist:
+        return distbands(g, args.horizon, args.label, [float(v) for v in args.dist.split(',')])
     if args.sweep:
         return sweep(g, args.horizon, args.label)
     print()
