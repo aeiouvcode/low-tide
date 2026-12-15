@@ -40,7 +40,9 @@ EDGES, WATER = BD.EDGES, BD.WATER
 BODY = 'vec3 body=mix(deep,shallow,clamp(crest*.8,0.,1.))*0.16;'
 GAIN = 'mix(3.,.35,rough)'
 FRES = 'float fres=.02+.98*pow(1.-max(dot(-rd,n),0.),5.);'
-OUT = 'vec3 ce=clamp(col+gr,0.,1.);'   # the encode landed; the constants are injected here
+# the output write, in whichever form the tree currently has it: the encode was added and reverted on 2026-12-15, so the
+# instrument must read the pipeline as it stands rather than assume one shape
+OUTS = ['  frag=vec4(ce,1.);', 'frag=vec4(col+gr,1.);']
 LEVELS = [0.05, 0.10, 0.20, 0.40, 0.80]
 
 
@@ -59,7 +61,9 @@ def main():
     P.keep(base, BODY, 'the body scale')
     P.keep(base, GAIN, 'the specular peak')
     P.keep(base, FRES, 'the fresnel weight')
-    P.keep(base, OUT, 'the output write')
+    OUT = next((o for o in OUTS if base.count(o) == 1), None)
+    assert OUT is not None, 'floorcal: no known output write in the shader, so the strip cannot be run'
+    print('the output write this run is measuring: %r' % OUT)
 
     twok = P.sub(P.sub(P.sub(base, BODY, BODY.replace('*0.16;', '*0.60;'), 'body 0.60'),
                        GAIN, 'mix(0.2000,0.0233,rough)', 'peak 0.20'),
@@ -71,7 +75,8 @@ def main():
         'ship': base,
     }
     for lv in LEVELS:
-        builds['const %.2f' % lv] = P.sub(base, OUT, 'vec3 ce=vec3(%.4f);' % lv, 'constant %.2f' % lv)
+        builds['const %.2f' % lv] = P.sub(base, OUT, 'frag=vec4(%.4f,%.4f,%.4f,1.);' % (lv, lv, lv),
+                                          'constant %.2f' % lv)
     print('POSITIVE CONTROL: %s' % ', '.join('%s %s' % (k, h) for k, h in P.distinct(builds).items()))
 
     cache = '/tmp/floorcal-cache.npz'

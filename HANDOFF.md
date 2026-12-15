@@ -28,6 +28,14 @@
 >    tests/mask-and-colour.txt: at the reference's own sky hue, held at constant luminance, the population is still
 >    2.1 times the reference's.
 >
+> 5. THE OUTPUT ENCODE, decided 2026-12-15 and recorded at the output line in shader.js: the renderer writes tone-mapped
+>    linear values to an untagged framebuffer, the browser displays them as sRGB, and THE GRADE WAS AUTHORED AGAINST
+>    THAT DISPLAY. It is deliberate. An sRGB encode was added and reverted the same hour: it took the water's mean
+>    from 44.08 to 109.25 against a reference of 51.32 and turned a deep orange sunset into pale peach over pale
+>    blue-white. tests/output-encode.txt has both tables and the pair. THE ASSUMPTION IT RESTS ON, unverified: an
+>    untagged canvas being read as sRGB is a browser convention, not a guarantee, and a linear-reading browser or
+>    display would shift the look by that same factor. Device tests are parked.
+>
 > WHAT STANDS: the critic's motion verdict (independently confirmed at 60 fps); the arm F change and its direction,
 > which holds in same-window pairs at both sampling rates; the spatial-coherence figures, which are not ACF-derived;
 > and the ordering far > mid > near within any single capture.

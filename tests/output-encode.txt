@@ -39,16 +39,31 @@ THE OUTPUT ENCODE IS ADDED, MEASURED, AND IT COSTS THE GRADE: THE TONE MAP WAS C
    does not survive - the same two constants in the encoded build read 111 and 46 times the reference. NOTHING FROM THE
    BAND WORK SHOULD BE TUNED FURTHER UNTIL THE PIPELINE IS SETTLED.
 
-5. THE TWO COHERENT PATHS, and the choice is the owner's because both change the look:
-   - KEEP THE ENCODE AND RE-GRADE. Standard pipeline, defensible colour management, and a full re-fit of the sky's
-     colours, the water's deep and shallow values and the tone map's knee - after which the band work is re-derived from
-     scratch against a correctly encoded frame.
-   - OR TREAT THE UNENCODED DISPLAY AS THE GRADE'S OWN CURVE, record it as intentional, and accept that any comparison to
-     a photograph is made against a differently-curved image. Every number tonight stands under that reading, and the
-     strip now states the basis explicitly instead of leaving it implicit.
+5. DECIDED, AND IT WENT THE OTHER WAY: THE ENCODE IS REVERTED AND THE UNENCODED DISPLAY IS THE GRADE. The reasoning,
+   which is the parent's and is right, is that "intended" was never defined anywhere except by the grade itself. Every
+   constant in the shader - horizon, zenith, deep and shallow water, the tone map's knee - was chosen by eye IN THIS
+   PIPELINE. The grade defines the intent; there is no outside standard it is failing. A standard imported from outside
+   the project is not the project's standard.
 
-   I have not chosen between them and I have not reverted the encode. The tree carries it, uncommitted until now, so that
-   the measurement could be taken; it is local and nothing is deployed.
+   THE STATE OF THE RENDERER, for the next reader: it writes TONE-MAPPED LINEAR VALUES TO AN UNTAGGED FRAMEBUFFER, the
+   browser displays them as sRGB, THE GRADE WAS AUTHORED AGAINST THAT DISPLAY, AND IT IS DELIBERATE. The evidence is the
+   pair - deep orange sunset over dark water against pale peach over pale blue-white - and both tables above.
+
+   THE REVERT IS VERIFIED, not asserted: the strip reads IDENTITY again at 13/26/51/102/204, mean error 0.0006, and the
+   band table returns to exactly its pre-encode values - ship 5.44, two-knob 1.56, reflection off 0.00 in band 4. The
+   file's hash is NOT f1dd9c22 again, because the decision is now recorded as a comment at the output line, where the
+   next person to reach for an encode will read it first. Same rendering, different bytes: the strip and the band table
+   are the proof, not the hash.
+
+6. THE ONE ASSUMPTION THIS RESTS ON, NAMED AND UNVERIFIED. An untagged canvas is interpreted as sRGB by the browsers we
+   have, and that is a CONVENTION RATHER THAN A GUARANTEE. A browser or a display that treated the buffer as linear would
+   shift the look by the same factor the encode just produced - the water's mean by 2.5 times, every band by twenty. It
+   cannot be verified without a second device, and device tests are parked. It is recorded here as the assumption the
+   decision rests on, not as a defect and not as a TODO.
+
+7. AND TONIGHT'S BAND WORK STANDS AS RECORDED. The two-knob build at 1.56 in band 4 and 1.10 in band 3 is a result
+   against the reference, not a fit to a bug, because the display it was fitted against is the display the build ships.
+   Nothing needs re-deriving.
 
 INSTRUMENTS: tests/floorcal.py (the strip, the floor test and both tables) and tests/encode_pair.py (the picture), each
 printing its distinct hashes before anything is rendered. Native 412x915, the page's sea, the shipped sea state, t = 12,

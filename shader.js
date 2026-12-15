@@ -303,13 +303,20 @@ void main(){
   float vig=1.-.22*pow(length(q-.5)*1.25,2.4);
   col*=vig;
   float gr=(hash(gl_FragCoord.xy+floor(tg*11.))-.5)*.014;
-    // THE OUTPUT ENCODE, added 2026-12-15 on the parent's order after tests/floorcal.py proved the framebuffer is
-  // UNTAGGED: five constants read back at 0.05/0.10/0.20/0.40/0.80 came out as 13/26/51/102/204, i.e. the bytes were
-  // the tone map's LINEAR values, and the browser displays a canvas as sRGB, so every mid-tone was shown darker
-  // than the tone map produced. This is the missing transfer function, not a grade.
-  vec3 ce=clamp(col+gr,0.,1.);
-  ce=mix(12.92*ce,1.055*pow(max(ce,vec3(0.)),vec3(1./2.4))-.055,step(vec3(.0031308),ce));
-  frag=vec4(ce,1.);
+    // DO NOT ADD AN OUTPUT ENCODE HERE. THIS IS DELIBERATE, AND IT WAS TESTED AND REVERTED ON 2026-12-15.
+  // The renderer writes TONE-MAPPED LINEAR values to an UNTAGGED framebuffer and the browser displays them as sRGB.
+  // tests/floorcal.py measures that exactly: five constants written at 0.05/0.10/0.20/0.40/0.80 come back at
+  // 13/26/51/102/204, mean error 0.0006 against identity and 0.2200 against the sRGB encode.
+  // THE GRADE WAS AUTHORED AGAINST THAT DISPLAY. Every constant here - horizon, zenith, deep and shallow water, the
+  // tone map's knee - was chosen by eye in this pipeline, so the pipeline defines the intent and there is no outside
+  // standard it is failing. An sRGB encode was added on 2026-12-15 and reverted the same hour: it took the water's
+  // mean from 44.08 to 109.25 against a reference of 51.32 (14 per cent below to 2.1 times above) and turned a deep
+  // orange sunset over dark water into pale peach over pale blue-white. tests/output-encode.txt has both tables and
+  // the pair, /downloads/pair-encode-2026-12-15.png has the picture.
+  // THE ONE ASSUMPTION THIS RESTS ON, unverified: an untagged canvas is interpreted as sRGB by the browsers we have,
+  // and that is a convention rather than a guarantee. A browser or display that treated the buffer as linear would
+  // shift the look by the same factor the encode produced. Device tests are parked; this is named, not solved.
+  frag=vec4(col+gr,1.);
 }`;
 function compile(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){document.body.classList.add('no-webgl');throw Error(gl.getShaderInfoLog(s))}return s}
 let program=gl.createProgram();gl.attachShader(program,compile(gl.VERTEX_SHADER,vertex));gl.attachShader(program,compile(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);
