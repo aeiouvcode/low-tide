@@ -1,0 +1,21 @@
+STANDALONE BUNDLE AT cf79a2d
+Cut with both refs, as LANE-RECORD section 7 requires, and verified by a PLAIN clone with no -b flag.
+
+  file        /downloads/lt57-final-cf79a2d.bundle  (copy in ~/lt-preserve-2026-12-15/)
+  bytes       1,373,801
+  sha256      8d566034a9222c2e86e9d20dfa5fbb22e7b2c0d3db6a2d3c8ce7d61cb0a9ed9c
+  plain clone branch rebuild-eba3df3, tip cf79a2d, tree 5cf9e6e, 273 files, clean,
+              shader 05bfc26a, and the gate passes inside the restored copy.
+
+WHAT THE LANE HOLDS AT THIS TIP, for whoever picks it up:
+  water 05bfc26a unchanged; shipped constants body x0.16, specular mix(4000,800,rough), shipped sea state.
+  The verdict's high cut and its sheets are both the SLOPE term (13.8 -> 3.6 per cent, components
+  573 -> 377) and the low cut is the mirrored sky, which is a brightness question.
+  Sky level is one constant in sky(): 0.70 measures 7 and 10 per cent better on the two cuts AT EQUAL
+  BRIGHTNESS for 12 per cent less near luminance, and is the only candidate better on both.
+  The pair (slope 0.70 + sky 0.85) is better on the high cut by 21 per cent at equal brightness and
+  worse on the low cut by 40 - a trade, not a win.
+  The frame set compare-sky-axis-2026-12-16.png shows 1.00 / 0.70 / 0.45 on one axis with the photograph
+  as context. The photograph answers HOW BRIGHT; it is not a target for the art, and its cloud structure
+  and narrow glitter path are not defects in ours.
+  NOTHING IS DEPLOYED and public v3 is untouched. The water moves only when the owner picks a position.
