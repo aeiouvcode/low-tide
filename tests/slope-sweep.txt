@@ -52,3 +52,31 @@ again, and the trade is a real one for the owner's eye, not a free win.
 PARKED, NOT SHIPPED. No change to the water; it stays at 05bfc26a. Next: the same sweep with a robust
 relative peak (95th percentile), the best scale paired with arm B (the gated glow, the largest high-cut
 effect among the additive terms), and the fleck size measured at every point, since slope sets it.
+
+AMENDMENT, SAME DAY: THE ROBUST-PEAK READING CORRECTS THE LOW-CUT CONCLUSION ABOVE.
+The relative column above used HALF OF THE ROW'S MAXIMUM, and that is not a clean brightness-free
+measurement - which is the general lesson: A STATISTIC NEEDS A REFERENCE THAT IS ROBUST TO THE POPULATION
+CHANGING, NOT ONLY TO THE VALUE CHANGING. As the sea smooths, the row's brightest pixel stops being a
+glint and becomes the diffuse field, so a level relative to it changes meaning part way through the sweep.
+Re-run with the 95th percentile of the row as the reference (tests/slopesweep.py, same session pair,
+spread 0.0000):
+  slope    0.15 REL(p95)   0.75 REL(p95)
+  1.00        23.3%            39.8%
+  0.70        24.3%            38.8%
+  0.50        14.3%            41.3%
+  0.35         7.3%            49.3%
+THE TWO RELATIVE VARIANTS DISAGREE IN DIRECTION AT THE LOW CUT: half-of-max says it rises 4.6 -> 6.8,
+half-of-p95 says it falls 23.3 -> 7.3. Neither is clean, and the disagreement is the finding: at the low
+cut the row's brightness distribution changes SHAPE with the slope scale, so no single relative level
+means the same thing at both ends of the sweep.
+WHAT THEREFORE STANDS AND WHAT DOES NOT:
+  - STANDS: the absolute statistic is monotone at both cuts and is the one to quote, with its bias
+    stated - it counts luminance as well as structure.
+  - STANDS: the high cut is a roughness effect, monotone 13.8 -> 3.6 -> 1.0 -> 0.0, and it is the
+    strongest and most robust result in the sweep.
+  - STANDS: the sheets improve monotonically with lower slope, on a component count that does not depend
+    on any brightness reference beyond the fixed 0.25 threshold.
+  - DOES NOT STAND: "the low cut's rise survives brightness cancellation as a physical effect". Under a
+    robust reference it does not rise; under a max reference it rises slightly. The low cut's geometric
+    component is a few per cent either way and the dominant term there is brightness. The low cut is a
+    specular-peak question (sun intensity or a highlight rolloff), not a roughness one.

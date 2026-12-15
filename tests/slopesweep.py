@@ -65,7 +65,7 @@ def main():
         runs.append({k: NF.lum(R[k][:, :, :3]) for k, _ in builds})
 
     print('\n  slope   0.15 down   meanL   0.75 down   meanL   near comps  >20px  largest  share_big')
-    print('  (ABS columns: absolute 0.25 linear threshold. REL columns: HALF of each row own peak - brightness cancels at both ends.)')
+    print('  (ABS columns: absolute 0.25 linear threshold. REL columns: HALF of each row 95th percentile - a robust peak, so brightness cancels and a dim row cannot flood it.)')
     for k, _ in builds:
         row = {}
         for d in DEPTHS:
@@ -80,13 +80,17 @@ def main():
             vals = []
             for i in (0, 1):
                 pk = float(np.nanmax(runs[i][k][r]))
-                m = WC.mass_interval(runs[i][k], r, 0.50, thr=0.50 * pk)
+                # ROBUST PEAK: the 95th percentile, not the maximum. The max stops being a glint as the
+                # sea smooths, and half of a max that has sunk into the diffuse field catches everything.
+                m = WC.mass_interval(runs[i][k], r, 0.50, thr=0.50 * float(np.percentile(runs[i][k][r], 95)))
                 vals.append(m['w'] if m else float('nan'))
             rel[d] = 0.5 * (vals[0] + vals[1])
-        print('  %-6s %8.1f%%  %.4f  %8.1f%%  %.4f   %8d  %5d  %7.0f  %6.1f%%   REL 0.15 %6.1f%%  0.75 %6.1f%%'
+        fs = NF.stats(runs[0][k], *NEAR, 0.25)
+        ffar = NF.stats(runs[0][k], 400, 500, 0.25)
+        print('  %-6s %8.1f%%  %.4f  %8.1f%%  %.4f   %8d  %5d  %7.0f  %6.1f%%   REL 0.15 %6.1f%%  0.75 %6.1f%%   fleck med near %5.1f far %5.1f'
               % (k, 100 * row[DEPTHS[0]][0], row[DEPTHS[0]][1], 100 * row[DEPTHS[1]][0],
                  row[DEPTHS[1]][1], c['n'], c['over20'], c['mx'], 100 * c['share_big'],
-                 100 * rel[DEPTHS[0]], 100 * rel[DEPTHS[1]]))
+                 100 * rel[DEPTHS[0]], 100 * rel[DEPTHS[1]], fs['med'], ffar['med']))
 
     print('\nSPREAD BETWEEN SESSIONS (MASS50):')
     worst = 0.0
