@@ -1,0 +1,16 @@
+ARM V2 TRADE, written before the frame is captured (2026-12-15 09:38).
+
+V WAS JUDGED ON THE BAD ANCHOR AND IS UNTESTED (audit, 09:38). It was the LOD fade floor .30 plus a far gain of 1.35 beyond 40 m. The fade floor
+is now shipped as M2, so the untested part is the far gain alone, and it is the direct extension of the one thing that worked.
+
+Change: ONE parameter - a specular gain of 1.35 beyond 40 m, mix(1.,1.35,smoothstep(30.,80.,dist)), on top of the shipped baseline.
+
+Guards written as DELTAS against the current build (shipped, M2):
+    band 1 0.20 L   now 0.0780 -> FALLS further, toward the reference's 0.0069
+    band 1 mean     now 0.1227 -> falls, toward 0.0651
+    band 2 0.20 L   now 0.0529 -> holds within 10 per cent (reference 0.0609)
+    band 2 mean     now 0.0810 -> holds within 10 per cent
+    sparsity ratio  now 2.34   -> RISES, toward 4.44; a fall is a failure
+    bands 8-9 at 0.20 L  now 0.0026 and 0.0030 -> do not rise above 0.0035
+FAILURE: band 1 falling while band 2 falls with it (dimming), or sparsity falling, or the near field rising.
+WATCH: if the far water starts to sparkle, that is the ceiling and it is reported as the ceiling rather than backed off silently.

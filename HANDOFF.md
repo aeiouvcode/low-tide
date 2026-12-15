@@ -8114,3 +8114,24 @@ EVERY GUARD IS A DELTA AGAINST THE CURRENT BUILD. State the current measured val
 that has not been measured. Three guards failed tonight for want of this: a relative floor ("not below a third") applied to a count of twenty; a
 ratio built from eleven components; and an absolute 0.0015 on a near field that measures 0.0051 in the shipped build. Each failed both arms and
 could not discriminate between them, which is a guard doing nothing while appearing to work.
+
+### ARM V2, THE FAR GAIN RE-RUN ON THE CLEAN INSTRUMENT: A CLEAN FAILURE, AND V IS NOW CLOSED PROPERLY (2026-12-15 09:38)
+
+V's untested half was the far gain of 1.35 beyond 40 m, since its LOD floor is now shipped as M2. Re-run alone, on the clean instrument, with the
+guards as deltas against the shipped build:
+
+    band 1 mean      0.1227 -> 0.1243     ROSE where it was to fall
+    band 1 0.20 L    0.0780 -> 0.0806     ROSE where it was to fall
+    band 2           identical
+    sparsity ratio   2.34 -> 2.16         FELL where it was to rise
+    bands 8-9        0.0026 / 0.0030      held
+
+FAILS ON TWO CONDITIONS AND THE SPARSITY FALL IS THE WORSE OF THEM: a far gain brightens the far water without giving it any more structure, which
+is the definition of the wash this lane has been chasing all night. REVERTED.
+
+SO V IS NOW CLOSED ON EVIDENCE RATHER THAN ON THE BAD ANCHOR, and the fade floor is the half of it that worked. That is the shape of the audit's
+value: one re-run turned a rejection into a shipped change and the next turned a second rejection into a real finding.
+
+WHAT THE FAR FIELD NEEDS IS STRUCTURE, NOT BRIGHTNESS. Every gain applied to it has either done nothing (V2) or brightened the wash (P, S, U), and
+the only change that ever improved it is the one that gave the surface more relief at distance (M2). The remaining levers in the audit's far-field
+list are T (facet amplitude, the far field's slope supply) and the fade floor pushed further, and both are structure levers rather than level ones.
