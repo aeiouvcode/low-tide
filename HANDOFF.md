@@ -7386,3 +7386,28 @@ WHAT I WILL ACCEPT, written before the frame is captured:
     - the under-8 m count does not fall below 75, half of arm K's 149 at k 0.50;
     - the whole-water sparsity ratio rises and does not pass 3.0.
 An arm that overshoots the ratio, or buys its bright share by removing pieces, is a failed arm and keeps its numbers.
+
+### ARM L: THE NEAR TARGET IS MET AND THE FAR RATIO FALLS BACK, SO IT FAILS ITS OWN TRADE (2026-12-15 09:01)
+
+Lobe to mix(1200,240,rough), broad term exponent 240 at .10.
+
+    band      rows   arm K count     arm L count    K share  L share   K ratio  L ratio
+    >40 m       36   23 / 20 / 11    20 / 20 / 14    0.0066   0.0043    2.09     1.43
+    8-40 m     168   91 / 88 / 68    86 / 78 / 57    0.0087   0.0049    1.34     1.51
+    <8 m       310   175 / 149 / 128  159 / 138 / 95  0.0102   0.0052    1.37     1.67
+    whole water      287 / 258 / 214  260 / 239 / 166 0.0171   0.0101    1.34     1.57
+
+AGAINST THE TRADE AS WRITTEN BEFORE THE FRAME:
+    - under-8 m bright share 0.0102 to 0.0052, which MEETS the 0.005 target. PASS.
+    - 8-40 m bright share 0.0049, below the 0.0087 ceiling. PASS.
+    - under-8 m count 138, above the 75 floor. PASS.
+    - whole-water sparsity 1.34 to 1.57, rising and below 3.0. PASS.
+    - the >40 m ratio was to KEEP CLIMBING and not pass 3.0. It FELL, 2.09 to 1.43. FAIL.
+
+SO ARM L MEETS THE NEAR TARGET AND THE HEADLINE AND LOSES THE BAND THAT ARM K HAD WON. It is a failed arm by its own trade and
+it keeps its numbers. What it establishes is that the two are a TRADE and not a slope: pushing the lobe further takes the near
+field to target and gives back the far field's sparsity, so the lobe alone cannot reach both, and the far field's base-lobe
+slope distribution is now the arm that has to carry the rest.
+
+REVERTED TO ARM K, the accepted baseline. The choice between K and L is the parent's: K has the far ratio 2.09 and a near
+share of 0.0102, L has the near share at target 0.0052 and a far ratio of 1.43.
