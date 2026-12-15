@@ -1,0 +1,19 @@
+ARM Z TRADE, written before the frame is captured (2026-12-15 09:36).
+
+THE GEOMETRY CHECK THE PARENT ASKED FOR, done before the arm:
+    sun direction dSun = normalize(vec3(.42,.16,-.9)) -> elevation asin(.16/1.006) = 9.15 degrees
+    flat-water specular point at eye height 3.35 m = 3.35/tan(9.15) = 20.8 m
+    band boundaries at this camera: band 1 rows 404-453 = 38 to 162 m; band 2 rows 454-503 = 21.6 to 37.6 m
+    SO THE MIRROR POINT IS AT 20.8 m, WHICH IS THE BAND 2/3 BOUNDARY, AND OUR PEAK IS IN BAND 1 AT 38 TO 162 m - the peak is
+    three times further out than the mirror point, which means band 1's brightness is not the specular point at all.
+
+    the parent's direction - raise the sun, the mirror point comes closer, the peak moves down the bands - is still TESTABLE and is
+    what this arm does, but the arithmetic above says the peak is not at the mirror point, so it may not follow.
+
+Change: ONE parameter - the sun's elevation, dSun.y from .16 to .24 (9.15 to about 13.4 degrees).
+
+Prediction, if the parent's geometry is what governs the ordering:
+    band 1 0.20 L FALLS from 0.1054, band 2 HOLDS or RISES from 0.0540, and the ordering reverses
+    band 1 mean falls from 0.1310 toward 0.0651
+Guards: the 0.50 L shares in bands 2-4 hold within 25 per cent; the near field below 70 per cent stays at or under 0.0015 at 0.20 L.
+If band 1 does not fall, the ordering is not the sun's elevation and the mirror-point reasoning is not what sets it.

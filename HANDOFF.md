@@ -8018,3 +8018,29 @@ this page. The depth profile of a sun path depends on the sun's ELEVATION - a hi
 this lane has established that the reference's sun is at our sun's elevation, and if it is not, the band ordering is a property of the sun
 height rather than of the water, and matching it band by band would be matching a different scene. That is a question for the parent, not a
 measurement I can make: the reference carries no camera and no sun angle.
+
+### THE GEOMETRY CHECK AND ARM Z: THE SUN'S ELEVATION DOES NOT SET THE ORDERING (2026-12-15 09:36)
+
+THE CHECK THE PARENT ASKED FOR, done before the arm:
+
+    sun direction dSun = normalize(vec3(.42,.16,-.9))  ->  elevation asin(.16/1.006) = 9.15 degrees
+    flat-water specular point at the measured eye height 3.35 m = 3.35/tan(9.15) = 20.8 m
+    band boundaries at this camera: band 1 rows 404-453 = 38 to 162 m; band 2 rows 454-503 = 21.6 to 37.6 m
+
+SO THE MIRROR POINT IS AT 20.8 m, ON THE BAND 2/3 BOUNDARY, AND OUR PEAK IS IN BAND 1 AT 38 TO 162 m - three times further out than
+the mirror point. Band 1's brightness is therefore NOT the specular point, and the parent's direction (raise the sun, the mirror point
+comes closer, the peak moves down the bands) had a premise that this frame does not satisfy.
+
+ARM Z TESTED IT ANYWAY, because a prediction is worth more than an argument: sun elevation .16 to .24, 9.15 to about 13.4 degrees.
+
+    band 1  mean 0.1310 -> 0.1345, 0.20 L 0.1054 -> 0.1045     DID NOT FALL
+    band 2  mean 0.0827 -> 0.0933, 0.20 L 0.0540 -> 0.0722     ROSE
+    ordering at 0.20 L: band 1 0.1045 against band 2 0.0722     NOT REVERSED
+
+THE PREDICTION FAILS AND THE ARITHMETIC PREDICTED THAT IT WOULD. Raising the sun brightened band 2 without touching band 1, which is what
+happens when the mirror point moves within band 2 and band 1's brightness comes from somewhere else.
+
+AND THE SOMEWHERE ELSE IS ALREADY MEASURED: the sky-reflection probe took the top band from 0.2918 to 0.1836 at the old horizon, so about
+37 per cent of it is reflected sky, and the far water at 38 to 162 m is nearly all sky reflection because Fresnel at grazing is near 1 and
+the sky is a large bright field at sunrise. BAND 1 IS THE FAR WATER'S REFLECTED SKY, NOT A GLINT. That is why five shader levers and one
+scene parameter have all failed to move it: every one of them was aimed at the glitter, and the glitter is in band 2.
