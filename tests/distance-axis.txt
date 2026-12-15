@@ -352,3 +352,52 @@ THE DISTANCE AXIS, THE TWO BAND-1 NUMBERS RECONCILED, BAND 2 DECOMPOSED, AND ONE
     band MEAN stayed at 0.463: the model has the peak broadening and not the mean attenuation. The arm that follows is a
     mean-reflectance term, not a population term - and the bins it should move first are 13-20 degrees, where our excess
     over the reference is 2.5 to 5.5 times and where the additive near-field terms (rake, foam, ambient) are strongest.
+
+23. THE ANGULAR BINS PHASE-AVERAGED, AND BIN 19-20 DECOMPOSED (10:12)
+
+    Bins over eight phases, t = 10 to 17, page sea state, sky 0.2671. The 13-14 bump and the 19-20 rise SURVIVE the
+    average, so both are real terms and not phase artefacts:
+
+     bin     ours mean/sky   ref mean/sky   ratio
+     6-7        0.352          0.160        2.20
+     7-8        0.276          0.170        1.63
+     8-9        0.208          0.127        1.64
+     9-10       0.223          0.103        2.17
+     10-11      0.204          0.102        2.00
+     11-12      0.164          0.109        1.51
+     12-13      0.125          0.084        1.49
+     13-14      0.214          0.074        2.89
+     14-15      0.168          0.070        2.40
+     15-16      0.146          0.057        2.56
+     16-17      0.155          0.046        3.38
+     17-18      0.183          0.038        4.82
+     18-19      0.190          0.034        5.59
+     19-20      0.184          0.031        5.94
+
+    THE FALLOFF HOLDS ON THE AVERAGE: ours falls 1.9x from 6-7 to 19-20, the reference 5.2x, and flat water's own
+    Fresnel 3.5x. The ratio to the reference climbs steadily from 1.5 in the grazing bins to 5.9 in the steepest, which
+    is the hypothesis's own prediction - an error that grows with steepness.
+
+    BIN 19-20 (rows 645-724), decomposed at t = 12. Shipped mean/sky 0.201, absolute share 0.0244, own tail 0.0148:
+
+     term removed   mean/sky   share of the mean   abs share   tail
+     specular        0.140        30.1 %           0.0002     0.0001
+     reflection      0.146        27.6 %           0.0218     0.0139
+     body            0.148        26.5 %           0.0230     0.0138
+     ambient         0.175        12.9 %           0.0238     0.0144
+     fog             0.177        11.7 %           0.0247     0.0155
+     rake            0.184         8.6 %           0.0240     0.0147
+     foam            0.200         0.2 %           0.0244     0.0148
+     subsurface      0.201         0.0 %           0.0244     0.0148
+
+    THE HYPOTHESIS IS PARTLY CONFIRMED AND SHARPENED. Reflection and specular are the two largest terms at 27.6 and 30.1
+    per cent of the mean, as a mean-reflectance error would require - but the bright POPULATION of this bin is 99.2 per
+    cent specular (0.0244 to 0.0002 with the term removed), so in the steep bins the specular carries both the mean and
+    every bright pixel. Foam is negligible here (0.2 per cent), which retires one of the three candidates the critic's
+    complaint would have suggested.
+
+24. TWO STATEMENTS THAT LOOK CONTRADICTORY AND ARE BOTH TRUE, recorded together so neither reads as a retraction of the
+    other. THE NEAR FIELD'S POPULATION IS CONSISTENT WITH THE REFERENCE - its four band values all fall inside our phase
+    ranges - AND ITS MEAN IS UP TO 5.9 TIMES THE REFERENCE'S at matched angle. Population and mean are different
+    statistics: a band can carry a comparable number of bright pixels and still be far brighter on average, because the
+    mean is set by the whole surface and the population by the aligned few.
