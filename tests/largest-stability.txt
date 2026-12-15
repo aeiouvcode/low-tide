@@ -1,0 +1,35 @@
+THE LARGEST-COMPONENT COLUMN IS NOT STABLE, AND IT MUST BE DROPPED FROM THE DECISION
+2026-12-16 on 3ef6fa4 (water 05bfc26a). python3 tests/largest-stability.py, one session, two distinct
+builds (ship fc6737d19f, candidate c64b1f32e3).
+
+THE QUESTION, from the parent: the largest near component read 186 shipped, 926 slope only, 1655 level
+only, 167 both. Each lever alone makes it much worse and together better than shipped, which is the
+signature of a threshold-merge statistic - two sheets joining into one component at some exposures and
+separating at others - rather than a geometric measurement. So: does 167 survive a nudge of the threshold?
+
+  threshold   shipped: comps  largest    candidate 0.70/0.85: comps  largest
+  0.18             599    13227           371      8438
+  0.20             604    11472           354      5949
+  0.22             563     9799           391      1837
+  0.25             573     6585           391       167
+  0.28             675     1097           312       122
+  0.30             639      197           296       116
+
+IT DOES NOT SURVIVE. Across a threshold sweep from 0.18 to 0.30 the candidate's largest component moves
+116 to 8438 px - a 72.7-fold swing - and shipped moves 197 to 13227, 67-fold. The 167 that made the
+candidate look best is ONE POINT on that swing, between 1837 at 0.22 and 122 at 0.28. It is a merge
+artefact, not a measurement of the largest sheet.
+
+WHAT FOLLOWS: THE LARGEST-COMPONENT COLUMN IS DROPPED from the candidate's case entirely, and the earlier
+claim that dimming the sky "undoes the slope arm's largest-component regression" is WITHDRAWN - both
+numbers were artefacts of where the threshold sat. The component COUNT is much steadier (shipped 563-675,
+candidate 296-391 across the same sweep) and can be quoted with its threshold, as it always has been.
+
+SO THE CANDIDATE RESTS ON TWO NUMBERS AND THE EYE, not three: the high cut, 13.8 -> 1.5 per cent, which is
+monotone in the grid and stable under the same sweep, and the near mean luminance, 0.2103 -> 0.1722, minus
+18 per cent, which is what the owner will actually see. Both levers multiply on the high cut (x0.26 slope,
+x0.60 level, x0.11 together against a x0.16 product) and that stands.
+
+THE GENERAL RULE THIS ADDS: A STATISTIC THAT COUNTS CONNECTED COMPONENTS MUST BE QUOTED WITH ITS THRESHOLD
+AND ITS STABILITY UNDER A THRESHOLD SWEEP, or it is not a statistic but a coin. The lane has now withdrawn
+five claims, and this one was caught before it reached a frame.
