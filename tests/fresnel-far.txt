@@ -1,0 +1,53 @@
+WHERE THE CAMERA IS LOOKING, AND WHY OUR FAR WATER IS BRIGHT BY PHYSICS (2026-12-15 09:47)
+instrument: tests/incidence.py. dot(-rd, n) read out of the shader's own ray and normal, per pixel, and the Fresnel
+reflectance of water at that angle beside the measured band-to-sky ratio.
+
+THE LINE THE PARENT ASKED FOR BEFORE THE RENDER. CAMERA AZIMUTH 18.1 DEG FROM THE VIEW AXIS, SUN AZIMUTH 25.0 DEG, SO
+THE CAMERA IS LOOKING 6.9 DEG OFF THE SUN'S AZIMUTH - CASE ONE OF THE THREE, LOOKING TOWARD THE SUN. The pan is
+lightU - .5*res.x/res.y = .747 - .225 = .522 at a 412x915 portrait frame, and the yaw wobble adds about 1 deg either
+way. The sun's direction at scene 0 is normalize(.42,.16,-.9), which is 25.0 deg to the right of -z.
+
+WHAT THAT MEANS FOR THE AZIMUTH FIX: a grazing reflection in band 1 is already sampling the glow at 7 deg off its
+centre, where an azimuthal falloff of any sane width still returns almost all of the peak. PREDICTION, before running
+it: the azimuth term is a correctness fix and worth having, but it moves band 1's ratio by a few per cent at most and
+cannot reach the target. It will put a horizontal gradient across the frame that is currently absent, which is its
+own reason to do it.
+
+THE ARITHMETIC THAT SETTLES THE TARGET. Water Fresnel, n = 1.333, unpolarised, at the angle each band is actually
+seen at:
+
+  band   rows        incidence deg   mean Fresnel R   band mean / horizon sky
+   1    404- 455        83.58            0.531                0.552
+   2    455- 506        78.68            0.344                0.311
+   3    506- 557        78.81            0.350                0.370
+   4    557- 608        78.13            0.347                0.253
+   5    608- 659        74.71            0.228                0.162
+   6    659- 710        65.67            0.107                0.072
+   7    710- 761        61.34            0.069                0.061
+   8    761- 812        65.90            0.102                0.092
+   9    812- 863        64.83            0.092                0.094
+  10    863- 915        56.58            0.050                0.063
+
+BAND 1 IS SEEN AT 83.58 DEGREES, WHERE WATER REFLECTS 53.1 PER CENT OF WHAT IT FACES, AND ITS MEASURED LUMINANCE IS
+55.2 PER CENT OF THE HORIZON SKY. The far water is a faithful mirror at the grazing angle and nothing is adding light
+that should not be there. The reflection's 50.4 per cent share of the band is physics, not a bug. Bands 6 to 10 track
+their own reflectance the same way.
+
+THE REFERENCE'S 0.21 IS A CAMERA GEOMETRY, NOT A WATER PROPERTY. A ratio of 0.21 needs a reflectance of about 0.21,
+which water reaches at about 74 to 75 degrees of incidence - our band 5, which sits at 7.5 m. At the reference's far
+band that angle needs a viewpoint of roughly 28 m at 100 m of range, 287 m at 1 km, or 570 m at 2 km. THE REFERENCE IS
+SHOT FROM HEIGHT. Its far water is darker than ours because it is looking DOWN at it, and ours is looking along it.
+This is the scale-common problem for the fourth time tonight and this time it is decisive: the ratio target cannot be
+reached by any change to the water that keeps the physics, only by moving the camera or by breaking the Fresnel.
+
+WHAT IS LEFT, stated as the choice it is:
+  a) raise the camera or change the pitch, which is the composition axis and the parent's to decide, and which would
+     move every band's incidence at once;
+  b) accept the bright grazing mirror as correct for a 2.6 m eye and go after the band's WIDTH and SPARSITY instead of
+     its absolute level, since a band can be too wide without being too bright;
+  c) break the Fresnel - the reflection x0.50 row in tests/fog-band1.txt - which hits 0.220 with the fog off but is a
+     fit to a number that the geometry does not support, and I would not ship it without the parent saying so in those
+     words.
+
+NOT RUN, and nothing shipped: the azimuth arm, because its prediction above is a few per cent and the parent asked to
+be told which case we are in before spending the render on it.
