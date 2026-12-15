@@ -1,0 +1,14 @@
+ARM R TRADE, written before the frame is captured (2026-12-15 09:25).
+
+Arm Q landed the 10-20 per cent band exactly on the reference but doubled the middle, because its lower edge starts at 10 m and the
+middle (20-40 per cent of the water) sits at 8 to 15 m. So the bump keeps its upper edge and moves its LOWER edge out past the
+middle: smoothstep(16.,22.,dist) instead of smoothstep(10.,20.,dist).
+
+Change: ONE parameter - the bump's lower edge, mix(1.,2.6,smoothstep(16.,22.,dist)*smoothstep(40.,30.,dist)).
+
+Accept, judged on the profile per tenth, bright share at k 0.50 quoted with its k:
+  - the 10-20 per cent band stays at or above 0.0070 (arm N 0.0046, arm Q 0.0089, reference 0.0088);
+  - the 20-40 per cent middle HOLDS within twenty per cent: at most 0.0026 and 0.0032 (arm N 0.0022 and 0.0027);
+  - the bottom three tenths stay at or below 0.0015;
+  - the top tenth stays within ten per cent of 0.0067.
+The sparsity ratio is the headline and is reported beside it.

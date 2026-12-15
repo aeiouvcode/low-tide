@@ -1,0 +1,6 @@
+Fourth unlabelled pair, 09:25 on 2026-12-15: arm N against arm R, the gain bump that lands the 10-20 per cent band.
+
+Both frames: 412x907, dpr 1, sea only, clock pinned at t 10.000, opening hour, identical camera and lobe.
+
+compare-G.png = arm N, no bump
+compare-H.png = arm R, bump mix(1.,2.6,smoothstep(16.,22.,dist)*smoothstep(40.,30.,dist))

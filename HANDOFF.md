@@ -7654,3 +7654,27 @@ BUT THE GUARD IS BREACHED AND THE BREACH IS REAL: the middle more than doubles, 
 to hold. The bump is too wide - its upper edge fades between 30 and 46 m, so it is still boosting at 30-40 per cent of the water,
 which is where the middle lives. So the arm is right in kind and wrong in extent: the same bump with a tighter upper edge is the
 next thing to try, not a different lever.
+
+### ARM R: THE BUMP WITH ITS LOWER EDGE PAST THE MIDDLE - every condition passed, and the profile tracks the reference to 40 per cent (2026-12-15 09:25)
+
+Change: one parameter, the bump's lower edge moved from 10-20 m to 16-22 m so it no longer reaches the middle, which lives at 8 to
+15 m. Trade written to tests/trade-R.txt before the frame.
+
+    depth      0-10    10-20   20-30   30-40   40-50   50-60   60-70   70-80   80-90   90-100
+    reference  0.0073  0.0088  0.0023  0.0022  0.0006  0.0006  0.0008  0.0003  0.0000  0.0000
+    arm N      0.0067  0.0046  0.0022  0.0027  0.0000  0.0000  0.0000  0.0000  0.0000  0.0000
+    arm Q      0.0064  0.0089  0.0052  0.0051  0.0000  0.0000  0.0000  0.0000  0.0000  0.0000
+    arm R      0.0062  0.0091  0.0023  0.0024  0.0000  0.0000  0.0000  0.0000  0.0000  0.0000
+
+    whole water at k 0.50: bright share 0.0020 against the reference's 0.0023; sparsity ratio 2.00 against its 4.44.
+
+ALL FOUR CONDITIONS PASS, and the profile now tracks the reference from the horizon to forty per cent of the water: 0.0091 against
+0.0088, 0.0023 against 0.0023 exactly, 0.0024 against 0.0022, with the top tenth inside eight per cent and the bottom three tenths
+at zero.
+
+WHAT IS LEFT, and it is now one band: 40 to 70 per cent reads exactly zero against a reference carrying 0.0006, 0.0006 and 0.0008,
+and the sparsity ratio is 2.00 against 4.44. Both are the same shortfall seen two ways - a thin, sparse scatter of flecks in the
+middle distance that we do not have at all.
+
+SHIPPED as the baseline, replacing arm N. The pair against N is staged unlabelled at /downloads/compare-G.png and compare-H.png
+with the mapping in tests/picture-pair-2026-12-15d.txt.
