@@ -1,0 +1,66 @@
+THE DISTANCE AXIS, THE TWO BAND-1 NUMBERS RECONCILED, BAND 2 DECOMPOSED, AND ONE ARM ON THE SPIKE (2026-12-15 10:01)
+
+1. WHICH BAND-1 NUMBER IS CURRENT. Both were measured on rows 404-455; the reading that the 0.0336 came from the retired
+   457-507 edges is not what happened. The difference is the SEA STATE. The probe pins sea = (1, 1, 0) unless told
+   otherwise; the page runs its own, read out of the live canvas through a requestAnimationFrame hook:
+   sea = (1.472, 0.6897, 0.1222). At the page's own state the probe reads band 1 at 0.0353 and band 2 at 0.0291, and
+   the four-frame capture of the same build reads 0.0336 and 0.0268. THE 0.0498 WAS THE PROBE AT THE WRONG SEA STATE AND
+   IS RETIRED. Current: BAND 1 = 0.0336 on frames, 0.0353 on the probe at the page's state, either against the
+   reference's 0.0030 (0.0018 to 0.0044).
+
+2. THE DISTANCE AXIS, exact for ours and NOT DERIVABLE for the reference. Ours, from the shader's own projection
+   (eye 2.627 m, pitch -0.14, 915 rows, horizon at row 400):
+
+     band      1        2        3        4        5        6        7        8        9       10
+     rows   404-455  455-506  506-557  557-608  608-659  659-710  710-761  761-812  812-863  863-907
+     metres 30.9-167  17.1-31  12.0-17  9.3-12   7.7-9.3  6.6-7.7  5.8-6.6  5.3-5.8  4.9-5.3  4.6-4.9
+
+   THE REFERENCE HAS NO EXIF AT ALL - the only tags are YCbCrPositioning and an empty ImageDescription. No focal
+   length, no camera model, so no field of view, so no angle per row, so NO DISTANCE AXIS. The horizon can be placed
+   (row 453) and nothing further can. A distance-band comparison for the reference cannot be built from this file, and
+   inventing a plausible focal length would put a fabricated number under every share in the lane.
+
+   WHAT IS SCALE-FREE AND THEREFORE COMPARABLE: the ratios INSIDE each profile. The reference's band 2 is 12.7 times
+   its own band 1 and 4.7 times its band 3 - a spike. Ours is 0.82 and 2.5 - flat. That comparison needs no camera and
+   it is the shape the critic is looking at.
+
+3. BAND 2 DECOMPOSED, same method, page sea state, probe at t = 12:
+
+     term removed   abs bright   share of it   own tail   share of the tail
+     (shipped)         0.0291         -          0.0157          -
+     specular          0.0069      76.3 %        0.0024      84.5 per cent
+     reflection        0.0188      35.5 %        0.0138      12.1 per cent
+     ambient           0.0270       7.0 %        0.0154       1.8 per cent
+     body              0.0274       5.9 %        0.0152       3.0 per cent
+     rake              0.0281       3.4 %        0.0156       0.6 per cent
+     foam              0.0290       0.2 %        0.0157       0.3 per cent
+     fog               0.0304      -4.6 %        0.0173     -10.3 per cent
+
+   BAND 2 IS A GLINT BAND - 76 per cent of its bright area and 85 per cent of its tail is the specular term - where
+   band 1 is half glint and half mirror. So the bump at line 247 is on the right term; it is the strength that is short.
+
+4. THE ONE ARM ON THE SPIKE: bandBump's peak 2.6 to 4.5, one parameter, nothing else touched.
+
+   PREDICTION, before the render: band 2's absolute bright share rises at least 20 per cent toward the reference's
+   0.0381, band 1 stays within 10 per cent, and the shape ratio band2/band1 rises.
+   TOLERANCE, before the measurement: accept at band 2 up 20 per cent or more with band 1 within plus or minus 10 per
+   cent; reject if band 1 rises more than 10 per cent, which would be a widening rather than a spike.
+
+     band    abs bright 2.6    abs bright 4.5    change     mean/sky 2.6 / 4.5    reference
+      1          0.0353           0.0355          +0.5 %     0.463 / 0.463        0.0030
+      2          0.0291           0.0351         +20.8 %     0.303 / 0.320        0.0381
+      3          0.0056           0.0067         +18.6 %     0.124 / 0.127        0.0081
+      4-10       unchanged        unchanged        0.0 %     unchanged            -
+
+   IT PASSES ITS OWN TOLERANCE AND IT IS HALF THE INSTRUCTION. Band 2 reaches 0.0351, 0.92 of the reference's 0.0381,
+   band 3 rises 18.6 per cent, band 1 moves 0.5 per cent and bands 4 to 10 move by exactly nothing. Shape ratio 0.82 to
+   0.99. BUT IT DOES NOT LOWER THE FAR BAND, because bandBump reads 1.00 above 30 m by construction. Lowering band 1 is
+   a second lever - its bright area is 46 per cent specular and 32 per cent reflection, so either the far lobe narrows
+   or the far reflection falls - and doing both in one commit would leave the shape change unattributable. NOT SHIPPED,
+   waiting on the parent's word.
+
+5. A WARNING ABOUT THE PROBE THAT BELONGS WITH ALL OF THIS. At the page's sea state the probe reads bands 6 to 9 at
+   0.0286, 0.0334, 0.0306, 0.0205, where the four-frame capture of the same build reads 0.0099, 0.0086, 0.0034, 0.0024.
+   A single probe phase is not comparable to a frame average in the near field, where the population swings by a factor
+   of seven with phase. Near-field numbers must come from multi-phase captures; the probe is sound for band 1 to 4 and
+   for any decomposition's SHARES, which are ratios within one state.
