@@ -1,0 +1,150 @@
+THE TRANSFER FUNCTION, THE SKY WINDOW, AND A ROW-TO-ANGLE ERROR THAT CHANGES THE ANGULAR RESULT (2026-12-15 10:20)
+
+1. WAS THE REFERENCE LINEARISED? YES, with the piecewise sRGB inverse, and it is provable rather than remembered.
+   Re-measured today with tests/refspace.py, the reference original's one-degree bins reproduce the record's ABSOLUTE
+   band means to three significant figures:
+
+     bin        recorded mean/sky   x recorded sky 0.3115      today's linear mean        today's ratio at 0.3115
+     6-7              0.160                0.04984                  0.04995                     0.160
+     7-8              0.170                0.05296                  0.05297                     0.170
+     8-9              0.127                0.03956                  0.03932                     0.126
+     9-10             0.103                0.03208                  0.03209                     0.103
+     10-11            0.102                0.03177                  0.03182                     0.102
+     12-13            0.084                0.02617                  0.02619                     0.084
+     13-14            0.074                0.02305                  0.02299                     0.074
+
+   The transfer function is c/12.92 below 0.04045 and ((c+0.055)/1.055)**2.4 above, then Rec.709 luma, applied to
+   BOTH images. In encoded values the same reference bins read 0.44, 0.45, 0.39, 0.36 against a sky of 0.5378, and its
+   "above 0.25" shares read 0.28 and 0.29 instead of 0.0085 and 0.0145 - a factor of thirty-three. NOTHING IN THE RECORD
+   IS IN ENCODED SPACE. The parent's worry is answered in one line: both sides are display-linear, ours because the
+   capture is a PNG of a canvas and the instrument inverts it, the reference because the instrument inverts it too.
+
+   THE CAVEAT THAT REMAINS, and it is second order. Display-linear is not scene-linear: the camera applied its own
+   tone curve before the sRGB encoding, and our shader applies its own tonemap before its encoding. Both sides are
+   therefore "what a display shows, linearised", which is the right pairing for a question about what he would see,
+   but the two curves are not the same curve. Its direction is known: a contrast curve compresses the bright end, so
+   it pulls the reference's SKY down more than its water, which makes the reference's water/sky ratio HIGHER than its
+   scene ratio. So the tone curve cannot be inflating the reference's water; if anything the true gap is wider than
+   measured. It cannot be settled without a RAW file of that frame.
+
+2. THE SKY WINDOW IS NOT REPRODUCIBLE AND IT IS A 16 PER CENT ERROR. The recorded reference sky of 0.3115 is the
+   median of rows 1217-1247 - 0.15 to 0.58 degrees above the horizon. The window used for our side, rows 370-395,
+   runs from 1.84 degrees ABOVE the geometric horizon to 0.12 degrees BELOW it: it straddles the horizon and includes
+   water. Measured over one angular band on both sides (0.35 to 2.0 degrees above), the skies are
+
+     reference rows 1119-1233  0.2197        ours rows 368-389  0.2631
+
+   and over the recorded tight band (0.15 to 0.58 degrees) they are 0.3124 and 0.2737. The reference's sky falls 30
+   per cent between those two bands because it is a sunrise with its glow in the bottom degree; ours falls only 4 per
+   cent. So the two normalisers were never comparable, and the recorded choice raised the reference's, which raised
+   every ratio against it. Every number below is given in both windows.
+
+3. AND THE ROW-TO-ANGLE MAPPING FOR OUR FRAME WAS WRONG, which is the finding that matters most. The shader is
+
+     vec2 uv=(gl_FragCoord.xy*2.-res)/res.y;    vec3 rd=normalize(vec3(...,uv.y+camPitch,-1.6));
+
+   With camPitch = -0.14 for the last-light chapter, rd.y = 0 at uv.y = 0.14, which is row 393.45 of 915 - the very
+   formula this lane already cross-checks its detected horizon (row 400) against. Working outward from that anchor:
+
+     row 404 (band 1's first row)  0.83 deg      row 455 (band 1's last)   4.81 deg
+     row 907 (band 10's last row) 35.05 deg      row 914 (bottom)         35.42 deg
+
+   So our water runs from the horizon to 35.4 degrees, not from 6.42 to 56.6. The record's angular span was wrong, and
+   the pairing drawn from it - our band 1 against the reference's band 4 - does not hold. Our band 1 is the
+   reference's first five bins.
+
+   CONFIRMED INDEPENDENTLY, by the distance axis rather than by a second angle formula. Eye height is camH + waveAmp*1.2
+   + bob = 2.2 + 0.336 + bob at last light, about 2.54 m. At that height 0.83 and 4.81 degrees are 175 m and 30.2 m,
+   and the distance-axis record independently gives band 1 as 30.9 to 167 m. It agrees to 2 per cent at the near end
+   and 5 at the far end. The distance axis was right; the degrees printed beside it were not. 6.42 to 8.94 degrees
+   would have been 22.6 to 16.2 m, which is a factor of eight from the record's own metres.
+
+   CONSEQUENCE FOR THE COMPOSITION QUESTION: our water covers the reference's ENTIRE water column (0.01 to 19.63 deg),
+   and then runs 16 degrees past it. The overlap is not "about a third". It is the reference's whole frame, measured at
+   matched angle, which is what the parent's standing instruction said the comparison does support.
+
+4. THE ANGULAR TABLE REDONE, one instrument, both images, sky over 0.35-2.0 degrees above the horizon on both sides.
+   Reference sky 0.2197, ours 0.2631. "bright" is the share above 0.25 linear.
+
+     bin     ours/sky  ref/sky  ratio   ours bright  ref bright
+     0-1       0.780    0.312   2.50      0.2004      0.0097
+     1-2       0.583    0.292   2.00      0.0571      0.0018
+     2-3       0.445    0.442   1.01      0.0370      0.0293
+     3-4       0.415    0.441   0.94      0.0280      0.0386
+     4-5       0.314    0.326   0.96      0.0035      0.0177
+     5-6       0.378    0.243   1.56      0.0685      0.0048
+     6-7       0.301    0.228   1.32      0.0364      0.0085
+     7-8       0.235    0.241   0.97      0.0060      0.0145
+     8-9       0.198    0.179   1.11      0.0209      0.0052
+     9-10      0.115    0.146   0.79      0.0019      0.0015
+     10-11     0.159    0.145   1.10      0.0050      0.0009
+     11-12     0.106    0.154   0.69      0.0021      0.0066
+     12-13     0.082    0.120   0.68      0.0006      0.0042
+     13-14     0.161    0.105   1.53      0.0198      0.0035
+     14-15     0.150    0.098   1.52      0.0094      0.0026
+     15-16     0.081    0.081   1.00      0.0000      0.0013
+     16-17     0.067    0.065   1.04      0.0000      0.0002
+     17-18     0.079    0.054   1.48      0.0003      0.0000
+     18-19     0.111    0.048   2.32      0.0000      0.0000
+     19-20     0.151    0.044   3.47      0.0009      0.0000
+
+   AND WITH THE RECORDED TIGHT SKY WINDOW (reference 0.3124, ours 0.2737), for the record's own arithmetic:
+
+     bin     ours/sky  ref/sky  ratio      bin     ours/sky  ref/sky  ratio
+     0-1       0.750    0.220   3.42       10-11     0.153    0.102   1.50
+     1-2       0.560    0.205   2.73       11-12     0.102    0.108   0.94
+     2-3       0.428    0.311   1.38       12-13     0.078    0.084   0.93
+     3-4       0.399    0.310   1.29       13-14     0.154    0.074   2.09
+     4-5       0.302    0.229   1.32       14-15     0.144    0.069   2.08
+     5-6       0.364    0.171   2.13       15-16     0.078    0.057   1.37
+     6-7       0.290    0.160   1.81       16-17     0.065    0.045   1.43
+     7-8       0.226    0.170   1.33       17-18     0.076    0.038   2.02
+     8-9       0.190    0.126   1.51       18-19     0.106    0.033   3.17
+     9-10      0.110    0.102   1.08       19-20     0.146    0.031   4.75
+
+5. WHAT REPLACES THE FALLOFF VERDICT. On the corrected mapping the two falloffs are nearly the same shape:
+
+     over 0 to 20 degrees   ours 0.780 to 0.151 = 5.2x      reference 0.312 to 0.044 = 7.1x
+     over our bands 1-5     ours 0.504 to 0.099 = 5.1x      reference 0.374 to 0.054 = 6.9x
+     flat water's Fresnel over the same range                0.810 to 0.180 = 4.5x
+
+   BOTH ARE STEEPER THAN A MIRROR, and ours is steeper than Fresnel too. The claim that our falloff was shallower than
+   Fresnel (1.9x against 3.5x) was an artefact of the wrong mapping and is withdrawn. The reference is 1.4x steeper
+   than ours, not 2.7x.
+
+   THE LEVEL GAP OVER THE OVERLAP IS 0.9 TO 1.9, NOT 1.5 TO 5.9. Per our band, against the reference at the same
+   angle, sky over 0.35-2.0 degrees, Fresnel from the shader's own term:
+
+   The table's band edges are the script's own, ten equal bands from the detected horizon row 400 to row 907; the
+   record's older edges started 4 rows below the horizon, which shifts band 1 by 0.3 degrees and nothing else.
+
+     band  rows      angle            metres          ours/sky  ref/sky  ratio  fresnel  ours/R  ref/R
+      1    400-451   0.51- 4.50 deg   245.9-28.0       0.504    0.374   1.35   0.810    0.62    0.46
+      2    451-501   4.50- 8.36 deg    28.0-15.0       0.299    0.239   1.25   0.566    0.53    0.42
+      3    501-552   8.36-12.22 deg    15.0-10.2       0.134    0.150   0.89   0.390    0.34    0.38
+      4    552-603  12.22-15.97 deg    10.2- 7.7       0.121    0.100   1.21   0.265    0.46    0.38
+      5    603-654  15.97-19.59 deg     7.7- 6.2       0.099    0.054   1.85   0.180    0.55    0.30
+      6-10 654-907  19.59-35.05 deg     6.2- 3.1       see 6 below - the reference has no water at these angles
+
+   BOTH SIDES SIT BELOW THEIR OWN FRESNEL and ours is the closer of the two at every band (0.34-0.62 of Fresnel against
+   the reference's 0.30-0.46). The far field is not "a mirror against something three times darker than physics". It is
+   two seas both a little darker than a mirror, ours by a third and the reference by a half.
+
+6. BANDS 6 TO 10 HAVE NO REFERENCE AT ALL. They are 19.6 to 35 degrees below our horizon; the reference's frame ends
+   at 19.63. Any ratio printed for them is against the reference's last bin reused, which is not a comparison. This is
+   the band where the recorded near-field population excess lived - band 8 read 0.249 against 0.003, "ten to seventy
+   times" - and 0.003 is the reference's BOTTOM bin, 19.6 degrees, standing in for water 29 degrees down that the
+   photograph does not contain. Over the overlap the bright populations are comparable or ours is lower: at 3-4 degrees
+   ours 0.028 against the reference's 0.039, at 4-5 degrees 0.0035 against 0.0177, at 11-13 degrees 0.0006 to 0.0021
+   against 0.0042 to 0.0066. Ours is above the reference only in the first two degrees and at 5-6 and 13-15.
+
+7. WHAT THIS DOES TO THE NEXT ARM. The gap that remains over the overlap is 1.3 to 1.9 in the mean, band by band, and
+   our shape is 1.4x flatter than the reference's. Closing a 1.9x gap at band 5 needs 46 per cent of that band's mean
+   removed, and closing the 1.35x at band 1 needs 26 per cent - both inside the range a single term can carry, unlike
+   the 83 per cent the earlier (wrong-angle) arithmetic demanded. Band 5 is the worst band and it is the one to arm
+   against. The decomposition stands as measured: leave-one-out marginal contributions that sum to 117.6 per cent,
+   not a partition, and no term holds the whole.
+
+INSTRUMENTS: tests/refspace.py (transfer function, both images, three modes), tests/anglematch.py (matched-angle bins,
+both sky windows, band/angle/metre table, Fresnel). Frame: /tmp/cap-ship/f-00.png, 412x915, captured 09:55 against
+shader blob 5ece15ab. Reference: /downloads/ref-original.jpg 3552x2664, CC BY-SA 4.0 Patrickroque01.
