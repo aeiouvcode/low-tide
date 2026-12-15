@@ -1,0 +1,37 @@
+SKY LEVEL 0.70 ALONE, NORMALISED: A SMALL IMPROVEMENT ON BOTH CUTS, AND IT IS ONE EXPOSURE VALUE
+2026-12-16 on 8a9c84d (water 05bfc26a). python3 tests/level70.py, one session, two distinct builds
+(ship fc6737d19f, level 0.70).
+
+THE QUESTION: at level 0.70 alone the raw table read low cut 19.4 and high cut 2.7 against shipped's 25.5
+and 13.8, for minus 12 per cent near luminance. Dimming should push the low cut UP - slope alone pushed it
+to 31.1 - so a low cut going DOWN is a structural effect working against the dimming. Does it hold at equal
+brightness?
+
+  measurement                        0.15 cut   0.75 cut
+  shipped, raw                          25.5%      13.8%
+  level 0.70, raw                       19.4%       2.7%
+  level 0.70, NORMALISED (x1.136)       23.8%      12.4%
+
+IT HOLDS, AND THE MAGNITUDE IS HONEST: at equal brightness the low cut is 23.8 against 25.5 - 7 per cent
+better - and the high cut is 12.4 against 13.8, 10 per cent better. Both cuts improve slightly, where the
+PAIR (slope 0.70 + level 0.85) normalised to 35.7 and 10.9: better on the high cut by 21 per cent and
+worse on the low cut by 40. So the single exposure value is the only candidate that is better on both
+cuts at equal brightness.
+
+SHAPE STATISTICS (near band), which a global dim cannot move:
+  build      frac > mean+2sd    p99/median    kurtosis    skew
+  ship          1.4469%          2.88        23.25      3.35
+  l70           1.4223%          3.06        33.97      4.24
+Slightly fewer pixels above mean+2 sigma, a slightly higher p99/median, and more kurtosis - a marginal
+sharpening of the highlight distribution rather than a structural change. Consistent with the cut numbers:
+small, real, and in the right direction on both.
+
+WHAT THIS IS, FOR THE OWNER: ONE EXPOSURE VALUE, NO SHADER CHANGE, 12 per cent darker in the near water,
+and at equal brightness it is 7 and 10 per cent better on the two cuts. The raw table's 19.4 and 2.7 are
+mostly the dimming and must not be quoted as the case for it. The honest case is: the picture gets darker,
+and the water's bright structure is marginally better on both measures rather than traded between them.
+
+COMPARED WITH THE PAIR, which is what the frame set has to show: the pair buys a 21 per cent high-cut
+improvement and pays 40 per cent on the low cut; the single value buys 7 and 10 per cent and pays nothing
+structurally, only 12 per cent of brightness. The single value is the cheaper and more approvable change,
+and it is the one the parent asked me to test before building frames.
