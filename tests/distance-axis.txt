@@ -264,3 +264,51 @@ THE DISTANCE AXIS, THE TWO BAND-1 NUMBERS RECONCILED, BAND 2 DECOMPOSED, AND ONE
     tilt sigma 10 to 20 per cent, and leaves bands 2 to 10 unchanged by arithmetic. TOLERANCE: accept at a 20 per cent
     fall in the absolute share with the band mean within 5 per cent; reject if sigma rises more than 30 per cent, which
     would put the far field at risk of reading as broken rather than as glitter.
+
+18. THE FACET-AMPLITUDE ARM (+50 per cent between 40 and 120 m): REJECTED, WITH THE MECHANISM CONFIRMED IN DIRECTION.
+    Effective amplitude = det x factor, before -> after: 40 m 0.980 -> 1.225 (+25), 60 m 0.844 -> 1.266 (+50),
+    90 m 0.500 -> 0.750 (+50), 120 m 0.156 -> 0.234 (+50), 167 m 0.000 -> 0.000. Band 1 spans 30.9 to 167 m, so a third
+    of it is untouched at each end and the whole-band number understates the effect, as stated before the run.
+
+      build      band 1 abs   mean-scaled k2.02   own tail   mean/sky   sigma    bands 2-10
+      shipped       0.0355        0.0356          0.0079     0.463      5.96     all 1.000
+      facet +50     0.0365        0.0361          0.0071     0.464      6.92     all 1.000
+
+    abs +2.8 per cent, scaled +1.5, tail -10.8, sigma +16.2. REJECTED: the bar was a 20 per cent FALL in the absolute
+    share and it rose. But the mechanism's own prediction held - sigma UP 16.2 per cent where the tail went DOWN 10.8 -
+    so the octave really does suppress aligned facets, and the reason the absolute share rose anyway is that a wider
+    slope spread lifts the band's peak and pushes more pixels over the fixed threshold even as the population thins.
+
+19. THE REFERENCE AT FULL RESOLUTION, WITH ITS CAMERA FROM THE ORIGINAL'S EXIF. The file on Commons is
+    "Basilan Strait sunrise (Zamboanga City; 10-11-2023).jpg", CC BY-SA 4.0, by Patrickroque01, original 3552x2664
+    (2.89 MB). What this lane measured all morning was the 1280x960 thumbnail. The original's EXIF: Canon EOS M100,
+    22.0 mm, focal plane X resolution 4550.626 px/inch, so F_PX = 3941.5 px.
+
+    THE ANGULAR AXIS NOW EXISTS FOR BOTH IMAGES:
+      reference   horizon row 1257 of 2664; its water spans 0.01 to 19.63 degrees below the horizon
+      ours        eye 2.627 m, pitch -0.14, 915 rows; water spans 6.42 to 56.6 degrees
+    THE OVERLAP IS 6.42 TO 19.63 DEGREES, WHICH MEANS OUR BAND 1 (6.42-8.94 deg) PAIRS WITH THE REFERENCE'S BAND 4
+    (6.14-8.16 deg), NOT WITH ITS BAND 1. Every band-to-band comparison made tonight compared water at different
+    angles, as the parent said, and this is the first pairing that does not.
+
+    AT MATCHED ANGLE, the like-for-like numbers:
+      ours band 1         mean/sky 0.463   above 0.25 L 0.0355   own tail 0.0079
+      reference band 4    mean/sky 0.165   above 0.25 L 0.0112   own tail 0.0032
+    OUR FAR WATER IS 2.8 TIMES BRIGHTER AND 3.2 TIMES MORE POPULATED AT THE SAME VIEWING ANGLE. That is not a viewpoint
+    artefact - the incidence is the same on both sides - and it is the first statement in this lane about the far field
+    that is not confounded by the camera.
+
+    AND IT REVERSES THE READING OF THE FRESNEL VALIDATION. At 83 degrees water reflects 0.53 of what it faces. Ours
+    reflects 0.463 of its sky, which is faithful. THE REFERENCE REFLECTS 0.165, WHICH IS THREE TIMES DARKER THAN
+    FRESNEL. So our far field is not "too bright for physics"; the reference's is darker than physics, and our 2.8x is
+    the gap between a mirror and whatever that photograph's far water is actually doing.
+
+20. THE THUMBNAIL HYPOTHESIS IS FALSIFIED, in the opposite direction to the prediction. The argument was that
+    downsampling averages glints away and biases the reference's bright shares LOW. Measured:
+
+      thumbnail 1280x960    band 1 mean/sky 0.250   above 0.25 L 0.0030
+      original  3552x2664   band 1 mean/sky 0.208   above 0.25 L 0.0017
+
+    At 7.7 times the pixel count the share FALLS 43 per cent and the mean/sky falls 17 per cent (the original's horizon
+    sky is also brighter, 0.3115 against 0.2603). So the thumbnail read HIGHER, not lower, and every comparison against
+    it was biased IN OUR FAVOUR rather than against us. The 11x and the 1.6-to-2.6x both shrink further on the original.
