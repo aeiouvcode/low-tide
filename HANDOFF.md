@@ -7944,3 +7944,34 @@ edge itself is soft. Everything below it is matched: 0.0540 against 0.0609, 0.01
 
 AND THE SOFT HORIZON IS ITSELF A DIFFERENCE FROM THE REFERENCE, in the opposite direction to the one the parent saw by eye at full frame:
 ours fades over ten rows where the reference steps in one.
+
+### THE FOG ARMS RE-RUN ON THE CORRECTED BAND, AND TWO ERRORS OF MINE CORRECTED WITH THEM (2026-12-15 09:33)
+
+CORRECTION 1, the parent's catch: the summary sentence "within 0.0005 of the reference in every band at 0.50 L" was false - band 1 was
+0.0066 against 0.0003 and band 3 was 0.0025 against 0.0011. Bands 2 and 4 through 10 were that close. The detailed table was right and the
+summary rounded over two bands; the summary is the part that travels.
+
+CORRECTION 2, mine, caught while re-running: the first pass at the corrected band measured the REFERENCE from row 404 as well as our frame,
+because I passed one horizon constant to both images. That is why the reference's top band read 0.5274 - it was sky. Each image is now
+measured at its OWN horizon, taken from its own frame.
+
+    bands start 4 rows below each image's own horizon; absolute linear luminance
+    above 0.20 L   reference(h453)  0.0069  0.0609  0.0126  0.0173  0.0053  0.0074  0.0079  0.0049  0.0003  0.0000
+                   arm R(h400)       0.1054  0.0540  0.0130  0.0130  0.0003  0.0002  0.0001  0.0036  0.0051  0.0010
+                   fog .0022         0.0869  0.0531  0.0134  0.0137  0.0003  0.0001  0.0000  0.0025  0.0031  0.0013
+                   fog .0032         0.0955  0.0538  0.0136  0.0137  0.0003  0.0001  0.0000  0.0026  0.0031  0.0013
+
+    above 0.50 L   reference         0.0003  0.0091  0.0011  0.0021  0.0005  0.0005  0.0008  0.0002  0.0000  0.0000
+                   arm R             0.0066  0.0094  0.0025  0.0025  0.0000  0.0000  0.0000  0.0000  0.0000  0.0000
+                   fog .0022         0.0102  0.0117  0.0026  0.0020  0.0000  0.0000  0.0000  0.0000  0.0000  0.0000
+                   fog .0032         0.0083  0.0115  0.0026  0.0019  0.0000  0.0000  0.0000  0.0000  0.0000  0.0000
+
+THE FOG STILL FAILS, and on the corrected band it fails more clearly than before: it takes the top band's 0.20 L share down 18 per cent
+(.0022) and 9 per cent (.0032), where the excess is fifteen times, and it takes the 0.35 L and 0.50 L shares UP, 0.0194 to 0.0239 and
+0.0066 to 0.0102. So it does the thing it was predicted to do - adds a wash and veils glints - and at every value it does more of the
+second than of the first. The lever stays closed.
+
+WHAT THE CORRECTED BAND ACTUALLY SAYS, and it is sharper than anything tonight: THE REFERENCE'S GLITTER DIES WITHIN FOUR ROWS OF THE
+HORIZON. Its rows 453 to 456 carry 1.5, 0.0 and 1.3 per cent above 0.20 L, and from row 462 down it is zero. Ours carries 40 per cent at
+row 404, 25 at 406, 35 at 408 and 13 at 412 - thirty rows of brightness where the reference has four. The defect is the DEPTH of the
+glitter band below the horizon, not its brightness.
