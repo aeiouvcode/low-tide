@@ -1,0 +1,25 @@
+ARM Y, THE PREDICTION, WRITTEN BEFORE THE CODE (2026-12-15 09:35).
+
+THE MEAN-VERSUS-TAIL SPLIT, band 1, each image from 4 rows below its own horizon:
+    reference  MEAN 0.0651   p95 0.099   0.20 L 0.0069   0.35 L 0.0009   0.50 L 0.0003
+    arm R      MEAN 0.1310   p95 0.233   0.20 L 0.1054   0.35 L 0.0194   0.50 L 0.0066
+So the mean is 2.0 times the reference's while the above-0.20 share is 15 times - THE DEFECT IS MOSTLY IN THE TAIL, so it is glitter and the
+lobe theory is the right family.
+
+AND THE ORDERING IS WRONG IN THE MEAN AS WELL AS THE TAIL:
+    reference  band 1 mean 0.0651  ->  band 2 mean 0.0987   RISES
+    arm R      band 1 mean 0.1310  ->  band 2 mean 0.0827   FALLS
+so the depth offset is in the overall brightness, not only in the glints.
+
+Change: ONE parameter - the specular's depth weighting becomes a PEAK at 5 to 8 m falling beyond, instead of a ramp that only rises with
+distance: mix(.18,1.,smoothstep(5.,26.,dist)) -> mix(.18,1.,smoothstep(3.,7.,dist))*(1.-.55*smoothstep(8.,20.,dist)).
+
+PREDICTION, both conditions, because a level fix alone can pass while leaving the shape wrong:
+    LEVEL    band 1 0.20 L FALLS from 0.1054 toward 0.0069, at least by half
+             band 1 mean FALLS from 0.1310 toward 0.0651
+             band 2 0.20 L HOLDS or rises, 0.0540 against 0.0609; band 2 mean holds or rises from 0.0827 toward 0.0987
+    SHAPE    BAND 1 BELOW BAND 2 at 0.20 L and in the mean - the ordering the reference has and we do not
+    GUARDS   the 0.50 L share in bands 2-4 holds within 25 per cent; bands 5-10 hold; the near field below 70 per cent stays at or
+             under 0.0015 at 0.20 L
+NEGATIVE CONTROL BUILT IN: an arm that dims both bands together and reverses no ordering is a global term and is discarded on shape alone,
+however good its levels look.

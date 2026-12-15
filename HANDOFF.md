@@ -7994,3 +7994,27 @@ and 0.0021. Reverted.
 
 SO THE BAND-1 EXCESS IS NOT THE BUMP. The bump moved and band 1 did not, which is the cleanest way to rule a term out. What is left at the
 waterline is the specular lobe's own behaviour at 8 to 25 m, where the far path starts, and the depth offset has to come from there.
+
+### THE MEAN-VERSUS-TAIL SPLIT, AND ARM Y (2026-12-15 09:35)
+
+    band 1, each image 4 rows below its own horizon
+    reference   MEAN 0.0651  p95 0.099   0.20 L 0.0069   0.35 L 0.0009   0.50 L 0.0003
+    arm R       MEAN 0.1310  p95 0.233   0.20 L 0.1054   0.35 L 0.0194   0.50 L 0.0066
+
+THE MEAN IS TWICE AND THE TAIL IS FIFTEEN TIMES, so the defect is mostly in the tail: it is glitter, and the lobe family was the right one
+to look in. But the ORDERING is wrong in the mean as well - reference 0.0651 rising to 0.0987 in band 2, ours 0.1310 falling to 0.0827 - so
+there is a depth offset in the overall brightness too, not only in the glints.
+
+ARM Y, the specular's depth weighting turned into a peak at 5 to 8 m falling beyond, prediction in tests/prediction-Y.txt with the level and
+the ordering as separate conditions: FAILED on both. Band 1's mean goes 0.1310 to 0.1261 and its 0.20 L share 0.1054 to 0.0947, where the
+prediction required at least half, band 2 falls rather than holding, and the ordering is unchanged.
+
+FIVE MECHANISMS HAVE NOW FAILED TO MOVE BAND 1: the bump's window (X), the gain floor (S), the Fresnel weight (P), the fog (W), and now
+the depth weighting (Y). The band's tail is set by something none of them touch, and the mean difference - a factor of two, against a
+fifteen-fold tail - may be a different and smaller defect than the one being chased.
+
+A QUESTION THAT BELONGS BEFORE THE SIXTH ATTEMPT: the reference is a photograph of the Basilan Strait at sunrise and our frame is scene 0 of
+this page. The depth profile of a sun path depends on the sun's ELEVATION - a higher sun puts its path closer to the waterline. Nothing on
+this lane has established that the reference's sun is at our sun's elevation, and if it is not, the band ordering is a property of the sun
+height rather than of the water, and matching it band by band would be matching a different scene. That is a question for the parent, not a
+measurement I can make: the reference carries no camera and no sun angle.
