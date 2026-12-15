@@ -239,7 +239,11 @@ void main(){
     vec3 deep=mix(vec3(.012,.09,.11),vec3(.004,.03,.05),nightF);
     vec3 shallow=mix(vec3(.03,.22,.24),vec3(.008,.06,.1),nightF);
     float sss=pow(max(dot(rd,sunDir),0.),6.)*clamp(crest-.3,0.,1.)*smoothstep(6.,22.,dist);
-    vec3 body=mix(deep,shallow,clamp(crest*.8,0.,1.));
+    // THE BODY SCALE, shipped on the parent's go at 10:20. The body is the water's own diffuse colour, and at
+    // these constants it implies an albedo of 0.28 to 0.69 of the horizon sky where deep clear water is 0.02 to
+    // 0.10. 0.16 is the scale that puts it at an albedo of 0.05 to 0.10, not the scale that puts band 5 on the
+    // reference: band 5 goes 1.95 to 1.10 of it and band 3 lands at 0.68. tests/body-magnitude.txt.
+    vec3 body=mix(deep,shallow,clamp(crest*.8,0.,1.))*0.16;
     body+=mix(sunCol,vec3(.05,.35,.3),.55)*sss*.3*(1.-nightF*.6);
     vec3 hv=normalize(sunDir-rd);
     float spec=pow(max(dot(n,hv),0.),mix(1200.,240.,rough))*mix(3.,.35,rough)+pow(max(dot(n,hv),0.),240.)*.10;

@@ -1,0 +1,73 @@
+THE BODY SCALE, SHIPPED AND MEASURED: EVERY BAND FALLS, AND BAND 5 IS NOT WHERE THE PROBE SAID IT WAS (2026-12-15 10:35)
+
+WHAT WAS CHANGED. One constant on one term, on the parent's go:
+
+    vec3 body=mix(deep,shallow,clamp(crest*.8,0.,1.))*0.16;
+
+Nothing else. Blob before 5ece15ab, after this commit. Not deployed.
+
+HOW IT WAS MEASURED. Five phases per build, t = 12 to 16, captured through capture.grab so every frame decodes its own
+timestamp strip and a frame whose band has no variance is rejected and retried: 5 frames, 0 rejected, on both builds.
+The base build was re-captured from a stashed tree immediately before the arm, so the two sets are the same instrument
+on the same phases. Frames with the page's copy and HUD hidden (pathpos.SEA_ONLY) - the first attempt at this did NOT
+hide them and read band 1 at 1.380 of the sky instead of 0.502, which is the overlay and not the water.
+
+1. THE GUARD, DELTA AGAINST THE BASE BUILD, absolute linear mean per band:
+
+     band   base     arm      ref      base/ref  arm/ref   delta
+      1    0.1321  0.1238   0.0822     1.61      1.51     -6.3 per cent
+      2    0.0814  0.0697   0.0525     1.55      1.33    -14.4 per cent
+      3    0.0480  0.0355   0.0330     1.45      1.08    -26.0 per cent
+      4    0.0382  0.0260   0.0220     1.74      1.18    -32.0 per cent
+      5    0.0523  0.0402   0.0119     4.40      3.38    -23.2 per cent
+
+     RMS |ratio-1| over the five bands:  base 1.609   arm 1.100
+     RMS |ratio-1| over the twenty one-degree bins:  base 1.511   arm 1.115
+
+   EVERY BAND FALLS and nothing rises. Bands 3 and 4 land at 1.08 and 1.18 of the reference; bands 1 and 2 at 1.51 and
+   1.33; band 5 at 3.38.
+
+2. AND THE PHASE CORRECTION THAT GOES WITH IT, which is the part that matters more than the deltas. THE PROBE WAS PINNED
+   AT t = 12, WHICH IS A TROUGH IN THE NEAR FIELD. The arm was argued on probe numbers of band 5 = 1.95 falling to
+   1.10. On five captured phases the same band reads 4.40 before the arm and 3.38 after, and its phase spread is 0.093
+   to 0.320 of the sky on the base build - a factor of 3.4. So:
+
+     the arm removes 23.2 per cent of band 5's mean, not 44 per cent;
+     the arm lands band 5 at 3.38 of the reference, not at 1.10.
+
+   The DECISION still stands, because it never rested on the ratio: 0.16 is the scale that puts the body's implied
+   albedo at 0.05 to 0.10 of the horizon sky instead of 0.28 to 0.69, and that argument does not know what phase the
+   probe was at. What does not stand is the promised landing, and the probe's single phase is why. Any future arm whose
+   justification quotes a near-field band must be argued on a phase average; the far field's phase spread is small
+   enough that this did not bite until band 5.
+
+3. WHAT IT LOOKS LIKE, which was checked rather than inferred. Three-way crops at identical gamma, base / arm /
+   reference, in /tmp/cmp-ref-full.png (whole water) and /tmp/cmp-ref3.png (band 3 alone, 8.36-12.22 degrees, with the
+   reference's own rows 1836-2110 at the same angles).
+
+   NO DARK STRIPE. The darkening follows the wave structure rather than the band edge, so the failure the parent named
+   as the reason to look - a horizontal dark band reading as a defect - does not appear in the frame.
+
+   THE TEAL CAST IS LARGELY GONE, and that is a move toward the reference: the base build's troughs are strongly
+   cyan-green, the reference's water is a neutral blue-grey, and the arm sits between them. In colour the arm is closer.
+
+   BUT THE CONTRAST RISES AND THE REFERENCE'S IS LOW. Band 3's coefficient of variation, measured on the same rows:
+
+     base  1.665      arm  2.228      reference  0.761
+
+   So the arm fixes band 3's LEVEL, to 1.08 of the reference on the absolute statistic, while taking its CONTRAST to
+   2.9 times the reference's - it was 2.2 times before. The mean was the wrong of the two problems to fix first, and
+   the frame says so plainly: our band 3 is dark water with bright crests, and the reference's is a fairly even field.
+
+   AND THE LARGEST REMAINING DIFFERENCE IS TEXTURE SCALE, visible in one glance and not in any number quoted so far:
+   our water carries wave forms an order of magnitude larger than the reference's ripples. That is the WIDTH question,
+   not the level question, and it is what the critic's sentence is actually about.
+
+4. THE SKY CAVEAT ON THESE RATIOS. Our horizon sky is 0.2631 linear and the reference's 0.2197, a ratio of 1.20. The
+   table above is absolute, which is the cross-image statistic this lane settled on; the sky-normalised ratios in
+   tests/angle-match.txt are these divided by 1.20, which is why band 3 reads 0.90 there and 1.08 here. Both are true
+   statements about different questions, and a reader who sees only one will think the other is a retraction.
+
+INSTRUMENTS: capture.grab at dpr 1, 412x915, pathpos.SEA_ONLY, five phases; the band and bin statistics in this record.
+Frames: /tmp/cap-base16 (blob 5ece15ab), /tmp/cap-body16 (this commit). Reference /downloads/ref-original.jpg,
+CC BY-SA 4.0, Patrickroque01.
