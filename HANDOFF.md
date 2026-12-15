@@ -6572,3 +6572,35 @@ THE ARM TARGET, stated before the arm: bring the near band's half-time from 0.17
 this instrument, this window and this bias statement. The guard is the far band: it must not slow down, and the
 ordering must not invert. The arm must also be shown able to move the number at all before its result is read, the way
 the AR(1) cases showed the estimator can.
+
+### The bounded statistic: the ordering holds on a measure that cannot be censored (2026-12-15 08:06)
+
+Censoring is uneven - 0.317 far, 0.546 mid, 0.445 near, 0.306 front - and a censored pixel is one that never crossed
+inside the window, so the median is a median of the survivors and is faster than the band's true value by an amount
+that differs per band. The bounded statistic cannot be censored: the FRACTION of pixels whose ACF is already below 0.5
+at a fixed lag of 0.15 s, which is inside the window for every band.
+
+    band              median half-time   censored   crossed by 0.15 s
+    far  0.00-0.10    0.115 s            0.317      0.470
+    mid  0.10-0.30    0.147 s            0.546      0.236
+    near 0.30-0.60    0.176 s            0.445      0.211
+    front 0.60-1.00   0.142 s            0.306      0.379
+
+THE TWO STATISTICS AGREE ON THE ORDERING: far crosses most often and near least often, on both. So the ordering is not
+an artefact of mid's heavy censoring, and the defect description stands: the near water churns slowest.
+
+THE CONTROLS NOW RUN AT THE MEASUREMENT WINDOW, because the bias is a property of the window and a control at another
+length validates another instrument:
+
+    n = 120, dt 0.05 s
+    frozen field        no crossing, all censored       -> "none", as it must
+    white noise         0.050 s, one sample             -> as it must
+    AR(1) tau 0.10      0.067 s against 0.069 expected   PASS
+    AR(1) tau 0.20      0.121 s against 0.139 expected   PASS
+    AR(1) tau 0.40      0.190 s against 0.277 expected   FAIL, -31%
+
+SO THE INSTRUMENT IS VALIDATED TO WITHIN 15 PER CENT FOR HALF-TIMES UP TO 0.139 s ON THIS WINDOW, and not beyond it.
+The far band's 0.115 s is inside that range. The near band's 0.176 s is outside it, between the passing case and the
+failing one, and carries an interpolated bias of about -18 per cent. That is stated rather than corrected away: the
+near band's absolute value is an estimate, its ordering relative to the far band is supported by two statistics, and an
+arm at the near field is judged on movement in both.

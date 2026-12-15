@@ -20,6 +20,13 @@ THE DEFINITION, pinned before any measurement is run.
                      fraction reported beside it. Median rather than mean because a single moving edge should not
                      carry a band.
 
+    bounded value    the FRACTION of pixels whose ACF is already below 0.5 at a fixed lag (default 0.15 s). This cannot
+                     be censored: every pixel either crossed by that lag or did not, and the lag is inside the window
+                     for every band. It exists because censoring is UNEVEN - a band with more censored pixels has had
+                     more of its slow members dropped, so its median is flattered - and an ordering read across
+                     unequal truncation is not an ordering. Both statistics are reported; if they agree the ordering is
+                     settled, and if they disagree the censoring is the finding.
+
 THE POSITIVE CONTROLS, which run before the real frames and are printed with the result:
     frozen        a constant field plus a fixed pattern: every ACF is 1.0, every pixel censored, no half-time
     white noise   independent values each frame: ACF(1) is about 0, half-time under one sample interval
@@ -39,7 +46,7 @@ KMAX = 6
 TOL = 0.15          # AR(1) recovery tolerance, as a fraction of tau
 
 
-def acf_half(img, dt, kmax=KMAX):
+def acf_half(img, dt, kmax=KMAX, cross_lag=0.15):
     """Per-pixel half-time over a stack of frames. Returns (median half-time, censored fraction, n uncensored)."""
     n = img.shape[0]
     kmax = min(kmax, n - 2)
@@ -69,8 +76,10 @@ def acf_half(img, dt, kmax=KMAX):
             half[below] = (k + frac[below]) * dt
     censored = ok & np.isnan(half)
     vals = half[~np.isnan(half)]
+    kx = max(1, min(int(round(cross_lag / dt)), kmax))
+    crossed = float((acf[kx - 1][ok] < 0.5).mean()) if ok.any() else float('nan')
     return (float(np.median(vals)) if vals.size else float('nan'),
-            float(censored.sum()) / float(max(ok.sum(), 1)), int(vals.size))
+            float(censored.sum()) / float(max(ok.sum(), 1)), int(vals.size), crossed)
 
 
 def synth(kind, n=40, shape=(120, 160), dt=0.05, tau=0.20, seed=0):
@@ -94,13 +103,15 @@ def synth(kind, n=40, shape=(120, 160), dt=0.05, tau=0.20, seed=0):
     raise SystemExit('unknown synthetic kind')
 
 
-def controls():
-    print('POSITIVE CONTROLS, 40 frames at dt = 0.05 s, before any real frame is measured')
+def controls(n=120):
+    print('POSITIVE CONTROLS, %d frames at dt = 0.05 s - the SAME window the measurement uses, because the bias is a'
+          % n)
+    print('property of the window and a control run on a different one validates a different instrument')
     print()
     print('  case                 expected                 median half-time   censored')
-    h, c, k = acf_half(synth('frozen'), 0.05)
+    h, c, k, x = acf_half(synth('frozen', n=n), 0.05)
     print('  frozen field         no crossing, all cens    %-17s  %.3f' % ('%.3f s' % h if h == h else 'none', c))
-    h, c, k = acf_half(synth('noise'), 0.05)
+    h, c, k, x = acf_half(synth('noise', n=n), 0.05)
     print('  white noise          <= one sample (0.05 s)   %-17s  %.3f' % ('%.3f s' % h if h == h else 'none', c))
     ok = True
     # AR(1) with e-folding time tau has an autocorrelation of a^k, a = exp(-dt/tau), so its HALF-TIME is tau*ln2.
@@ -108,13 +119,15 @@ def controls():
     # reason that was in the expectation rather than in the instrument.
     for tau in (0.10, 0.20, 0.40):
         expect = tau * 0.6931
-        h, c, k = acf_half(synth('ar', tau=tau), 0.05)
+        h, c, k, x = acf_half(synth('ar', tau=tau, n=n), 0.05)
         good = (h == h) and abs(h - expect) / expect <= TOL
         ok = ok and good
         print('  AR(1) tau = %.2f s     half %.3f s +- %.0f%%       %-17s  %.3f   %s'
               % (tau, expect, TOL * 100, '%.3f s' % h if h == h else 'none', c, 'PASS' if good else 'FAIL'))
     print()
-    print('  AR(1) recovery within %.0f%%: %s' % (TOL * 100, ok))
+    print('  AR(1) recovery within %.0f%% over this window: %s' % (TOL * 100, ok))
+    print('  A case that fails is a half-time this window cannot resolve within the tolerance, and the instrument')
+    print('  is then validated only up to the slowest case that passed - not for the failing range.')
     return ok
 
 
@@ -125,6 +138,7 @@ def main():
     ap.add_argument('--dt', type=float, default=0.05)
     ap.add_argument('--horizon', type=float, default=None)
     ap.add_argument('--bands', default=None, help='comma list of row0-row1')
+    ap.add_argument('--cross', type=float, default=0.15, help='fixed lag for the bounded statistic, seconds')
     args = ap.parse_args()
 
     if args.controls:
@@ -144,18 +158,18 @@ def main():
         h = stack.shape[1]
         water = h - args.horizon
         print()
-        print('  band                 rows            median half-time   censored   pixels')
+        print('  band                 rows            median half-time   censored   crossed by %.2f s' % args.cross)
         for spec in args.bands.split(','):
             a, b = [float(v) for v in spec.split('-')]
             r0 = int(round(args.horizon + a * water))
             r1 = int(round(args.horizon + b * water))
-            ht, cens, k = acf_half(stack[:, r0:r1, :], args.dt)
-            print('  %-20s %5d-%-5d     %-17s  %.3f      %d'
-                  % ('%.2f-%.2f of water' % (a, b), r0, r1, '%.3f s' % ht if ht == ht else 'none', cens, k))
+            ht, cens, k, x = acf_half(stack[:, r0:r1, :], args.dt, cross_lag=args.cross)
+            print('  %-20s %5d-%-5d     %-17s  %.3f      %.3f'
+                  % ('%.2f-%.2f of water' % (a, b), r0, r1, '%.3f s' % ht if ht == ht else 'none', cens, x))
     else:
-        ht, cens, k = acf_half(stack, args.dt)
-        print('  whole frame: median half-time %s, censored %.3f, %d pixels'
-              % ('%.3f s' % ht if ht == ht else 'none', cens, k))
+        ht, cens, k, x = acf_half(stack, args.dt, cross_lag=args.cross)
+        print('  whole frame: median half-time %s, censored %.3f, crossed by %.2f s %.3f'
+              % ('%.3f s' % ht if ht == ht else 'none', cens, args.cross, x))
     return 0
 
 
