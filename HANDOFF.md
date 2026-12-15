@@ -6135,3 +6135,39 @@ does not saturate, and that is the number to carry to the comparator.
 THE COMPARATOR IS NOT IN THIS BOX. The ocean clip the parent described - 306 frames, 10.3 s at 59.94 fps, 1276x720,
 low sun, with a provenance file - is not in /downloads, not in the ocean-backup repo (which holds three stills in
 docs/footage and no video), and not described anywhere in memory. It needs routing.
+
+### WITHDRAWALS, stated explicitly so no reader compares an old number to a new one and concludes the sea changed (2026-12-15 07:42)
+
+1. EVERY BAND STATISTIC TAKEN BEFORE 07:40 TONIGHT IS WITHDRAWN, and the reason is that the band was in the wrong
+   place. The band used all session, rows 1100-1400 of a 2745-row frame at scene 0, sits against a horizon at row
+   1180.3: it was 80 rows of sky above the horizon and 220 rows of water below it, so every statistic computed on it
+   was a mixture of two different things. This covers the path band's width, its phase-correlation peak at every gap,
+   its travel, and the 0.53 to 0.99 correlation figures quoted from it. The sea did not change; the band did.
+   Everything from 07:40 is taken on bands stated against the computed horizon row.
+
+2. THE 2.0 s NEAR-TO-FAR RATIO (2.45 on mean |diff|, 2.64 on 1 - corr) IS WITHDRAWN AS A DERIVED STATISTIC, on the
+   parent's correction and because the arithmetic shows it. The near band's long-sweep curve is 0.209, 0.031, 0.203,
+   0.316, 0.193, 0.052: it crosses zero and then oscillates, so after its first crossing there is no decay there to
+   take a value from and its 2.0 s correlation is noise around zero. Only its half-time, 0.11 s, enters any ratio.
+   The figure 6.3x, which was computed on a band that straddled the horizon, is withdrawn with item 1.
+
+3. WHAT SURVIVES AND IS CARRIED: the churn curves in the previous section, which are horizon-relative and sea-only;
+   the half-times, path band just over 3.5 s (0.509 at 3.5 s, so the crossing is beyond the last gap measured),
+   1500-1800 1.45 s, 1900-2200 0.35 s, near water 0.11 s; and the half-time ratio, ABOUT 32 AND A LOWER BOUND rather
+   than a measurement, because the path band's half-time is bracketed only at the edge of what the timestamp strip
+   can prove. It must not drift into being quoted as 32 measured.
+
+### RULE: a frame must prove it was drawn, not only that it was captured at the right moment (2026-12-15 07:42)
+
+THE CASE. A frame at t = 12.95 s decoded its 16-bit timestamp strip perfectly - the check this lane relies on for
+every measurement - and was black. Mean luminance 0.0014; band 1200-1400 standard deviation exactly 0.000000. The
+canvas had not drawn, so the strip was present and the sea was absent. The statistic computed on it was a correlation
+of 0.000, which reads exactly like "this band is completely decorrelated" and entered a decay curve as a data point.
+
+WHY THE STRIP CANNOT CATCH IT. The strip is DOM. It is composited by the browser whatever the canvas does, so it
+proves the page was at the pinned time, not that the fragment shader ran. The two are independent: a lost context, a
+dropped frame, or a draw skipped during a resize all leave the strip intact and the sea empty.
+
+THE FIX, and the general form: any frame entering a statistic must carry a variance floor on the region actually
+measured. capture.grab now takes band=(row0,row1) and rejects and retries a frame whose band has no variance. A
+timestamp answers "when"; it does not answer "what", and this lane has now had one of each fail silently in a day.
