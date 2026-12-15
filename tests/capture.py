@@ -100,7 +100,7 @@ def decode(png, dpr=3):
     return v + BASE_MS, c == (sum(data) % 16)
 
 
-def grab(s, t, scene, out, tries=6, band=None):
+def grab(s, t, scene, out, tries=6, band=None, dpr=3):
     """Pin the clock, prove the timestamp with the strip, and reject a frame whose sea did not render.
 
     THE STRIP PROVES THE TIMESTAMP, NOT THAT ANYTHING WAS DRAWN. On 2026-12-15 a frame at t = 12.95 s decoded its
@@ -121,7 +121,7 @@ def grab(s, t, scene, out, tries=6, band=None):
         s.evaluate(STRIP_JS % {'CELL': CELL, 'NCELL': NCELL, 'BITS': json.dumps(bits_for(t))})
         time.sleep(0.05)
         s.screenshot(out)
-        got, ok = decode(out)
+        got, ok = decode(out, dpr)
         if ok and got == int(round(t * 1000)):
             if band is not None:
                 import numpy as np
