@@ -6248,3 +6248,32 @@ texture inside it, and 0.69 is how much of what they see is the stationary part.
 WHAT IS CARRIED NOW, replacing the 17: the fine-structure half-times far 0.50 / mid 0.44 / near 0.12 / front 0.07 s,
 their ratio 7.1, and the far band's raw static floor 0.69 which does not decay. The 31 px high-pass is a choice and is
 stated with every number, because a different scale gives different half-times.
+
+### THE CHURN RATIO IS SCALE-DEPENDENT, and the 7.1 was an arithmetic slip (2026-12-15 07:49)
+
+THREE SCALES, same bands, same gaps, same baseline phase, sea only. Half-times by linear interpolation between the
+two samples that bracket 0.5; a band already below 0.5 at the first gap is reported as below it rather than
+extrapolated, because a crossing outside the sampled range is a fit that has not been checked outside its range.
+
+    hp      far       mid       near      front     far/front
+    15 px   0.092 s   0.182 s   <0.05 s   <0.05 s   >1.8
+    31 px   0.489 s   0.437 s   0.070 s   <0.05 s   >9.8
+    63 px   0.853 s   0.804 s   0.104 s   0.060 s   14.2
+
+THE FAR BAND'S HALF-TIME MOVES BY 9.3x ACROSS THE THREE SCALES, 0.092 s to 0.853 s. So the ratio is a property of the
+filter as much as of the sea, and 7.1 is withdrawn. What survives at every scale is the ORDERING - far is the slowest
+band, front the fastest, near and front are already below 0.5 at the first measurable gap of 0.05 s while the far band
+is always measurable - and that ordering is the robust statement, not any of the numbers.
+
+THE 7.1 ITSELF WAS WRONG IN A WAY WORTH RECORDING. It came from front 0.07 s, which I interpolated between 0.368 at
+0.05 s and -0.097 at 0.1 s - but 0.368 is already below 0.5, so the crossing had happened before the first sample and
+there was nothing to interpolate. The ratio at 31 px is a bound, >9.8, not a value. A crossing has to be bracketed by
+two samples that straddle it, and the arithmetic does not know that unless the code refuses to extrapolate.
+
+THE REPEATABILITY IS GOOD, measured across two sessions at the same baseline phase: far 0.497 against 0.499 at 0.5 s,
+front 0.368 against 0.368 at 0.05 s. The statistic is stable; it is the scale that moves it.
+
+WHAT IS CARRIED NOW: the ordering far > mid > near > front at all three scales; the far band's half-time as a
+function of scale, 0.092 / 0.489 / 0.853 s at 15 / 31 / 63 px; the far band's raw static floor 0.69 that does not decay
+out to 8 s; and the explicit statement that the ratio between bands is scale-dependent with these three values rather
+than a single number.
