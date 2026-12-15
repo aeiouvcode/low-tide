@@ -1,0 +1,28 @@
+BACKING SWEEP: THE SPARKLE IS A CLIFF, NOT A SLOPE            (2026-12-16 04:07-04:09, HEAD dcd98b4)
+
+Method: same page, same dpr 2.626 capture at 1082x2403, only the backing-store line multiplied by K. Crop is
+device rows 2000-2320, cols 381-701 (near water) in every case; full-frame fine energy from the whole capture.
+The prediction, written before the run: if the glitter loss is a resolution-proportional effect the numbers
+fall smoothly; if something switches, there is a cliff.
+
+  K      backing      crop meanL   crop max   above 0.5    full-frame fine E
+  1.00   350x777       0.1678      0.9515     0.89 %       0.006223
+  1.43   500x1110      0.0721      0.1395     0.00 %       0.006719
+  2.00   700x1555      0.0713      0.1456     0.00 %       0.007833
+  2.626  919x2042      0.0712      0.1383     0.00 %       0.009238
+
+REFUTED, and the refutation is the finding: there is no slope. The light halves and every bright pixel goes
+out between 350 and 500 px wide, then nothing changes from 500 to 919. A resolution-proportional term cannot
+produce a cliff; a sampling threshold can.
+
+What that means: the near-water sparkle exists only at the shipped backing. It is an artefact of the wave
+field being undersampled at 350 px, not a resolved feature of the water, and once the backing reaches 500 px
+the field resolves and the spurious normal alignments that produce the highlights disappear. So:
+  - the ceiling cannot be raised without a resolution-invariant glitter model - sub-pixel facet statistics
+    (a filtered/LEAN-style specular) rather than a threshold nudge, because a threshold nudge has no cliff to
+    nudge;
+  - and the look he is choosing between (shipped, 0.70, 0.45, the photograph) includes that artefact, so any
+    backing change alters all four options. That is the reason this stays off the held block's water.
+  - the 1.49x fine energy at native size is entirely the dark texture: fine energy RISES with backing while
+    near-water light FALLS. The two numbers always travel in opposite directions and neither is a quality
+    verdict on its own.
