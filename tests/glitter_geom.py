@@ -129,6 +129,47 @@ def field_count(sub, k, own):
     return len(components(sub > (b + k * (pk - b))))
 
 
+def horizon_from_frame(g, expected, tol=2.0, sky_frac=0.90):
+    """The horizon row taken FROM THE FRAME, with the formula as a cross-check that must agree.
+
+    WHY. Every band on this lane was placed from refdist.computed_row(H, 0.0), which returns 393.45 for a 915-row frame while the
+    shader draws the water line at row 400 - six and a half rows of sky inside every water region, and a top tenth whose share moves
+    by a factor of two when the horizon moves three rows. A row taken from a formula is not a measurement of the frame.
+
+    METHOD. Sky level is the median of the rows well above the expected horizon; the horizon is the first row below that where the
+    mean luminance falls under `sky_frac` of it and stays under for the next ten rows. The formula is asserted against it: a
+    disagreement of more than `tol` rows raises, rather than quietly proceeding on either number.
+    """
+    m = g.mean(axis=1)
+    lo = max(0, int(expected) - 60); hi = max(1, int(expected) - 15)
+    sky = float(np.median(m[lo:hi]))
+    thr = sky_frac * sky
+    found = None
+    for r in range(max(1, int(expected) - 15), min(len(m) - 11, int(expected) + 40)):
+        if m[r] < thr and all(m[r + k] < thr for k in range(1, 11)):
+            found = r
+            break
+    if found is None:
+        raise SystemExit('horizon_from_frame: no row below %d falls under %.3f of the sky level %.4f'
+                         % (int(expected), sky_frac, sky))
+    if abs(found - expected) > tol:
+        raise SystemExit('horizon_from_frame: the frame puts the horizon at row %d and the formula at %.1f, a disagreement of %.1f '
+                         'rows against a tolerance of %.1f - refusing to measure on either' % (found, expected, abs(found - expected), tol))
+    return found, sky, float(expected)
+
+
+def bands_below(g, hz, offset=4, n=10):
+    """Row ranges for n equal bands of the water, starting `offset` rows BELOW the horizon.
+
+    THE OFFSET IS THE POINT. A band that starts at the horizon is dominated by its own edge - the first seven rows of a 51-row top
+    tenth are 14 per cent of it - so its value depends on getting a boundary right to the row. Starting every band a few rows below
+    the horizon costs a sliver of the top and buys a measurement that does not depend on an edge.
+    """
+    top = int(hz) + int(offset)
+    rows = g.shape[0] - top
+    return [(top + int(i * rows / n), top + int((i + 1) * rows / n)) for i in range(n)]
+
+
 def row_distance(r, H, camH, camPitch):
     """Distance from the camera to the water at image row r, from the shader's own ray construction.
 

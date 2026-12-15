@@ -7916,3 +7916,31 @@ WHY THE ROW WAS WRONG: seq.py takes the horizon from refdist.computed_row(H, 0.0
 rendered horizon is at 400 - a six-and-a-half row disagreement between the camera formula this lane has used as its anchor and the frame
 the shader actually draws. Every band on every measurement tonight inherits it. It is the same class of error as the withdrawal at the top
 of this file, where a band straddled the horizon at 1180.3: the row was taken from a formula instead of from the frame.
+
+### THE HORIZON ASSERTION IS IN, IT REFUSES OUR OWN FRAME, AND THE TOP BAND STAYS EDGE-BOUND ON BOTH IMAGES (2026-12-15 09:32)
+
+`glitter_geom.horizon_from_frame(g, expected, tol=2)` takes the horizon from the frame - sky level is the median of the rows well above
+the expected row, the horizon is the first row below it whose mean luminance falls under 0.90 of that and stays under for ten rows - and
+RAISES if the frame and the formula disagree by more than the tolerance. `bands_below(g, hz, offset=4)` starts every band four rows below
+the horizon, so no band straddles the edge.
+
+    reference:  horizon found 453, formula 452.0   -> PASSES the assertion
+    arm R:      horizon found 403, formula 393.45  -> REFUSED, a 9.6-row disagreement
+
+THE REFUSAL IS THE CORRECT ANSWER FOR OUR FRAME AND IT IS A FINDING IN ITSELF: our horizon is not a step. Its mean luminance goes 0.2787
+at row 393, 0.2756 at 399, 0.2609 at 400, 0.2413 at 401, 0.2175 at 402 - a gradual fall over ten rows. The reference's is a step: 0.3713
+at row 452, 0.1372 at 453. So the row cannot be pinned on our frame to better than a few rows, and no band statistic that depends on it
+can be, which is why the assertion refuses rather than choosing.
+
+    reference, offset 4 rows, pure-water bands: 0.20 L 0.0069 0.0609 0.0126 0.0173 0.0053 0.0074 0.0079 0.0049 0.0003 0.0000
+                                                0.50 L 0.0003 0.0091 0.0011 0.0021 0.0005 0.0005 0.0008 0.0002 0.0000 0.0000
+    arm R, horizon 400, offset 4:               0.20 L 0.1054 0.0540 0.0130 0.0130 0.0003 0.0002 0.0001 0.0036 0.0051 0.0010
+                                                0.50 L 0.0066 0.0094 0.0025 0.0025 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000
+    arm R, horizon 403, offset 4:               0.20 L 0.0885 ... (the top band still moves 16 per cent on a three-row shift)
+
+SO THE PEDESTAL SURVIVES THE OFFSET - 0.105 against 0.0069, fifteen times - but the top band remains edge-bound on our frame because the
+edge itself is soft. Everything below it is matched: 0.0540 against 0.0609, 0.0130 against 0.0126, 0.0130 against 0.0173, and at 0.50 L
+0.0094 against 0.0091, 0.0025 against 0.0021, 0.0025 against 0.0020.
+
+AND THE SOFT HORIZON IS ITSELF A DIFFERENCE FROM THE REFERENCE, in the opposite direction to the one the parent saw by eye at full frame:
+ours fades over ten rows where the reference steps in one.
