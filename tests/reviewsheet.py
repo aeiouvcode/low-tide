@@ -68,6 +68,10 @@ VARIANTS = [
      ['no measured figure:', 'the arms are 1.00x and 0.85x'],
      'A 4 per cent cut in the sky gradient: the interpolated match, not a result, and it should read as almost no '
      'change at all.'),
+    ('sheet-arm', 'held-5-sheet-arm.png', 'SHEET ARM 0.30 UNDER 22 m',
+     ['largest bright structure 711 -> 23 px', 'sheets 13 -> 1   far band unmoved'],
+     'A 70 per cent cut to the near field body and reflection, ramping to nothing by 22 m. The only arm that attacks the '
+     'near-field sheets; it darkens the near water and it is a look change, not a repair.'),
     ('level-measured', 'held-4-level-measured.png', 'SKY LEVEL x0.85  (MEASURED)',
      ['band 1  0.51x / 1.11x', 'b2 1.10x    far/sky 0.470'],
      'The measured arm, and it overshoots: the sky dims visibly, the water it lights dims with it, and band 1 falls to '

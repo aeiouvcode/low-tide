@@ -85,3 +85,60 @@ the owner rather than a repair.
 
 NOTHING IS SHIPPED. The water is at 05bfc26ac92492343db2c503045ebd0df144081d, the four held variants and this arm are all
 parked for his look, and nothing is pushed.
+
+THE SECOND PASS: THE RAMP MOVED TO THE MEASURED DISTANCES, AND THE SCORE TURNS OUT TO BE THE WRONG INSTRUMENT (16:04)
+
+WHERE THE BANDS ACTUALLY ARE. Before moving the ramp I measured `dist` instead of reasoning about it, with a build that
+outputs clamp(dist/60,0,1) as luminance: the far band (0 to 6 degrees down) is 23.3 m to beyond 60, the mid band 16.0 to
+23.5, the shared band 12.0 to 16.9, the near-only band 5.4 to 12.0. The first arm's ramp topped out at 45 m, which is why it
+leaked into the far band: part of that band is under 45 m. A ramp topping at 22 m sits between the shared band and the far
+band by measurement, not by hope.
+
+PREDICTIONS WRITTEN BEFORE THIS PASS, AND WHAT HAPPENED:
+
+  arm 0.45/45-6 reproduces the published row exactly          HELD to the digit: share 0.0101, 63 comps, largest 145,
+                                                              4 over 20 px, score 0.94. Same patch, different script,
+                                                              same numbers - the instrument is the instrument.
+  arm 0.45/22-14 far band unchanged (delta under 0.001)        HELD exactly: 0.6708 against shipped's 0.6708, 140
+                                                              components, largest 22198 - identical.
+                 shared share 0.007 to 0.012                  HELD: 0.0076
+                 largest 120 to 220 px                        MISSED: 81 px, better than predicted
+                 score 0.85 to 1.00                           MISSED: 1.02
+  arm 0.30/22-14 far band unchanged                            HELD exactly, same numbers as shipped.
+                 shared share 0.004 to 0.008                  HELD: 0.0042
+                 largest 60 to 160 px                         MISSED: 23 px, far better than predicted
+                 kept count 40 to 70                          HELD: 67
+                 score 0.30 to 0.90                           MISSED: 1.01
+
+THE TABLE:
+
+  row                       share   comps  kept  median  max   >20px  area>20px  score
+  reference                0.0023     50    49    1.0      9      0        0%    0.00
+  ship                     0.0508    159   145    1.0    711     13       81%    1.08
+  arm 0.45/45-6            0.0101     63    63    2.0    145      4       67%    0.94
+  arm 0.45/22-14           0.0076     68    68    2.0     81      3       42%    1.02
+  arm 0.30/22-14           0.0042     67    67    2.0     23      1       13%    1.01
+
+  far band, rows 400-485:  shipped 0.6708 / 140 / max 22198 / 6 over 20 px
+                           both 22-14 arms 0.6708 / 140 / max 22198 / 6 over 20 px - UNCHANGED, the leak is gone
+                           the 45-6 arm 0.6342 / 178 / max 20631 / 9 over 20 px - the leak that was claimed and is now fixed
+
+  near-only band, rows 654-907: shipped share 0.1122, largest 7100 px, 36 over 20 px carrying 83 per cent;
+                           arm 0.30/22-14 share 0.0141, largest 62 px, 4 over 20 px carrying 10 per cent.
+
+THE FINDING THAT MATTERS MORE THAN THE ARM: THE COMPOSITE SCORE IS THE WRONG INSTRUMENT FOR THIS DEFECT. The arm that nearly
+removes the sheets - 13 components over 20 px down to 1, largest 711 px down to 23 px against a reference at 9 px, the share
+of bright area in large components from 81 per cent to 13 per cent - scores 1.01, WORSE than the arm that leaves four sheets
+at 145 px, which scores 0.94. The reason is arithmetic: every arm leaves the specular untouched, so the median component
+stays at 2 px against the reference's 1, which is a fixed 0.69 penalty in |ln(median/ref)|; and the count term is not
+monotone in sheet quality, because 67 flecks against 49 scores slightly worse than 63 against 49. A build that removed every
+sheet and matched the count exactly would still score about 0.69. So the score cannot rank sheet work, and the sheet
+statistic - components over 20 px, their share of the bright area, the largest - is the one to judge this defect by. The
+score stays in the table because it is how the four held variants were ranked and it has to be comparable with them, not
+because it is the right measure here.
+
+VERDICT FOR THE FIFTH OPTION. The sheet arm to show him is 0.30 under 22 m: largest bright structure 711 px to 23 px
+against the reference's 9, sheets 13 to 1 against the reference's 0, bright area in large components 81 per cent to 13 per
+cent against the reference's zero, the far band unchanged to the digit, and the near-only band's 7100 px sheet down to 62 px.
+It costs the near water visible light - that is what it is for, and it is the reason it is his look call and not a repair.
+Its pair is /downloads/held-5-sheet-arm.png and its review piece is piece 5 of 8.

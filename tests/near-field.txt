@@ -119,3 +119,22 @@ THE SIZE DISTRIBUTION, which is what reconciles the two masks. Share of the brig
 components above 20 px, and the largest component, for the reference and the shipped build:
   reference photograph 50 components, 98 px of bright area, 0% of it in 0 components over 20 px, largest 9 px
   shipped      159 components, 2196 px of bright area, 81% of it in 13 components over 20 px, largest 711 px
+
+SECOND CORRECTION TO THE POPULATION FINDING: THE 18 TO 25 TIMES WAS PARTLY WATER BRIGHTNESS (2026-12-15 16:04)
+
+The sheet arm darkened the near field's body and reflection and left the specular untouched. The mask's component count fell
+from 145 to 63 - a 57 per cent fall in "bright components" with NO change to the glint term. That is the arm measuring the
+mask rather than the water: more than half of what the 0.25 threshold was counting as flecks was water sitting just above
+the threshold, not specular at all.
+
+So the population ratio of 18 to 25 times the reference, published above, is an UPPER BOUND on the glint excess and it
+mostly measures the near water's brightness. With the water darkened and the specular untouched the count is 67 against the
+reference's 49 - 1.4 times - so THE GLINT POPULATION IS ROUGHLY RIGHT and the excess was the water under it. The first
+correction said the population lived in the sheets; this second one says that even the fleck count was inflated by the same
+brightness, and that the number should be quoted as a brightness ratio from now on, not a count of glints.
+
+What that leaves standing: the sheets are real (13 components over 20 px, largest 711 px, 81 per cent of the bright area,
+against a reference with nothing over 20 px); the near water is far brighter than the photograph's, which is the thing the
+counts were really measuring; and the flecks are the right size AND, once the water under them is right, close to the right
+number. Both corrections are the same lesson in different clothes: a luminance threshold over a bright surface counts
+brightness, and every population number in this lane has to say so.

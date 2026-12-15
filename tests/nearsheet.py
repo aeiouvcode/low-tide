@@ -18,6 +18,14 @@ construction. One anchor, one replacement, no other change.
 
 THE PREDICTION, WRITTEN BEFORE THE RENDER, because a falsified prediction is a result of equal standing:
 
+  THE PREDICTION FOR THIS PASS, before the render:
+  arm 0.45/45-6  reproduces the published row exactly (share 0.0101, 63 comps, largest 145 px, 4 over 20 px, score 0.94),
+                 which is also the check that this is the same instrument that produced it
+  arm 0.45/22-14 far band unchanged (delta under 0.001); shared band share 0.007 to 0.012; largest 120 to 220 px;
+                 2 to 5 components over 20 px; score 0.85 to 1.00
+  arm 0.30/22-14 far band unchanged; shared band share 0.004 to 0.008; largest 60 to 160 px; kept count 40 to 70;
+                 median 1 to 2 px; score 0.30 to 0.90
+
   shared near band      share 0.0508 -> 0.008 to 0.014 (the flecks alone, about 417 px of 43260)
                         components over 20 px: 13 -> 0 to 2
                         largest component: 711 px -> under 60 px, the specular core on its own
@@ -43,7 +51,15 @@ import patchlib as P
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COL = 'col=mix(body,refl,fres);'
-ARM = ('col=mix(body,refl,fres)*mix(1.,.45,smoothstep(45.,6.,dist));', 'near-body 0.45')
+# (name, cut, ramp top in metres): the first is the arm as published, the second confines the ramp, the third pushes the cut
+# the measured distance ranges, from a build that outputs dist: far band 0-6 deg 23.3-60+ m, mid 6-12 deg 16.0-23.5,
+# shared 12-19.6 deg 12.0-16.9, near-only 19.6-35 deg 5.4-12.0. A ramp that tops out at 22 m therefore leaves the far
+# band alone by measurement rather than by hope, and reaches the whole shared band.
+ARMS = [('arm 0.45/45-6', .45, 45., 6.), ('arm 0.45/22-14', .45, 22., 14.), ('arm 0.30/22-14', .30, 22., 14.)]
+
+
+def arm_src(cut, top, inner):
+    return 'col=mix(body,refl,fres)*mix(1.,%.2f,smoothstep(%.0f.,%.0f.,dist));' % (cut, top, inner)
 BANDS = {'near 12-19.6 deg': (549, 654), 'far 0-6 deg': (400, 485), 'near-only 19.6-35 deg': (654, 907)}
 
 
@@ -73,9 +89,7 @@ def main():
     vert = src.split('const vertex=`', 1)[1].split('`;', 1)[0]
     base = src.split('const fragment=`', 1)[1].split('`;', 1)[0]
     P.keep(base, COL, 'the body/reflection mix')
-    arm = P.sub(base, COL, ARM[0], ARM[1])
-    _, held = NF.shader_builds()
-    builds = [('ship', base, None)] + [('arm', arm, None)] + [(k, fa, (f, s)) for k, fa, f, s in held if k != 'ship']
+    builds = [('ship', base, None)] + [(nm, P.sub(base, COL, arm_src(c, t, i), nm), None) for nm, c, t, i in ARMS]
     hashes = P.distinct({k: fa for k, fa, _ in builds}, 'shipped, the arm and the held set')
     print('POSITIVE CONTROL: %d builds, %d distinct shaders; shipped %s' % (len(builds), len(set(hashes.values())),
                                                                            hashes['ship']))
@@ -97,7 +111,7 @@ def main():
 
     print('\nTHE SHARED NEAR BAND, 12.0-19.6 degrees below the horizon, rows 549-654, one mask at 0.25 linear.')
     print('\n  row                       share   comps  kept  median  max   >20px  area>20px  score')
-    rows = ['reference', 'ship', 'arm'] + [k for k, _, _ in builds if k not in ('ship', 'arm')]
+    rows = ['reference', 'ship'] + [k for k, _, _ in builds if k != 'ship']
     st = {}
     for k in rows:
         st[k] = sheets(L1[k], 549, 654)
@@ -107,9 +121,9 @@ def main():
         print('  %-24s %.4f  %5d  %4d  %5.1f  %5.0f  %5d    %5.0f%%   %5.2f'
               % (k, s['share'], s['n'], s['n_kept'], s['med'], s['mx'], s['big'], 100 * s['bigshare'], sc))
 
-    print('\nTHE FAR BAND, 0-6 degrees below the horizon, rows 400-485 - where the arm is supposed to read 1.000:')
+    print('\nTHE FAR BAND, 0-6 degrees below the horizon, rows 400-485 - where an arm confined under 25 m must read 1.000:')
     print('\n  row                       share   comps  median  max   >20px  area>20px')
-    for k in ('reference', 'ship', 'arm'):
+    for k in ['reference', 'ship'] + [k for k, _, _ in builds if k != 'ship']:
         s = sheets(L1[k], 400, 485)
         print('  %-24s %.4f  %5d  %5.1f  %5.0f  %5d    %5.0f%%'
               % (k, s['share'], s['n'], s['med'], s['mx'], s['big'], 100 * s['bigshare']))

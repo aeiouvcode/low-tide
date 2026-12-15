@@ -176,6 +176,29 @@ true: 1 px is the median of all components, 222 px is a property of the sheets. 
 roughly 18 times the reference's bright area sits in them, against about 4 times in the flecks. The line "no fleck work
 aimed at a component size" was right about flecks and wrong as a summary.
 
+**THREE OPTIONS FOR HIS RETURN, WITH THREE DIFFERENT PROMISES.** SKY HUE for bands 1 and 2 and the fleck population
+(band 1 1.79x to 1.40x, band 2 1.73x to 0.93x, far/sky 0.404 against 0.396). REFLECTION WEIGHT 0.75 for the smallest change
+(band 2 to 1.07x, hue untouched). THE SHEET ARM for the near field's bright structures (largest 711 px to 23 px against the
+reference's 9, sheets 13 to 1 against 0, bright area in large components 81 per cent to 13 per cent, and it costs the near
+water visible light). **None of the three closes the near field, and the sheet arm is the one that moves it.** The sheet
+arm's first version leaked 5.5 per cent into the far band; the version offered is confined under 22 m and the far band is
+unchanged to the digit (0.6708, 140 components, largest 22198, identical to shipped) - measured against the bands' real
+distances, which are 23.3 m and beyond for the far band and 12.0 to 16.9 for the shared band.
+
+**THE POPULATION RATIO OF 18 TO 25 TIMES WAS PARTLY WATER BRIGHTNESS, AND IS NOW QUALIFIED.** The sheet arm darkened the
+near water and left the specular untouched, and the mask's component count fell 145 to 63 - so more than half of what the
+0.25 threshold counted as flecks was water just above the threshold, not glints. With the water darkened the count is 67
+against the reference's 49: **the glint population is within 1.4 times the reference's, not 18 to 25.** The ratio should be
+quoted as a brightness ratio from now on. What stands: the sheets are real, the near water is far brighter than the
+photograph's, and the flecks are the right size and close to the right number once the water under them is right.
+
+**THE COMPOSITE SCORE CANNOT RANK SHEET WORK, AND THAT IS NOW MEASURED.** Every arm leaves the specular untouched, so the
+median component stays at 2 px against the reference's 1 - a fixed 0.69 penalty - and the count term is not monotone in
+sheet quality. The arm that removes the sheets (largest 23 px, one component over 20 px) scores 1.01, worse than the arm
+that leaves four sheets at 145 px, which scores 0.94. A build that removed every sheet and matched the count exactly would
+still score about 0.69. **Judge this defect on the sheet statistic, not the score**; the score stays in the tables because it
+is how the four held variants were ranked.
+
 **THE SHEET ARM: A FIFTH CANDIDATE, AND THE ONLY BUILD THAT MOVES THE SHEET STATISTIC.** tests/near-sheet.txt. One term:
 `col=mix(body,refl,fres)` gains `*mix(1.,.45,smoothstep(45.,6.,dist))`, a 55 per cent cut to the near field's body and
 reflection with the specular untouched. Measured on the same twice-run instrument, same mask, same six rows: score **0.94

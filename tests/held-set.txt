@@ -9,6 +9,10 @@ phone rather than on a measurement.
   held-2-weight.png           the reflection gradient's weight at 0.75, hue untouched
   held-3-level-estimate.png   the sky's gradient level at 0.96 - AN ESTIMATE, NOT A RESULT
   held-4-level-measured.png   the sky's gradient level at 0.85 - the MEASURED arm, which overshoots
+  held-5-sheet-arm.png        THE SHEET ARM, added 16:04 - a 70 per cent cut to the near field's body and reflection,
+                              ramping to nothing by 22 m, specular untouched. The only build in the lane aimed at the
+                              near-field sheets: largest bright structure 711 px to 23 px, sheets 13 to 1, the far band
+                              unchanged to the digit. It darkens the near water, so it is a look change, not a repair.
 
 WHAT EACH IS WORTH, from tests/grad-weight.txt and tests/sky-level.txt, against the reference:
 
@@ -41,6 +45,8 @@ WHAT EACH WOULD CHANGE ABOUT THE WATER, IN ONE LINE (2026-12-15 15:42)
                               read as almost no change at all.
   held-4-level-measured.png   The measured arm, and it overshoots: the sky dims visibly, the water it lights dims with
                               it, and band 1 falls to half the reference.
+  held-5-sheet-arm.png        The near water loses most of its glow and the glitter stands out against it as separate
+                              specks: the sheets that welded the glints together are gone, the flecks are not.
 
 HIS REVIEW AS ONE IMAGE (2026-12-15 15:42)
 
@@ -75,7 +81,8 @@ THE PIECES HE IS SENT, AND WHY THE TALL SHEET IS NOT ONE OF THEM (2026-12-15 15:
     /downloads/review-2-hue.png              780x1357   shipped | sky hue
     /downloads/review-3-weight.png           780x1326   shipped | reflection weight 0.75
     /downloads/review-4-level-estimate.png   780x1357   shipped | sky level x0.96 (estimate)
-    /downloads/review-5-level-measured.png   780x1357   shipped | sky level x0.85 (measured)
+    /downloads/review-5-sheet-arm.png        780x1450   shipped | the sheet arm
+    /downloads/review-6-level-measured.png   780x1357   shipped | sky level x0.85 (measured)
     /downloads/review-6-record-arms.png      780x962    the sky arm and the far-field pair, side by side
     /downloads/review-7-record-encode.png    780x1215   the encode that was tried and reverted
 
