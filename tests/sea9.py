@@ -186,6 +186,11 @@ def click(x, y):
     send('Input.dispatchMouseEvent', {'type': 'mouseReleased', 'x': x, 'y': y, 'button': 'left', 'clickCount': 1, 'buttons': 0}, session=sess)
 
 
+# FIELD ANNOTATION, because a field that looks like a verdict and is not one is the most expensive kind
+# of output: `scale_settled` means only that the scale was still BEFORE the pairs were taken. It is a
+# WEAK SIGNAL and must never be read as "the canvas was stable": in the run that proved this check
+# green on 2026-12-16 it was True on fifteen samples of 0.85, and the scale then fell to 0.3787 while
+# the pairs were being taken. The stable-canvas evidence is the per-pair `canvas` and `tries` below.
 out = {'pre': probe(), 'scale_series': SCALE_SERIES, 'scale_settled': SCALE_OK}
 if not SCALE_OK:
     print('REFUSED: the render scale never settled within the deadline (%d samples, last %r) - measuring a moving canvas'

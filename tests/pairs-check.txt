@@ -21,6 +21,11 @@ pass was the deadline-based retake: the running pair took 5 tries and landed on 
 `scale_settled` in the output is a WEAK SIGNAL and must not be read as "the canvas was stable"; the
 stable-canvas evidence is the per-pair canvas and try count.
 
+WHAT SCALE IT PASSED AT, because "the pairs check passes" must not be read as "it passes at full
+resolution": the pairs were measured on a 156x348 canvas at render scale 0.3787, near the 0.35 floor,
+not at the 412x915 the lane's other measurements use. That is sound for what this check tests - pause
+is a logic property, not a resolution one - and it is the one condition the check never covers.
+
 THE PROVING RUN.
   PASS  wl-at-two-breakpoints  38s
   PASS  guard-selftest  70s
