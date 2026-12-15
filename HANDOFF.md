@@ -6759,3 +6759,51 @@ rate) and the screenshot's relationship to the frame the pin asked for.
 
 THE RULE STANDS UNTIL THAT IS SETTLED: an ACF half-time is comparable to another at the same rate and the same window
 length and to nothing else. The arm's claim satisfies it at two rates; the absolute figures do not.
+
+### THE DITHER IS NOT THE CAUSE - TEMPORAL ALIASING IS, AND 8.1 PER CENT OF THE FAR BAND'S POWER IS ABOVE THE 20 fps NYQUIST (2026-12-15 08:36)
+
+PREDICTIONS, written before the run: P1 if the per-frame dither is the cause, the 60 fps far-band ACF at 50 ms rises
+toward the 20 fps value and the two agree within 0.05; P2 if it is additive noise, mean |change| falls at both rates by
+the same ABSOLUTE amount (the dither's own step contribution being about 0.0057 L); P3 if duplicates appear with the
+dither off, something else was moving frames.
+
+    far band, all captures over T 10.000 to about 12.0, dither disabled by setting the grain to zero
+    case                 ACF at 50 ms   mean |change|   duplicates
+    dither ON,  20 fps   0.667          0.00997         0
+    dither OFF, 20 fps   0.721          0.01058         0
+    dither ON,  60 fps   0.482          0.01310         0
+    dither OFF, 60 fps   0.545          0.01344         0
+
+P1 IS FALSIFIED. Removing the dither raises the ACF by 0.054 at 20 fps and 0.063 at 60 fps - the dither does account
+for about 0.06 at each rate, exactly as a per-frame noise floor should - but the GAP between the rates barely moves,
+0.185 with the dither on and 0.176 with it off. The dither is not what separates them.
+
+P2 IS FALSIFIED IN SIGN: mean |change| rose slightly with the dither off (+0.0006 at 20 fps, +0.0003 at 60 fps) rather
+than falling by the predicted 0.0057. The dither's contribution to a luminance step is far smaller than the colour-space
+amplitude suggests, because it is added after the tone curve and read back through the sRGB transfer.
+
+P3: no duplicates or near-duplicates in any of the four captures.
+
+THE CAUSE IS TEMPORAL ALIASING, MEASURED. Temporal power spectrum of the far band from the dither-free 60 fps capture
+(17 ms steps, Nyquist 29.4 Hz):
+
+    0 - 2 Hz      61.3% of the power above DC
+    2 - 5 Hz      21.1%
+    5 - 10 Hz      9.4%
+    10 - 15 Hz     3.9%
+    15 - 29.4 Hz   4.1%
+
+    8.1 per cent of the far band's temporal power lies ABOVE 10 Hz, which is the 20 fps Nyquist.
+
+So the 20 fps captures are undersampled for this band and fold that 8.1 per cent down, and the 60 fps capture resolves
+it - which is exactly the direction observed: the faster-sampled capture decorrelates sooner at the same absolute lag,
+because it is the one that can see the fast component at all. Even 60 fps is marginal, with 4.1 per cent still in the
+top band.
+
+CONSEQUENCE, and it is a withdrawal rather than a caveat: EVERY HALF-TIME MEASURED AT 20 fps ON THIS LANE IS ALIASED and
+overstates the decorrelation time. That includes the 6 s figures the arm was judged on. The arm's comparison survives
+because both sides of it are aliased the same way in the same capture session, and the 60 fps pair repeats the direction
+- but the absolute values from the 20 fps runs are withdrawn, and the 60 fps numbers are the ones to quote.
+
+THE RULE IS NOW: churn is measured at 60 fps or finer. A 20 fps capture can compare two builds to each other and cannot
+report a half-time.
