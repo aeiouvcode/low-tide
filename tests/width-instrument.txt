@@ -1,0 +1,48 @@
+THE WIDTH INSTRUMENT, REBUILT, AND THE DEFINITION IS THE FINDING
+2026-12-16 on c0acfff+ (water 05bfc26a). python3 tests/widthcut.py, two independent browser sessions.
+Instrument spread on the same subject: 0.0000 of frame width across every cut, both images.
+
+WHY IT HAD TO BE REBUILT. The verdict quotes "width at half-max below the horizon: ours 16.7% at 0.15
+down and 40.3% at 0.75, the photograph's 1.9% and 0.9%", and no script behind those numbers was kept.
+Measuring an arm with a new definition and comparing it to them would be two rulers.
+
+WHAT THE REBUILT INSTRUMENT MEASURES, identically on both images, in the render's angular space
+(the photograph is mapped into a 412x915 frame by nearfield.reference_linear, so a row means the same
+angle in both):
+  row        a cut below the horizon: either a fraction of the way down our water column (0.15, 0.75,
+             the verdict's cuts) or an angle (3 and 12 degrees, which both images cover)
+  profile    linear luminance across that row
+  RAW        the contiguous run containing the row's brightest pixel that stays at or above HALF of it
+  SMOOTHED   the same on a 15 px moving average of the profile
+  MASS50/80  the central interval of columns holding 50 / 80 per cent of the row's bright pixels
+
+THE FINDING, AND IT IS ABOUT THE STATISTIC RATHER THAN THE SEA: RAW half-max is dominated by single
+glints. Our shipped build at row 470 has a saturated pixel (peak 1.0000) and the run above half of it
+is ONE pixel, 0.24 per cent of frame width; one row away at 432 the peak is 0.4847 and the run is
+34.2 per cent. Adjacent rows, opposite answers, from the same frame. So RAW half-max measures how sharp
+the brightest speck is, not how wide the band is, and any number quoted from it is a statement about
+the sharpest glint in the row.
+SMOOTHING DOES NOT RESCUE IT EITHER, in the other direction: at a fixed 15 px kernel the photograph's
+4-8 px flecks are diluted below threshold and it reads 0.0000 where its raw width was 0.0097, while our
+sheets survive and read 0.3932. A single kernel cannot be fair to two images whose bright features
+differ by an order of magnitude in size.
+
+THE ROBUST STATISTIC, and the one the arm should be judged on: MASS50, the central interval holding half
+the row's bright pixels. It does not care whether the feature is one saturated glint or a sheet.
+  cut                  ours (MASS50)        photograph (MASS50)      ratio      position of ours
+  0.15 down            25.5% (0.595-0.847)   0.7% (0.527-0.532)       35x        0.595-0.847
+  0.75 down            13.8% (0.677-0.813)   no photograph at this row
+  3 deg below horizon  44.2% (0.374-0.813)   4.6% (0.536-0.580)       9.6x       0.374-0.813
+  12 deg below horizon nothing above threshold on either image at this row
+The mapped photograph ends before 0.75 down our water column (its own bottom edge is 19.6 degrees below
+its horizon), so the verdict's 0.9 per cent at the high cut cannot have been measured in this space and
+came from the photograph's own water column.
+
+WHAT THIS MEANS FOR THE ARMS, stated before any arm is run:
+  - QUOTE THE RATIO FROM THIS INSTRUMENT, NOT THE VERDICT'S ABSOLUTE PERCENTAGES. The rebuilt definition
+    gives the photograph 0.7 per cent at the low cut where the record says 1.9; the absolutes are not
+    comparable across definitions, the ratios are comparable within one.
+  - THE BAND IS 35x THE PHOTOGRAPH'S WIDTH AT THE LOW CUT AND 9.6x AT 3 DEGREES. The high cut is the
+    harder half and it is where the diffuse terms live, as the width model says.
+  - POSITION REPRODUCES THE RECORD: ours sits at 0.595-0.847 at the low cut against the record's
+    0.47-0.80, and the photograph at 0.527-0.532 against its 0.39-0.64. Position stays his.
