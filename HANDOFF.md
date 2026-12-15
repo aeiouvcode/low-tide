@@ -7611,3 +7611,46 @@ between adjacent bins, which is sampling noise and not structure. THE BAND IS UN
 the one that fits the 44-row half at 0.0053.
 
 So the Fresnel arm stands alone as the next unit, with nothing queued behind it for that band.
+
+### ARM P, THE SPECULAR WEIGHTED BY FRESNEL: it dims the band it was meant to lift, and the ratio improves while the picture does not (2026-12-15 09:24)
+
+Change: the specular term multiplied by the same fres the sky reflection uses. Trade written to tests/trade-P.txt before the frame.
+
+    depth      0-10    10-20   20-30   30-40   40-50   50-60   60-70   70-80   80-90   90-100
+    reference  0.0073  0.0088  0.0023  0.0022  0.0006  0.0006  0.0008  0.0003  0.0000  0.0000
+    arm N      0.0067  0.0046  0.0022  0.0027  0.0000  0.0000  0.0000  0.0000  0.0000  0.0000
+    arm P      0.0046  0.0027  0.0009  0.0004  0.0000  0.0000  0.0000  0.0000  0.0000  0.0000
+
+    whole water, k 0.50: 57 components, bright share 0.0009, sparsity ratio 3.14 (arm N: 1.74; reference 4.44)
+
+THE PREDICTION FAILS IN THE OPPOSITE DIRECTION. The 10-20 per cent band FALLS, 0.0046 to 0.0027, and so does every other band -
+the top tenth 0.0067 to 0.0046, the middle 0.0022 to 0.0009 and 0.0027 to 0.0004. So the band is not short because the specular
+lacks a Fresnel weight; weighting it by Fresnel makes it worse. The reason is the incidence angle at those distances: at 20 m a
+camera 2.2 m up meets the water at about six degrees, where fres is roughly 0.57 and not the near-1 the hypothesis assumed, and
+in the near field it is nearer 0.10.
+
+AND THE HEADLINE IMPROVED WHILE THE PICTURE GOT WORSE, which is the trap this lane has now sprung twice: the whole-water sparsity
+ratio rose 1.74 to 3.14, closer to the reference's 4.44, purely by making everything dimmer and sparser. A ratio that improves
+through dimming is not progress, and the profile is what says so.
+
+REVERTED to arm N.
+
+### ARM Q, A GAIN BUMP OVER 18-32 m: the band lands exactly on the reference and the middle doubles (2026-12-15 09:25)
+
+Change: one parameter, a specular gain bump between 18 and 32 m, mix(1.,2.4,smoothstep(10.,20.,dist)*smoothstep(46.,30.,dist)).
+
+    depth      0-10    10-20   20-30   30-40   40-50   50-60   60-70   70-80   80-90   90-100
+    reference  0.0073  0.0088  0.0023  0.0022  0.0006  0.0006  0.0008  0.0003  0.0000  0.0000
+    arm N      0.0067  0.0046  0.0022  0.0027  0.0000  0.0000  0.0000  0.0000  0.0000  0.0000
+    arm Q      0.0064  0.0089  0.0052  0.0051  0.0000  0.0000  0.0000  0.0000  0.0000  0.0000
+
+    whole water at k 0.50: bright share 0.0025 against the reference's 0.0023; sparsity ratio 1.70 against its 4.44.
+
+THE TARGET BAND LANDS ON THE REFERENCE: 0.0089 against 0.0088, from 0.0046. The top tenth holds, 0.0067 to 0.0064. The bottom three
+tenths stay at zero. And the whole-water bright share at k 0.50 is now 0.0025 against the reference's 0.0023, which is the first
+time that figure has been within ten per cent of it.
+
+BUT THE GUARD IS BREACHED AND THE BREACH IS REAL: the middle more than doubles, 0.0022 to 0.0052 and 0.0027 to 0.0051, where it was
+to hold. The bump is too wide - its upper edge fades between 30 and 46 m, so it is still boosting at 30-40 per cent of the water,
+which is where the middle lives. So the arm is right in kind and wrong in extent: the same bump with a tighter upper edge is the
+next thing to try, not a different lever.

@@ -1,0 +1,19 @@
+ARM P TRADE, written before the frame is captured (2026-12-15 09:24).
+
+THE FAULT THE ARM ADDRESSES: the specular term is added to the colour WITHOUT the Fresnel weight - col=mix(body,refl,fres)
+uses fres for the sky reflection, and then the sun's specular is added on top at full strength at every incidence angle. A real
+surface reflects specularly in proportion to its Fresnel reflectance, which rises steeply toward grazing - and the 10-20 per cent
+band at 15 to 29 m is where the view meets the water most shallowly.
+
+Change: ONE parameter - the specular term is multiplied by the same fres the sky reflection uses.
+
+    col+=sunCol*spec*mix(.18,1.,smoothstep(5.,26.,dist))*(1.-cloudCov*.5);
+  becomes
+    col+=sunCol*spec*fres*mix(.18,1.,smoothstep(5.,26.,dist))*(1.-cloudCov*.5);
+
+Accept, judged on the profile per tenth of water depth (bright share at k 0.50, quoted with its k):
+  - the 10-20 per cent band RISES from 0.0046 toward the reference's 0.0088;
+  - the 20-40 per cent middle HOLDS at 0.0022 and 0.0027 (arm N bought it, arm O spent it - it is the guard);
+  - the bottom three tenths stay at or below 0.0015;
+  - the top tenth stays within ten per cent of 0.0067.
+The sparsity ratio is the headline and is reported beside all of it.

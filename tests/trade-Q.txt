@@ -1,0 +1,15 @@
+ARM Q TRADE, written before the frame is captured (2026-12-15 09:25).
+
+The 10-20 per cent band (15 to 29 m) is short: 0.0046 against the reference's 0.0088. Arm P established that it is not a missing
+Fresnel weight. What remains is that the water at that distance does not carry enough facets angled to catch the sun - the LOD
+fade has taken the small components down to a fraction of their amplitude there.
+
+Change: ONE parameter - the specular GAIN gets a bump between 18 and 32 m, where the band sits, and is left alone everywhere else:
+    spec * mix(1., 2.4, smoothstep(10.,20.,dist)*smoothstep(46.,30.,dist))
+
+Accept, judged on the profile per tenth, bright share at k 0.50 quoted with its k:
+  - the 10-20 per cent band RISES from 0.0046 toward 0.0088;
+  - the 20-40 per cent middle HOLDS at 0.0022 and 0.0027 (the guard);
+  - the bottom three tenths stay at or below 0.0015;
+  - the top tenth stays within ten per cent of 0.0067.
+The sparsity ratio is reported as the headline beside it, and a ratio that improves only by dimming is a failed arm.
