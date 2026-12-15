@@ -1,0 +1,48 @@
+THE SPECULAR EXPONENT, MEASURED: THE WIDTH MODEL IS CONFIRMED AND THE EXPONENT IS NOT THE WIDTH LEVER (2026-12-15 11:35)
+
+THE ARM AS STATED BEFORE THE RENDER: mix(1200., 240., rough) becomes mix(4000., 800., rough). Gain untouched, the
+second lobe untouched. Side: the spikes, not the floor. Probe native 412x915, sea as the page, t = 12. NOT SHIPPED -
+this is a measured variant, because it changes the look and the level cost is real.
+
+1. THE FIVE PREDICTIONS.
+   a. bright share falls at least 40 per cent (falsified under 20): MEASURED -54.5 per cent, 0.0240 to 0.0109. PASS.
+   b. THE CORE WIDTH BARELY MOVES, under 15 per cent - the one that tests the model: MEASURED -9.7 per cent at the
+      50 per cent core, 5.64 to 5.09 degrees, and -2.4 at the 80 per cent core. PASS, AND THE MODEL IS CONFIRMED: the
+      bright region's angular extent is set by the facet slope distribution, not by the specular exponent. Raising the
+      exponent four-fold cut the bright population in half and left the region's width where it was.
+   c. band 3's CV falls 25 to 45 per cent: MEASURED -20.0 per cent. MISS, below the floor.
+   d. level falls 8 to 15 per cent (falsified above 20): MEASURED -15.1 per cent at band 3, -20.9 at band 4, -11.8 at
+      band 2, -8.7 at band 5, -3.6 at band 1. PARTIAL FAIL at band 4.
+   e. the CV profile flattens as well as falls: the range goes 4.2-fold to 3.7-fold against the reference's 2.19.
+      MARGINAL.
+
+2. THE NUMBERS.
+
+     band   CV ship  CV arm   CV delta   arm vs reference CV   level ship  level arm  level delta
+      1      0.726   0.641    -11.7 %         0.96x             0.1273    0.1227      -3.6 %
+      2      1.665   1.318    -20.8 %         1.95x             0.0748    0.0659     -11.8 %
+      3      2.810   2.247    -20.0 %         3.35x             0.0269    0.0229     -15.1 %
+      4      3.041   2.390    -21.4 %         2.53x             0.0239    0.0189     -20.9 %
+      5      2.134   1.469    -31.2 %         3.40x             0.0156    0.0142      -8.7 %
+
+   JUDGED BLIND AGAINST THE BASE: it improves the bright population by 54.5 per cent and the CV by 11.7 to 31.2 per
+   cent, and it costs 3.6 to 20.9 per cent of the level. On the captured frames the level at bands 2, 3 and 4 sits at
+   1.33, 1.08 and 1.18 of the reference, so that cost moves them to about 1.17, 0.92 and 0.94 - which is TOWARD the
+   reference, not away from it. On this evidence the arm is worth taking, and it still leaves the CV at 1.95 to 3.40
+   times the reference's, so it is not the fix.
+
+3. WHAT THE RESULT ACTUALLY ESTABLISHES, which matters more than the 20 per cent. THE CONTRAST IS NOT THE EXPONENT.
+   A four-fold increase in the specular exponent buys a fifth off the CV and nothing at all off the width. The width
+   and the residual contrast therefore live in the FACET SLOPE DISTRIBUTION, which this lane measured at a tilt sigma
+   of 5.96 degrees in band 1 against a bright core half-width of 5.64 - the same number. To bring the core from 5.64
+   degrees to the reference's 1.02 the slope spread has to come down by about 5.5 times, which is a change to the sea
+   itself: wave amplitude, choppiness, or the fine-slope detail in waveN, and each of those moves the whole look.
+
+   SO THE NEXT UNIT IS THE SLOPE DISTRIBUTION, and it should begin with a measurement rather than an arm: the slope
+   sigma per band from the shader's own normal field, against the bright core's half-width per band, to confirm that
+   the two track each other across all five bands and not only in band 1. If they track, the width is a slope problem
+   and no shading change will touch it. If they do not, the model that just passed its first test needs a second look.
+
+INSTRUMENTS: the probe at native 412x915 with the page's sea, /tmp/specarm.py's statistics; the CV reference values from
+tests/matchedres.py at matched resolution (0.666, 0.676, 0.671, 0.946, 0.432); the bright core from the same instrument
+as tests/matchedres2.txt. Reference /downloads/ref-original.jpg, CC BY-SA 4.0, Patrickroque01.
