@@ -1,0 +1,80 @@
+THE BODY TERM: WHAT IT IS, WHAT MAGNITUDE ITS DESCRIPTION IMPLIES, AND WHAT THE SWEEP ACTUALLY BUYS (2026-12-15 10:32)
+
+1. THE ARITHMETIC IN THE LAST REPORT WAS WRONG BY AN ORDER OF MAGNITUDE, and the correction is the parent's. I wrote
+   "a body contribution scaled to about 0.9 at that distance would do it". Scaling the body to 0.9 removes five per
+   cent of band 5's mean, not forty-six. Measured, the transfer from the scale factor to the band mean is:
+
+     scale   1.0    0.5    0.25   0.18   0.16   0.10   0.0
+     band5  0.106  0.075  0.063  0.060  0.059  0.057  0.053
+     ratio   1.95   1.40   1.17   1.11   1.10   1.05   0.98
+     removed  0 %   28.5%  40.1%  43.1%  43.9%  46.3%  50.1%
+
+   THE RESPONSE SATURATES, which is the tonemap and the Fresnel mix together: the first half of the scale removes 28.5
+   per cent of the mean and the last tenth removes 3.8. To remove the 45.9 per cent that closes 1.85 needs a scale near
+   0.09. So the parent's 0.08 was right in effect and my 0.9 was wrong in effect; nothing was written to the shader.
+
+2. WHAT THE TERM IS, AND WHAT MAGNITUDE THAT IMPLIES. `vec3 body=mix(deep,shallow,clamp(crest*.8,0.,1.));` with
+   deep = (0.012, 0.09, 0.11) and shallow = (0.03, 0.22, 0.24). It is the water's own diffuse colour, interpolated by
+   crest height from a dark teal to a lighter teal, and then mixed against the sky reflection by Fresnel:
+
+       col = mix(body, refl, fres)
+
+   So it is not subsurface scattering off the crests and it is not a stand-in for the glints; it is the water's body
+   colour, the thing you would see looking at water that reflected nothing. (The sss line is separate and reads zero
+   everywhere in the far field.)
+
+   ITS MAGNITUDE FROM ITS DESCRIPTION. In luminance, deep is 0.0749 and shallow 0.1810. Against the horizon sky of
+   0.2631 that is 0.28 and 0.69 of the sky. A Lambertian surface under a uniform sky of radiance L returns a*L for an
+   albedo a, and deep clear water's albedo in the visible is 0.02 to 0.10 - 0.05 is a fair figure for a strait at
+   dusk. So the body SHOULD sit at 0.05 to 0.10 of the horizon sky, and it sits at 0.28 to 0.69: an implied albedo of
+   0.28 to 0.69, which is sand, foam or shallow shoal water, not the water in that photograph. Measured against the
+   shallow tone, which is what dominates the crest faces at 6 to 8 m, the scale that reaches an albedo of 0.10 is
+   0.10/0.69 = 0.145; against the deep tone, 0.05/0.28 = 0.175. THE DEFENSIBLE SCALE IS 0.15 TO 0.18, and 0.16 is the
+   middle of it.
+
+3. WHAT THAT DEFENSIBLE SCALE DOES, per band against the reference at the same angle:
+
+     build              b1     b2     b3     b4     b5     r1    r2    r3    r4    r5
+     shipped           0.514  0.327  0.148  0.136  0.106   1.37  1.37  0.98  1.36  1.95
+     body 0.16         0.484  0.284  0.102  0.091  0.059   1.29  1.19  0.68  0.91  1.10
+     body 0.16, rake off 0.486 0.297  0.125  0.107  0.069   1.30  1.24  0.83  1.07  1.28
+     rake off alone    0.517  0.343  0.177  0.160  0.121   1.38  1.43  1.18  1.60  2.24
+
+   BAND 5 GOES 1.95 TO 1.10 ON THE PHYSICALLY DEFENSIBLE SCALE, and that is the finding to report rather than a 1.00:
+   the term is too bright by a factor of six, the factor is what the albedo argument says it should be, and the
+   residual after the fix is 1.10 at band 5 - not zero, and not tuned to be zero.
+
+   AND IT IS NOT A COMPLETE FIX, because the residual is a SHAPE error. At 0.16 the profile reads 1.29, 1.19, 0.68,
+   0.91, 1.10: band 3 lands a third UNDER the reference and bands 1 and 2 stay a quarter to a third over it. No global
+   scale on this term can fix that, because the term's angle dependence runs the wrong way - it carries 6 per cent of
+   band 1's mean and 44 per cent of band 5's, and the reference's own profile does not fall that fast. The next arm
+   after this one is the reflection at bands 1 and 2, which owns 37 and 48 per cent there.
+
+4. THE RAKE, AND THE COUPLING QUESTION. The parent asked whether the rake's minus 14 to 20 per cent and the body's
+   plus 44 are the same effect with opposite signs. Measured:
+
+     rake contribution, pre-tonemap   -13.2 per cent      post-tonemap   -14.4 per cent
+     body 0.16 contribution, pre-tonemap  +43.2 per cent   post-tonemap  +43.9 per cent
+
+   SO MY ZERO-MEAN HYPOTHESIS IS FALSIFIED: the rake's negative contribution is in the linear light, not manufactured
+   by the tonemap's concavity. `sl = dot(n,Lr) - Lr.y` with Lr a low sun direction has a mean of zero only over a
+   slope field symmetric about the light; this sea's is not, and the clamped sum comes out negative at 8 to 20 degrees.
+   The rake is a net darkener there.
+
+   AND THEY ARE COUPLED, IN THE DIRECTION THAT MATTERS: fixing the body alone takes band 5 to 1.10, and fixing the
+   body AND removing the rake takes it back up to 1.28. The rake is currently compensating for part of the body's
+   excess. Removing it would undo the body fix. So the rake is left exactly as it is, and that is a decision the
+   measurement makes rather than a preference.
+
+5. THE ARM TO WRITE, if the parent wants it: one constant on one term,
+
+     vec3 body=mix(deep,shallow,clamp(crest*.8,0.,1.))*0.16;
+
+   Nothing else changes. Predicted effect, from the measurement and not from arithmetic: band 5 1.95 -> 1.10, band 4
+   1.36 -> 0.91, band 3 0.98 -> 0.68, band 2 1.37 -> 1.19, band 1 1.37 -> 1.29. Bands 6 to 10 are past the reference
+   and are not judged by this. It is a six-fold reduction of a colour constant that the albedo argument says is six
+   times too high, and it is the first arm in this lane whose magnitude comes from the physics of the term rather than
+   from the ratio it lands on.
+
+INSTRUMENTS: tests/bodyscale.py (scale sweep, pre/post tonemap), the coupling check in this record. Probe pinned at
+t = 12, sea passed as the page's (1.472, 0.6897, 0.1222), sky rows 368-389, bands from row 400 to 907.
