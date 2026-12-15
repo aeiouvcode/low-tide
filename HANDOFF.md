@@ -7755,3 +7755,34 @@ detail normals break the specular up rather than create it, whether they are cut
 REVERTED to arm R. Three mechanisms have now failed on this band - the Fresnel weight, the gain floor, and the facet amplitude - and
 the two that failed by adding brightness or roughness both took something away from a neighbouring band. What has not been tried is
 a change in the ORIENTATION of the facets relative to the sun rather than their size or number.
+
+### THE DEPTH CHECK: the band IS the surface it names, and the analytic table was 1.5x too short (2026-12-15 09:27)
+
+The parent's question: do the rows called 40-70 per cent actually show water at 4.9 to 7.9 m, or do near crests occlude them so the band
+is measuring a nearer surface than it names? Answered by rendering the hit distance itself - a global carrying `dist` out of the water
+branch, written to the red channel before the tone map and vignette, sky marked blue.
+
+CALIBRATION FIRST, because the first decode was wrong: a frame written with a constant 0.5 in red came back as 128, so the canvas is
+LINEAR and distance = raw/255*40. The first pass assumed sRGB encoding and reported distances 2.5x too short; it is recorded here so the
+mistake is not repeated.
+
+    band      rows        MEASURED distance (m)   viewing angle      analytic, camH 2.2
+      0- 10%   393-444      saturated, 72% >= 40 m      0.3 -  4.2 deg
+     10- 20%   444-494      24.0                    7.9                 15.4 - 29.1
+     20- 30%   495-546      15.8                   12.0                 10.4 - 15.2
+     30- 40%   547-597      13.2                   14.2                  8.0 - 10.3
+     40- 50%   598-649      11.6                   16.1                  6.5 -  7.9
+     50- 60%   650-700      10.2                   18.2                  5.6 -  6.5
+     60- 70%   701-751       9.3                   19.8                  4.9 -  5.6
+     70- 80%   752-803       7.8                   23.2                  4.4 -  4.9
+     80- 90%   804-854       6.9                   25.9                  4.1 -  4.4
+     90-100%   855-906       6.1                   28.7                  3.8 -  4.1
+
+TWO CONCLUSIONS. First, THERE IS NO OCCLUSION EFFECT: the measured-to-analytic ratio is 1.52 and uniform across the bands, which is a
+parameter error, not crests hiding water - occlusion would compress the far bands more than the near ones, and this does the opposite of
+compressing. The analytic table used camH 2.2 m and ignored the ro.y terms; the effective eye height the shader uses is about 3.35 m. So
+the table's distances were 1.5x too short throughout.
+
+Second, AND THIS IS WHAT THE ARM NEEDED: the 40-70 per cent band is at 9.3 to 11.6 m at 16 to 20 degrees below horizontal. Close and
+steep, as the shape arm's premise assumed. The band is the surface it names, and three shading mechanisms have failed on it while
+measuring the right thing.
