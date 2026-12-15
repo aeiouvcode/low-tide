@@ -134,3 +134,46 @@ THE DISTANCE AXIS, THE TWO BAND-1 NUMBERS RECONCILED, BAND 2 DECOMPOSED, AND ONE
    cuts band 1's bright share by 30 per cent or more and its tilt sigma by 20 to 30 per cent, with the mean within 10 per
    cent; the risk is the opposite defect - a far field that goes back to reading as sheets - which the sparsity ratio
    will show by falling.
+
+10. THE FACET-OCTAVE ARM: REJECTED, AND THE FULL-RESOLUTION DIAGNOSTIC SAYS THE POPULATION IS NOT ALIASING (10:05)
+
+   The arm: multiply the facet octave at line 171 by a further far fade, (1 - 0.85*smoothstep(30,110,d)) - 1.00 at
+   30 m, 0.75 at 60 m, 0.28 at 100 m - on the argument that a fixed-wavelength octave is below the pixel footprint out
+   there and its contribution is aliasing rather than signal.
+
+   PREDICTION: band 1's bright share falls 30 per cent or more, tilt sigma falls 20 to 30 per cent, the mean within
+   10 per cent, the sparsity ratio not falling.
+
+     band 1   abs bright 0.0355 -> 0.0361   +1.7 %      own tail 0.0079 -> 0.0086   +8.9 %   mean 0.463 -> 0.464
+              tilt sigma  5.96 deg -> 5.54 deg   -7.1 %
+     bands 2-10 unchanged.
+
+   REJECTED on every bar: the population rose, the tail rose, and sigma fell 7 per cent where 20 was the floor. The
+   finding inside the failure: THE FACET OCTAVE IS NOT WHERE BAND 1's EXTREME SLOPES COME FROM. The nodet control
+   removes all three detail terms together - two fbm octaves and the facet octave - and collapses band 1's sigma by
+   44.5 per cent; removing the facet alone takes 7 per cent. So the supply is the fbm octaves, not the facet.
+
+   THE FULL-DEVICE-BUFFER DIAGNOSTIC, 1081x2401 at 2.625x, shipped build, page sea state, horizon row 1050:
+
+     resolution        band 1 abs bright   own tail   mean/sky
+     412x915                0.0355          0.0079     0.463
+     1081x2401              0.0384          0.0081     0.484
+
+   THE POPULATION DOES NOT FALL AT FULL RESOLUTION - IT RISES 8 PER CENT. So band 1's bright pixels are not aliasing
+   that a finer buffer would smooth away; they are glints that resolve into MORE distinct pixels when the buffer is
+   finer. The LOD-filtering argument does not hold for this statistic, and the arm's mechanism is not what it was
+   thought to be. Two consequences: the facet route is closed on both evidence and mechanism, and the critic's "never
+   breaks into flecks" is NOT a render-scale artefact - which leaves applyScale as the separate softness decision it
+   already was, unchanged.
+
+11. THE PHASE RANGE, as a number rather than a rule. Bands 6 to 9, absolute bright share, seven phases t = 10 to 17 at
+    the page's sea state:
+
+     band 6   min 0.0016   max 0.0426
+     band 7   min 0.0000   max 0.0410
+     band 8   min 0.0000   max 0.0432
+     band 9   min 0.0000   max 0.0418
+
+    A SINGLE PHASE CAN BE WRONG BY ANY FACTOR IN THE NEAR FIELD, including reporting zero where the population is
+    0.043. The rule is now enforceable: no near-field bright share is quoted from fewer than seven phases, and it is
+    quoted as a range, never as a point.
