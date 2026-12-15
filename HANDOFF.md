@@ -7678,3 +7678,22 @@ middle distance that we do not have at all.
 
 SHIPPED as the baseline, replacing arm N. The pair against N is staged unlabelled at /downloads/compare-G.png and compare-H.png
 with the mapping in tests/picture-pair-2026-12-15d.txt.
+
+### ARM S: THE 40-70 PER CENT BAND IS NOT A GAIN PROBLEM EITHER (2026-12-15 09:26)
+
+Change: one parameter, the attenuation floor from .18 to .34, to let a little specular survive at 4 to 8 m where the empty band sits.
+Trade written to tests/trade-S.txt before the frame.
+
+    depth      0-10    10-20   20-30   30-40   40-50   50-60   60-70   70-80   80-90   90-100
+    reference  0.0073  0.0088  0.0023  0.0022  0.0006  0.0006  0.0008  0.0003  0.0000  0.0000
+    arm R      0.0062  0.0091  0.0023  0.0024  0.0000  0.0000  0.0000  0.0000  0.0000  0.0000
+    arm S      0.0062  0.0091  0.0027  0.0036  0.0001  0.0000  0.0000  0.0002  0.0002  0.0000
+
+THE BAND DOES NOT LIFT: 0.0000 to 0.0001 in one tenth and nothing in the other two, against a target of 0.0004 to 0.0012. What the
+raised floor did do is lift 20-40 per cent instead, 0.0023 to 0.0027 and 0.0024 to 0.0036, which is where the extra gain actually
+lands. So the arm fails its own condition and drifts the middle it was told to leave alone.
+
+REVERTED to arm R. TWO LEVERS HAVE NOW FAILED TO LIFT THAT BAND - the Fresnel weight (arm P) and the gain floor (arm S) - and they
+fail the same way: the band is at 4 to 8 m, the view there is steep and the sun is low behind it, so a level change adds brightness
+where the geometry already works and nothing where it does not. What that band needs is FACETS TILTED TOWARD THE SUN at close range,
+which is a shape rather than a level, and it is the one thing this lane has not tried on it.

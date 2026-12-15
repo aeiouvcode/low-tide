@@ -1,0 +1,16 @@
+ARM S TRADE, written before the frame is captured (2026-12-15 09:26).
+
+What is left is the 40-70 per cent band at exactly zero against a reference carrying 0.0006, 0.0006 and 0.0008. That band is 4 to 8 m
+from the camera, and arm N's attenuation is what takes it to nothing: the gain floor is .18 and the ramp starts at 5 m. The reference
+has a thin sparse scatter there and we have none.
+
+Change: ONE parameter - the attenuation floor from .18 to .34, so a little specular survives at close range instead of almost none.
+
+    mix(.18,1.,smoothstep(5.,26.,dist))  ->  mix(.34,1.,smoothstep(5.,26.,dist))
+
+Accept, judged on the profile per tenth, bright share at k 0.50 quoted with its k:
+  - the 40-70 per cent band RISES into 0.0004 to 0.0012 (reference 0.0006, 0.0006, 0.0008);
+  - the bottom three tenths stay at or below 0.0015 (arm R 0.0000);
+  - the 10-20 per cent band holds at or above 0.0080 (arm R 0.0091);
+  - the top tenth stays within ten per cent of 0.0062.
+The sparsity ratio is the headline and is reported beside it. An arm that lifts the middle by re-brightening the near field fails.
