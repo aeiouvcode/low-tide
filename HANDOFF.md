@@ -7578,3 +7578,21 @@ against the reference's 0.0023, and 30-40 per cent 0.0027 to 0.0061 against 0.00
 REVERTED to arm N. The next arm on that band has to be a Fresnel or grazing-incidence change, not a gain change, and it should
 predict a rise in the 10-20 per cent band with the middle held - the middle is the thing arm N bought and the thing this arm
 spent.
+
+### THE 10-20 PER CENT BAND SPLIT AT THE RAMP: the shortfall is in the half the gain does NOT touch (2026-12-15 09:05)
+
+The band spans 15.4 to 29.1 m and arm N's attenuation reaches to 26 m, so it splits into two halves that answer different
+questions:
+
+    attenuated half, under 26 m   44 rows, 15.4-25.8 m   share 0.0053
+    full-gain half, 26 m and over  7 rows, 26.3-29.1 m   share 0.0000
+    whole band 0.0046, reference 0.0088
+
+THE SHORTFALL IS NOT IN THE ATTENUATED HALF: that half carries 0.0053, MORE than the band average, so the gain is not what is
+costing the band. The full-gain half carries nothing at all - and it is only seven rows, so that zero is a small sample and not
+a number to steer by, but it points the same way as the first half does. THE GAIN IS EXCLUDED and the grazing-angle hypothesis
+is the only candidate left standing, which is where the parent had it before this detour.
+
+SO THE FRESNEL ARM IS AIMED CORRECTLY, with the prediction to write before the frame: the 10-20 per cent band rises from 0.0046
+toward 0.0088, the 20-40 per cent middle HOLDS at 0.0022 and 0.0027 - arm N bought it and arm O spent it, so it is the guard -
+and the bottom three tenths stay at zero.
