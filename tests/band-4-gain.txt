@@ -1,0 +1,64 @@
+BAND 4: THE SPECULAR CARRIES THREE QUARTERS OF THE EXCESS, THE GAIN PREDICTION IS HALF FALSIFIED, AND WHAT IS LEFT IS THE SAME DARK-BODY PROBLEM AS BANDS 2 AND 3 (2026-12-15 14:00)
+
+1. THE PREDICTIONS, as they were written in tests/band-4.txt before this ran, unchanged:
+   - "SPEC OFF" is decisive on the carrier: if the specular is what puts bright pixels in band 4, its share should fall
+     towards the reference's 1.0 ratio, not merely a little;
+   - HALVING THE GAIN cuts band 4's bright share by MORE than half and moves its band mean by LESS than 0.1 of the
+     reference's. FALSIFIED IF the share falls proportionally and the level falls with it.
+
+2. THE FIRST IS CONFIRMED, AND EMPHATICALLY. Band 4, threshold 0.25, ratio to the reference:
+
+     build           band 1        band 2        band 3        band 4        band 5
+     shipped         1.8x / 1.41   1.7x / 1.17   1.8x / 0.65   5.4x / 0.77   1.21
+     spec off        1.4x / 1.37   0.5x / 1.04   0.4x / 0.57   1.4x / 0.67   1.16
+     gain half       1.7x / 1.40   1.7x / 1.15   1.5x / 0.64   3.6x / 0.74   1.20
+     gain quarter    1.6x / 1.39   1.6x / 1.14   1.3x / 0.63   2.7x / 0.72   1.19
+     cap off         1.8x / 1.41   1.7x / 1.17   1.7x / 0.64   4.7x / 0.76   1.16
+     reference       1.00          1.00          1.00          1.00          1.00
+
+   Band 4's share goes 0.0041 to 0.0010 with the specular off, -74.7 per cent, and its ratio 5.4 to 1.4. Bands 2 and 3
+   collapse with it (1.7 to 0.5, 1.8 to 0.4). Band 1 barely moves, 1.8 to 1.4, so band 1 is NOT the specular. The cap
+   octave is a minor contributor at 13.8 per cent.
+
+3. THE SECOND IS HALF FALSIFIED, and the half that survives matters as much as the half that does not:
+
+     build           band 4 share   vs shipped   ratio to ref   level ratio   level vs shipped
+     shipped            0.0041         -            5.4x          0.77            -
+     gain half          0.0028       -33.3%          3.6x          0.74          -4.2%
+     gain quarter       0.0020       -50.6%          2.7x          0.72          -6.7%
+
+   THE SHARE FELL BY A THIRD, NOT BY MORE THAN HALF: that half of the prediction FAILS. THE LEVEL MOVED BY 0.03, not by
+   0.1: that half PASSES, so the pixels are still not "brilliant and few" and the marginal-population direction survives.
+   And the share is SUBLINEAR in the gain - the specular's own contribution to band 4's population is 0.0031 at full
+   gain, 0.0018 at half (58 per cent of it) and 0.0010 at a quarter (32 per cent) - so a four-fold gain cut removes only
+   two thirds of it. The bright pixels are not a slice of the lobe scaled by gain; a large share of them sit near the
+   lobe's peak and need a much larger cut, and even at a quarter gain band 4 is still 2.7 times the reference's share.
+
+4. AND THE RESIDUAL AFTER REMOVING THE SPECULAR ENTIRELY IS THE SAME PROBLEM AS BANDS 2 AND 3. With the specular off,
+   band 4 is still 1.4 times the reference's share at 0.67 of its level. Read as a pair:
+
+     band 4        bright share   band mean
+     reference       0.0008        0.0244
+     ours            0.0041        0.0188    (0.77 of the reference's mean, 5.4 times its share)
+
+   THE REFERENCE'S BAND 4 IS BRIGHTER ON AVERAGE AND HAS ALMOST NO BRIGHT PIXELS: a smooth field sitting just under the
+   threshold. Ours is darker on average with a population of glints above it. That is not a specular defect and it is not
+   a sea defect - it is the water between the glints being too dark, which is exactly what bands 2 and 3 report (means
+   1.17 and 0.65 against shares 1.7 and 1.8) and exactly what tests/sky-ambient.txt found when it established that the
+   only term with authority over that light is the reflection, and that the shadow is filled with sky light in both.
+
+5. SO BAND 4 IS NOT ITS OWN AXIS AFTER ALL, and that is the finding to correct the record with. It was expected to be a
+   fourth independent thing; it is the SAME thing as bands 2 and 3 seen at a distance where the specular is at full gain
+   and the reflection fade has started. The specular is the largest single carrier of its excess (three quarters), and
+   removing it does not reach the reference, because the reference's advantage there is smooth light, not fewer glints.
+
+   THE UNIFIED STATEMENT, with a number in every band: OUR WATER IS DARKER BETWEEN THE GLINTS AND GLINTIER THAN THE
+   REFERENCE'S, and the ratio of bright share to band mean says so at 1.8, 1.7, 1.8, 5.4 and (unmeasurable) in bands 1
+   to 5. Every arm that reduced glints (the mask, the exponent, the gain) narrowed the share without closing it; every
+   arm that added light (the body, the sky ambient) either lacked authority or bought bright pixels with it.
+
+INSTRUMENTS: tests/bandfour_gain.py, positive control printing five distinct hashes before any number was measured.
+Native 412x915, the page's sea, the shipped sea state, t = 12, scene 0, water rows 400 to 907, ten bands at the lane's
+existing edges, threshold 0.25 linear on both images, reference /downloads/ref-original.jpg resampled in linear float at
+412 px over 32.2 degrees. Bright-share caveat stands: 0.25 is a luminance threshold. CC BY-SA 4.0, Patrickroque01.
+Nothing shipped.
