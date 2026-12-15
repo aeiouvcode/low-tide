@@ -1,0 +1,67 @@
+THE TWO FREE MEASUREMENTS: THE BRIGHT REGION'S WIDTH, AND WHERE THE WARMTH ACTUALLY COMES FROM (2026-12-15 11:05)
+
+Both measured on frames that already exist, before any render, on the same threshold on both images: a pixel above 0.25
+in LINEAR luminance, which is this lane's existing absolute threshold rather than a per-image k-share.
+
+1. THE BRIGHT REGION'S WIDTH. The central interval of the bright pixels' columns holding 80 and 50 per cent of them,
+   given as a fraction of the frame width and in degrees, because the two frames have different horizontal fields
+   (ours 32.2 degrees, the reference 51.6) and a fraction of width alone is not comparable.
+
+     image       bright share   width holding 80 %      width holding 50 %      centre of the bright pixels
+     ours           0.0218       0.35 of width  11.3 deg   0.17 of width   5.6 deg     0.75 of width
+     reference      0.0075       0.41 of width  21.1 deg   0.03 of width   1.6 deg     0.54 of width
+
+   THE CORE IS 3.5 TIMES TOO WIDE. Half of the reference's bright pixels lie inside 1.6 degrees; half of ours lie inside
+   5.6. That is the broad lobe the frame shows, and it is a lobe-width fact rather than a texture fact.
+   THE TAILS ARE THE OPPOSITE WAY ROUND: 80 per cent of the reference's bright pixels are spread across 21.1 degrees,
+   because it has a sparse scatter of sparkles across the whole width outside its core, while 80 per cent of ours sit
+   inside 11.3. So the reference is a narrow core with long sparse tails and ours is a broad blob. Both halves of that
+   sentence are new.
+   AND OURS IS OFF CENTRE: its bright pixels centre at 0.75 of the frame width against the reference's 0.54, which is
+   the sun's azimuth showing through, and which the earlier glitter-geometry work had already flagged from the other
+   side.
+
+2. THE WARMTH, AND THE ANSWER IS NOT THE WATER. Measured over the NOT-bright water only, in linear light:
+
+     image       mean R/B   fraction with R>B   mean linear R, G, B        luminance
+     ours          5.172         0.749          0.0759  0.0278  0.0147        0.0371
+     reference     1.209         0.301          0.0444  0.0369  0.0367        0.0384
+
+   Ours reads warm, the reference reads neutral-to-cool, and the two luminances are within 3 per cent of each other:
+   0.0371 against 0.0384. THE DARK WATER'S BRIGHTNESS IS ALREADY RIGHT AND ONLY ITS COLOUR IS WRONG.
+
+   THEN THE MEASUREMENT THAT SETTLES WHERE THE COLOUR COMES FROM - each channel of the water as a fraction of the same
+   channel of the sky directly above it:
+
+     image       water/sky R   water/sky G   water/sky B
+     ours            0.12          0.17          0.37
+     reference       0.10          0.17          0.34
+
+   THE WATER IS REFLECTING ITS OWN SKY CORRECTLY, CHANNEL BY CHANNEL, IN BOTH IMAGES. Our water is not too warm. Our
+   SKY is warm, and the water is faithfully reporting it. The sky over the same angular band, 0.35 to 2.0 degrees above
+   the horizon:
+
+     image       R        G        B       R/B     luminance
+     ours      0.6395   0.1648   0.0395   16.18    0.2566
+     reference 0.4413   0.2192   0.1088    4.05    0.2584
+
+   OUR SKY IS FOUR TIMES MORE RED-SATURATED THAN THE REFERENCE'S at the same luminance, 0.2566 against 0.2584. Red is
+   45 per cent high, green 25 per cent low, blue 64 per cent low.
+
+3. WHAT THIS MEANS, AND WHAT I HAVE NOT TOUCHED. The frame's warmth, which reads as the largest visible difference of
+   all, is a SKY COLOUR fact and not a water-shading fact. The sky is composition and this lane does not change it.
+   Two consequences are worth putting to the user with the measurement:
+   a. any work on the water's colour would be fitting a term to compensate for a sky that is 4 times too saturated,
+      and would have to be undone when the sky is fixed;
+   b. THE CONTRAST EXCESS MAY BE THE SAME CAUSE. A 16:1 red-to-blue sky reflected into facets gives a far wider spread
+      of reflected radiance than a 4:1 sky does, so the 2.9-times CV may be the saturation showing up as variance
+      rather than as hue. That is a hypothesis, not a measurement, and it is testable only by rendering our water
+      under a desaturated sky - which is a composition change and therefore not mine to make.
+
+   SO THE PROBE COMES AFTER THIS, NOT BEFORE: decomposing the spectrum and the contrast by term would tell us what
+   carries the variance, but if the variance is dominated by the sky's saturation then every term's share is a share of
+   a defect that lives in the sky. The honest order is the user's decision on the sky colour first, and the probe
+   second.
+
+INSTRUMENTS: tests/brightwidth.py. Frames: /tmp/cap-fbmD, five strip-proven phases at dpr 1 with the page copy hidden,
+shipped build b291196, shader fd4f0b08. Reference /downloads/ref-original.jpg, CC BY-SA 4.0, Patrickroque01.
