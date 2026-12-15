@@ -1,0 +1,145 @@
+"""glitter_geom: the shape of the bright band, measured the same way on our frame and on a reference.
+
+WHY. The critic's spatial verdict names three numbers - the band is five to twenty times too wide, it sits right of
+centre, and it never breaks into flecks (13 components at median 20 px against the reference's 167 at median 4 px).
+Those are the right quantities to steer by and they were taken with the critic's own code, which this lane does not
+have. So this file implements them from the description, states its definitions, and runs the SAME code on our frame
+and on both references. A comparison between two images measured by one instrument is worth more than two numbers
+from two instruments, and this file's numbers are not interchangeable with the critic's - they are a second reading.
+
+DEFINITIONS, all in the water region between the given horizon row and the bottom of the frame:
+
+    depth t          row = horizon + t * (bottom - horizon), so t is a fraction of the water, not of the frame
+    width at half    at that row, baseline = median luminance of the row, peak = max; the band is every column above
+                     (baseline + peak) / 2; width is their count as a fraction of the FRAME width, and the span is the
+                     first and last such column as fractions of frame width
+    components       the water region thresholded at (median + k * (max - median)) over the whole region, 4-connected;
+                     a component is reported by its area-equivalent size, sqrt(area), in pixels
+
+    python3 tests/glitter_geom.py --image f.png --horizon 393 --label ours
+    python3 tests/glitter_geom.py --image ref.jpg --horizon 452 --label reference
+"""
+import argparse
+import numpy as np
+from PIL import Image
+
+
+def lum(path):
+    a = np.asarray(Image.open(path).convert('RGB'), dtype=np.float32) / 255.0
+    lin = np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * lin[..., 0] + 0.7152 * lin[..., 1] + 0.0722 * lin[..., 2]
+
+
+def width_at(g, horizon, t, top_frac=None):
+    """Width and span of the bright band at depth t. top_frac limits the columns considered, if given."""
+    h, w = g.shape
+    row = int(round(horizon + t * (h - horizon)))
+    row = min(row, h - 1)
+    prof = g[row].copy()
+    if top_frac is not None:
+        prof = prof[:int(w * top_frac)]
+    base = float(np.median(prof))
+    peak = float(prof.max())
+    if peak <= base:
+        return row, 0.0, 0.0, 0.0, base, peak
+    half = (base + peak) / 2.0
+    idx = np.where(prof > half)[0]
+    if idx.size == 0:
+        return row, 0.0, 0.0, 0.0, base, peak
+    return row, idx.size / float(w), idx[0] / float(w), idx[-1] / float(w), base, peak
+
+
+def runs(mask_row):
+    """[(start, end)] of consecutive True values, end exclusive."""
+    if not mask_row.any():
+        return []
+    d = np.diff(np.concatenate(([0], mask_row.astype(np.int8), [0])))
+    starts = np.where(d == 1)[0]
+    ends = np.where(d == -1)[0]
+    return list(zip(starts.tolist(), ends.tolist()))
+
+
+def components(mask):
+    """4-connected components by row-run union-find. Returns a list of (area, width, height)."""
+    parent = {}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[ra] = rb
+
+    boxes = {}          # id -> [minx, maxx, miny, maxy, area]
+    prev = []
+    nid = 0
+    for y in range(mask.shape[0]):
+        cur = []
+        for s, e in runs(mask[y]):
+            nid += 1
+            parent[nid] = nid
+            boxes[nid] = [s, e, y, y, e - s]
+            cur.append((s, e, nid))
+        for (s, e, i) in cur:
+            for (s2, e2, j) in prev:
+                if s < e2 and s2 < e:          # runs overlap horizontally in adjacent rows
+                    union(i, j)
+        prev = cur
+    agg = {}
+    for i, (s, e, y0, y1, area) in boxes.items():
+        r = find(i)
+        if r not in agg:
+            agg[r] = [s, e, y0, y1, area]
+        else:
+            a = agg[r]
+            a[0] = min(a[0], s); a[1] = max(a[1], e)
+            a[2] = min(a[2], y0); a[3] = max(a[3], y1); a[4] += area
+    return [(v[4], v[1] - v[0], v[3] - v[2] + 1) for v in agg.values()]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--image', required=True)
+    ap.add_argument('--horizon', type=float, required=True)
+    ap.add_argument('--label', default='image')
+    ap.add_argument('--k', type=float, default=0.5, help='component threshold: median + k*(max-median)')
+    args = ap.parse_args()
+
+    g = lum(args.image)
+    h, w = g.shape
+    print('%s  %dx%d  horizon row %.1f  water rows %d' % (args.label, w, h, args.horizon, h - args.horizon))
+    print()
+    print('  depth   row    width at half   span (first..last)')
+    for t in (0.15, 0.40, 0.75):
+        row, wf, lo, hi, base, peak = width_at(g, args.horizon, t)
+        print('  %-7.2f %-6d %-15s %.3f .. %.3f' % (t, row, '%.3f of width' % wf, lo, hi))
+    print()
+    water = g[int(args.horizon):, :]
+    base = float(np.median(water))
+    peak = float(water.max())
+    thr = base + args.k * (peak - base)
+    comps = components(water > thr)
+    comps.sort(key=lambda c: -c[0])
+    sizes = np.array([np.sqrt(c[0]) for c in comps]) if comps else np.array([])
+    print('  components at median + %.2f*(max-median) = %.4f: %d found' % (args.k, thr, len(comps)))
+    if len(comps):
+        print('    median sqrt(area) %.1f px   largest %.1f px   total bright area %.3f of the water region'
+              % (float(np.median(sizes)), float(sizes.max()), float((water > thr).mean())))
+        far = int(0.25 * (h - args.horizon))
+        near = int(0.75 * (h - args.horizon))
+        for name, sub in (('far quarter', (water[:far] > thr)), ('near quarter', (water[near:] > thr))):
+            cs = components(sub)
+            if cs:
+                ss = np.array([np.sqrt(c[0]) for c in cs])
+                print('    %-12s %4d components, median %.1f px' % (name, len(cs), float(np.median(ss))))
+            else:
+                print('    %-12s    0 components' % name)
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

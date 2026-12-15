@@ -6359,3 +6359,51 @@ yet run.
 EITHER WAY THE NUMBER IS NOT A STABLE PROPERTY: it moves from 0.24 to 0.86 across four chapters of one page, before
 any region choice is applied. Combined with the critic's 0.87 / 0.49 by region, the static floor as this lane has been
 quoting it does not survive as a single number.
+
+### The glitter geometry instrument, and the three defects traced to one cause (2026-12-15 07:58)
+
+THE INSTRUMENT. tests/glitter_geom.py implements the critic's three quantities from its description, states its
+definitions in the docstring, and runs the SAME code on our frame and on both references. It is a second reading, not
+an interchangeable one: its component threshold is median + k*(max - median) over the water region, and k is reported
+with every number.
+
+    width at half-max, as a fraction of FRAME width, at three depths of the water
+    depth    ours    low-sun ref   daylight still
+    0.15     0.087   0.030         0.029
+    0.40     0.015   0.008         0.046
+    0.75     0.056   0.007         0.044
+
+    COVERAGE, the fraction of the water region above the threshold, and the median fleck size
+    k        ours                low-sun ref        daylight still
+    0.15     17.27%  med 2.0 px   1.89%  med 1.4 px  13.30%  med 2.2 px
+    0.25     11.20%  med 2.0 px   0.86%  med 1.4 px   9.31%  med 2.0 px
+    0.50      4.96%  med 1.7 px   0.23%  med 1.4 px   3.49%  med 1.4 px
+    0.75      2.02%  med 1.7 px   0.04%  med 1.4 px   0.86%  med 1.4 px
+
+So the defect is not that we have no flecks - our median fleck is 1.7 to 2.0 px against the reference's 1.4, and we
+have MORE components than it does. The defect is COVERAGE: nine times too much of the water is bright at every
+threshold. Ours is a dense field of small highlights where the reference is a sparse path of small highlights. That is
+a sharper statement than "too wide", and it points at a different mechanism.
+
+ARM A, REVERTED. Far specular exponent 60 -> 240, nothing else touched. Coverage moved -2.8 per cent at k=0.15,
+-3.7 at k=0.25, -2.6 at k=0.50. No effect worth having; the specular lobe is not what makes the bright region. Reverted,
+numbers kept here with that reason.
+
+TWO DIAGNOSTICS, which are not candidates and were both reverted.
+    D1  reflected sky scaled to 0.2     coverage -21.2% at k=0.15, -13.7 at 0.25, -15.8 at 0.50
+    D2  fog strength scaled to 0.35     coverage -46.4% at k=0.15, -60.1 at 0.25, -92.0 at 0.50
+
+FOG IS THE DOMINANT TERM. At the bright end it accounts for almost all of the excess: the fraction of water above
+k=0.50 falls from 4.96 per cent to 0.40. This is one cause behind all three of the critic's spatial defects - a band
+that is too wide, that never breaks into flecks, and that does not churn, because fog paints a smooth static sky
+colour over the far water and a smooth static field has none of those properties. It is also the same confound that
+made the storm's static floor the highest of the four chapters.
+
+WHY THIS IS NOT YET AN ARM. Fog is doing two jobs: the haze that gives the far water its distance, and the bright band
+that should be the sun's path. Cutting it fixes the coverage number and changes the look, and how far to cut is a
+judgement about the picture rather than a measurement. The candidate is not "less fog" but "the far water's brightness
+should come from the reflection's fine structure rather than from a flat fog wash", which is a different piece of work
+and needs a decision about the haze before it starts.
+
+THE GUARD. The critic's verdict was that the sea reads as alive. Nothing here was shipped, so nothing here has put
+that at risk; the next candidate has to keep it.
