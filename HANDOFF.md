@@ -6171,3 +6171,35 @@ dropped frame, or a draw skipped during a resize all leave the strip intact and 
 THE FIX, and the general form: any frame entering a statistic must carry a variance floor on the region actually
 measured. capture.grab now takes band=(row0,row1) and rejects and retries a frame whose band has no variance. A
 timestamp answers "when"; it does not answer "what", and this lane has now had one of each fail silently in a day.
+
+### Bands are fractions of the water region, not rows (2026-12-15 07:43)
+
+A row number is only valid at the frame size it was taken at. Our capture is 2745 device rows with the horizon at
+1180.35; the comparator clip is 720 rows with a different horizon. Carrying rows across would be the
+straddling-the-horizon error one level up, so every band from here is stated as a fraction of the WATER region
+between the computed horizon and the bottom of the frame:
+
+    far    0.00-0.10      mid 0.10-0.30      near 0.30-0.60      front 0.60-1.00
+
+which is the same convention refdist already uses for its distance bands, so the two instruments now speak the same
+geometry. On our capture: horizon 1180.35 of 2745 at scene 0, bottom 2721 because the last 24 rows carry the
+timestamp strip, water height 1540.65.
+
+THE CHURN CURVES IN THAT GEOMETRY, sea only, Pearson correlation of each band against itself:
+
+    band                    rows          0.05s    0.1s    0.2s    0.5s      1s      2s
+    far   0.00-0.10         1180-1334     0.981   0.897   0.887   0.869   0.828   0.756
+    mid   0.10-0.30         1334-1642     0.949   0.872   0.804   0.746   0.599   0.410
+    near  0.30-0.60         1642-2104     0.886   0.791   0.664   0.496   0.322   0.180
+    front 0.60-1.00         2104-2721     0.722   0.551   0.412   0.286   0.201   0.080
+
+    half-times: far not crossed inside 2 s (0.756), mid ~1.4 s, near ~0.48 s, front ~0.12 s.
+    front-to-far half-time ratio AT LEAST 17, a lower bound because the far band has not crossed.
+
+THE CLIP THE PARENT ROUTED IS NOT THE COMPARATOR. /downloads/ref-a573a3a5.mp4 has sha256 9a7d972e... and the metadata
+the parent described - 1276x720, 60000/1001 fps, 306 frames, 10.265 s - and its content is a 2D ink-wash samurai
+fighting game with health bars, a match clock and a visible mouse cursor. Sampled at 0.2, 1.0, 5.0, 8.0 and 10.0 s:
+one game scene throughout, mean RGB around (200,177,143), no sea, no horizon, no sun. No measurement was taken from
+it, because a decorrelation curve on a game HUD would have the right shape and mean nothing. The comparator stays
+open. The ocean-backup README describes the Gruber footage as 1920x1080, 30 fps, 53.127 s, sha256 839ef7eb..., with
+three stills in docs/footage - a different file from this one.
