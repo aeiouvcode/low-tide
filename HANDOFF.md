@@ -6860,3 +6860,66 @@ confirmation.
 THE RULE, QUALIFIED: never measure churn below 60 fps, and every half-time quoted carries the fraction of that band's
 temporal power lying above the sampling Nyquist. The 60 fps figures carry about 4 per cent unresolved; a number with
 8 per cent unresolved is not a half-time at all.
+
+### THE 60 fps RE-TAKE: the arm's headline numbers, phase-averaged over three windows, seam-free (2026-12-15 08:50)
+
+WHAT THIS REPLACES. Every 20 fps figure on this lane is withdrawn. This is the pair that replaces the arm's headline:
+both builds, 60 fps, the same view, dither on in both, and the number quoted per band with its window length and its
+above-Nyquist fraction attached, as the rule now requires.
+
+INSTRUMENT CHECK FIRST. The 2 s 60 fps pair the arm was confirmed on was re-measured with the code as it stands and
+reproduced exactly: far 0.049, mid 0.094, near 0.119, front 0.117, spatial coherence 0.816 / 0.811 / 0.812 / 0.824. So
+the estimator is the same one the withdrawn figures came from, and the arm F build is a build the instrument is known
+to move on.
+
+CAPTURE. 240 frames per build at 17 ms steps (58.8 samples per second), T 10.000 to 14.063 s - the whole of the strip's
+13-bit window, which is the longest 60 fps span this instrument can prove. Captured as three page loads of 80 frames
+each, because one load cannot run long enough inside a single call. THE SEAMS ARE VISIBLE AND ARE NOT MEASURED ACROSS:
+mean |change| at the two boundaries is 0.0287 and 0.0201 against a local median of 0.0093 and 0.0108, so a fresh page
+load starts out of step with the one before it. Every window below is one page load and spans no seam.
+
+    per-band half-time, 60 fps, 80-frame windows (1.343 s), three windows per build, median and range
+    band              base                          armF                       crossed by 0.15 s
+    far  0.00-0.10    0.053 s  (0.053-0.054, +-1%)    0.057 s  (0.055-0.058, +-2%)   0.585 -> 0.637
+    mid  0.10-0.30    0.079 s  (0.079-0.080, +-1%)    0.081 s  (0.081-0.081, +-0%)   0.404 -> 0.525
+    near 0.30-0.60    0.105 s  (0.088-0.108, +-10%)   0.087 s  (0.077-0.087, +-6%)   0.306 -> 0.495
+    front 0.60-1.00   0.094 s  (0.089-0.103, +-7%)    0.068 s  (0.063-0.069, +-5%)   0.469 -> 0.693
+
+    above-Nyquist fraction, same windows, fraction of the band's temporal power above each frequency
+    band              base 10/15/20 Hz        armF 10/15/20 Hz     band top 29.4 Hz
+    far               5.5 / 3.1 / 1.9 %       5.4 / 2.9 / 1.7 %
+    mid               3.9 / 2.3 / 1.4 %       3.8 / 2.0 / 1.2 %
+    near              3.8 / 2.1 / 1.2 %       4.7 / 2.4 / 1.3 %
+    front             5.9 / 3.0 / 1.7 %       7.2 / 3.4 / 1.8 %
+
+THE ARM'S DIRECTION HOLDS ON ITS OWN NUMBERS NOW: near 0.105 to 0.087 s and front 0.094 to 0.068 s, a 17 and a 28 per
+cent speed-up in the two bands the ridge octave governs, with the bounded statistic rising in both (0.306 to 0.495,
+0.469 to 0.693). Far and mid are unmoved within a few milliseconds.
+
+ONE BAND MOVED THE OTHER WAY, AND IT IS REPORTED RATHER THAN SMOOTHED: the far band's half-time goes 0.053 to 0.057 s,
+which is outside its own +-1 per cent window spread, so it is a real 8 per cent slowdown - while its crossed fraction
+RISES, 0.585 to 0.637. The two statistics disagree in direction there. The most likely reason is that the far band is
+where the fit and the bounded statistic are most censored (15.4 and 11.5 per cent of pixels never decorrelate inside
+the window), and a censored fit reads long. Not resolved, and not load-bearing: the arm was never claimed for the far
+band.
+
+THE UNRESOLVED FRACTION, STATED PER THE RULE. A 60 fps capture cannot see above its own 29.4 Hz Nyquist, so the folded
+part is the power above 29.4 Hz, which is not measurable from these captures. What is measurable is the top resolvable
+octave, 15 to 29.4 Hz, holding 2.1 to 3.4 per cent, and the spectrum falling through it; carrying that slope past the
+Nyquist puts the unobservable part under 1 per cent. THAT FIGURE IS AN INFERENCE FROM THE LAST MEASURED OCTAVE, NOT A
+MEASUREMENT, and it is the only inferred number in this section. Against the 20 fps case, where 8.1 per cent was above
+the Nyquist and every figure folded, this is the difference between a half-time and a number that is not one.
+
+WINDOW LENGTH IS PART OF THE NUMBER, NOW MEASURED AT 60 fps. The same captures over their whole 4.063 s read far 0.090
+(base) and 0.094 (armF), mid 0.137 / 0.127, near 0.189 / 0.133, front 0.144 / 0.078 - longer than the 1.343 s windows in
+every band and both builds, by 60 to 90 per cent. So the 08:29 finding was not a 20 fps artefact: a longer window reads a
+longer half-time at the same sampling rate, because the slow envelope the window then contains holds correlation up at
+every lag. The 08:29 rule said a half-time is comparable at the same rate and the same window length; the window length
+half of that is now measured rather than assumed, and it is the stronger half.
+
+    THE RULE, AS IT NOW STANDS: churn is measured at 60 fps or finer, in windows of a stated length, and every half-time
+    carries the fraction of that band's temporal power above the sampling Nyquist. The arm is judged only on same-window
+    pairs, which is what the table above is.
+
+`tests/churnwin.py` is the tool: it prints churn.py's acf_half per band with the per-window values, their spread, and the
+power fractions, so a half-time cannot leave it without the two qualifiers attached.
