@@ -6967,3 +6967,23 @@ A change that moves any of the four away from the reference is a failed arm and 
 STILL OWED ON THIS UNIT, and not done: the render itself; the same four figures on the arm at the critic's dpr 3 page
 frame; and the blind read at device size on the water crop, unlabelled, with the choice recorded rather than reported as
 agreement. The file's own guard says that read has never been done and that the only one on this lane chose the baseline.
+
+### THE ACCEPTANCE, RETARGETED BEFORE THE RENDER: two primary figures and one guard (2026-12-15 08:53)
+
+The first reading moved the target, and the parent took the retarget before the render rather than after it. Count is not
+the defect: 297 against the reference's 295 at k 0.50 with a median of 1.7 px against 1.4 px says the flecks exist and
+there are the right number of them. What is wrong is that each piece is too bright and too big over a band that is too
+wide - the bright share of the water is 14x the reference and the largest component 2.2x.
+
+    PRIMARY   the bright share of the water falls from 0.028 toward 0.002
+              the width at half maximum falls at BOTH heights, toward 0.030 at t 0.15 and 0.007 at t 0.75
+    GUARD     the component count does NOT fall below its current value. A fix that dims the path by removing pieces has
+              broken it rather than narrowed it, and this is the figure that tells the two apart. The cheapest route to a
+              bright share of 0.002 is to switch the highlights off, and it would pass the primary figure while destroying
+              the thing the verdict was about.
+    RIDES ALONG  the largest component, as the diagnostic for whether the pieces are getting smaller.
+
+THE RETARGET IS PROVISIONAL UNTIL IT IS CONFIRMED AT THE CRITIC'S dpr 3. The figures above are a dpr 1 sea-only frame and
+the critic's are a dpr 3 page frame; they are not interchangeable and the retarget is only safe if both instruments agree
+on the direction of the gap. If at dpr 3 the count is genuinely low, the count comes back into play and the arm is not
+judged on the retarget. That check comes before the arm, not after it.
