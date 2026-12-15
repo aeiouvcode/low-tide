@@ -6604,3 +6604,43 @@ The far band's 0.115 s is inside that range. The near band's 0.176 s is outside 
 failing one, and carries an interpolated bias of about -18 per cent. That is stated rather than corrected away: the
 near band's absolute value is an estimate, its ordering relative to the far band is supported by two statistics, and an
 arm at the near field is judged on movement in both.
+
+### ARM E INERT, ARM F MOVES THE NEAR FIELD ONTO THE FAR FIELD (2026-12-15 08:13)
+
+Target, stated before either arm: bring the near band from 0.176 s toward the far band's 0.115 s on churn.py, this
+window (120 frames, 5.95 s), with the far band not slowing, the ordering not inverting, and the bounded fraction as
+the primary sign because it carries no censoring bias.
+
+    arm  what changed                                                    far      mid      near     front
+    --   baseline                                                        0.115    0.147    0.176    0.142
+    E    the FINER near-detail field's translation rate x4               0.115    0.146    0.175    0.143
+         (dq2, t*.35 -> t*1.40)
+    F    the RIDGE octave's translation rate x4                          0.111    0.139    0.110    0.086
+         (dq4, -t*.35,+t*.45 -> -t*1.40,+t*1.80)
+
+    bounded fraction crossed by 0.15 s
+    --   baseline    far 0.470   mid 0.236   near 0.211   front 0.379
+    E                far 0.469   mid 0.238   near 0.216   front 0.380
+    F                far 0.547   mid 0.371   near 0.435   front 0.657
+
+ARM E IS INERT AND ITS NUMBERS SAY WHY THE LEVER WAS THE WRONG ONE. It changed the finer field's rate and moved the
+near half-time by 0.001 s. Reading the source afterwards: that field contributes (m0-mx)*.10 to the normal, about a
+tenth of the detail term, while the ridge octave contributes 1.0 - so a 4x change to a tenth of the term is not
+visible in a two-decimal statistic. The arm was not broken; the share was too small to move.
+
+ARM F MEETS THE TARGET. Near 0.176 -> 0.110 s, which puts it on the far band's 0.111 rather than above it, and the
+bounded fraction for the near band more than doubles, 0.211 -> 0.435. Front goes 0.142 -> 0.086. The far band does not
+slow: 0.115 -> 0.111. Censoring falls everywhere with it (far 0.317 -> 0.239, near 0.445 -> 0.343), which is what a
+genuinely faster field looks like rather than a faster median of the same survivors.
+
+THE ORDERING IS NOW FLAT, NOT INVERTED. Far and near are within a thousandth of each other. The defect the critic named
+- the near water reading as slow shifting sheets against a far field that churns - was that near was SLOWER; it is no
+longer slower, and no band got slower to achieve it.
+
+THE OTHER INSTRUMENT DID NOT GET WORSE: coverage 17.270 -> 16.692 per cent at k=0.15, 11.195 -> 10.938 at 0.25, and
+4.956 -> 5.280 at 0.50. Within the run-to-run spread already measured, and the look is unchanged to the eye on a
+412x907 still.
+
+THE GUARD IS NOT DISCHARGED BY A STILL. The critic's living-sea verdict was earned on motion, and a 4x faster ridge
+octave is exactly the kind of change that could turn structure into jitter. The frame looks right and the churn is
+faster, but "faster" is not the same as "still water", and that judgement belongs to the critic, not to this file.
