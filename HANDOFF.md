@@ -7975,3 +7975,22 @@ WHAT THE CORRECTED BAND ACTUALLY SAYS, and it is sharper than anything tonight: 
 HORIZON. Its rows 453 to 456 carry 1.5, 0.0 and 1.3 per cent above 0.20 L, and from row 462 down it is zero. Ours carries 40 per cent at
 row 404, 25 at 406, 35 at 408 and 13 at 412 - thirty rows of brightness where the reference has four. The defect is the DEPTH of the
 glitter band below the horizon, not its brightness.
+
+### THE CONTRADICTION RESOLVED, AND ARM X SHOWS THE BAND-1 EXCESS IS NOT THE BUMP (2026-12-15 09:34)
+
+THE CONTRADICTION, RESOLVED IN THE PARENT'S FAVOUR. My sentence said the reference's glitter "dies within four rows of the horizon"; my
+table said its band 2 is its peak. THE TABLE IS RIGHT AND THE SENTENCE WAS ABOUT THE FIRST FOUR ROWS ONLY. Row by row the reference's
+waterline rows 453-456 carry 1.5, 0.0 and 1.3 per cent above 0.20 L, and its peak is band 2, rows 507-556, at 0.0609. Ours peaks in band 1,
+rows 404-453, at 0.1054. So the fix is a DEPTH OFFSET, not a compression, and the parent's reading stands.
+
+    band ranges, each image from 4 rows below its own horizon
+    reference: band 1 rows 457-506  0.0069 | band 2 rows 507-556  0.0609 | band 3 0.0126 | band 4 0.0173
+    arm R:     band 1 rows 404-453  0.1054 | band 2 rows 454-503  0.0540 | band 3 0.0130 | band 4 0.0130
+
+ARM X, the bump's window moved from 16-22 m to 9-13 m on the theory that arm R's own bump was setting the band-1 peak (16-30 m is band 1 at
+this camera): FAILED. Band 1 reads 0.1027 against 0.1054 - it did not fall at all, where the prediction required at least half - and bands 3
+and 4 got WORSE, 0.0130 to 0.0213 and 0.0213, with their 0.50 L shares going 0.0025 to 0.0081 and 0.0084 against the reference's 0.0011
+and 0.0021. Reverted.
+
+SO THE BAND-1 EXCESS IS NOT THE BUMP. The bump moved and band 1 did not, which is the cleanest way to rule a term out. What is left at the
+waterline is the specular lobe's own behaviour at 8 to 25 m, where the far path starts, and the depth offset has to come from there.

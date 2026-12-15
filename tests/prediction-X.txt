@@ -1,0 +1,26 @@
+ARM X, THE PREDICTION, WRITTEN BEFORE THE CODE (2026-12-15 09:34).
+
+THE CONTRADICTION, RESOLVED. My message said the reference's glitter "dies within four rows of the horizon"; my table said its band 2 is its
+peak. THE TABLE IS RIGHT AND MY SENTENCE WAS ABOUT THE FIRST FOUR ROWS ONLY. Row by row: the reference's waterline rows 453-456 carry 1.5,
+0.0 and 1.3 per cent above 0.20 L, and its peak is band 2, rows 507-556, at 0.0609. Ours peaks in band 1, rows 404-453, at 0.1054. So the
+parent's reading stands and the fix is a DEPTH OFFSET, not a compression.
+
+AND THE CAUSE IS ARM R'S OWN BUMP. Its window is 16 to 22 m with the upper edge fading at 30 to 40 m, and at this camera 16-30 m is
+exactly band 1. The bump that fixed the 10-20 per cent band is what put our peak at the waterline.
+
+Change: ONE parameter - the bump's window moved from 16-22 m to 9-13 m, upper edge fading 18 to 26 m instead of 30 to 40.
+
+    mix(1.,2.6,smoothstep(16.,22.,dist)*smoothstep(40.,30.,dist))
+    -> mix(1.,2.6,smoothstep(9.,13.,dist)*smoothstep(26.,18.,dist))
+
+PREDICTION, bands from 4 rows below each image's own horizon, absolute luminance, tolerance 25 per cent unless stated:
+    band 1  rows 4-50 below horizon   0.20 L: FALLS from 0.1054 toward the reference's 0.0069 - at least by half
+                                      0.50 L: holds within 25 per cent of 0.0066
+    band 2  rows 50-100               0.20 L: HOLDS or rises, 0.0540 against the reference's 0.0609
+                                      0.50 L: holds 0.0094 against 0.0091
+    band 3                            0.20 L: holds 0.0130 against 0.0126; 0.50 L holds 0.0025 against 0.0021
+    band 4                            0.20 L: holds 0.0130 against 0.0173; 0.50 L holds 0.0025 against 0.0021
+    bands 5-10                        all hold within 25 per cent
+WHAT MUST NOT MOVE: the whole-water 0.50 L share, the near field's darkness at 70-100 per cent, and the sparsity ratio as a headline.
+FAILURE MODES REPORTED AS FAILURE: band 1 falling only because band 2 falls too (that is dimming, not an offset); the 0.50 L shares falling
+anywhere; the peak moving to band 3 instead of band 2.
