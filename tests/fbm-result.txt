@@ -1,0 +1,82 @@
+THE OCTAVE GAIN, RENDERED AND MEASURED: A CLEAN SMALL WIN, AND THE PREDICTION PARTLY FALSIFIED (2026-12-15 10:55)
+
+WHAT SHIPPED. A second generator, `fbmD`, used at waveN's four detail call sites only:
+
+    float fbmD(vec2 p){float v=0.,a=.4181;for(int i=0;i<5;i++){v+=a*(noise(p)-.5);p=p*2.03+vec2(19.7,7.3);a*=.7;}return v;}
+
+TWO DEVIATIONS FROM THE INSTRUCTION, both arithmetic and both stated rather than absorbed.
+1. THE FIRST AMPLITUDE IS 0.4181, NOT 0.8361. The parent's 0.8361 = sqrt(1.3320/1.9054) is relative to a first
+   amplitude of 1, and this generator starts at 0.5, so the constant that preserves the value's variance is
+   0.5 * 0.8361. Checked: the sum of squared amplitudes is 0.3332 here against fbm()'s 0.3330, and a numpy
+   reimplementation of both generators on a 512x512 field gives std 0.11188 against 0.11164, a ratio of 1.0022.
+2. THE MEAN IS SUBTRACTED INSIDE, so fbmD is zero-mean and the ridged octave's `abs(fbm(dq4)-.5)` becomes
+   `abs(fbmD(dq4))` with no offset. Without that, the new generator's mean is 1.1594 and the ridged octave would have
+   added a large constant tilt in x - a defect that would have been read as a slope result.
+
+AND THE SCOPE IS DELIBERATELY NARROW: the clouds (line 86), the foam mask (272) and the trail (277) still call
+fbm(). The sky is composition, and a commit that moved it could not be read as a slope measurement.
+
+1. THE PREDICTIONS, CHECKED ONE BY ONE.
+   P1 the height field's slope moves from -2.00 to -1.01. Analytic, and correct as a one-dimensional exponent. But a
+   direct two-dimensional radial PSD of the two generators measures -3.30 (shipped) and -2.63 (arm): a change of 0.67,
+   not 0.95, because a 2D radial exponent is the 1D one minus one and five octaves are not a continuum. That check was
+   run BEFORE the render and the expected image movement was revised to about 0.7 in the same file.
+
+   P2 the IMAGE slope moves at least 0.2 and lands between -1.9 and -1.3.  PARTIALLY FALSIFIED.
+
+     band      1        2        3        4        5
+     base   -2.10    -2.11    -2.25    -2.14    -2.09
+     arm    -1.96    -1.95    -1.93    -1.77    -1.82
+     moved  +0.14    +0.16    +0.32    +0.37    +0.27
+
+   Bands 1 and 2 moved less than the 0.2 floor, so those two are a miss against my own criterion. Bands 3 to 5 landed
+   at -1.93, -1.77 and -1.82: inside the predicted band for 4 and 5, just outside for 3. The arm moves the slope about
+   a third of the way to the reference's -1.32 to -0.85 and does not close it.
+
+   P3 f50 rises in every band.  HALF. f90 rose in every band - 1.612 to 1.830, 1.488 to 1.768, 1.364 to 1.892, 1.457
+   to 2.047, 1.799 to 2.357 - which is the fine-detail claim. f50 rose only at band 5, 0.403 to 0.527, and FELL at
+   band 4, 0.341 to 0.310. So the added power is above the median frequency, which is what flattening the top octaves
+   should do.
+
+   P4 the cost: band 3's CV rises.  DID NOT HAPPEN, and this is the surprise worth recording. Band 3's CV went 2.228
+   to 2.158, that is 2.93 to 2.84 times the reference's 0.761, and bands 2, 3 and 4 all FELL by 1.7, 3.1 and 4.2 per
+   cent. The gradient consequence I warned about - a flatter spectrum giving larger differences at fixed offset - did
+   not survive the lighting and the tonemap.
+
+   AND THE LEVEL DID NOT MOVE, which was the control that makes the rest readable: every band over the overlap is
+   within 1.7 per cent of the base build, bands 6 to 10 within 6.3, against a falsifier of 10.
+
+     band   base     arm      ref      base/ref  arm/ref   level delta   CV base  CV arm
+      1    0.1238  0.1241   0.0822     1.51      1.51      +0.2 %      0.609   0.609
+      2    0.0697  0.0697   0.0525     1.33      1.33      +0.0 %      1.392   1.367
+      3    0.0355  0.0359   0.0330     1.08      1.09      +1.0 %      2.228   2.158
+      4    0.0260  0.0259   0.0220     1.18      1.18      -0.1 %      2.032   1.946
+      5    0.0402  0.0395   0.0119     3.38      3.32      -1.7 %      1.454   1.471
+
+2. WHAT THE RESULT SAYS ABOUT WHERE THE SLOPE COMES FROM, which is worth more than the 0.3 it bought. THE DETAIL
+   LAYER'S OCTAVE GAIN IS NOT WHAT CARRIES THE IMAGE'S SPECTRAL SLOPE. Changing the detail generator from a -2 slope to
+   a -1 slope, with its variance held, moved the image by 0.14 to 0.37. So most of the image's -2 lives somewhere else.
+
+   AND THE WAVE LIST'S OWN SPECTRUM IS ALREADY AT THE REFERENCE'S SLOPE, which closes off the obvious suspect. Its
+   amplitudes are 1.15, 0.60, 0.45, 0.30, 0.22, 0.15, 0.11 at lengths 47, 23, 13, 7.5, 4.9, 3.2, 2.2 m: the power
+   ratio per halving of wavelength averages 0.48, and log(0.48)/log(2) = -1.06, against the reference's -1.32 to -0.85.
+   The swell is not the defect.
+
+   WHAT IS LEFT, and it is a measurement rather than a guess: the LOD fade (which removes short components with
+   distance and therefore steepens the image spectrum), or the lighting statistics (a thresholded glint field has a
+   different high-frequency signature from a smooth reflection), or the tonemap and vignette. The next pass should
+   decompose the IMAGE SPECTRUM by term with the leave-one-out probe - spec off, refl off, body off, rake off, foam
+   off - and read the slope of each, on the same five bands, rather than moving another constant and hoping.
+
+3. WHAT IT LOOKS LIKE. Looked at band 3 and band 5 against the base build at identical gamma. The arm adds visible
+   fine mottling and breaks up the smooth orange bands of the base; the effect is small but it is in the reference's
+   direction. The reference is still far finer and far lower in contrast - the gap the numbers describe is visible and
+   is not closed.
+
+VERDICT: KEPT. It improves the slope in every band, leaves the level and the contrast alone, and costs nothing
+measurable. It is not the fix for the texture gap and this record says so rather than leaving the next reader to infer
+it from a 0.3.
+
+INSTRUMENTS: tests/wavescale.py with a directory argument (slope, f50, f90 on both images); band means and CV from five
+strip-proven phases at dpr 1 with the page copy hidden; a numpy reimplementation of both generators for the variance
+control and the 2D slope. Frames /tmp/cap-body16 (base, blob 4c2eab88) and /tmp/cap-fbmD (arm).

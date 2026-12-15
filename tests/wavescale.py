@@ -16,6 +16,7 @@ which is all our frame has - so the two spectra have the same frequency resoluti
     python3 tests/wavescale.py
 """
 import glob
+import sys
 import numpy as np
 from PIL import Image
 
@@ -82,7 +83,7 @@ def main():
     RW = ref.shape[1]
     half = int(round(SPAN / REF_DPP / 2))
     c0, c1 = RW // 2 - half, RW // 2 + half
-    frames = sorted(glob.glob('/tmp/cap-body16/f-*.png'))
+    frames = sorted(glob.glob((sys.argv[1] if len(sys.argv) > 1 else '/tmp/cap-body16') + '/f-*.png'))
     print('common angular width %.1f degrees; our scale %.5f deg/px, the reference %.5f deg/px' % (SPAN, OUR_DPP, REF_DPP))
     print('our frames: %d phases of the shipped 0.16 build' % len(frames))
     print('\n  band   angle              ours f50  ours f90   ref f50   ref f90   ratio f50  ratio f90   slope ours/ref')
