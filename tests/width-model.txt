@@ -1,0 +1,63 @@
+WIDTH MODEL - why the band is a broad region, answered in the shader before any arm
+2026-12-16, on 5a832ed (water 05bfc26a). No render, no measurement: this reads the code as written.
+
+THE QUESTION. Width at half-max below the horizon is 16.7% of frame width at 0.15 down and 40.3% at
+0.75, against the reference's 1.9% and 0.9%. Roughly ninefold at the low cut, fortyfold at the high.
+Nothing that moves a parameter by a sensible amount closes that, so the question is what sets the
+width at all.
+
+WHAT THE RECORD ALREADY SAYS. The specular exponent does not set it. tests/specular-arm.txt: the
+exponent went 1200/240 -> 4000/800 with gain untouched, and the bright core width moved 5.64 -> 5.09
+degrees, -9.7 per cent, while the population fell 54.5 per cent. Steepening the lobe changes how
+bright the path is, not how wide. That is the measurement that makes this a model question rather
+than a tuning question.
+
+THREE TERMS SET THE WIDTH, AND NONE OF THEM KNOWS WHERE THE PATH IS.
+
+1. THE CONSTANT SECOND LOBE, shader.js:260, second addend:
+       pow(max(dot(n,hv),0.),240.)*.10
+   Exponent 240 and gain .10, with NO distance or roughness factor - unlike the first addend, which
+   is mix(4000.,800.,rough). dot(n,hv) = 0.5^(1/240) = 0.9971, a normal deviation of about 4.3
+   degrees, at every distance and in every direction. It is a fixed-width halo laid over the whole
+   water. No distance ramp touches it, so it is present in the far band where the high cut is taken.
+
+2. THE REFLECTED SKY GLOW, shader.js:243 with sky()'s azimuthal glow at :66:
+       refl = sky(r,rough)*mix(1.,.72,smoothstep(24.,7.,dist))
+   The reflected colour is the sky sampled along the reflected ray, and the sky's brightness is
+   broad in azimuth: glowAz = .30+.70*pow(.5+.5*az,2.). So the reflection inherits the SKY'S azimuthal
+   width, not the sea's facet spread. Whatever width the sky glow has, the water's bright region has.
+
+3. THE RAKE TERM, shader.js:290-295, which pays MORE off the path:
+       offPath = smoothstep(0.,.45,abs(hd.x*sd2.y-hd.y*sd2.x));
+       col += sunCol*clamp(sl,-.35,.35)*(0.24+0.26*offPath)*rake*...
+   The gain is .24 on the sun's azimuth line and .50 at 0.45 rad or more off it. Inside 60 m
+   (rake = smoothstep(60.,3.,dist)) this term adds sun colour preferentially where the pixel is NOT
+   in the path. It is the only term in the shader that explicitly rewards being away from the sun's
+   azimuth, and it is strongest exactly where the low cut is taken.
+
+THE ANSWER TO THE MODEL QUESTION. The current formulation cannot produce a path by tuning. A path is
+a slope-distribution phenomenon: the water is bright only where a facet tilts the sun's reflection
+into the eye, so its angular width should be set by the facet slope spread plus the sun's own
+angular size. In this shader the width is instead set by a constant halo (1), by the sky's glow
+width carried through the reflection (2), and by a term that widens with distance from the path (3).
+The one term that IS the slope phenomenon, the specular lobe, has been measured not to control width.
+
+WHAT WOULD PRODUCE A PATH - three candidates, in the order I would arm them:
+  A. Make the second lobe honest: give it the same roughness factor as the first, or delete it.
+     Prediction: the high cut (40.3%) falls the most, because that is where the constant halo is a
+     large fraction of the bright pixels; the low cut moves less.
+  B. Gate the reflection by proximity to the specular cone instead of reflecting the whole sky: the
+     bright contribution should come only from rays that land within the sky's bright core, with the
+     width set by the slope distribution. Prediction: both cuts narrow, the low cut most.
+  C. Invert the rake term: multiply it by (1.-offPath), so it reinforces the path instead of the
+     water around it. Prediction: narrows the near band; the far band is untouched because rake is
+     zero beyond 60 m.
+
+WHICH CUT IS THE HARDER HALF. The high cut. 40.3% at 0.75 down is not a wide path, it is a diffuse
+field: at that depth a narrow path would already be one column. Narrowing by geometry (B) addresses
+it; cutting gain addresses it only by making the water dark, which is the cost the sheet arm already
+paid. So the arms are judged on the width at both cuts TOGETHER, and an arm that narrows the low cut
+by darkening without moving the high cut is a subtraction, not a path.
+
+NOT A MATCH TARGET. The reference is a photograph and the build is a rendering; 1.9% and 0.9% are the
+direction and the scale of the gap, not a number to hit exactly.
