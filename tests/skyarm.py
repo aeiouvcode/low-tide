@@ -57,7 +57,11 @@ WATER = slice(400 - R0, 907 - R0)
 def g_record(fa):
     f = fa.replace('waveAmp*=sea.x;', 'waveAmp*=sea.x*%s;' % '0.08')
     f = f.replace('(n0-nx)*.16+(m0-mx)*.10', '(n0-nx)*%.4f+(m0-mx)*%.4f' % (0.16 * .08, 0.10 * .08))
+    # THE MISS, REPRODUCED ON PURPOSE: the shader says (m0-mz), so this replacement never matched and the detail's z
+    # component stayed at full amplitude. patchlib would refuse this; this function exists to reproduce the old build.
+    assert f.count('(n0-nz)*.16+(m0-nz)*.10') == 0
     f = f.replace('(n0-nz)*.16+(m0-nz)*.10', '(n0-nz)*%.4f+(m0-nz)*%.4f' % (0.16 * .08, 0.10 * .08))
+    assert f.count('(n0-nz)*.16+(m0-mz)*.10') == 1, 'the miss is no longer present: this is not the 12:00 build'
     f = f.replace('(f0-fx)*1.0*', '(f0-fx)*%.4f*' % .08)
     f = f.replace('*0.35*cap);', '*%.4f*cap);' % (0.35 * .08))
     f = f.replace('vec2 dq=vec2(p.x*.75,p.y*1.45)*2.2', 'vec2 dq=vec2(p.x*.75,p.y*1.45)*%.3f' % (2.2 * 3))

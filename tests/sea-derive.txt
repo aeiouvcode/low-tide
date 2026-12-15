@@ -1,0 +1,72 @@
+THE SEA STATE CANNOT BE DERIVED FROM THE PHOTOGRAPH BY EITHER STATISTIC THIS LANE OWNS - A NEGATIVE RESULT WITH NUMBERS (2026-12-15 12:45)
+
+1. WHAT WAS ASKED, AND THE ORDER IT WAS DONE IN. The parent's instruction was to check the reference's per-band tilt
+   spread before deriving anything from it, then measure sigma at two amplitudes, interpolate to the reference's
+   figure, and state the linearity as an assumption rather than rely on it. Both checks were run. BOTH FAILED, and the
+   failure is the result: there is no target for the sea amplitude that can be measured from the photograph today.
+
+2. THE FIRST ROUTE, THE GLINT-SPREAD ESTIMATOR, DOES NOT WORK. The idea: a facet tilted by delta reflects the sun into
+   the eye from a direction shifted by about twice delta, so the horizontal spread of a band's bright pixels should
+   carry that band's tilt spread. It does not. Calibrated over four builds (the shipped one and detail amplitude 0.08,
+   0.20 and 0.35) times five bands, against the shader's own normal field:
+
+       sigma_normal = 0.175 * column_sigma + 1.584     R2 = 0.029     worst residual 4.12 deg
+
+   R2 of 0.029 is no relationship at all. The reason is visible in the raw pairs: band 1's column spread is 5.39 deg on
+   the shipped build (sigma 3.54) and 5.03 deg on the 0.08 build (sigma 0.25) - the column spread moves by seven per
+   cent while the tilt spread moves by a factor of fourteen. It is measuring the extent of the bright FIELD, not the
+   tilt distribution, and in the far field that field is a wash across the whole width whatever the sea is doing.
+
+   SO "THE REFERENCE'S TILT SIGMA IS ABOUT 1 IN EVERY BAND" IS WITHDRAWN. It was never measured on the photograph; it
+   was inferred from a width relation. The per-band figures the calibration would give (1.72, 1.68, and no value in
+   bands 3 to 5) are not quoted as a target, because the calibration that produces them has no discriminating power.
+
+3. THE SECOND ROUTE, THE BRIGHT CORE PER BAND, ALSO FAILS, AND FOR A REASON THE LANE HAS SEEN BEFORE. Bright core in
+   degrees, threshold 0.25 linear, both images on their own angular scale:
+
+       band   reference   ref px    shipped   a=0.08   a=0.20   a=0.35
+       1        1.12       508       4.70     5.79     3.68     3.93
+       2        0.82       215       4.46     1.25     1.49     1.76
+       3        -           42       1.53     0.86     1.17     1.88
+       4        -           18       4.42     0.63     0.76     1.80
+       5        -            0        -        -       1.17     1.33
+
+   THE WIDTH IS NOT MONOTONE IN THE AMPLITUDE. Band 1's core is WIDER at 0.08 (5.79 deg) than at 0.20 (3.68): once the
+   specular is thinned far enough, the bright pixels stop being glints and become the smooth reflection spread across
+   the frame, which is the same mechanism the per-facet mask hit two units ago. A statistic with a minimum in the
+   middle of the range cannot be inverted for an amplitude. And band 2, the only other band where the reference has
+   enough bright pixels to carry a core, asks for a NEGATIVE amplitude (-0.14). So the second route gives no answer
+   either.
+
+4. THE TWO FACTS THAT DO STAND, both direct measurements on the photograph and neither needing a model:
+   - THE REFERENCE'S BRIGHT PIXELS ARE A HORIZON EVENT: 508, 215, 42, 18 and 0 per band, top to bottom. Ours carries
+     bright pixels in every band. That is a statement about WHERE the path is, and it is measurable, and it is the
+     structural difference the whole arc has been circling.
+   - TILT SIGMA IS LINEAR IN THE DETAIL AMPLITUDE IN FOUR OF FIVE BANDS. Predicted at 0.35 from the 0.08 and 0.20
+     points: bands 1, 2, 3 and 5 land within 2.0, 0.1, 1.3 and 4.1 per cent. Band 4 is off by 43.9 per cent and is not
+     linear. So the amplitude knob is well behaved where it is used, and band 4 is the exception to quote with it.
+
+       tilt sigma, bands 1-5, one instrument:
+       shipped    3.54  4.22  5.51  6.22  5.26
+       a=0.08     0.25  0.37  0.48  0.53  0.42
+       a=0.20     0.65  0.96  1.23  0.85  1.27
+       a=0.35     1.17  1.69  2.20  1.79  2.23
+
+5. WHAT THIS MEANS FOR THE SEA STATE, stated plainly. The amplitude that the reference implies is NOT derivable from
+   the photograph with the instruments this lane has. Choosing one now would be choosing it on the picture, not on a
+   measurement, and it should be described that way if it is done. The route that would make it a measurement is an
+   estimator that inverts the sun path's width AS A FUNCTION OF ROW - distance - rather than per band, calibrated on
+   builds whose tilt sigma is known; a tilt-driven path grows linearly in width with distance and a reflection-floor
+   path does not, which is exactly the discrimination the per-band statistic lacks. That is a unit of work, not a
+   paragraph.
+
+6. PATCH DISCIPLINE, ADOPTED. tests/patchlib.py is now the lane's patch mechanism: sub() asserts that a replacement
+   matched exactly once and raises on a no-match or a double-match, sub_all() applies a list of them, and keep()
+   asserts that something a patch means to leave alone is still there. The sea builds in tests/seaderive.py go through
+   it, including an explicit keep() on the z-detail anchor that the 12:00 build left at full amplitude - so that
+   failure mode now fails loudly instead of silently, and a build that claims to be scaled cannot be half scaled.
+
+INSTRUMENTS: tests/seaderive.py (renders and both estimators), tests/patchlib.py (the patch mechanism), native 412x915,
+the page's sea, t = 12, scene 0, water rows 400 to 907, threshold 0.25 linear on both images, reference
+/downloads/ref-original.jpg at 412 px over 32.2 degrees, resampled in linear float. CC BY-SA 4.0, Patrickroque01.
+Nothing shipped and nothing derived: the tree still carries the body scale and the specular exponent and nothing else.
