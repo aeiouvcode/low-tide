@@ -1,0 +1,14 @@
+ARM O TRADE, written before the frame is captured (2026-12-15 09:05).
+
+FIRST, A MEASUREMENT THAT CHANGES THE PARENT'S PREMISE: the 10-20 per cent band spans 15 to 29 m from the camera, and the gain
+arm attenuates below 26 m - so the band sits ON the attenuation ramp, not beyond it, and part of its shortfall may be arm N's
+own cost rather than grazing-angle physics.
+
+Change: ONE parameter - the attenuation ramp moved in from smoothstep(5.,26.,dist) to smoothstep(4.,15.,dist), so it acts only
+inside 15 m and leaves 15-29 m at full gain.
+
+Accept, judged on the profile per tenth:
+  - the 10-20 per cent band rises from 0.0046 toward the reference's 0.0088;
+  - the bottom three tenths stay at or below 0.0015 (they were 0.0000 after arm N, 0.0138 / 0.0122 / 0.0043 before it);
+  - the top tenth stays within ten per cent of 0.0067.
+If the 10-20 per cent band does not recover, the gain was not its cost and the grazing-angle hypothesis stands.

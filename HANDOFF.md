@@ -7559,3 +7559,22 @@ reference's 0.0088, about half, and 40-70 per cent is exactly zero against a ref
 
 WHICH MEANS THE SHAPE WAS THE ANSWER AND THE LEVEL NEVER WAS. Every arm before this one traded a total against a total; this one
 moved one number and the distribution fell into line.
+
+### ARM O: THE GAIN WAS NOT THE 10-20 PER CENT BAND'S COST, AND THE GRAZING HYPOTHESIS SURVIVES (2026-12-15 09:05)
+
+FIRST A MEASUREMENT THAT CORRECTED THE PARENT'S PREMISE: the 10-20 per cent band spans 15 to 29 m from the camera, and arm N's
+attenuation acts below 26 m - so that band sits ON the ramp rather than beyond it, and part of its shortfall could have been arm
+N's own cost rather than grazing-angle physics. Arm O tested exactly that by moving the ramp in to 4-15 m.
+
+    depth      0-10    10-20   20-30   30-40   40-50   50-60   60-70   70-80   80-90   90-100
+    reference  0.0073  0.0088  0.0023  0.0022  0.0006  0.0006  0.0008  0.0003  0.0000  0.0000
+    arm N      0.0067  0.0046  0.0022  0.0027  0.0000  0.0000  0.0000  0.0000  0.0000  0.0000
+    arm O      0.0066  0.0047  0.0038  0.0061  0.0002  0.0000  0.0000  0.0007  0.0002  0.0000
+
+THE 10-20 PER CENT BAND DOES NOT MOVE: 0.0046 to 0.0047. So the gain was not its cost, and the grazing-angle hypothesis stands
+unfalsified. And the arm FAILS: narrowing the ramp gives back the middle that arm N had won, 20-30 per cent 0.0022 to 0.0038
+against the reference's 0.0023, and 30-40 per cent 0.0027 to 0.0061 against 0.0022, for nothing at the band it was aimed at.
+
+REVERTED to arm N. The next arm on that band has to be a Fresnel or grazing-incidence change, not a gain change, and it should
+predict a rise in the 10-20 per cent band with the middle held - the middle is the thing arm N bought and the thing this arm
+spent.
