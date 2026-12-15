@@ -1,0 +1,54 @@
+BAND 4: THE STRUCTURAL READ, THE PREDICTION, AND ITS FALSIFICATION IN ONE SWEEP (2026-12-15 13:55)
+
+1. THE READ, before any render. Band 4 is 12.22 to 15.97 degrees below the horizon. With camH 2.2 and waveAmp
+   .28*1.472 the eye sits at ro.y 2.70, so the band spans 9.4 to 12.5 m. At that distance the shader's own gates read:
+
+     term                    gate at 9.4-12.5 m                              live?
+     refl                    fade mix(1,.72,smoothstep(24,7,dist)) ~0.78      yes, 22 per cent down
+     body * 0.16             none                                            yes, weak
+     sss                     smoothstep(6,22,dist) ~0.12-0.25                marginal
+     spec (exponent 4000)    bandBump 1; its gates are 16-22 m and 30-40 m    yes, full gain
+     foam trail              smoothstep(4,14,dist) ~0.5-0.85                 yes
+     ambient constant        smoothstep(60,4,dist) ~0.87-0.93                yes, near full
+     RAKE                    rake=smoothstep(60,3,dist) ~0.87-0.93           yes, near full
+     fog                     1-exp(-dist*.0078) ~7 per cent                  small
+
+2. THE PREDICTION, stated before the render: band 4's bright share is carried by the two terms at near full strength
+   here that decay in the far bands - the RAKE and the AMBIENT CONSTANT - plus the foam trail. The rake is the largest:
+   sunCol * clamp(sl,-.35,.35) * (0.24+0.26*offPath) * rake, with sunCol at dusk (1.6, .67, .24), up to about 0.28
+   linear on its own. FALSIFIED IF switching the rake off leaves band 4 near 4.6 times the reference.
+
+3. FALSIFIED. Band 4 bright share, threshold 0.25, ratio to the reference:
+
+     shipped                0.0041   5.4x
+     rake off               0.0040   5.3x
+     ambient off            0.0039   5.1x
+     trail off              0.0041   5.4x
+     rake + ambient off     0.0038   4.9x
+
+   All three off leaves band 4 at 4.9 times the reference. The share is insensitive to every one of them.
+
+4. AND THE RAKE DOES TWO JOBS UNDER ONE NAME, which is a finding separate from the band-4 question. Switching it off
+   RAISES the level in bands 2 to 5: 1.17 to 1.23, 0.65 to 0.82, 0.77 to 0.95, 1.21 to 1.43. The reason is its own
+   clamp(sl,-.35,.35), which goes NEGATIVE on facets tilted away, so the rake SUBTRACTS as well as adds. Any future arm
+   that treats the rake as an additive glow is reading half of it.
+
+5. WHAT THE SHARE/LEVEL PAIR SAYS IS LEFT, and it is not the reading first offered. Band 4 is 5.4 times the reference's
+   SHARE but 0.77 of its LEVEL. A sharp specular would give the opposite pair - few very bright pixels, so a LOW share
+   and a HIGH level. A HIGH share with a LOW level means many pixels DIM JUST OVER THE THRESHOLD, which is a GAIN
+   question rather than an exponent one: the gain is 3x with the exponent at 4000, and a high gain pushes a larger slice
+   of the lobe across the threshold, each pixel landing just above it.
+
+6. THE NEXT UNIT, and the prediction for it is written here before it runs:
+   - FIRST "SPEC OFF", because it is decisive on whether the specular is the carrier at all;
+   - THEN, if it is, a GAIN SWEEP AT TWO LEVELS rather than a fix, because off tells you the term exists and a sweep
+     tells you the mechanism.
+   PREDICTION: halving the gain cuts band 4's bright share by MORE than half and moves its band mean by LESS than 0.1 of
+   the reference's. FALSIFIED IF the share falls proportionally and the level falls with it, which would mean the pixels
+   are not marginal and the gain reading is wrong.
+
+INSTRUMENTS: tests/bandfour.py, with the positive control - five distinct hashes - printed before any number was
+measured. Native 412x915, the page's sea, the shipped sea state, t = 12, scene 0, water rows 400 to 907, ten bands at
+the lane's existing edges, threshold 0.25 linear on both images, reference /downloads/ref-original.jpg resampled in
+linear float at 412 px over 32.2 degrees. Bright-share caveat stands: 0.25 is a luminance threshold. CC BY-SA 4.0,
+Patrickroque01. Nothing shipped.
