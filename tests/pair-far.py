@@ -48,7 +48,7 @@ def main():
         return {k: render_full(s, vert, v) for k, v in builds.items()}
 
     R = cdp.with_session(W, H, 3, go)
-    scale, strip = 2, 62
+    scale, strip = 2, 92
     out = Image.new('RGB', (W * 2 * scale + 12, H * scale + strip), (18, 18, 20))
     for i, k in enumerate(('ship', 'best')):
         im = Image.fromarray((np.clip(R[k][:, :, :3], 0, 1) * 255).astype(np.uint8))
@@ -56,13 +56,14 @@ def main():
     d = ImageDraw.Draw(out)
     d.text((8, 8), 'SHIPPED SEA AND SKY', fill=(235, 235, 235))
     d.text((W * scale + 20, 8), 'REFLECTION x0.70, BODY x0.45 - best measured build', fill=(235, 235, 235))
-    d.text((8, 24), 'band 1: 1.8x share, 1.41x level', fill=(170, 170, 170))
-    d.text((8, 38), 'band 2: 1.7x / 1.17   band 3: 1.8x / 0.65', fill=(170, 170, 170))
-    d.text((W * scale + 20, 24), 'band 1: 1.3x share, 1.23x level', fill=(170, 170, 170))
-    d.text((W * scale + 20, 38), 'band 2: 0.9x / 0.95   band 3: 1.6x / 0.63', fill=(170, 170, 170))
-    d.text((8, 50), 'bright share and band mean against the reference, bands 1-3; band 4 untouched at 4.6x',
-           fill=(150, 150, 150))
-    d.text((W * scale + 20, 50), 'shadow is filled with SKY LIGHT in both - the unreachable part',
+    d.text((8, 26), 'band 1: 1.8x share / 1.41x level', fill=(175, 175, 175))
+    d.text((W * scale + 20, 26), 'band 1: 1.3x share / 1.23x level', fill=(175, 175, 175))
+    d.text((8, 40), 'band 2: 1.7x / 1.17    band 3: 1.8x / 0.65', fill=(175, 175, 175))
+    d.text((W * scale + 20, 40), 'band 2: 0.9x / 0.95    band 3: 1.6x / 0.63', fill=(175, 175, 175))
+    d.text((8, 54), 'band 4: 5.4x / 0.77', fill=(175, 175, 175))
+    d.text((W * scale + 20, 54), 'band 4: 4.6x / 0.78 - untouched by this build', fill=(175, 175, 175))
+    d.text((8, 72), 'THE SKY IS UNCHANGED IN BOTH PANELS - every difference is in the water.  The glitter goes from a '
+           'continuous warm sheen to discrete specks and the horizon reads crisper; neither is in the numbers above.',
            fill=(150, 150, 150))
     out.save(OUT)
     print('PAIR WRITTEN: %s (%dx%d)' % (OUT, out.size[0], out.size[1]))
