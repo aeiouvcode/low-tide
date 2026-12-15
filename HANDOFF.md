@@ -7087,3 +7087,47 @@ adds separate components without adding coverage. That is the next arm: the lobe
 stretch raised, and the count measured in the far quarter specifically, since that is where the loss is.
 
 ALL THREE ARMS REVERTED, shader.js back at 295afa6, numbers kept.
+
+### DENSITY AT MATCHED SCALE: we are at HALF the reference's fleck density, not above it (2026-12-15 08:56)
+
+The parent asked for the reference's water area and for both densities at the 1236-against-1280 pair, because a raw count
+only compares at matched scale if the water covers a similar fraction of both frames. Measured from each image's own
+horizon row:
+
+    image              frame       water px     water share   components   density per M px of water
+    reference        1280x960      650,240       52.9%          295            453.7
+    ours, dpr 3    1236x2721    1,904,676       56.6%          447            234.7
+
+    water shares are close enough that the raw comparison was roughly fair, and the density ratio is 0.52.
+
+SO THE READING INVERTS. The raw counts said we begin 50 per cent ABOVE the reference; per unit of water at matched pixel
+scale we begin at HALF of it. We are short of flecks, not over, and the fragmentation direction was right for the wrong
+reason. The bright share per unit water is still 15x the reference's, so we have half the pieces carrying fifteen times the
+area - fewer, bigger, brighter flecks, which is the same defect the critic named and the same one the largest component
+shows.
+
+### ARM I: the crest stretch, and the far field it cannot reach (2026-12-15 08:56)
+
+G1's lobe with the crest-direction stretch raised, dq's x factor from .75 to 1.60:
+
+    dpr 1, sea only, t 10.000   baseline   G1     H2     arm I
+    width at half max, t 0.15   0.066      0.029  0.070  0.015
+    width at half max, t 0.75   0.189      0.053  0.041  0.029
+    components                  297        245    224    227
+    far quarter / near quarter  88 / 115   83 / 120  81 / 102  83 / 92
+    largest component           37.2 px    7.8 px 6.9 px 9.8 px
+    bright share                0.028      0.007  0.006  0.006
+
+Arm I has the narrowest band of any arm at both heights, 0.015 and 0.029 - under the reference at t 0.15 and four times it
+at 0.75 - and the bright share at 0.006. It costs count, 227 against the relative guard of 245.
+
+AND THE FAR QUARTER DOES NOT MOVE IN ANY ARM: 88, 83, 81, 83 across baseline, G1, H2 and arm I, while the near quarter moves
+120 to 92. That is not an accident of tuning - the detail octaves that make the dashes are gated by det = smoothstep(150,30,d),
+which is 1 inside 30 m and 0 beyond 150 m, so every lever inside that block is a NEAR-field lever. The far field's glints
+come from the base lobe alone, and no amount of crest stretch reaches them. The next arm for the far field has to work on
+the base wave's own slope distribution, not on the detail octaves.
+
+WHICH MATTERS MORE THAN IT LOOKS, because the reference's own split is 152 components in the far quarter and 3 in the near
+(measured at 1280 by this instrument). Ours at dpr 3 is 164 far and 162 near. So the reference puts its flecks in the far
+field and almost none in the near, while we spread them evenly - the near field is where we are 50x over, and the far
+field is already at the reference's count. Every arm so far has been tuning the field that was not the problem.
