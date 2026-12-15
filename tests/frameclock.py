@@ -42,9 +42,10 @@ def main():
     bands = [tuple(int(v) for v in s.split('-')) for s in spec.split(',')]
     seaonly = '--seaonly' in argv
     sweep = [float(v) for v in argv[argv.index('--sweep') + 1].split(',')] if '--sweep' in argv else None
+    hp = int(argv[argv.index('--hp') + 1]) if '--hp' in argv else 0
     gaps = sweep if sweep else [gap]
-    # the timestamp strip can only prove 10.0 to 14.095 s, so the whole sweep has to fit inside that window
-    base = 14.0 - max(gaps) - 0.05
+    # the timestamp strip can only prove 10.000 to 18.191 s (13 bits at ms resolution), so the sweep must fit there
+    base = capture.BASE_MS / 1000.0 + (1 << capture.NBITS) / 1000.0 - max(gaps) - 0.05
     assert base >= 10.0, 'sweep does not fit the strip window' 
 
     def go(s):
@@ -61,14 +62,15 @@ def main():
     cdp.with_session(412, 915, 3, go)
     A = capture.lum('/tmp/fc-a.png')
     if sweep:
-        print('DECORRELATION CURVE, sea only %s, baseline t = %.2f s, Pearson correlation of each band with itself'
-              % (seaonly, base))
+        print('DECORRELATION CURVE, sea only %s, high-pass %d px, baseline t = %.2f s, Pearson correlation of each '
+              'band with itself' % (seaonly, hp, base))
         print()
         print('  rows          ' + ''.join('  %6gs' % g for g in gaps))
         for r0, r1 in bands:
-            a = A[r0:r1]
+            a = pathpos.highpass(A[r0:r1], hp)
             print('  %-12s  ' % ('%d-%d' % (r0, r1))
-                  + ''.join('  %6.3f ' % corr(a, capture.lum('/tmp/fc-%g.png' % g)[r0:r1]) for g in gaps))
+                  + ''.join('  %6.3f ' % corr(a, pathpos.highpass(capture.lum('/tmp/fc-%g.png' % g)[r0:r1], hp))
+                            for g in gaps))
         print()
         print('  A curve that does not fall is a static band; one that crosses 0.5 has a decorrelation time.')
         return 0

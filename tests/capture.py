@@ -31,7 +31,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
 CELL = 8
-NCELL = 16
+# THE TIMESTAMP FIELD IS 13 BITS, NOT 12, AND THE REASON IS A MEASUREMENT THIS LANE NEEDED AND COULD NOT MAKE.
+# At 12 bits with millisecond resolution the strip could only prove a frame between 10.000 and 14.095 s, which capped
+# every gap at 4.095 s - and the far band's decorrelation half-time is beyond that, so the front-to-far ratio could
+# only ever be reported as a lower bound. One more bit takes the window to 10.000-18.191 s and a 5 s gap fits.
+NBITS = 13
+NCELL = NBITS + 4
 BASE_MS = 10000
 
 PIN_AT = """(function(){
@@ -65,8 +70,9 @@ STRIP_JS = """
 
 def bits_for(t):
     v = int(round(t * 1000)) - BASE_MS
-    assert 0 <= v < 4096, 't outside the encodable window'
-    data = [(v >> (11 - i)) & 1 for i in range(12)]
+    assert 0 <= v < (1 << NBITS), 't outside the encodable window %.3f-%.3f' % (
+        BASE_MS / 1000.0, (BASE_MS + (1 << NBITS) - 1) / 1000.0)
+    data = [(v >> (NBITS - 1 - i)) & 1 for i in range(NBITS)]
     chk = sum(data) % 16
     return data + [(chk >> (3 - i)) & 1 for i in range(4)]
 
@@ -84,7 +90,7 @@ def decode(png, dpr=3):
     for i in range(NCELL):
         cx = int((i + 0.5) * cw)
         bits.append(1 if a[row - 2:row + 3, cx - 2:cx + 3].mean() > 128 else 0)
-    data, chk = bits[:12], bits[12:]
+    data, chk = bits[:NBITS], bits[NBITS:]
     v = 0
     for b in data:
         v = (v << 1) | b

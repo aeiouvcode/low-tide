@@ -6203,3 +6203,48 @@ one game scene throughout, mean RGB around (200,177,143), no sea, no horizon, no
 it, because a decorrelation curve on a game HUD would have the right shape and mean nothing. The comparator stays
 open. The ocean-backup README describes the Gruber footage as 1920x1080, 30 fps, 53.127 s, sha256 839ef7eb..., with
 three stills in docs/footage - a different file from this one.
+
+### The ocean comparator is CLOSED AS UNAVAILABLE (2026-12-15 07:45)
+
+There is no ocean video in this fleet. The ocean repo holds three stills in docs/footage; the original Gruber footage
+is a different file (1920x1080, 30 fps, 53.127 s, sha256 839ef7eb...); the clip routed to this lane on 07:43 carries
+the right hash and the right metadata for the description but its content is a sumi-e blade game, which is that lane's
+own reference footage. No measurement was taken from it. The comparator this measurement most wants does not exist
+here, and that is the honest end of it: every number below is a property of our build with nothing to compare it to.
+
+### The static floor and the fine-structure ratio: what the far band actually does (2026-12-15 07:45)
+
+THE STRIP WAS EXTENDED BECAUSE THE MEASUREMENT NEEDED A LONGER WINDOW. The timestamp field was 12 bits at millisecond
+resolution, so a frame could only be proved between 10.000 and 14.095 s and no gap beyond 4.095 s was measurable - and
+the far band's decay is slower than that. It is now 13 bits, window 10.000 to 18.191 s, and an 8 s gap fits. The
+change is in tests/capture.py with the reason beside it, and every grab still proves its own timestamp or is refused.
+
+THE RAW CURVE HAS A FLOOR THAT NEVER DECAYS. Water-region fractions, sea only, far band 1180-1334:
+
+    1s 0.812   2s 0.757   3s 0.734   4s 0.718   5s 0.698   6s 0.695   7s 0.688   8s 0.690
+
+0.69 from four seconds to eight, flat. The far band never crosses 0.5, so its raw half-time does not exist and the
+"at least 17" lower bound from the row bands cannot be tightened by waiting longer.
+
+THE FLOOR IS THE ENVELOPE, NOT FROZEN GLITTER. Re-run with a 31 px box mean subtracted, so only structure finer than
+about 10 CSS px survives:
+
+    rows              0.05s    0.1s    0.2s    0.5s      1s      2s
+    1180-1334 (far)   0.939   0.597   0.579   0.499   0.314   0.114
+    1334-1642 (mid)   0.937   0.775   0.681   0.452   0.220   0.040
+    1642-2104 (near)  0.608   0.338   0.048  -0.021  -0.021   0.007
+    2104-2721 (front) 0.368  -0.097  -0.082  -0.004  -0.005  -0.001
+
+    fine-structure HALF-TIMES, where each curve crosses 0.5:
+    far 0.50 s, mid 0.44 s, near 0.12 s, front 0.07 s.  Front-to-far ratio 7.1.
+
+So the fine structure churns at every band, and the near water churns about seven times faster than the far water -
+which is the number the lane first asserted by eye three units ago and had never measured on correct bands. What does
+not churn is the far band's low-frequency envelope: 0.69 of its variance is fixed in place and stays fixed out to
+eight seconds. That envelope is the sun's glitter path sitting where the azimuth puts it, and a real path does the
+same, so the floor is not by itself a defect - it is the thing a viewer sees as a stationary bright band with moving
+texture inside it, and 0.69 is how much of what they see is the stationary part.
+
+WHAT IS CARRIED NOW, replacing the 17: the fine-structure half-times far 0.50 / mid 0.44 / near 0.12 / front 0.07 s,
+their ratio 7.1, and the far band's raw static floor 0.69 which does not decay. The 31 px high-pass is a choice and is
+stated with every number, because a different scale gives different half-times.
