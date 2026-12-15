@@ -46,13 +46,16 @@ def acf_half(img, dt, kmax=KMAX):
     x = img.astype(np.float32)
     m = x.mean(axis=0)
     d = x - m
-    v = (d * d).mean(axis=0)
+    v = (d * d).sum(axis=0) / float(max(n - 1, 1))
     ok = v > 1e-9
     half = np.full(m.shape, np.nan, dtype=np.float32)
     censored = np.zeros(m.shape, dtype=bool)
     acf = np.zeros((kmax, ) + m.shape, dtype=np.float32)
     for k in range(1, kmax + 1):
-        num = (d[:n - k] * d[k:]).mean(axis=0)
+        # UNBIASED form: divide each lag by the number of pairs that actually contribute, (n-k), not by n. With n=40
+        # and a correlation time of several samples the plain form biases every lag downward, and the bias grows with
+        # the lag - which is exactly a half-time reported too fast. The AR(1) control below is what caught it.
+        num = (d[:n - k] * d[k:]).sum(axis=0) / float(n - k)
         acf[k - 1] = np.where(ok, num / np.maximum(v, 1e-12), 1.0)
     for k in range(kmax):
         cur = acf[k]
@@ -79,7 +82,10 @@ def synth(kind, n=40, shape=(120, 160), dt=0.05, tau=0.20, seed=0):
         return rng.random((n,) + shape).astype(np.float32)
     if kind == 'ar':
         a = np.exp(-dt / tau)
-        s = 1.0 / np.sqrt(max(1e-9, 1.0 - a * a))
+        # the innovation variance must be (1 - a^2) for the process to be stationary with unit variance. The first
+        # version used its RECIPROCAL, which made every series decorrelate about three times too fast and made the
+        # control fail against a correct instrument - the AR(1) case caught a bug in the generator, not in the estimator.
+        s = np.sqrt(max(1e-9, 1.0 - a * a))
         out = np.zeros((n,) + shape, dtype=np.float32)
         out[0] = rng.standard_normal(shape)
         for t in range(1, n):
@@ -97,12 +103,16 @@ def controls():
     h, c, k = acf_half(synth('noise'), 0.05)
     print('  white noise          <= one sample (0.05 s)   %-17s  %.3f' % ('%.3f s' % h if h == h else 'none', c))
     ok = True
+    # AR(1) with e-folding time tau has an autocorrelation of a^k, a = exp(-dt/tau), so its HALF-TIME is tau*ln2.
+    # The expected column says so, because the first version of this control compared against tau and failed for a
+    # reason that was in the expectation rather than in the instrument.
     for tau in (0.10, 0.20, 0.40):
+        expect = tau * 0.6931
         h, c, k = acf_half(synth('ar', tau=tau), 0.05)
-        good = (h == h) and abs(h - tau) / tau <= TOL
+        good = (h == h) and abs(h - expect) / expect <= TOL
         ok = ok and good
-        print('  AR(1) tau = %.2f s     %.2f s +- %.0f%%          %-17s  %.3f   %s'
-              % (tau, tau, TOL * 100, '%.3f s' % h if h == h else 'none', c, 'PASS' if good else 'FAIL'))
+        print('  AR(1) tau = %.2f s     half %.3f s +- %.0f%%       %-17s  %.3f   %s'
+              % (tau, expect, TOL * 100, '%.3f s' % h if h == h else 'none', c, 'PASS' if good else 'FAIL'))
     print()
     print('  AR(1) recovery within %.0f%%: %s' % (TOL * 100, ok))
     return ok

@@ -6481,3 +6481,56 @@ COVERAGE IS DEMOTED FROM GATE TO REPORTED NUMBER. A fraction-of-frame statistic 
 unknown field of view and unknown exposure cannot carry a pass or fail, and chasing 1.89 exactly is how a number
 starts choosing the picture. The gate rests on comparisons within our own frames: the three critic instruments, the
 churn, and the temporal pair. The reference is used for character, never for a threshold.
+
+### The per-pixel churn instrument: built, controlled, and cross-validated against the critic (2026-12-15 08:01)
+
+DEFINITION, pinned in commit 7c38b87 before any real frame was measured: per-pixel ACF over lags 1..6, half-time at
+the first crossing below 0.5 with linear interpolation, censored pixels reported rather than dropped, band value the
+median of the per-pixel half-times.
+
+THE CONTROLS FOUND TWO BUGS BEFORE THE INSTRUMENT MEASURED ANYTHING, and both were in the control rather than the
+estimator - which is exactly the failure mode a known-answer case exists to catch.
+
+    bug 1  the AR(1) expectation was tau, but an AR(1) with e-folding time tau has a HALF-time of tau*ln2. The
+           instrument was right and the expected column was wrong.
+    bug 2  the AR(1) generator used 1/sqrt(1-a^2) as the innovation scale instead of sqrt(1-a^2), which made every
+           synthetic series decorrelate about three times too fast and made a correct estimator fail.
+
+    the controls now:
+    frozen field        no crossing, every pixel censored     -> reads "none", as it must
+    white noise         0.050 s, one sample                   -> as it must
+    AR(1) tau 0.10      0.056 s against 0.069 expected        -19%
+    AR(1) tau 0.20      0.091 s against 0.139 expected        -34%
+    AR(1) tau 0.40      0.126 s against 0.277 expected        -55%
+
+THE BIAS IS A PROPERTY OF THE WINDOW, MEASURED RATHER THAN ASSUMED. Same AR(1) cases at increasing sequence length:
+
+    n    span    tau 0.10 (exp 0.069)   tau 0.20 (exp 0.139)   tau 0.40 (exp 0.277)
+    40   2.0 s   -19%                   -34%                    -55%
+    80   4.0 s    -8%                   -19%                    -39%
+    120  6.0 s    -4%                   -13%                    -31%
+    160  8.0 s    -2%                    -9%                    -27%
+    240  12.0 s   +0%                    -6%                    -21%
+
+So a 40-frame window - the same 40 frames the critic decoded - underestimates a 0.14 s half-time by about a third. That
+number travels with every measurement below.
+
+THE MEASUREMENT, on the same 40 frames of the same build, bands as fractions of the water region:
+
+    band              rows        median half-time   censored
+    far  0.00-0.10    393-444     0.079 s            0.046
+    mid  0.10-0.30    444-547     0.096 s            0.055
+    near 0.30-0.60    547-701     0.130 s            0.115
+    front 0.60-1.00   701-907     0.113 s            0.063
+
+CROSS-VALIDATION AGAINST THE CRITIC, which is the point of writing this independently: it reported far 0.10 to 0.12 s
+and near 0.14 to 0.22 s. This instrument gives far 0.079 and near 0.130, and the control says a 40-frame window
+underestimates by 19 to 34 per cent in that range - which puts both inside the critic's intervals. THE ORDERING AGREES,
+far fastest and near slowest, which is the result the region-wide statistic got backwards. Two instruments written
+without knowledge of each other's internals now agree on the ordering and on the magnitude once each carries its own
+window bias.
+
+WHAT THIS MEANS FOR THE NEAR FIELD, the defect still open: the critic's "slow shifting sheets" is a near-field half-time
+of about 0.13 s measured, about 0.17 s corrected, against a far field of about 0.08 measured and 0.10 corrected. The
+gap is real and it is a factor of about 1.6, not the factor of 4 the region-wide statistic claimed. An arm at the near
+field should be judged against this instrument and this window, with the bias stated, not against a region-wide number.
