@@ -42,3 +42,21 @@ def keep(text, anchor, note=''):
         raise AssertionError('patchlib: keep() anchor matched %d times, expected 1%s: %r'
                              % (n, (' (' + note + ')') if note else '', anchor[:90]))
     return text
+
+
+def distinct(builds, note=''):
+    """THE POSITIVE CONTROL. Assert every build's source hashes differently before anything is measured.
+
+    Four builds that render identically produce a tidy table showing that a term does nothing, and that table is
+    indistinguishable in shape from a real finding. A crash is caught in a second; a uniform result looks like evidence.
+    Returns {name: short hash} so the hashes can be printed beside the numbers.
+    """
+    import hashlib
+    hashes = {k: hashlib.md5(v.encode()).hexdigest()[:10] for k, v in builds.items()}
+    seen = {}
+    for k, h in hashes.items():
+        if h in seen:
+            raise AssertionError('patchlib: %r and %r are the same shader (%s)%s - a sweep of one build is not a sweep'
+                                 % (seen[h], k, h, (' (' + note + ')') if note else ''))
+        seen[h] = k
+    return hashes

@@ -1,0 +1,56 @@
+THE BODY DOES NOT MOVE THE BRIGHT SHARE, SO THE PAIR IS INDEPENDENT - AND THE BODY IS TOO WEAK TO FUND THE REFLECTION CUT (2026-12-15 13:25)
+
+1. THE QUESTION, and it was the parent's caution: the reflection weight moves bands 1 to 3 the right way on share and the
+   wrong way on level, so the obvious pair is reflection down for the share and body up for the level. But if the body
+   also raises the share, both levers push the same statistic and the pair is not independent. So: hold the reflection at
+   half weight, move the body, and see whether the share moves.
+
+2. THE POSITIVE CONTROL, at the top of the sweep and before any number was measured, as required after the run that
+   produced four identical builds and a tidy table showing that a term does nothing:
+
+     ship 2df937ed15    fres x0.50, body 0.16 4171ff8549    body 0.30 86f1bc4f6e    body 0.45 180894e215
+
+   Four distinct hashes, and patchlib.distinct() now asserts it: it refuses a sweep in which any two builds are the same
+   shader, so a table like that can no longer be produced by accident.
+
+3. THE ANSWER: THE SHARE IS INSENSITIVE TO THE BODY. Reflection held at half weight, body scale 0.16 to 0.45:
+
+     band   share 0.16 -> 0.45        change            band mean ratio
+     1      0.0296 -> 0.0296          +0   per cent         x1.038
+     2      0.0074 -> 0.0076          +3   per cent         x1.105
+     3      0.0027 -> 0.0027          +0   per cent         x1.233
+     4      0.0031 -> 0.0031          +2   per cent         x1.264
+     5      0.0003 -> 0.0003          +0   per cent         x1.337
+
+   A factor of 2.8 in the body moves the bright share by nothing measurable and the band mean by 4 to 34 per cent. So the
+   body buys level without buying bright pixels, the two levers are independent on the statistic that matters, and the
+   decomposition the parent asked to have checked is clean.
+
+4. BUT THE BODY'S AUTHORITY OVER THE LEVEL IS A TENTH TO A THIRD, AND THAT IS THE PROBLEM. Against the reference:
+
+     build                     band 1        band 2        band 3        band 4
+     shipped                   1.41          1.17          0.65          0.77
+     fres x0.50, body 0.16     1.07          0.71          0.45          0.55
+     fres x0.50, body 0.30     1.09          0.74          0.50          0.61
+     fres x0.50, body 0.45     1.11          0.78          0.56          0.69
+
+   A 2.8-fold body rise recovers band 2's level from 0.71 to 0.78 and band 3's from 0.45 to 0.56, both still well under
+   the reference. SO REFLECTION-DOWN-PLUS-BODY-UP DOES NOT CLOSE BANDS 2 AND 3: the reflection is what carries the light
+   there, and the body cannot repay a cut of that size. The pair is independent, and independent is not sufficient.
+
+5. WHAT THAT LEAVES. The share excess in bands 2 and 3 is entangled with the level after all, but not through the coupling
+   the parent warned about - not because both levers push the share, but because only the reflection carries the level, so
+   any cut large enough to fix the share takes more light than any sub-threshold term can put back. Two ways forward,
+   both measurements rather than changes:
+   - A PARTIAL CUT WITH THE BODY'S FULL AUTHORITY: at a reflection weight of 0.70 the shares sit at 1.3, 0.8 and 1.5 times
+     the reference's with levels at 1.20, 0.88 and 0.53, so a partial cut plus a body rise is closer to closing on both
+     statistics at once than a half cut is. That is the next sweep.
+   - OR A LEVEL TERM WITH MORE AUTHORITY THAN THE BODY. The body at 0.45 is still only a third of the level's cost, and
+     a term that carries light without carrying bright pixels and with more authority than the body has not been found
+     yet in this shader.
+
+INSTRUMENTS: tests/bodylight.py, built on tests/patchlib.py (sub, keep and the new distinct), tests/seaderive.py and
+tests/banddist.py, native 412x915, the page's sea, the SHIPPED sea state, t = 12, scene 0, water rows 400 to 907, ten
+bands at the lane's existing edges, threshold 0.25 linear on both images, reference /downloads/ref-original.jpg resampled
+in linear float at 412 px over 32.2 degrees. Bright-share caveat stands: 0.25 is a luminance threshold. CC BY-SA 4.0,
+Patrickroque01. Nothing shipped.

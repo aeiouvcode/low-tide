@@ -53,6 +53,8 @@ def main():
     for a in AMPS:
         builds['a=%.2f' % a] = SD.sea_patch(base, a)
 
+    print('POSITIVE CONTROL: %s' % ', '.join('%s %s' % (k, h) for k, h in P.distinct(builds).items()))
+
     cache = '/tmp/banddist-cache.npz'
     if os.path.exists(cache):
         z = np.load(cache)

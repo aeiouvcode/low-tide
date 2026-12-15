@@ -38,6 +38,8 @@ def main():
         new = 'float fres=(.02+.98*pow(1.-max(dot(-rd,n),0.),5.))*%.3f;' % s
         builds['fres x%.2f' % s] = P.sub(base, FRES, new, 'fresnel scale')
 
+    print('POSITIVE CONTROL: %s' % ', '.join('%s %s' % (k, h) for k, h in P.distinct(builds).items()))
+
     def go(s):
         s.goto('file://' + os.path.join(ROOT, 'index.html'), 2.6)
         s.evaluate(capture.STRIP_JS % {'CELL': capture.CELL, 'NCELL': capture.NCELL,
