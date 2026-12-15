@@ -98,3 +98,17 @@ THE PIECES HE IS SENT, AND WHY THE TALL SHEET IS NOT ONE OF THEM (2026-12-15 15:
   four pairs reads R/B 1.71 with mean RGB 48/34/28, identical in each, while the right half of the hue pair reads R/B 1.35 -
   and the script now asserts the left half's R/B before it draws anything, so the baseline column cannot silently become a
   variant again.
+
+THE DECISION PIECE, AND WHY THE EIGHT ARE NOW THE ARCHIVE (2026-12-15 16:10)
+
+  /downloads/review-choose-one.png, built by tests/chooseone.py, 780x1814. Four panels of the SAME frame and the same crop -
+  shipped, sky hue, reflection weight 0.75, the sheet arm - each labelled with its numbers and one line on what it changes.
+  This is the piece he opens first; the eight numbered pieces stay as the archive, because comparing one state against the
+  baseline is right for studying a change and wrong for choosing between four.
+
+  TWO BY TWO RATHER THAN FOUR ACROSS. Four across at 780 px puts each panel at 100 CSS px on his phone, which is a swatch
+  and not a picture - the glitter these arms differ in would be invisible. Two by two keeps each panel at 200 CSS px, which
+  is the smallest size at which the near water still reads as water.
+
+  Each panel is the right-hand panel of its held pair, so the sheet arm in the decision piece is the same frame as
+  held-5-sheet-arm.png. No new render, no new measurement: the numbers on it are the ones already in this file.
