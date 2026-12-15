@@ -24,6 +24,32 @@ import numpy as np
 from PIL import Image
 
 BANDS = [('far', 0.00, 0.10), ('mid', 0.10, 0.30), ('near', 0.30, 0.60), ('front', 0.60, 1.00)]
+
+# THE ANCHOR, COMPUTED FROM THE AUTHORED CAMERA. The ray is
+#     rd = normalize(vec3(uv.x + pan, uv.y + camPitch, -1.6))
+# so the horizon - where rd.y is zero - sits at uv.y = -camPitch, and in image rows from the top that is
+#     row = H * (1 + camPitch) / 2
+# At camPitch = 0 that is exactly the vertical centre, which is the known-answer case this formula is tested
+# against. Both DETECTORS in this file have been wrong on our frames: the luminance edge lands anywhere the copy
+# and HUD put a strong gradient, and the texture edge finds the CLOUD BASE, because our sky is textured and the
+# reference's clear sky is not. The camera is authored, so this is the anchor that does not need detecting.
+SCENES = [0, 0.149, 1, 1, 1, 1.568, 2, 2, 2, 2.937, 3, 3]     # the recorded scene value of each 412-XX frame
+
+def smoothstep(a, b, x):
+    t = min(1.0, max(0.0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+def cam_pitch(scene):
+    storm = smoothstep(.45, 1., scene) * (1. - smoothstep(1.2, 2., scene))
+    nightF = smoothstep(1.35, 2.1, scene) * (1. - smoothstep(2.5, 3., scene))
+    dawn = smoothstep(2.3, 3., scene)
+    p = -0.14 + (-0.34 + 0.14) * storm
+    p = p + (-0.19 - p) * nightF
+    p = p + (-0.17 - p) * dawn
+    return p
+
+def computed_row(H, scene):
+    return H * (1.0 + cam_pitch(scene)) / 2.0
 LAGS = (2, 4, 8, 16)
 
 def horizon(x):
@@ -101,13 +127,14 @@ def main():
         im = Image.open(p).convert('L').resize((ref.shape[1], ref.shape[0]), Image.LANCZOS)
         x = np.asarray(im).astype(np.float64)
         assert x.shape == ref.shape, 'grids differ: %s against %s' % (x.shape, ref.shape)
-        hz = horizon(x)
+        hz = int(round(computed_row(x.shape[0], SCENES[i])))     # the authored anchor, not a detected one
         f = features(x, hz)
         ds = {n: float(np.linalg.norm(vec(f[n]) - vec(rf[n]))) for n, _, _ in BANDS}
         total = float(np.sqrt(sum(d * d for d in ds.values())))
         ch = 'last light' if i < 2 else 'storm' if i < 6 else 'night' if i < 9 else 'first light'
-        print('  %02d     %-12s %5.2f  %5.2f  %5.2f  %5.2f   %5.2f      %dx%d'
-              % (i, ch, ds['far'], ds['mid'], ds['near'], ds['front'], total, x.shape[1], x.shape[0]))
+        print('  %02d     %-12s %5.2f  %5.2f  %5.2f  %5.2f   %5.2f      %dx%d  horizon %3d (computed, detected %3d)'
+              % (i, ch, ds['far'], ds['mid'], ds['near'], ds['front'], total, x.shape[1], x.shape[0],
+                 hz, horizon(x)))
 
 if __name__ == '__main__':
     main()

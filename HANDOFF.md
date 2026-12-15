@@ -5887,3 +5887,42 @@ horizon row and that validated the detector on one image; our frames have no suc
 detector survived as long as it did. The camera is authored, so the horizon row is computable from camPitch and the
 projection - print the computed row beside the detected row on every capture and require them to agree within a
 couple of rows before any band-relative number is believed.
+THE ANCHOR IS THE FORMULA, AND BOTH DETECTORS FAIL THE KNOWN-ANSWER CASE.
+
+The ray is `rd = normalize(vec3(uv.x + pan, uv.y + camPitch, -1.6))`, so the horizon - where rd.y is zero - sits at
+uv.y = -camPitch, and in image rows from the top:
+
+    row = H * (1 + camPitch) / 2
+
+At camPitch = 0 that is exactly the vertical centre. That is the known-answer case, and the formula passes it by
+construction. The detectors do not:
+
+KNOWN-ANSWER CASE, camPitch forced to 0, canvas 306x680, so the horizon MUST be row 340:
+
+    scene   texture-edge   luminance-edge   required
+      0          34             193           340
+      1          34              77           340
+      2          34             203           340
+      3          34             194           340
+
+The texture-edge detector reports row 34 at every scene because it finds the CLOUD BASE: our sky is textured and the
+reference's clear sky is not, which is exactly why the same detector validated against the reference (223 against its
+given 224) and is useless on our frames. The luminance-edge detector is not even self-consistent - 77 to 203 across
+four scenes of the same camera. Both are falsified by the known answer rather than by each other, which is the point
+of having one.
+
+AT THE SHIPPED PITCHES, formula against the detectors:
+
+    scene   camPitch   computed   texture-edge   luminance-edge
+      0      -0.140       292           34             241
+      1      -0.340       224           34             192
+      2      -0.188       276           34             267
+      3      -0.170       282           34             252
+
+So every band-relative number in this record was anchored on a detector wrong by up to 300 rows. The distance table
+is re-taken with the formula as the anchor, and refdist carries the derivation, the known-answer case and the reason
+both detectors fail in its docstring so the next reader cannot re-adopt either.
+
+THE STRETCH SWEEP IS NOW A STANDING CONTROL: any instrument here has to reproduce, at factor 1.0 on the shipped
+shader, the near-band acf8 it produced an hour ago. That disagreement is what exposed the first horizon defect and it
+would have exposed this one.
