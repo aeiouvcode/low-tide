@@ -7483,3 +7483,29 @@ thresholds - so 1.74 against 4.44 stands, and it remains the headline for that r
 
 THE RULE: a bright share is quoted WITH ITS k, and no two bright shares are compared unless their k matches. The sweep prints
 all three so this cannot recur silently; what recurred was my reading of it.
+
+### THE VERTICAL PROFILE DECIDES ARM M: it dimmed the horizon, where the reference is brightest (2026-12-15 09:03)
+
+The parent's doubt, and it is right. Bright share per tenth of the water depth, each image at its own k 0.50 threshold:
+
+    depth      0-10%  10-20%  20-30%  30-40%  40-50%  50-60%  60-70%  70-80%  80-90%  90-100%
+    reference  0.0073  0.0088  0.0023  0.0022  0.0006  0.0006  0.0008  0.0003  0.0000   0.0000
+    arm L      0.0066  0.0048  0.0038  0.0062  0.0003  0.0000  0.0000  0.0138  0.0122   0.0043
+    arm M      0.0047  0.0049  0.0039  0.0065  0.0003  0.0000  0.0000  0.0135  0.0119   0.0043
+
+TWO THINGS THE TOTALS COULD NOT SEE.
+1. The reference is BRIGHTEST AT THE TOP AND DIES TOWARD THE VIEWER - 0.0088 at 10-20 per cent, then 0.0023, 0.0022, and
+   nothing below 80 per cent. Ours is BIMODAL: a bright top, a dark middle, and a second bright region in the bottom 30 per
+   cent at 0.0138 / 0.0122. That bottom cluster is the blobby lower-right region the parent flagged by eye, and it is where
+   the largest components live.
+2. ARM M CUT THE TOP BAND 29 PER CENT, 0.0066 to 0.0047, while leaving 10-20 per cent untouched. So it dimmed exactly the
+   place the reference is brightest, and every global figure improved while the distribution got less like the reference.
+   The parent's reason to doubt M was correct and the profile is what showed it.
+
+ARM M IS REVERTED. The LOD fade floor goes back to .12. M keeps its numbers, and the lesson joins the row band, the clipped
+percentile and the mismatched k: A WHOLE-REGION TOTAL CANNOT SEE WHERE THE BRIGHTNESS SITS, and this lane has now shipped one
+change that improved every total while moving the distribution the wrong way.
+
+THE NEAR-FIELD CLUSTER IN THE BOTTOM 30 PER CENT IS NOW THE LARGEST SINGLE DISAGREEMENT WITH THE REFERENCE, larger than the
+overall bright share: 0.0138 against the reference's 0.0003 in the same band, forty times over, in the part of the frame the
+viewer looks at most.
