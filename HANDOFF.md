@@ -1,4 +1,14 @@
 # NOTICE - READ THIS BEFORE ANY NUMBER IN THIS FILE OR IN `git log`
+> **HOW THIS LANE WORKS, and it is the first line for a reason (2026-12-15 14:35).** EVERY ARM STATES ITS
+> PREDICTION BEFORE ITS RENDER AND IS THEN JUDGED AGAINST IT, and a falsified prediction is a result of equal
+> standing to a confirmed one. Six consecutive arms ran that way with one half-falsification in the middle that
+> closed the specular gain as a lever for good, and the failures were what turned the night from a hunt into a
+> sequence of closed doors: the mask (widens the core), the colour artefact (a dimmer, not a hue), the
+> tilt-spread estimator (R2 0.029), the per-band core (not monotone in amplitude), the sky ambient (a share
+> lever in a level lever's clothes), and the gain (sublinear, so the defect is the peak). The other half of the
+> method: every sweep prints the DISTINCT HASHES of its builds before any number is measured, because four
+> identical builds once produced a tidy table showing that a term does nothing.
+>
 > **STATE OF THE RECORD, 2026-12-15 10:56.** Four classes of figure in this file are WITHDRAWN and are marked in
 > place. Read this before quoting anything from it.
 >

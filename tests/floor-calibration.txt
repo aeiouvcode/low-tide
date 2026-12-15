@@ -1,0 +1,59 @@
+THE CALIBRATION STRIP AND THE FLOOR: THE BUFFER IS UNTAGGED, THE LANE'S BASIS STANDS ANYWAY, AND THE FLOOR IS THE REFLECTION (2026-12-15 14:35)
+
+1. THE STRIP, five constants written straight to the framebuffer and read back through the same probe:
+
+     value in   byte out   byte/255   sRGB encode of it   identity?
+     0.05         13.0      0.0510        0.2478           YES
+     0.10         26.0      0.1020        0.3492           YES
+     0.20         51.0      0.2000        0.4845           YES
+     0.40        102.0      0.4000        0.6652           YES
+     0.80        204.0      0.8000        0.9063           YES
+
+   THE FRAMEBUFFER IS UNTAGGED. The bytes ARE the shader's tone-mapped linear values - mean error 0.0006 against
+   identity and 0.2200 against the sRGB encode. The shader applies no output encode at all: it writes the tone map's
+   output straight to the buffer.
+
+2. AND THE LANE'S BASIS STANDS ANYWAY, because the comparison is of what a viewer sees and the display applies the same
+   sRGB interpretation to both frames - the canvas and the JPEG go through one decode. Decoding both sides with the sRGB
+   inverse is therefore the commensurable basis, and every ratio recorded in this lane stands as recorded. The same
+   table run on a MISMATCHED basis - our bytes as scene-linear against the reference's display-linear - reads 36.1, 33.4,
+   38.1 and 91.4 times the reference in bands 1 to 4, which is what comparing across bases does and is why the basis is
+   stated in every record.
+
+   ONE PRODUCT-LEVEL NOTE, recorded and not acted on: with no output encode, the scene's linear values are displayed as
+   if they were sRGB-encoded, so the whole frame is shown darker in the mid-tones than the tone map intends. That is a
+   page-level look decision and not this lane's to change, but it is why our frame's display curve differs from the
+   photograph's and it belongs beside any future colour work.
+
+3. THE FLOOR IS REAL, AND IT IS THE REFLECTION. Band 4, the two-knob build (body 0.60, peak 0.20), reference share
+   0.00076:
+
+     build                       band 4 share   ratio to ref   band mean ratio
+     shipped                        0.00414        5.44x           0.77
+     two-knob                       0.00119        1.56x           0.93
+     two-knob, reflection off       0.00000        0.00x           0.54
+
+   WITH THE REFLECTION OFF BAND 4'S BRIGHT POPULATION GOES TO ZERO. So the floor that read identically at peak 0.10 and
+   peak 0.00 is the reflection, not the tone curve and not the threshold - the target is not an artefact of the pipeline,
+   and there is nothing wrong with the number the lane has been tuning against.
+
+4. AND THAT CLOSES THE SAME DOOR AS THE SPECULAR. The reflection is not only band 4's remaining 0.56 times: it carries
+   the light in bands 1 to 3 as well, which fall to 0.85, 0.18 and 0.17 times the reference with it off. So the last
+   increment of band 4 cannot be taken out of the reflection without destroying the bands that already match. BAND 4 IS
+   SQUEEZED FROM BOTH SIDES EXACTLY AS THE PEAK IS, and the two-knob build at 1.56 times is where the squeeze lands.
+
+5. THE PREDICTIONS, judged:
+   - "the framebuffer is untagged" - HELD, decisively, with five constants and a 0.0006 mean error.
+   - "switching the reflection off moves band 4's floor by less than 10 per cent" - FALSIFIED. It moved it to zero.
+   - "if the framebuffer is untagged, every bright share is understated" - FALSIFIED IN ITS CONSEQUENCE. The premise held
+     and the consequence did not, because the shares compare two frames the display decodes the same way; the
+     understatement only appears if the comparison is made across bases, which it is not.
+
+   The middle one is the one that mattered: it was the prediction that would have closed the question as unanswerable, and
+   the measurement opened it instead.
+
+INSTRUMENTS: tests/floorcal.py, positive control printing eight distinct hashes before any number was measured, with the
+band indexing corrected after the first run read a table shifted by forty rows - caught by the shipped row disagreeing
+with every earlier record, which is the check that catches an indexing error faster than any review. Native 412x915, the
+page's sea, the shipped sea state, t = 12, scene 0, water rows 400 to 907, threshold 0.25 linear, reference
+/downloads/ref-original.jpg with no ICC profile so sRGB is assumed. CC BY-SA 4.0, Patrickroque01. Nothing shipped.
