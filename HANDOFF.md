@@ -7054,3 +7054,36 @@ throughout: bright area 0.028 of 211,768 px of water is 5,930 px; the median com
 px, which is 14 per cent of it; the largest is 37.2^2 = 1,384 px, 23 per cent. So the tail is about 86 per cent of the
 bright area rather than two thirds, and the single largest blob is nearly a quarter rather than a tenth - the conclusion
 holds harder than the figures it was drawn from.
+
+### THE TWO-LOBE ARM: the halo buys count and pays in width, so count cannot come from lobe breadth (2026-12-15 08:55)
+
+The parent's conditions on this arm: the count guard is the point of the arm and must reach 297 at dpr 1, not merely beat
+245; the halo's amplitude and exponent stated as numbers with the field the restored components landed in; and the halo
+paid for by taking amplitude out of the core in the same arm, because the bright share was 0.007 against a 0.002 target and
+a halo can only push it up.
+
+    dpr 1, sea only, t 10.000    baseline   G1     H1                  H2
+    core exponent                320/60     960/180 960/180            960/180
+    core amplitude               3/.35      3/.35   2.0/.25            2.0/.25
+    halo exponent / amplitude    90 / .22   240/.10 40 / .08           60 / .30
+    width at half max, t 0.15    0.066      0.029   0.053              0.070
+    width at half max, t 0.75    0.189      0.053   0.019              0.041
+    components (guard, 297)      297        245     179                224
+    far quarter / near quarter   -          -       69 / 77            81 / 102
+    median size                  1.7 px     1.7 px  1.4 px             1.7 px
+    largest component            37.2 px    7.8 px  6.4 px             6.9 px
+    bright share                 0.028      0.007   0.004              0.006
+
+THE HALO WORKS AS A TRADE AND NOT AS A FIX. Raising it from exponent 40 at .08 to exponent 60 at .30 bought 45 components,
+179 to 224, all of them in the far and near quarters in roughly equal measure (69 to 81 far, 77 to 102 near) - and it paid
+with the far field's band, which widened from 0.053 to 0.070 at t 0.15, and with the bright share, 0.004 to 0.006. Neither
+arm reaches the 297 guard, and no setting of a single halo amplitude can, because COUNT AND WIDTH TRADE DIRECTLY THROUGH
+LOBE BREADTH: more facets inside the reflection cone is more bright pixels is more components, and it is also a wider band.
+The two figures the acceptance sets against each other are not independent either.
+
+SO THE COUNT HAS TO COME FROM FRAGMENTATION AND NOT FROM LOBE BREADTH. The lever for that is already named in this shader -
+the chop stretched along the crest direction, so glints break into dashes rather than blobs - and it is the only one that
+adds separate components without adding coverage. That is the next arm: the lobe narrow as in G1, with the crest-direction
+stretch raised, and the count measured in the far quarter specifically, since that is where the loss is.
+
+ALL THREE ARMS REVERTED, shader.js back at 295afa6, numbers kept.
