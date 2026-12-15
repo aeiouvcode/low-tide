@@ -1,0 +1,53 @@
+THE ENDPOINT: A SEA THAT REACHES THE REFERENCE'S PATH, WHAT IT COSTS, AND THAT THERE IS NO SPARSENESS KNOB (2026-12-15 11:55)
+
+WHY AN ENDPOINT AND NOT A HALF-STEP. The quarter-swell pair landed at a 3.60 degree core against the reference's 1.02,
+so a verdict on it would have been a verdict on an intermediate. This builds the look the reference actually requires
+and measures what it costs, so the choice put to him is between the shipped sea and the sea the reference implies.
+
+1. THE CANDIDATES. Four parameters: the swell amplitude, the smooth detail octaves in waveN, the ridged facet octave,
+and the cap octave. All measured at native 412x915 with the page's sea.
+
+     build   swell   smooth  facet   cap    tilt sigma, bands 1-5              bright share   core50
+     ship     1.00    1.00    1.00   1.00    3.94  4.68  5.21  6.02  5.65        0.0109       5.09 deg
+     D        0.12    0.12    0.12   0.10    0.83  1.25  1.45  1.48  1.55        0.0227       1.72 deg
+     E        0.08    0.08    0.08   0.08    0.76  1.21  1.39  1.55  1.43        0.0218       1.64 deg
+     F        0.08    0.08    0.08   0.08    0.76  1.21  1.39  1.55  1.43        0.0196       1.72 deg
+     reference  -       -       -      -     about 1                              0.0076       1.02 deg
+
+   E IS THE ENDPOINT: tilt sigma 0.76 to 1.55 degrees against the reference's implied 1, and a bright core of 1.64
+   degrees against 1.02. The core comes from 5.09 to 1.64, a factor of three, and the remaining gap is a factor of
+   1.6 rather than 5.
+
+2. THE COST, AND IT IS NOT THE ONE THAT WAS PREDICTED. The bright POPULATION goes from 0.0109 to 0.0218 - it doubles,
+   against the reference's 0.0076. So the endpoint trades a width error of 5.0 for a width error of 1.6 and a population
+   error of 1.4 for one of 2.9. Narrower AND denser, exactly as the parent said it would be.
+
+3. AND THERE IS NO INDEPENDENT SPARSENESS KNOB. Build F halves the specular gain, which is the only term in the shader
+   that sets how many facets clear the threshold: the population moves 0.0218 to 0.0196, nine per cent, and the core is
+   unchanged. The other candidates are the exponent, which sharpens each glint but does not thin them, and the ridged
+   facet octave, which is a slope term and so is already in this table. SO THE ANSWER TO THE PARENT'S QUESTION IS: NO
+   SUCH KNOB EXISTS. Sparseness would be a new term - something that thins which facets light up without changing how
+   steeply they are tilted - and that is a different unit from this one.
+
+4. WHAT THE PAIR LOOKS LIKE, having looked at it before writing this. The shipped frame is rolling swells with sparkle
+   scattered in patches across the whole width. The endpoint frame is a calm, almost glassy sea with a NARROW VERTICAL
+   SUN PATH of discrete glints down the right side - the reference's structure, unmistakably. AND IT LOSES SOMETHING:
+   with the swell and the detail both at eight per cent the lower half of the frame becomes a smooth gradient, where
+   the reference keeps a fine ripple to the bottom edge. So the endpoint reaches the reference's PATH and not yet its
+   TEXTURE, and a sparseness term of the kind named in 3 is what would let it have both.
+
+5. WHAT IS BEING PUT TO HIM, in one line each:
+   - the shipped sea has a broad scattered glitter field, a 5.09 degree bright core and 1.4 times the reference's
+     bright population;
+   - the endpoint sea has the reference's narrow sun path, a 1.64 degree core, and 2.9 times its bright population,
+     with the fine ripple gone from the lower half;
+   - reaching the path needs the swell at eight per cent of its present amplitude and the detail with it, which is a
+     visibly calmer ocean than the build has ever had;
+   - and the population excess is not fixed by any knob that exists - it needs a new term.
+
+   NOTHING IS SHIPPED FROM THIS FILE. The endpoint is a probe variant only; the tree still has the exponent arm and
+   nothing else. tests/slope-split.txt carries the measurement that led here.
+
+INSTRUMENTS: the tilt diagnostic (angle in the red channel) and the bright-core measurement from tests/matchedres2.txt,
+both at native 412x915 with the page's sea, probe pinned at t = 12. Reference /downloads/ref-original.jpg, CC BY-SA 4.0,
+Patrickroque01.
