@@ -7358,3 +7358,31 @@ between them, which is the outcome the distance bands were built to be able to s
 threshold and that is the parent's to accept or reject, not this file's.
 
 REVERTED pending that decision, shader.js back at 295afa6, numbers kept.
+
+### ARM K ACCEPTED AS THE NEW BASELINE, AND THE BREACH WAS THE GATE'S FAULT (2026-12-15 09:00)
+
+The parent accepted arm K and withdrew the condition it breached: a floor of "not below a third" on the >40 m count is a
+relative tolerance on an absolute count of twenty, and a relative tolerance on a small count is noise with a threshold on it.
+The >40 m band is now gated on its RATIO (0.50 to 2.09, toward the reference's 4.44) and its count is a diagnostic. The arm is
+in the tree as the new baseline: lobe mix(760,140,rough), broad term exponent 180 at .14.
+
+    THE NEW BASELINE, distance bands, 412x907, horizon 393, t 10.000
+    band      rows   count k .35/.50/.65   bright share   sparsity
+    >40 m       36   23 / 20 / 11          0.0066         2.09
+    8-40 m     168   91 / 88 / 68          0.0087         1.34
+    <8 m       310   175 / 149 / 128       0.0102         1.37
+    whole water      287 / 258 / 214       0.0171         1.34
+
+### ARM L: THE SAME LEVER PUSHED FURTHER, AND THE TRADE, STATED BEFORE THE RENDER (2026-12-15 09:00)
+
+The under-8 m bright share is at 0.0102 against a 0.005 target, so the next arm continues the same lever rather than changing
+direction: the lobe to mix(1200,240,rough) and the broad term to exponent 240 at .10.
+
+WHAT I WILL ACCEPT, written before the frame is captured:
+    - under-8 m bright share falls below 0.0102, toward 0.005;
+    - the >40 m ratio keeps climbing BUT DOES NOT PASS 3.0, well short of the reference's 4.44 - a ratio above the
+      reference would mean our flecks are sparser than a real sea, which is its own kind of wrong;
+    - the 8-40 m bright share does not rise above 0.0087;
+    - the under-8 m count does not fall below 75, half of arm K's 149 at k 0.50;
+    - the whole-water sparsity ratio rises and does not pass 3.0.
+An arm that overshoots the ratio, or buys its bright share by removing pieces, is a failed arm and keeps its numbers.

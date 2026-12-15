@@ -235,7 +235,7 @@ void main(){
     vec3 body=mix(deep,shallow,clamp(crest*.8,0.,1.));
     body+=mix(sunCol,vec3(.05,.35,.3),.55)*sss*.3*(1.-nightF*.6);
     vec3 hv=normalize(sunDir-rd);
-    float spec=pow(max(dot(n,hv),0.),mix(320.,60.,rough))*mix(3.,.35,rough)+pow(max(dot(n,hv),0.),90.)*.22;
+    float spec=pow(max(dot(n,hv),0.),mix(760.,140.,rough))*mix(3.,.35,rough)+pow(max(dot(n,hv),0.),180.)*.14;
     col=mix(body,refl,fres);
     col+=sunCol*spec*(1.-cloudCov*.5);
     float foamMask=fbm(hit.xz*.3+vec2(t*.1,0.))*.75+fbm(hit.xz*.09+vec2(0.,t*.05))*.6;
