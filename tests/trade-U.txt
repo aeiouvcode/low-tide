@@ -1,0 +1,19 @@
+ARM U TRADE, written before the frame is captured (2026-12-15 09:28).
+
+The depth check confirmed the 40-70 per cent band is water at 9.3 to 11.6 m, 16 to 20 degrees below horizontal. Three mechanisms have
+failed on it: the Fresnel weight, the gain floor, and the facet amplitude - the last two by adding brightness or roughness where the
+geometry already worked, and taking something from a neighbouring band.
+
+What has not been tried is ORIENTATION: the shader already carries a sun-azimuth term for the near field (the rake block, gated
+smoothstep(60.,3.,dist), which is 0.8 at 10 m), whose response is the normal's alignment with a low sun direction - exactly the facet
+orientation a glint needs at close range - but at a gain of 0.24 plus 0.26 off-path.
+
+Change: ONE parameter - that term's gain from (0.24 + 0.26*offPath) to (0.50 + 0.45*offPath). Nothing else touched.
+
+Prediction, band by band, before the frame:
+  - 40-70 per cent RISES into 0.0004 to 0.0012 (arm R 0.0000);
+  - 0-10 per cent HOLDS within ten per cent of 0.0062;
+  - 10-20 per cent HOLDS within ten per cent of 0.0091;
+  - 20-40 per cent HOLDS within twenty per cent of 0.0023 and 0.0024;
+  - 70-100 per cent stays at or below 0.0015.
+If the middle rises and the band does not, the term is a broad sheen rather than a facet response and it fails.

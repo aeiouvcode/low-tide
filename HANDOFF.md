@@ -7786,3 +7786,33 @@ the table's distances were 1.5x too short throughout.
 Second, AND THIS IS WHAT THE ARM NEEDED: the 40-70 per cent band is at 9.3 to 11.6 m at 16 to 20 degrees below horizontal. Close and
 steep, as the shape arm's premise assumed. The band is the surface it names, and three shading mechanisms have failed on it while
 measuring the right thing.
+
+### ARM U AND THE THRESHOLD SWEEP: the empty band is EMPTY AT EVERY THRESHOLD, and our glitter is over-concentrated at the horizon (2026-12-15 09:28)
+
+ARM U, the sun-azimuth rake gain doubled (0.24+0.26*offPath to 0.50+0.45*offPath), leaves the profile unchanged: 0.0062, 0.0089, 0.0022,
+0.0024, and the 40-70 per cent band still at zero. FOURTH mechanism to fail on that band.
+
+SO THE OBVIOUS NEXT QUESTION WAS WHETHER THE BAND IS EMPTY OR ONLY DIM, and a threshold sweep answers it. Bright share per tenth at four
+thresholds, arm R against the reference:
+
+    k 0.20  reference  0.0179  0.0506  0.0148  0.0153  0.0050  0.0065  0.0072  0.0044  0.0004  0.0000
+            arm R      0.2451  0.0414  0.0120  0.0127  0.0002  0.0001  0.0001  0.0024  0.0038  0.0006
+
+    k 0.35  reference  0.0122  0.0178  0.0059  0.0063  0.0020  0.0027  0.0028  0.0015  0.0001  0.0000
+            arm R      0.0185  0.0166  0.0051  0.0062  0.0001  0.0000  0.0000  0.0002  0.0001  0.0000
+
+    k 0.50  reference  0.0073  0.0088  0.0023  0.0022  0.0006  0.0006  0.0008  0.0003  0.0000  0.0000
+            arm R      0.0062  0.0091  0.0023  0.0024  0.0000  0.0000  0.0000  0.0000  0.0000  0.0000
+
+THE BAND IS EMPTY AT EVERY THRESHOLD, not dim: at k 0.20 the reference carries 0.0050 / 0.0065 / 0.0072 there and we carry 0.0002 / 0.0001 /
+0.0001. So it is not a threshold artefact and no shading change tried so far has put anything in it.
+
+AND THE SWEEP FOUND SOMETHING BIGGER THAN THE BAND. AT k 0.20 OUR TOP TENTH IS 0.2451 AGAINST THE REFERENCE'S 0.0179 - FOURTEEN TIMES OVER,
+in the same frame where our middle is empty. The whole glitter budget is piled into the top tenth of the water: our horizon band is almost a
+solid bright stripe at a loose threshold while the reference's is a broken scatter, and everything below it is dark. That is one defect with
+two faces rather than two defects, and it explains why every attempt to add flecks in the middle failed - the path does not have any to
+spread, because it is all concentrated where the reference has least of it relative to its own maximum.
+
+WHAT THAT POINTS AT: the DISTRIBUTION of the sun path across the water rather than any local shading term - the width and falloff of the
+glitter band in depth. It is the defect the critic named first ("five to twenty times too wide") seen from the other side: our band is not
+merely wide, it is concentrated at the horizon and empty below, where the reference's falls off gradually across the top forty per cent.
