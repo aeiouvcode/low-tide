@@ -40,7 +40,7 @@ EDGES, WATER = BD.EDGES, BD.WATER
 BODY = 'vec3 body=mix(deep,shallow,clamp(crest*.8,0.,1.))*0.16;'
 GAIN = 'mix(3.,.35,rough)'
 FRES = 'float fres=.02+.98*pow(1.-max(dot(-rd,n),0.),5.);'
-OUT = 'frag=vec4(col+gr,1.);'
+OUT = 'vec3 ce=clamp(col+gr,0.,1.);'   # the encode landed; the constants are injected here
 LEVELS = [0.05, 0.10, 0.20, 0.40, 0.80]
 
 
@@ -71,8 +71,7 @@ def main():
         'ship': base,
     }
     for lv in LEVELS:
-        builds['const %.2f' % lv] = P.sub(base, OUT, 'frag=vec4(%.4f,%.4f,%.4f,1.);' % (lv, lv, lv),
-                                          'constant %.2f' % lv)
+        builds['const %.2f' % lv] = P.sub(base, OUT, 'vec3 ce=vec3(%.4f);' % lv, 'constant %.2f' % lv)
     print('POSITIVE CONTROL: %s' % ', '.join('%s %s' % (k, h) for k, h in P.distinct(builds).items()))
 
     cache = '/tmp/floorcal-cache.npz'
@@ -144,6 +143,19 @@ def main():
                 sh = float((Lb > THR).mean()); mn = float(Lb.mean())
                 cells.append('%5.2fx/%4.2f' % (sh / rsh[i] if rsh[i] > 0 else float('nan'), mn / rmn[i]))
             print('    %-58s %s' % (tag, ''.join('  b%d %s' % (i + 1, cells[i]) for i in range(4))))
+    def mean8(arr, rows):
+        a = arr[rows][..., :3]
+        return float((0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]).mean() * 255.0)
+    print('\n  FRAME MEAN over the water, in 8-bit display terms (encoded bytes, no decode):')
+    for k in ('ship', 'two-knob', 'two-knob, reflection off'):
+        print('    %-26s %6.2f' % (k, mean8(R[k], slice(400 - R0, 907 - R0))))
+    print('    %-26s %6.2f' % ('reference (rows 1257-2663)', mean8(ref, slice(1257, 2663))))
+    print('    and the same frames as they read BEFORE the encode was added (the tone-mapped linear values, which is')
+    print('    what the untagged buffer used to display):')
+    for k in ('ship', 'two-knob', 'two-knob, reflection off'):
+        L = lum_of(R[k], decode=True)
+        print('    %-26s %6.2f' % (k, float(L[400 - R0:907 - R0].mean()) * 255.0))
+
     print('\n  band 4 absolute, reference share %.5f, mean %.5f, under the sRGB decode the lane uses:' % (rsh[3], rmn[3]))
     for k in ('ship', 'two-knob', 'two-knob, reflection off'):
         L = lum_of(R[k], decode=True)

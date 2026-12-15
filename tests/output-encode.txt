@@ -1,0 +1,56 @@
+THE OUTPUT ENCODE IS ADDED, MEASURED, AND IT COSTS THE GRADE: THE TONE MAP WAS COMPENSATING FOR ITS ABSENCE (2026-12-15 14:45)
+
+1. WHAT WAS DONE. tests/floorcal.py proved the framebuffer is untagged - five constants came back at 13/26/51/102/204 for
+   0.05/0.10/0.20/0.40/0.80, mean error 0.0006 against identity and 0.2200 against the sRGB encode - so the shader's
+   tone-mapped linear values were being displayed as if they were already sRGB. The parent ordered the transfer function
+   added. It is in the tree now, as the exact piecewise sRGB encode, applied to the tone map's output:
+
+       vec3 ce=clamp(col+gr,0.,1.);
+       ce=mix(12.92*ce,1.055*pow(max(ce,vec3(0.)),vec3(1./2.4))-.055,step(vec3(.0031308),ce));
+       frag=vec4(ce,1.);
+
+   THE STRIP CONFIRMS IT IN THE SAME RUN: the five constants now read as the sRGB encode, mean error 0.0009 against sRGB
+   and 0.2210 against identity. The instrument that found the fault is the instrument that proves the fix.
+
+2. BOTH SETS, side by side, on the identical instrument and the identical builds. Bright share and band mean against the
+   reference, and the water's mean in 8-bit display terms:
+
+                                 BAND 1      BAND 2      BAND 3      BAND 4     water mean
+     shipped, no encode          1.79x/1.41  1.73x/1.17  1.79x/0.65  5.44x/0.77   44.08
+     shipped, encode added      36.07x/3.99 33.38x/4.23 38.19x/3.75 91.44x/4.58  109.25
+     two-knob, no encode         1.57x/1.43  1.66x/1.23  1.10x/0.78  1.56x/0.93   49.74
+     two-knob, encode added     37.87x/4.08 37.89x/4.53 46.52x/4.53 111.19x/5.79 118.08
+     reference                                                                   51.32
+
+   THE RATIOS BLOW OUT, by a factor of about twenty in every band, and the water's mean goes from 14 per cent BELOW the
+   reference's to 2.1 times ABOVE it. In linear display terms that is a factor of 4.5: the reference's water sits at
+   0.0336 of display luminance and the encoded build at 0.1517.
+
+3. SO THE TONE MAP WAS COMPENSATING FOR THE MISSING ENCODE, and the whole grade with it. The pair at
+   /downloads/pair-encode-2026-12-15.png shows it without a number: with the encode added the deep orange sunset sky
+   becomes a pale peach and the water turns pale blue-white, because every colour constant in the shader - the horizon and
+   zenith colours, the deep and shallow water colours, the tone map's knee - was chosen by eye against the double-darkened
+   display. This is not a bug fix that leaves the picture alone. It is a change of the picture, and it needs a re-grade
+   of the sky, the water and the tone curve before it is presentable.
+
+4. WHAT THAT MEANS FOR EVERY NUMBER IN THIS LANE. Tonight's band ratios are valid for the build they were measured on and
+   for that build only. They were fitted to a display that was applying an extra gamma the shader never asked for, so they
+   are valid AGAINST A BUG. The moment the encode lands, the fit that produced 1.56 times in band 4 and 1.10 in band 3
+   does not survive - the same two constants in the encoded build read 111 and 46 times the reference. NOTHING FROM THE
+   BAND WORK SHOULD BE TUNED FURTHER UNTIL THE PIPELINE IS SETTLED.
+
+5. THE TWO COHERENT PATHS, and the choice is the owner's because both change the look:
+   - KEEP THE ENCODE AND RE-GRADE. Standard pipeline, defensible colour management, and a full re-fit of the sky's
+     colours, the water's deep and shallow values and the tone map's knee - after which the band work is re-derived from
+     scratch against a correctly encoded frame.
+   - OR TREAT THE UNENCODED DISPLAY AS THE GRADE'S OWN CURVE, record it as intentional, and accept that any comparison to
+     a photograph is made against a differently-curved image. Every number tonight stands under that reading, and the
+     strip now states the basis explicitly instead of leaving it implicit.
+
+   I have not chosen between them and I have not reverted the encode. The tree carries it, uncommitted until now, so that
+   the measurement could be taken; it is local and nothing is deployed.
+
+INSTRUMENTS: tests/floorcal.py (the strip, the floor test and both tables) and tests/encode_pair.py (the picture), each
+printing its distinct hashes before anything is rendered. Native 412x915, the page's sea, the shipped sea state, t = 12,
+scene 0, threshold 0.25 linear, reference /downloads/ref-original.jpg with no ICC profile so sRGB is assumed. CC BY-SA
+4.0, Patrickroque01. Nothing deployed.

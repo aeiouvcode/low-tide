@@ -303,7 +303,13 @@ void main(){
   float vig=1.-.22*pow(length(q-.5)*1.25,2.4);
   col*=vig;
   float gr=(hash(gl_FragCoord.xy+floor(tg*11.))-.5)*.014;
-  frag=vec4(col+gr,1.);
+    // THE OUTPUT ENCODE, added 2026-12-15 on the parent's order after tests/floorcal.py proved the framebuffer is
+  // UNTAGGED: five constants read back at 0.05/0.10/0.20/0.40/0.80 came out as 13/26/51/102/204, i.e. the bytes were
+  // the tone map's LINEAR values, and the browser displays a canvas as sRGB, so every mid-tone was shown darker
+  // than the tone map produced. This is the missing transfer function, not a grade.
+  vec3 ce=clamp(col+gr,0.,1.);
+  ce=mix(12.92*ce,1.055*pow(max(ce,vec3(0.)),vec3(1./2.4))-.055,step(vec3(.0031308),ce));
+  frag=vec4(ce,1.);
 }`;
 function compile(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){document.body.classList.add('no-webgl');throw Error(gl.getShaderInfoLog(s))}return s}
 let program=gl.createProgram();gl.attachShader(program,compile(gl.VERTEX_SHADER,vertex));gl.attachShader(program,compile(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);
