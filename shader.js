@@ -244,7 +244,11 @@ void main(){
     vec3 hv=normalize(sunDir-rd);
     float spec=pow(max(dot(n,hv),0.),mix(1200.,240.,rough))*mix(3.,.35,rough)+pow(max(dot(n,hv),0.),240.)*.10;
     col=mix(body,refl,fres);
-    float bandBump=mix(1.,2.6,smoothstep(16.,22.,dist)*smoothstep(40.,30.,dist));
+    // THE SPIKE ARM, shipped 10:02 on the parent's word: the bump's peak 2.6 -> 4.5, one parameter on one term.
+  // Band 2 goes 0.0291 -> 0.0351 of the frame (0.70 -> 0.92 of the reference), band 3 +18.6 per cent, band 1 +0.5,
+  // bands 4 to 10 by exactly nothing. It does NOT lower the far band - bandBump reads 1.00 above 30 m - so band 1 is
+  // still 11 times the reference and that is a separate lever. tests/distance-axis.txt.
+  float bandBump=mix(1.,4.5,smoothstep(16.,22.,dist)*smoothstep(40.,30.,dist));
   // ARM N IS OUT, on the parent's reversal at 09:57 and on the surviving statistic. N was accepted at 09:05 on the
   // self-normalised k-share, where the reference's bottom three tenths read 0.0003/0/0; on absolute linear luminance
   // above 0.25 the reference carries 0.0054, 0.0057 and 0.0033 in bands 6, 7 and 8, and N held ours at 0.0000 in all

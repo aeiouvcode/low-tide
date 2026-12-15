@@ -64,3 +64,41 @@ THE DISTANCE AXIS, THE TWO BAND-1 NUMBERS RECONCILED, BAND 2 DECOMPOSED, AND ONE
    A single probe phase is not comparable to a frame average in the near field, where the population swings by a factor
    of seven with phase. Near-field numbers must come from multi-phase captures; the probe is sound for band 1 to 4 and
    for any decomposition's SHARES, which are ratios within one state.
+
+6. THE BUMP IS SHIPPED (10:02, on the parent's word) and the reporting is corrected: THE SHAPE RATIO IS NOT
+   "APPROACHING" 12.7, it is 0.99 against 12.7, and that is the denominator being wrong rather than progress. Band 1 is
+   eleven times the reference and its ratio stays near 1 until band 1 comes down. The two numbers to report are band 2's
+   level, now 0.92 of the reference, and band 1's excess, still 11 times. Never the ratio.
+
+7. EVERY DEFAULT THE PROBE PINS, DIFFED AGAINST THE PAGE'S LIVE VALUES. The shader has exactly five uniforms - res, t,
+   scene, tg, sea - and the page sets all five. The probe pins and the page runs:
+
+     uniform   probe pins            page's live value                  does it matter
+     res       412x915               (255,567) at dpr 1, (350,777) at   NO - deliberate: the probe renders the frame's
+                                     dpr 2.6, from applyScale()          geometry, and the scale test showed the
+                                                                         resample changes nothing measurable
+     t         12.0                  ~10.4 at load, advancing with time  YES - phase; sweep it or match it, and never
+                                                                         compare one phase to a frame average
+     scene     0                    0 at the top of the page            NO - same value
+     tg        12.0                  performance.now()/1000               NO - it seeds a +/-0.007 dither only
+     sea       (1,1,0) until today   (1.472, 0.6897, 0.1222)             YES - and it was the one that cost the
+                                                                         afternoon; now passed explicitly every run
+
+   Three diverge, one of them substantive, and it is closed. There is no sixth uniform to find.
+
+8. BAND 1'S LEVEL AGAINST THE REFERENCE'S OWN SKY, the free measurement that retires half the search. Same definition on
+   both frames - sky as the median of the rows just above the frame-detected horizon, band 1 as the first tenth of the
+   water at offset 4:
+
+     ours        sky 0.2673   band 1 mean 0.1238   ratio 0.463
+     reference   sky 0.2603   band 1 mean 0.0651   ratio 0.250   (0.248 to 0.252 under a two-row horizon shift)
+
+   THE REFERENCE'S 0.250 IS ITS OWN FRESNEL WEIGHT. Water at about 74 to 75 degrees of incidence reflects 0.25 of what
+   it faces, and 0.250 is exactly that - so the reference's band 1 is a faithful mirror too, seen from a higher camera.
+   Ours at 0.463 against a reflectance of 0.531 is the same faithfulness at a lower one. THE LEVEL DIFFERENCE IS THE
+   VIEWPOINT, in both directions, and it is retired with the ratio target.
+
+   SO THE DEFECT IN BAND 1 IS ENTIRELY IN ITS TAIL, and the parent's branch resolves to the first one: the reference is
+   a smooth mirror at grazing incidence and ours is a mirror with isolated glints in it. 3.36 per cent of our band-1
+   pixels are above 0.25 linear against 0.30 per cent of the reference's, on two bands that are both correct in level.
+   THE LEVER IS THE SPECULAR LOBE'S BEHAVIOUR AT GRAZING INCIDENCE, NOT THE REFLECTION WEIGHT.
