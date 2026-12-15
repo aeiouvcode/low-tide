@@ -1,0 +1,23 @@
+ARM W TRADE, written before the frame is captured (2026-12-15 09:29).
+
+THE DECOMPOSITION OF THE PEDESTAL, from two diagnostics measured on the shipped build, top tenth, share above 0.20 L:
+    shipped                     0.2918
+    sky reflection removed      0.1836   (37 per cent of the pedestal)
+    distance fog removed        0.2437   (17 per cent of the pedestal)
+    reference                   0.0189
+and at 0.50 L, where the sun path's bright glints live:
+    shipped                     0.0064
+    sky reflection removed      0.0010
+    distance fog removed        0.0175   - removing the fog makes the bright glints 2.7 times more prevalent
+
+SO THE FOG IS WORKING AGAINST THE PICTURE IN BOTH DIRECTIONS AT ONCE: it adds a broad sky-coloured veil at distance, which is part of the
+pedestal, and it veils the bright glints that should survive there.
+
+Change: ONE parameter - the fog's distance coefficient from .004 to .0022, i.e. the same shape at a little over half the density.
+
+Accept, on ABSOLUTE luminance shares (the cross-image statistic now), per tenth:
+  - 0-10 per cent: share above 0.20 L FALLS from 0.2918 toward 0.0189, and share above 0.50 L RISES from 0.0064 toward 0.0069;
+  - 10-20 per cent: 0.0547 at 0.20 L falls toward 0.0588 (it is already close) and 0.0091 at 0.50 L holds within ten per cent;
+  - 20-40 per cent: 0.0143 / 0.0137 at 0.20 L hold within twenty per cent, and 0.0024 / 0.0025 at 0.50 L hold;
+  - 70-100 per cent: 0.0035 / 0.0051 / 0.0010 at 0.20 L hold within twenty per cent.
+If the pedestal falls only because everything got darker, the 0.50 L shares will fall too and the arm fails.

@@ -7865,3 +7865,24 @@ reference does not have - a pedestal under the sun path, not the path itself.
 AND A METHOD WARNING THAT BELONGS WITH THE ACCEPTANCE: a k-share is relative to its own image's maximum, so any change that moves the
 maximum moves every band's share without moving the picture. The k-sweep is still the right acceptance - it is what caught the pedestal -
 but every k figure must be quoted beside the absolute-luminance share, or a future arm will move the maximum and be credited with a fix.
+
+### THE PEDESTAL DECOMPOSED: sky reflection 37 per cent, fog 17 per cent, and 43 per cent that is neither (2026-12-15 09:30)
+
+Two diagnostics on the shipped build, each one term switched off, measured on ABSOLUTE luminance shares because a k-share is relative to
+its own image's maximum and cannot compare two images:
+
+    share above 0.20 L, top tenth (0-10 per cent of water)      share above 0.50 L
+    shipped                     0.2918                          0.0064
+    sky reflection removed      0.1836   (-37%)                 0.0010
+    distance fog removed        0.2437   (-17%)                 0.0175   (+173%)
+    reference                   0.0189                          0.0069
+
+SO THE PEDESTAL IS NOT ONE TERM. The sky reflection accounts for 0.108 of the 0.273 excess, fog for 0.048, and the remaining 0.117 -
+FORTY-THREE PER CENT OF WHAT IS LEFT - is neither: it is the water's own brightness, the body colour, the ambient add, and the halo
+around the specular. And the fog is working against the picture in both directions at once: it veils the bright glints (removing it
+makes the 0.50 L share 2.7 times larger) while adding a sky-coloured wash at distance.
+
+TWO FOG ARMS, both FAILED and both reverted: .0022 took the pedestal only to 0.2618 and overshot the 0.50 L share to 0.0105 against the
+reference's 0.0069; .0032 took it to 0.2746 with the 0.50 L share at 0.0080. The fog is a real contributor and a small one - the pedestal
+moves six to ten per cent when the fog is halved, against an excess of fourteen times. The next probe is the other 43 per cent: the
+water's own body brightness and the ambient add, which is the only place left for it to live.
