@@ -6689,3 +6689,47 @@ churns in 0.11 s" - that number belongs to its window.
 
 THE NEXT INSTRUMENT IMPROVEMENT, if one is wanted: phase-average the statistic over several windows of the same build
 and report the spread, the way the three blocks above do. Until then every half-time carries its window.
+
+### THE PHASE AVERAGE, AND AN INCONSISTENCY THE ESTIMATOR HAS NOT RESOLVED (2026-12-15 08:30)
+
+PHASE AVERAGE, six 1 s windows of the same 20 fps 6 s capture, base build, per-window values then median and range:
+
+    band    per-window half-times (s)                     median   range
+    far     0.053 0.054 0.053 0.056 0.054 0.057           0.054    0.053 - 0.057   +-4%
+    mid     0.064 0.069 0.066 0.069 0.068 0.082           0.069    0.064 - 0.082   +-13%
+    near    0.071 0.080 0.078 0.084 0.082 0.082           0.081    0.071 - 0.084   +-9%
+    front   0.071 0.070 0.074 0.087 0.097 0.087           0.081    0.070 - 0.097   +-17%
+
+    bounded fraction crossing by 0.15 s
+    far    0.927 0.909 0.926 0.900 0.918 0.900           0.914    0.900 - 0.927
+    near   0.892 0.833 0.824 0.809 0.813 0.802           0.819    0.802 - 0.892
+
+WITHIN A FIXED WINDOW LENGTH THE STATISTIC IS STABLE TO ABOUT A TENTH. So the factor of 2.6 that looked like
+phase-dependent churn was NOT a change in churn rate: it was a change in the AMPLITUDE of the change, which is
+contrast, and the half-time is normalised and does not see it. There is no periodicity to report in the churn rate, and
+the earlier "phase dependence" reading is corrected here rather than left standing.
+
+BUT THE 20-AGAINST-60 DISAGREEMENT IS NOT FULLY EXPLAINED, and the estimator is the suspect. At the same absolute lag of
+50 ms, far band:
+
+    20 fps, whole 6 s window                 0.794
+    20 fps, first 2 s of that window         0.667
+    20 fps, last 2 s of that window          0.667
+    60 fps, 2 s window over the same span    0.482
+
+    so window LENGTH explains 0.794 -> 0.667 and phase does not (the two 2 s sub-windows agree with each other), but
+    0.482 is still unexplained.
+
+    and the mean |change| per step says the opposite of what the ACF says: the 60 fps capture's steps change LESS
+    (median 0.00930 over 17 ms) than the 20 fps capture's (0.01591 over 50 ms), and no capture contains a duplicate or
+    near-duplicate frame (0 identical pairs in either, 0 steps below half the median).
+
+SO THE ACF AT A FIXED ABSOLUTE LAG IS NOT INVARIANT TO THE SAMPLING RATE, and the estimator has an inconsistency that
+this lane has not resolved. Consequence, stated as a rule: an ACF-derived half-time is comparable to another measured
+at the SAME sampling rate and the SAME window length, and to nothing else. Every base-against-arm comparison on this
+lane satisfies that. No absolute half-time quoted across rates does, and the "near field churns in 0.11 s" figure in
+particular is a 20 fps 6 s number that does not transfer.
+
+WHAT IS NOT IN DOUBT: the arm's claim, which rests on same-window pairs at two sampling rates with the same direction
+and the same bands; the ordering far > mid > near within each capture; the spatial coherence rising rather than
+falling; and the critic's verdict on motion, which was measured on one capture at one rate.
