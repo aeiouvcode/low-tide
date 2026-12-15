@@ -1,0 +1,11 @@
+#!/bin/sh
+# Pre-commit gate. The conditions live in tests/gate.sh so there is one implementation, not two.
+#
+# Install (local only, nothing global):
+#   cp tests/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+#
+# NOTE: this environment runs git with core.hooksPath=/dev/null, so the installed hook does NOT fire by default. Commit
+# through it with:  git -c core.hooksPath=.git/hooks commit -m "..."
+# Deliberate bypass: git commit --no-verify, and say so in the message.
+
+exec sh "$(git rev-parse --show-toplevel)/tests/gate.sh"

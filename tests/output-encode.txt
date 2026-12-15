@@ -69,3 +69,15 @@ INSTRUMENTS: tests/floorcal.py (the strip, the floor test and both tables) and t
 printing its distinct hashes before anything is rendered. Native 412x915, the page's sea, the shipped sea state, t = 12,
 scene 0, threshold 0.25 linear, reference /downloads/ref-original.jpg with no ICC profile so sRGB is assumed. CC BY-SA
 4.0, Patrickroque01. Nothing deployed.
+
+7. CORRECTION, 2026-12-15 15:35: THE STRIP DID NOT DETECT THE ENCODE, AND THIS FILE SAID IT DID. Section 1 above claims
+   "the strip confirms it in the same run: the five constants now read as the sRGB encode". The strip as it stands cannot
+   make that measurement: its constant builds REPLACE the output write with a constant, so an encode written at that write
+   is replaced along with it and the buffer reads identity. Re-proved on 2026-12-15 15:31 by restoring the encode from
+   section 1 verbatim: the strip read IDENTITY at 13/26/51/102/204, mean error 0.0006, and PASSED a shader that encodes.
+   The tables in section 2 were produced by the band instruments against the reference, not by the strip, and they stand.
+   What the strip actually answers is the separate question of whether the FRAMEBUFFER returns the values the shader
+   wrote - also worth a gate, and it is one.
+   The condition that catches an output encode is now a source check in tests/strip.py (ENCODE_TOKENS scanned over the
+   output line and the eight lines above it, comments excluded), and it refuses on the section 1 encode verbatim. The
+   pre-commit gate (tests/gate.sh) runs both.

@@ -9,7 +9,10 @@ stale - fix it rather than trusting it.
 
 ## 1. WHAT IS IN THE TREE
 
-**HEAD: `034114ff123bc4ad8f2567f1427cefc5e257821a`, branch `rebuild-eba3df3`. `shader.js` hashes to
+**Branch `rebuild-eba3df3`, in the local clone. This record travels in the tree, so its own commit's hash is not written
+inside it: `git rev-parse --short HEAD` is the answer, and `git log -1 --oneline -- shader.js` is the last commit that
+changed the water (`614e45b`, the encode revert). The last PUSHED commit is `034114f` and it is behind this tip -
+`a0c651f` and later are local only, because pushes are paused. `shader.js` hashes to
 `05bfc26ac92492343db2c503045ebd0df144081d`.**
 
 The shipped build carries exactly two changes this lane made, plus the shipped sea state:
@@ -53,15 +56,35 @@ they carry is also written into a `tests/*.txt` record.
 
 ---
 
-## 3. HOOKS AND PROBES THAT ARE ABSENT
+## 3. HOOKS AND PROBES: WHAT IS THERE, AND WHAT IS STILL ABSENT
 
-- **No git hooks.** `.git/hooks` holds only the samples. Nothing enforces `patchlib` at commit time, so a script that
-  patches by `.replace()` can still be committed. The discipline is in the instruments, not in a hook.
-- **No CI, no test runner, no deploy script.** Every instrument is run by hand: `python3 tests/<name>.py`.
-- **No automatic positive control.** Each sweep prints its own distinct hashes (`patchlib.distinct()`), which is the rule,
-  but nothing forces a new script to include it.
-- **No automatic calibration strip.** `tests/floorcal.py` runs the strip when invoked; it is not attached to every frame.
-- **No `.gitignore`.** `tests/__pycache__` is tracked, 26 `.pyc` files, inherited from the history. A wart, not a risk.
+- **The gate exists: two conditions and nothing else.** `tests/gate.sh`, run by `.git/hooks/pre-commit` (a three-line
+  shim that execs it), refuses a commit unless (1) `tests/strip.py` reads IDENTITY and the shader's own output path
+  carries no transfer function, and (2) `tests/poscontrol.py` builds the canonical sweep - the shipped shader plus the
+  seven one-term-off builds - and every build hashes differently. Local only: no network, no credential, nothing that
+  phones home. Both halves also run by hand.
+- **IT HAS BEEN SEEN TO REFUSE, TWICE, ON 2026-12-15.** (1) The 15 December sRGB encode restored verbatim at the output
+  line and staged: `gate: REFUSED - the calibration strip does not read IDENTITY.` (2) The canonical sweep with the
+  shipped build entered twice, which is the 15 December failure reproduced: `poscontrol: FAIL - patchlib: 'ship' and
+  'ship again' are the same shader (fc6737d19f)`, then `gate: REFUSED - the canonical sweep does not produce distinct
+  builds.` Both were reverted, and in both cases no commit was created: HEAD stayed at `f73088b`.
+- **A HOOK THAT NEVER RUNS IS NOT A GATE, AND HERE IT DOES NOT RUN BY DEFAULT.** git is invoked in this environment with
+  `core.hooksPath=/dev/null` (it arrives in `GIT_CONFIG_PARAMETERS`), so a plain `git commit` bypasses the installed hook
+  entirely. This was found the only way it can be: a deliberately broken change was staged, the commit was attempted, and
+  it LANDED with no hook output. Commit through the gate with `git -c core.hooksPath=.git/hooks commit -m "..."`, or run
+  `sh tests/gate.sh` yourself and use `--no-verify`. A repository-local `core.hooksPath` setting cannot fix it, because
+  the command-line `-c` wins.
+- **The strip cannot see an encode at the output line by rendering alone.** Its constant builds replace the output write,
+  and an encode written at that write is replaced with it: on 2026-12-15 15:31 the 15 December encode, restored verbatim,
+  read IDENTITY at 13/26/51/102/204 with mean error 0.0006 and PASSED. The condition that catches it is the source lint
+  added to `tests/strip.py` in the same hour (`ENCODE_TOKENS` over the output line and the eight lines above it, comment
+  lines excluded). The render is kept for the different question it does answer: whether the FRAMEBUFFER hands back the
+  values the shader wrote. `tests/output-encode.txt` carries a correction saying the strip did not detect the encode.
+- **`.gitignore` exists** - it existed all along, contrary to what the previous version of this section said - and now
+  carries `__pycache__/` and `*.pyc`. `tests/__pycache__` was untracked in the same commit: **26 tracked `.pyc` files are
+  gone from the index** and remain on disk, ignored. The duplicated `S-*.html` line in that file was removed at the same
+  time; it changed nothing.
+- **No CI, no test runner, no deploy script.** Every instrument is still run by hand: `python3 tests/<name>.py`.
 - **No credential material anywhere in the tree.** The push token is fetched from the vault per push into a 0700 one-shot
   helper that is deleted immediately; the greps for it in `.git`, the tree and the helper read zero after every push.
 
@@ -136,11 +159,13 @@ match lies between them near a 3 to 5 per cent cut, interpolated on a curve that
 
 ## 7. WHAT A FRESH RUN SHOULD DO FIRST
 
-1. `git log --oneline -1` and `git hash-object shader.js` - confirm `034114f` or later and
-   `05bfc26ac92492343db2c503045ebd0df144081d` or a stated successor.
-2. `python3 tests/floorcal.py` - the calibration strip must read **identity** (0.05/0.10/0.20/0.40/0.80 come back at
-   13/26/51/102/204, mean error 0.0006). If it reads the sRGB encode, someone added an output encode and did not read
-   `tests/output-encode.txt`.
+1. `git log --oneline -1` and `git hash-object shader.js` - confirm a tip at or after the commit carrying this record,
+   and `05bfc26ac92492343db2c503045ebd0df144081d` or a stated successor for the water.
+2. `sh tests/gate.sh` - the one command that settles both standing conditions: the calibration strip reads **identity**
+   (0.05/0.10/0.20/0.40/0.80 come back at 13/26/51/102/204, mean error 0.0006) with no transfer function in the output
+   path, and the canonical sweep produces eight distinct builds. If it refuses, read the refusal before touching
+   anything: `tests/output-encode.txt` explains the encode, and the second condition is the 15 December identical-builds
+   failure. Commit through it with `git -c core.hooksPath=.git/hooks commit` - see section 3.
 3. `git status --porcelain` - the tree is clean at HEAD. Anything uncommitted is a scratch result and is not a result.
 4. **PUSHES ARE PAUSED** as of 2026-12-15 under a fleet-wide token containment: no GitHub write from this lane until the
    parent lifts it. Local commits continue; the durable copies in section 2 are the safety net.
