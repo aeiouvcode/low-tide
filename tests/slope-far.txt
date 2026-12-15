@@ -1,0 +1,80 @@
+THE FAR FIELD'S SLOPE VARIANCE, MEASURED FROM THE SHADER'S OWN NORMAL FIELD (2026-12-15 09:43)
+instrument: tests/farslope.py, scene 0 (last light), 412x915, horizon row 400 from the frame.
+
+WHY THIS EXISTS. Every gain arm on the far field tonight (P, S, U, V2) either did nothing or brightened a wash.
+"The far field needs structure, not brightness" is a claim about SLOPE VARIANCE at distance, and it decides
+between the two remaining structure levers instead of running both.
+
+METHOD. The shipped fragment shader is rendered with one statement inserted immediately after
+`vec3 n=waveN(hit.xz,.35);` - the pixel's own world position, own distance, own LOD fade and own eps are the
+shipped ones, only the output changes. Three passes: the slope components n.x/n.y and n.z/n.y at 16 bit each; the
+distance length(hit.xz) and the eye height ro.y; and dot(n,hv) with the specular exponent k = mix(1200,240,rough).
+From the third the specular drive pow(max(dot(n,hv),0),k) is reconstructed per pixel and its coefficient of
+variation within a band is the structure number.
+
+THE FRAME IS THE ACCEPTANCE'S FRAME. The probe reads back an eye height of 2.627 m, which is the shipped
+ro.y = camH 2.2 + waveAmp .28 * 1.2 + bob, and its bands land where the frame-detected horizon puts them.
+
+  band   rows      dist m (med)   tilt sigma deg     rms tilt   k med   lobe half   sigma/lobe   spec CV   spec above half
+                                     x  /  z            deg               deg
+   1    404- 455       48.8       4.99 / 2.91          7.15      1198      1.95         2.56      6.34       0.0096
+   2    455- 506       24.8       6.61 / 4.36          9.70      1203      1.94         3.40      9.57       0.0029
+   3    506- 557       17.8       6.77 / 5.39          8.72      1203      1.94         3.48      5.09       0.0131
+   4    557- 608        9.7       7.30 / 5.70          9.37      1203      1.94         3.75      6.55       0.0071
+   5    608- 659        7.5       6.25 / 4.85          8.14      1203      1.94         3.21      5.51       0.0104
+   6    659- 710        6.0       9.07 / 6.17         12.11      1203      1.94         4.67     17.00       0.0010
+   7    710- 761        5.3       6.55 / 4.33          9.65      1203      1.94         3.37     33.07       0.0003
+   8    761- 812        4.7       7.20 / 5.44          9.33      1203      1.94         3.70     10.90       0.0007
+   9    812- 863        4.1       6.36 / 4.99          9.46      1203      1.94         3.27      8.98       0.0030
+  10    863- 915        3.5       4.82 / 3.28          9.21      1203      1.94         2.48     19.41       0.0005
+
+BAND 1 IS NOT SLOPE-STARVED. Its tilt spread is 4.99 deg across the x axis and 2.91 deg across z, against 4.82 and
+3.28 in the nearest tenth of the water. THE FAR FIELD CARRIES AS MUCH SURFACE RELIEF AS THE NEAR FIELD DOES. Its
+relief is more than twice the specular lobe's half-width (2.56x), so the geometry is not merely present, it
+over-modulates the lobe: the specular drive's own coefficient of variation in band 1 is 6.34, and only 0.96 per
+cent of band-1 pixels sit above half the band's specular maximum.
+
+THE PICTURE DOES NOT SHOW IT. The same band's LUMINANCE is 16.8 per cent above half its own maximum, and its
+luminance CV is 0.29 against the specular's 6.34. THE FAR FIELD'S STRUCTURE IS IN THE SPECULAR TERM AND THE BAND'S
+BRIGHTNESS IS NOT: the band is broadly bright because of a smooth term sitting under the glints, which is what a
+wash is.
+
+THE CONTROLS, x-tilt sigma in degrees. nodet forces the detail layer off - a diagnostic build, never shipped:
+  band     .30 shipped    .12 (the floor M2 replaced)   nodet
+   1         4.99            4.88   -2.3%              2.77  -44.5%
+   2         6.61            6.56   -0.7%              3.65  -44.8%
+   3         6.77            6.77   -0.1%              4.09  -39.7%
+   4         7.30            7.29   -0.2%              3.85  -47.2%
+   5-10      unchanged                            -64.8 to -80.5%
+The nodet control collapses the spread by 40 to 80 per cent, most in the near field, so the probe is reading the
+normal field and not something else. The floor control is the finding: THE FADE FLOOR MOVES BAND 1's SLOPE SPREAD
+BY 2.3 PER CENT. Arm M2 was accepted on the vertical profile and it did move the picture, but it is not where the
+far field's relief lives - the detail layer is, and it supplies about 45 per cent of band 1's spread.
+
+NO SUB-PIXEL STRUCTURE IS HIDING. At three times the sampling band 1's tilt sigma is 4.98 deg against 4.99 at the
+frame's own sampling, so nothing in this number depends on where the grid falls.
+
+WHAT THE REFERENCE CANNOT GIVE. A photograph carries no normals, and the only route to a slope distribution from
+one is the glitter geometry, which needs that camera's height and pitch - we do not have them. Comparing image
+statistics band by band across two different cameras is the k-share error again, so the reference's slope sigma is
+NOT measurable with what this lane holds. What the reference does pin down is the SHAPE of its band: 1.76 per cent
+of its own band-1 pixels above half the band maximum, against our 16.8. That is a statement about where a band's
+brightness comes from, not about how much slope it has, and it is the same defect seen from the other side.
+
+INFERRED, NOT MEASURED, and it is the largest distance-dependent smooth term in the shader: fog is
+1-exp(-dist*.004*(1+fogAmt*6)) with fogAmt .16 at last light, so 32 per cent of the far field's colour is replaced
+by a smooth sky gradient at band 1's median distance of 48.8 m, 54 per cent at 100 m and 83 per cent at the top of
+band 1 at 229 m. The tone map col/(1+.22 col) then takes a 3.0 peak down to 1.81 while leaving a .3 value at .28.
+Both flatten the band without touching a normal.
+
+WHAT THIS DECIDES. The parent's rule was: slope variance near zero means T, comparable means P. The measurement says
+NOT NEAR ZERO, and by that rule T is not the lever on the "structure is missing" argument. But the same measurement
+shows the binary was incomplete: the band's brightness is carried by a smooth term, so an arm that only changes the
+geometry cannot lower the broad bright share. T would raise band 1's sigma further and sparsify the glints (sparsity
+up, bright share down on the specular, the band's floor untouched); P changes the balance between the sky reflection
+and the dark body at a grazing Fresnel weight of about 0.6 to 0.9 in band 1, which darkens the far field rather than
+re-texturing it. The unit that settles which smooth term owns the band is a decomposition of band 1's luminance into
+its specular, reflection, body and fog shares - one render per term, read on the same band and the same guards.
+PREDICTION, stated before that run: if fog owns a large share, removing it lowers band 1's mean and raises its
+above-half fraction toward the reference's narrow band while leaving the slope field untouched; if fog's share is
+small, the sky reflection owns it and P is the lever.
