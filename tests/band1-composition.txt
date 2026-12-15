@@ -1,0 +1,54 @@
+BAND 1'S BRIGHT POPULATION, DECOMPOSED ON THE ABSOLUTE STATISTIC. ARM N IS OUT. (2026-12-15 09:59)
+
+THE HORIZON IS PINNED AND WRITTEN DOWN, which is item 2 of the parent's unit. For every 412x915 capture on this lane:
+HORIZON ROW 400, frame-detected by glitter_geom.horizon_from_frame and cross-checked against the formula's 393.45 - the
+seven rows between them are wave crests at the horizon and the frame is the measurement. Band edges: offset 4 below the
+horizon, ten equal bands over the remaining rows, BAND 1 = ROWS 404-455, and band 10 clipped to row 907 because the
+timestamp strip occupies the bottom 8 rows. Every bright share in this record states that edge, and band 1 states a
+range, because a two-row shift moves the reference's band 1 by a factor of 2.4.
+
+ARM N IS OUT, on the parent's reversal at 09:57. The record: N was accepted at 09:05 on the self-normalised k-share,
+where the reference's bottom three tenths read 0.0003 / 0.0000 / 0.0000. On absolute linear luminance above 0.25 the
+reference carries 0.0054, 0.0057 and 0.0033 in bands 6, 7 and 8, and N held ours at 0.0000 in all three. Removing it puts
+bands 2 to 8 inside 0.55 to 1.83 of the reference's share and leaves band 1 unmoved at 11.2 times it, because N's ramp
+reads 1.000 at 48.8 m. The median luminance moves by under 4 per cent in every band, so the flecks return as contrast
+and not as a brighter wash. shader.js line 254 is now col+=sunCol*spec*bandBump*(1.-cloudCov*.5); with the reason
+written beside it.
+
+BAND 1'S COMPOSITION. instrument tests/band1share.py, the probe at t = 12 on the shipped build, band 1 rows 404-455,
+two statistics: the absolute share above 0.25 linear, and the band's OWN tail share (median + 0.5*(peak-median) inside
+band 1), which is level-invariant and is what separates "this term makes pixels bright" from "this term raises the
+whole band". The tail measure is used within one band of one image and never compared across images.
+
+  term removed   abs bright   share of it   own tail   share of the tail
+  (shipped)         0.0498          -         0.0098           -
+  specular          0.0200       59.8 %       0.0053       46.1 per cent
+  reflection        0.0176       64.7 %       0.0067       31.6 per cent
+  body              0.0471        5.5 %       0.0094        4.4 per cent
+  foam              0.0497        0.2 %       0.0098        0.0 per cent
+  rake              0.0497        0.3 %       0.0099       -0.5 per cent
+  ambient           0.0494        1.0 %       0.0098        0.0 per cent
+  subsurface        0.0498        0.0 %       0.0098        0.0 per cent
+  fog               0.0625      -25.4 %       0.0193      -96.6 per cent
+
+  THE BRIGHT POPULATION IS 46 PER CENT SPECULAR AND 32 PER CENT REFLECTION, and nothing else contributes: foam, rake,
+  ambient and subsurface are all under 5 per cent of the tail between them. The two terms sum past 100 on the absolute
+  measure because removing either drops the band's level enough to take pixels below a fixed threshold - which is why
+  the level-invariant column is the one to read.
+
+  AND THE FOG IS A NEGATIVE TERM: removing it nearly DOUBLES band 1's tail, 0.0098 to 0.0193. The atmosphere is not
+  adding to the bright band, it is flattening what is there. That is the second independent sign that the fog's 32 to
+  83 per cent mix over band 1 is costing the far field its structure.
+
+THE PREDICTION AND WHETHER IT HELD. Stated before the render: the specular owns most of band 1's bright area and the
+reflection owns its mean; falsified if removing the reflection drops the bright area by more than half. It came back
+at 64.7 per cent on the absolute measure, which FALSIFIES it, and at 46.1 against 31.6 on the level-invariant measure,
+which confirms its direction. The falsification is the level confound and not a fact about the picture - but it was
+stated as a falsifier and it fired, so it is recorded as fired.
+
+THE EARLIER TWO-LOBE FINDING does not transfer: it was measured on a k-share, and this decomposition on absolute and
+level-invariant statistics supersedes it. Any lobe claim from before 09:57 must be re-derived on these two columns.
+
+THE RANGE, since the band edge makes it one: our band 1 is 0.0336 on the frame capture, plus or minus 5 per cent under
+a two-row horizon shift; the reference is 0.0030 with a range of 0.0018 to 0.0044. THE COMPARISON IS 8 TO 19 TIMES, and
+band 1 is where the next arm goes.

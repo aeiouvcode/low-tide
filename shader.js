@@ -245,7 +245,13 @@ void main(){
     float spec=pow(max(dot(n,hv),0.),mix(1200.,240.,rough))*mix(3.,.35,rough)+pow(max(dot(n,hv),0.),240.)*.10;
     col=mix(body,refl,fres);
     float bandBump=mix(1.,2.6,smoothstep(16.,22.,dist)*smoothstep(40.,30.,dist));
-  col+=sunCol*spec*bandBump*mix(.18,1.,smoothstep(5.,26.,dist))*(1.-cloudCov*.5);
+  // ARM N IS OUT, on the parent's reversal at 09:57 and on the surviving statistic. N was accepted at 09:05 on the
+  // self-normalised k-share, where the reference's bottom three tenths read 0.0003/0/0; on absolute linear luminance
+  // above 0.25 the reference carries 0.0054, 0.0057 and 0.0033 in bands 6, 7 and 8, and N held ours at 0.0000 in all
+  // three. Removing it puts bands 2 to 8 inside 0.55 to 1.83 of the reference's share, leaves band 1 unmoved at 11.2
+  // times it because the ramp reads 1.000 at 48.8 m, and moves the median luminance by under 4 per cent in every band -
+  // the flecks return as contrast, not as a brighter wash. tests/fleck-shape.txt, tests/reference-profile.txt.
+  col+=sunCol*spec*bandBump*(1.-cloudCov*.5);
     float foamMask=fbm(hit.xz*.3+vec2(t*.1,0.))*.75+fbm(hit.xz*.09+vec2(0.,t*.05))*.6;
     float foam=smoothstep(.55,1.35,crest+foamMask*.4);
     foam*=smoothstep(.34,.66,foamMask+crest*.22);
