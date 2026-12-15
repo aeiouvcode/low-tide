@@ -169,3 +169,11 @@ match lies between them near a 3 to 5 per cent cut, interpolated on a curve that
 3. `git status --porcelain` - the tree is clean at HEAD. Anything uncommitted is a scratch result and is not a result.
 4. **PUSHES ARE PAUSED** as of 2026-12-15 under a fleet-wide token containment: no GitHub write from this lane until the
    parent lifts it. Local commits continue; the durable copies in section 2 are the safety net.
+5. **IF THE WORKING TREE IS GONE, RESTORE IT AND RUN THE GATE THERE BEFORE TRUSTING ANYTHING.**
+   `git clone -b rebuild-eba3df3 ~/lt-preserve-2026-12-15/lt57-rebuild-eba3df3.bundle lt57 && sh tests/gate.sh`. Drilled
+   on 2026-12-15: the clone restored 239 tracked files at the tip with no alternates and no reference to the working tree,
+   and its gate printed the same five bytes (13/26/51/102/204, mean error 0.0006) and the same eight shader hashes as the
+   tree it came from; breaking the shader in the restored copy made its own gate refuse. What the bundle does NOT restore:
+   the reference photograph and the frames, which are deliberately out of the tree and live in
+   `~/lt-preserve-2026-12-15/` beside the bundle (the photograph was added there on 2026-12-15, because it was the one
+   thing the containment copy was missing while every instrument that compares against the reference needs it).
