@@ -8044,3 +8044,34 @@ AND THE SOMEWHERE ELSE IS ALREADY MEASURED: the sky-reflection probe took the to
 37 per cent of it is reflected sky, and the far water at 38 to 162 m is nearly all sky reflection because Fresnel at grazing is near 1 and
 the sky is a large bright field at sunrise. BAND 1 IS THE FAR WATER'S REFLECTED SKY, NOT A GLINT. That is why five shader levers and one
 scene parameter have all failed to move it: every one of them was aimed at the glitter, and the glitter is in band 2.
+
+### THE SKY READ, AND ARM M2: THE FAR WATER IS A MIRROR BECAUSE IT IS FLAT (2026-12-15 09:37)
+
+THE SKY, which the parent asked for:
+
+    reference  horizon sky mean 0.3063, mid sky 0.1658, top of frame 0.2131   horizon/top = 1.44
+    arm R      horizon sky mean 0.2731, mid sky 0.1267, top of frame 0.0431   horizon/top = 6.34
+
+SO BAND 1 IS NOT EXPLAINED BY A BRIGHTER SKY: our sky just above the horizon is 0.273 against the reference's 0.306, slightly dimmer. What differs is
+the WATER under that sky - the reference's far water is 0.065 against its 0.306 sky, a fifth, while ours is 0.131 against 0.273, about half. At grazing
+incidence a flat surface mirrors the sky almost completely, so the reference's dark far water means its surface is not flat there: it shows the
+shadowed backs of waves. OURS IS FLAT, because the LOD fade takes every component to 12 per cent of its amplitude by distance, and a flat surface is a
+mirror.
+
+ARM M2, the LOD fade floor .12 to .30 - arm M's change, reverted when it was judged on a band anchored 9.6 rows too high and on a k-share that could
+not compare two images, and reopened for that reason:
+
+    band 1  mean 0.1310 -> 0.1227, 0.20 L 0.1054 -> 0.0780   (-26%)
+    band 2  mean 0.0827 -> 0.0810, 0.20 L 0.0540 -> 0.0529   held within 2%
+    band 3  0.0130 -> 0.0144      band 4  0.0130 -> 0.0135   held
+    near field bands 8-9  0.0036 -> 0.0026 and 0.0051 -> 0.0030   improved
+    sparsity ratio 1.98 -> 2.34 toward the reference's 4.44
+
+PASSES ITS OWN TRADE and it is the first arm to move band 1 at all - 26 per cent at the loose threshold, where six mechanisms before it moved nothing.
+It does not close the fifteen-fold gap, which confirms the far water's flatness is a contributor and not the whole of it.
+
+THE GUARD AS I WROTE IT WAS MIS-SPECIFIED AGAIN: "near field below 70 per cent stays at or under 0.0015 at 0.20 L" - arm R itself reads 0.0051 in
+band 9, so the guard fails both arms and cannot discriminate. Recorded rather than quietly dropped; M2 improves that field by 40 per cent and the
+guard should have been written as a comparison with arm R rather than an absolute.
+
+SHIPPED as the new baseline.

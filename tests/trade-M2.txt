@@ -1,0 +1,19 @@
+ARM M2 TRADE, written before the frame is captured (2026-12-15 09:37).
+
+THE SKY READ, which the parent asked for:
+    reference  horizon sky mean 0.3063, mid sky 0.1658, top of frame 0.2131   horizon/top = 1.44
+    arm R      horizon sky mean 0.2731, mid sky 0.1267, top of frame 0.0431   horizon/top = 6.34
+SO OUR SKY AT THE HORIZON IS COMPARABLE TO THE REFERENCE'S (0.273 against 0.306) and band 1 is NOT explained by a brighter sky. What differs is the
+WATER below that sky: the reference's far water is 0.065 against its 0.306 sky - a fifth - while ours is 0.131 against 0.273, about half. At grazing
+incidence a flat surface mirrors the sky almost completely, so the reference's dark far water means its surface is NOT flat there: it is showing the
+shadowed backs of waves. Ours is flat because the LOD fade takes every component to 12 per cent of its amplitude by distance, which is the mirror.
+
+Change: ONE parameter - the LOD fade floor from .12 to .30 (this is arm M's change, reverted when it was judged on a band anchored 9.6 rows too high and
+on a k-share that could not compare two images).
+
+Prediction, bands 4 rows below each image's own horizon, absolute luminance:
+    band 1  0.20 L FALLS from 0.1054 toward 0.0069, mean falls from 0.1310 toward 0.0651
+    band 2  0.20 L HOLDS or rises, 0.0540 against 0.0609
+    bands 3-4 hold within 25 per cent at 0.50 L
+    near field below 70 per cent stays at or under 0.0015 at 0.20 L
+FAILURE: band 1 falling only because band 2 falls with it (dimming), or the 0.50 L shares falling anywhere.
