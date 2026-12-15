@@ -6407,3 +6407,44 @@ and needs a decision about the haze before it starts.
 
 THE GUARD. The critic's verdict was that the sea reads as alive. Nothing here was shipped, so nothing here has put
 that at risk; the next candidate has to keep it.
+
+### FOUR ARMS AT THE COVERAGE DEFECT, NONE OF THEM MOVED IT (2026-12-15 07:59)
+
+Acceptance for the arm, from the parent: coverage at k=0.15 from 17.27 per cent toward the reference's 1.89, fleck
+median near 2 px, far-field churn kept at 0.10 to 0.12 s, horizon softness judged on a crop. Nothing shipped; shader.js
+is byte-identical to the base at every point below.
+
+    arm  what changed                                        coverage at k=0.15    change
+    A    far specular exponent 60 -> 240                     16.79%                -2.8%
+    B    fog look-up direction turned 35% toward the ray     16.19%                -6.2%
+         the facet reflects
+    C    fine normal detail extended from 30-150 m to        16.86%                -2.4%
+         40-400 m (far-quarter flecks 185 -> 216)
+    D    fog COLOUR at 0.45 of the horizon sky               14.74%                -14.6%
+         (far-quarter flecks 185 -> 96)
+    D2   fog AMOUNT at 0.35 (diagnostic, previous section)    9.25%                -46.4%
+         and 4.96% -> 0.40% at k=0.50
+
+THE WASH CANNOT BE BROKEN BY MODULATING IT, with these levers. Turning the fog's look-up toward the reflected ray does
+almost nothing because skyGrad is smooth over the angular range the facets sweep: a smooth function of a smooth
+direction is still smooth. Extending the fine normal detail into the far field changes the fleck count but not the
+bright share, because the bright share is set by the fog, not by the surface under it. Cutting the fog's RADIANCE does
+more than the other three and simultaneously LOSES flecks (185 to 96), which is the wrong direction on the other half
+of the target.
+
+WHAT THE FOUR ARMS TOGETHER SAY: the only lever that moves coverage toward the reference is the fog's AMOUNT, and that
+is the one the parent ruled out as the primary move because the haze carries the far water's distance. So the decision
+is not mine to make and returns with numbers: -46.4 per cent of coverage at k=0.15 and -92 per cent at k=0.50 costs
+0.35 of the fog, and the picture changes with it.
+
+A CAVEAT ON THE TARGET ITSELF, stated because it could be worth a factor. Coverage compares the FRACTION of each frame
+that is bright. The reference photograph's field of view is unknown and ours is the page's; a narrower field of view
+puts the same physical path across a smaller share of the frame. That cannot explain a factor of nine, but it is not
+one, and the comparison across two cameras is not like-for-like in the way the temporal comparison against our own
+frames is.
+
+WHAT I WOULD TRY NEXT, and it is not a fog tweak: the far water's brightness should come from the surface, which means
+the fog must not be what fills it. Either the haze is applied to the surface's contribution rather than replacing it
+(fog attenuating body and reflection separately, at different strengths), or the far water needs enough facet structure
+that the reflection itself carries the band and the fog only dims it. Both are structural changes to the shading order,
+not parameters, and both need the haze decision first.
