@@ -1,0 +1,100 @@
+THE TEXTURE SCALE IN CYCLES PER DEGREE: THE RATIO IS TWO TO THREE, NOT TEN, AND THE REAL DEFECT IS THE SPECTRUM'S SLOPE (2026-12-15 10:42)
+
+WHY THIS MEASURE. Three differences are visible in one glance - texture scale, the glitter path, contrast - and the
+first is upstream of every ratio this lane has measured: change the dominant wavelength and band 3's level, band 5's
+level, the CV, the glitter width and the bright population all move with it. Cycles per degree is the statistic that
+compares two images taken with different lenses from different heights, because it is what the eye receives. Same
+move that made the angular axis work when the row axis did not.
+
+THE MEASUREMENT. Horizontal cuts only, no resampling and no interpolation. Our horizontal angular scale is constant in
+the shader: uv.x = (2x-W)/H with rd.z = -1.6, so 2/(H*1.6) rad per pixel = 0.07827 degrees. The reference's is constant
+from its focal plane: 1/3941.5 rad per pixel = 0.01454 degrees. Both are cut to the same angular width, 32.2 degrees,
+which is all our frame has, so the two spectra share a frequency resolution and a lowest frequency. Each row is
+detrended, Hann-windowed and FFT'd; the spectra are averaged over the band's rows and over five phases.
+
+THE PEAK IS NOT USABLE AND THE FIRST RUN PROVED IT: both images peaked at 0.124 cycles per degree, which is simply the
+lowest frequency a 32.2-degree window resolves, because a natural image's power falls with frequency and its maximum
+is always at the bottom. So the statistic is cumulative: f50 and f90, the frequencies below which half and nine tenths
+of the power lies, plus the log-log slope of the spectrum.
+
+1. THE HORIZONTAL SPECTRUM, cycles per degree:
+
+     band   angle             ours f50  ours f90   ref f50   ref f90   ratio f50  ratio f90   slope ours / ref
+      1    0.51- 4.50 deg     0.248     1.612     0.217     2.512      1.14       0.64      -2.10 / -1.32
+      2    4.50- 8.36 deg     0.248     1.488     0.465     2.791      0.53       0.53      -2.11 / -1.27
+      3    8.36-12.22 deg     0.248     1.364     0.589     3.381      0.42       0.40      -2.25 / -1.12
+      4   12.22-15.97 deg     0.341     1.457     0.713     3.722      0.48       0.39      -2.14 / -1.03
+      5   15.97-19.59 deg     0.403     1.799     1.086     4.187      0.37       0.43      -2.09 / -0.85
+
+   THE ANSWER TO THE QUESTION ASKED: the ratio is 2 to 3 in the near field, not 10. Ours is 2.4 to 2.7 times coarser
+   than the reference at bands 4 and 5, and equal to it at band 1.
+
+   AND THE STRUCTURAL FINDING IS BIGGER THAN THE RATIO. The reference's dominant frequency RISES FIVE-FOLD across the
+   overlap, 0.217 to 1.086; ours rises 1.6-fold, 0.248 to 0.403, and is pinned at 0.248 through the first three bands.
+   A ripple field of fixed wavelength in metres, seen at increasing depression angle, rises as 1/tan^2(theta) - a
+   factor of fifty across this range - so the reference follows about a tenth of the geometric rise and we follow
+   almost none of it. Ours does not get finer toward the camera the way a real sea does.
+
+   THE SLOPE IS THE OTHER HALF AND IT IS CONSISTENT EVERYWHERE: ours -2.09 to -2.25 in every band, the reference -1.32
+   to -0.85 and flattening with angle. A log-log power slope of -2 is what an fbm whose amplitude halves per octave
+   produces, which is exactly what `fbm()` in this shader does (a*=.5, five octaves, x2.03). The reference's -1.1 is a
+   much flatter spectrum, meaning it carries relatively far more fine detail at every scale, not just a smaller
+   dominant wavelength. Ours is too red, and that single number explains both the coarse look and the low CV match.
+
+2. THE VERTICAL AXIS, as a check on the direction dependence. Same treatment along the view, each band resampled to a
+   uniform angular grid:
+
+     band     1      2      3      4      5
+     ours f50 0.251  0.518  0.622  0.535  0.497
+     ref  f50 0.251  0.518  0.518  1.070  0.276
+     ratio    1.00   1.00   1.20   0.50   1.80
+     f90 ratio 0.31  0.48   0.36   0.20   0.64
+
+   THE f50 NUMBERS HERE ARE NOT TRUSTWORTHY AND THE REASON IS THE BAND WIDTH: a band is 3.6 to 4 degrees wide, so at
+   0.5 cycles per degree there are only two cycles across it and the cumulative statistic quantises to the few bins
+   available. It is reported because it was measured, not because it decides anything. THE f90 COLUMN IS USABLE and it
+   says the same thing as the horizontal axis in a stronger form: ours carries 0.20 to 0.64 of the reference's fine
+   detail along the view. Both axes agree that we are short of high frequency.
+
+3. THE CODE SIDE, which is a second instrument for free: cycles/deg = k*d/(360*tan(theta)) with d = h/tan(theta),
+   h = 2.54 m, k = 2*pi/length, and the LOD fade the shader applies at each component's own distance.
+
+     band  angle   d(m)    47.0m   23.0m   13.0m    7.5m    4.9m    3.2m    2.2m    fbm 0.31/0.61 m   visible share
+      1    2.50    58.1    0.49    1.01    1.78    3.09    4.73    7.24      -       74.72/37.97         94 %
+      2    6.43    22.5    0.07    0.15    0.27    0.47    0.71    1.09    1.59      11.26/ 5.72         99 %
+      3   10.29    14.0    0.03    0.06    0.10    0.18    0.27    0.42    0.61       4.34/ 2.20        100 %
+      4   14.10    10.1    0.01    0.03    0.05    0.09    0.14    0.22    0.32       2.27/ 1.15        100 %
+      5   17.78     7.9    0.01    0.02    0.03    0.06    0.09    0.13    0.20       1.39/ 0.71        100 %
+
+   THE CODE PREDICTS THE FLATNESS. In band 1 the visible components sit at 0.49 to 4.7 cycles/deg; in band 5 they sit
+   at 0.01 to 0.20. The set of components shifts downward with proximity faster than the LOD reveals shorter ones, so
+   the angular spectrum stays put - which is precisely the measured 0.248 in bands 1 to 3. THE MEASURED f50 SITS ABOVE
+   THE WAVE LIST IN THE NEAR BANDS AND BELOW IT AT THE HORIZON, which is what tells you what the eye is actually
+   seeing: in the near field the fbm ripple carries the texture (1.39 and 0.71 cycles/deg at band 5), not the wave
+   list; at the horizon the ripple is at 38 to 75 cycles/deg, far above the pixel Nyquist of 6.4, so the swell carries
+   it there.
+
+4. WHAT THIS NAMES AS THE NEXT UNIT. Not the wave list's wavenumber scale - the ratio is 2 to 3, not 10, so rescaling
+   the seven components would overshoot the near field and undershoot the horizon. The two levers the measurement
+   points at are:
+   a. THE DETAIL LAYER'S SPECTRAL SLOPE. `fbm()` halves its amplitude per octave, which is a -2 power slope; the
+      reference is -1.1. Flattening the octave gain (a*=.5 toward a*=.7, or more octaves at the same base) moves the
+      slope toward the reference and adds fine detail at every scale at once, which is what both axes say is missing.
+   b. THE NEAR FIELD'S RIPPLE SCALE. At band 5 the fbm ripple lands at 0.71 and 1.39 cycles/deg where the reference's
+      f50 is 1.086; the ripple's base frequency (2.2 per metre, x0.75 in x and x1.45 in z) is about a factor of two too
+      coarse in angle for the near field.
+   Both are properties of the detail layer rather than of the swell, and both are checkable with this file before any
+   frame is looked at.
+
+5. CAVEATS THAT TRAVEL WITH THESE NUMBERS.
+   - Horizontal cuts sample the cross-view component. Six of our seven swell components travel mostly along the view,
+     so their horizontal wavelengths are 1.2 to 12 times their true ones and the horizontal spectrum under-represents
+     them. The reference's ripple field has no known direction. The vertical axis was measured to check this and agrees
+     on f90, so the conclusion does not rest on the horizontal axis alone.
+   - No metre conversion is offered for the reference: its camera height is unknown, and the conversion printed in the
+     working only means anything for ours. Cycles per degree needs no height, which is why it is the statistic.
+   - One photograph against five phases of one build. The reference is a single instant and its own texture varies
+     across the frame; the f50 values are whole-band averages of that one frame.
+
+INSTRUMENTS: tests/wavescale.py (horizontal, both images, five phases). Reference /downloads/ref-original.jpg,
+CC BY-SA 4.0, Patrickroque01. Our frames /tmp/cap-body16, shipped 0.16 build, blob 4c2eab88.
