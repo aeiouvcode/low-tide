@@ -8,7 +8,7 @@ Nothing here is shipped; this is the artifact the look change is judged on.
 """
 import base64, json, os, sys
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cdp, capture, fogshare as F, patchlib as P, seaderive as SD
@@ -48,23 +48,27 @@ def main():
         return {k: render_full(s, vert, v) for k, v in builds.items()}
 
     R = cdp.with_session(W, H, 3, go)
-    scale, strip = 2, 92
+    scale, strip = 2, 58
     out = Image.new('RGB', (W * 2 * scale + 12, H * scale + strip), (18, 18, 20))
     for i, k in enumerate(('ship', 'best')):
         im = Image.fromarray((np.clip(R[k][:, :, :3], 0, 1) * 255).astype(np.uint8))
         out.paste(im.resize((W * scale, H * scale), Image.LANCZOS), (i * (W * scale + 12), strip))
     d = ImageDraw.Draw(out)
-    d.text((8, 8), 'SHIPPED SEA AND SKY', fill=(235, 235, 235))
-    d.text((W * scale + 20, 8), 'REFLECTION x0.70, BODY x0.45 - best measured build', fill=(235, 235, 235))
-    d.text((8, 26), 'band 1: 1.8x share / 1.41x level', fill=(175, 175, 175))
-    d.text((W * scale + 20, 26), 'band 1: 1.3x share / 1.23x level', fill=(175, 175, 175))
-    d.text((8, 40), 'band 2: 1.7x / 1.17    band 3: 1.8x / 0.65', fill=(175, 175, 175))
-    d.text((W * scale + 20, 40), 'band 2: 0.9x / 0.95    band 3: 1.6x / 0.63', fill=(175, 175, 175))
-    d.text((8, 54), 'band 4: 5.4x / 0.77', fill=(175, 175, 175))
-    d.text((W * scale + 20, 54), 'band 4: 4.6x / 0.78 - untouched by this build', fill=(175, 175, 175))
-    d.text((8, 72), 'THE SKY IS UNCHANGED IN BOTH PANELS - every difference is in the water.  The glitter goes from a '
-           'continuous warm sheen to discrete specks and the horizon reads crisper; neither is in the numbers above.',
-           fill=(150, 150, 150))
+    # TWO SHORT LABELS AND NO NUMBERS. Burned-in type does not scale: the numbers belong in the message beside the
+    # image, where they scale to any screen, and the image does one job - it shows the look.
+    font = None
+    for path in ('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
+                 '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'):
+        if os.path.exists(path):
+            font = ImageFont.truetype(path, 34)
+            break
+    def label(x, text):
+        if font is not None:
+            d.text((x, 12), text, fill=(240, 240, 240), font=font)
+        else:
+            d.text((x, 12), text, fill=(240, 240, 240))
+    label(10, 'SHIPPED')
+    label(W * scale + 22, 'REFLECTION 0.70 / BODY 0.45')
     out.save(OUT)
     print('PAIR WRITTEN: %s (%dx%d)' % (OUT, out.size[0], out.size[1]))
     return 0
