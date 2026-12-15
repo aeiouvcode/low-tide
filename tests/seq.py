@@ -24,6 +24,7 @@ def main():
     n = int(argv[argv.index('--frames') + 1]) if '--frames' in argv else 40
     step = float(argv[argv.index('--step') + 1]) if '--step' in argv else 0.05
     t0 = float(argv[argv.index('--t0') + 1]) if '--t0' in argv else 12.0
+    start = int(argv[argv.index('--start') + 1]) if '--start' in argv else 0
     dpr = int(argv[argv.index('--dpr') + 1]) if '--dpr' in argv else 1
     # the guard band must be in DEVICE rows for this dpr: the horizon is H*(1+camPitch)/2, not a row carried from a
     # 3x capture - that is the straddling error again, in the guard rather than in a statistic.
@@ -40,7 +41,7 @@ def main():
                                        'BITS': json.dumps([0] * capture.NCELL)})
         s.evaluate(pathpos.SEA_ONLY)
         for k, t in enumerate(times):
-            capture.grab(s, t, 0, os.path.join(out, 'seq-%03d.png' % k), band=band, dpr=dpr)
+            capture.grab(s, t, 0, os.path.join(out, 'seq-%03d.png' % (start + k)), band=band, dpr=dpr)
         return True
 
     print('band %d-%d of %d device rows' % (band[0], band[1], H))

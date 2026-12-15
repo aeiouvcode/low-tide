@@ -6534,3 +6534,41 @@ WHAT THIS MEANS FOR THE NEAR FIELD, the defect still open: the critic's "slow sh
 of about 0.13 s measured, about 0.17 s corrected, against a far field of about 0.08 measured and 0.10 corrected. The
 gap is real and it is a factor of about 1.6, not the factor of 4 the region-wide statistic claimed. An arm at the near
 field should be judged against this instrument and this window, with the bias stated, not against a region-wide number.
+
+### The 6 s window: the ordering survives, and the numbers land inside the critic's intervals (2026-12-15 08:05)
+
+120 frames at 0.05 s steps, 5.95 s, captured in three blocks of 40 that join seamlessly - every frame decodes its
+timestamp with a valid checksum, 10.000 to 15.950 s, and all 119 steps are exactly 50 ms. Sea only, dpr 1, scene 0,
+strip cropped before measurement so the static strip cannot inflate the front band.
+
+    band              rows        measured    control bias at that value   corrected   censored
+    far  0.00-0.10    393-444     0.115 s     -10%                          0.128 s     0.317
+    mid  0.10-0.30    444-547     0.147 s     -14%                          0.171 s     0.546
+    near 0.30-0.60    547-701     0.176 s     -18%                          0.214 s     0.445
+    front 0.60-1.00   701-907     0.142 s     -13%                          0.164 s     0.306
+
+Both are reported, uncorrected and corrected, per band, as instructed: the correction is interpolated from the AR(1)
+control at n=120, and a single factor would be wrong at the fast end, where the bias is 4 per cent, and at the slow
+end, where it is 31.
+
+THE ORDERING SURVIVED THE LONGER WINDOW. Far is the fastest band at 0.115 s and near is the slowest at 0.176 s, a
+ratio of 1.53 measured and 1.68 corrected. Front and mid sit between them. So "far faster than near" is a property of
+the frames rather than of the 2 s window, which was the thing to settle before any arm.
+
+AND THE UNCORRECTED NUMBERS LAND INSIDE THE CRITIC'S INTERVALS WITHOUT ANY CORRECTION AT ALL: it reported far 0.10 to
+0.12 s and near 0.14 to 0.22 s, and this instrument reads 0.115 and 0.176 on a window it was not tuned against. The
+correction is a caveat that travels with the numbers, not a fudge that makes them agree.
+
+THE FAR NUMBER IS NO LONGER NEAR THE FLOOR. 0.115 s is 2.3 sample intervals above the white-noise control's 0.050 s,
+where the 2 s window's 0.079 was 1.6 and could have been an artefact of resolution.
+
+THE TWO CONTROL BUGS, recorded because the next person to touch this estimator will reintroduce the second one:
+1. An AR(1) with e-folding time tau has a HALF-time of tau*ln2, not tau. Comparing against tau made a correct
+   estimator look wrong by 30 per cent.
+2. The AR(1) generator's innovation scale is sqrt(1 - a^2), not its reciprocal. The reciprocal makes every synthetic
+   series decorrelate about three times too fast and makes a correct estimator fail its own known answer.
+
+THE ARM TARGET, stated before the arm: bring the near band's half-time from 0.176 s toward the far band's 0.115 s on
+this instrument, this window and this bias statement. The guard is the far band: it must not slow down, and the
+ordering must not invert. The arm must also be shown able to move the number at all before its result is read, the way
+the AR(1) cases showed the estimator can.
