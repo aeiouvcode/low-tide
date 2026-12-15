@@ -19,3 +19,16 @@ WHAT THE LANE HOLDS AT THIS TIP, for whoever picks it up:
   as context. The photograph answers HOW BRIGHT; it is not a target for the art, and its cloud structure
   and narrow glitter path are not defects in ours.
   NOTHING IS DEPLOYED and public v3 is untouched. The water moves only when the owner picks a position.
+
+THE DEVICE-PIXEL GAP, recorded 2026-12-16 after another lane found its harness could only capture at dpr 1.
+THE SPLIT: every SCREENSHOT check runs at device scale - cdp.with_session(412, 915, 3) sets
+Emulation.setDeviceMetricsOverride deviceScaleFactor 3, and the pairs check runs at 2.626, the phone's
+actual ratio. Every NUMBER in this lane and every REVIEW FRAME comes from nearfield.render_full, which
+sets the canvas backing store to 412x915 explicitly and reads it back with gl.readPixels - the renderer's
+own buffer, not a DPR-3 composite of the page.
+SO: the measurements are measurements of the right object (the shader's output at 412x915, which is what
+the strip proves holds IDENTITY), and the look claims are NOT evidence of what the owner sees. Nothing in
+this lane has verified the picture at dpr 2.6 through the compositor, and the browser's upscaling of a
+0.35-0.85-scale canvas is exactly the softness and shimmer a device adds.
+RULE FROM HERE: any frame that goes in front of the owner carries BOTH captures - the renderer's 412x915
+buffer and a dpr 2.626 screenshot of the page - or it says plainly that the second one is missing.
