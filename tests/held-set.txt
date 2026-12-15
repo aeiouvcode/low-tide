@@ -31,3 +31,36 @@ row in the table above should be read as a brightness match on that column alone
 WHERE THESE LIVE: /downloads/held-1-hue.png, held-2-weight.png, held-3-level-estimate.png, held-4-level-measured.png, and
 the builder tests/heldset.py, which prints its positive control - five distinct shader hashes - before rendering anything.
 Local and the private backup only; no public write, no deploy, public v3 untouched.
+
+WHAT EACH WOULD CHANGE ABOUT THE WATER, IN ONE LINE (2026-12-15 15:42)
+
+  held-1-hue.png              The reflection stops being orange-biased, so the water reads cooler and greener; nothing
+                              else in the frame moves.
+  held-2-weight.png           A quarter less sky in the water: darker overall, the same hue, and the gradient quieter.
+  held-3-level-estimate.png   A 4 per cent cut in the sky gradient - the interpolated match, not a result, and it should
+                              read as almost no change at all.
+  held-4-level-measured.png   The measured arm, and it overshoots: the sky dims visibly, the water it lights dims with
+                              it, and band 1 falls to half the reference.
+
+HIS REVIEW AS ONE IMAGE (2026-12-15 15:42)
+
+  /downloads/review-water-2026-12-15.png, built by tests/reviewsheet.py, 780 px wide and 7957 tall, 5.2 MB. It is a
+  LAYOUT, not a render: every frame in it was rendered and measured earlier today and the script only crops, scales and
+  labels them, so it cannot change a number. Every row is the identical shipped baseline on the left and the state being
+  offered on the right; the first row puts the reference photograph where the baseline would be, because the first thing
+  to see is what the water is being asked to match. Below them, as the record behind the decision, the sky arm, the
+  far-field pair and the reverted encode.
+
+  THE REFERENCE ROW IS MAPPED, NOT CROPPED. It goes through the same angular mapping tests/banddist.py measures with -
+  412 px over 32.2 degrees, our_angle() and REF_HZ + REF_FPX*tan() - so it lines up with the renders row for row. The
+  photograph covers 17.7 degrees above the horizon to 19.6 below, and the parts of the panel it does not reach are flat
+  grey and labelled rather than filled in. Its horizon sits on the same row as the renders' horizon.
+
+  NUMBERS ARE BURNED IN, WHICH REVERSES THE RULE IN pair-far-field.txt. That rule was right about the artefact it was
+  written for: 8 px figures in a 1660-wide strip do not read on a phone. The figures here are 26 px in a 780-wide sheet,
+  which is 13.7 px at the phone's 412 CSS px, and they are set beside the panel they belong to rather than in a block.
+  The parent asked for a picture with figures on it, so the figures are on it; the same figures are also in the message
+  beside the image, so nothing depends on reading them off the picture.
+
+  IT IS A LAYOUT AND IT SAYS SO. Nothing in it is a new measurement, and the four variants are still parked: the water is
+  unchanged, shader.js is still 05bfc26ac92492343db2c503045ebd0df144081d, and nothing is deployed.
