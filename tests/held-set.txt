@@ -64,3 +64,30 @@ HIS REVIEW AS ONE IMAGE (2026-12-15 15:42)
 
   IT IS A LAYOUT AND IT SAYS SO. Nothing in it is a new measurement, and the four variants are still parked: the water is
   unchanged, shader.js is still 05bfc26ac92492343db2c503045ebd0df144081d, and nothing is deployed.
+
+THE PIECES HE IS SENT, AND WHY THE TALL SHEET IS NOT ONE OF THEM (2026-12-15 15:46)
+
+  The single tall sheet was the right idea in the wrong shape: 780 by 7957, and a messaging app downsizes a tall image to
+  fit its long edge, so what would arrive is a thumbnail to zoom into - the same as not sending it. The same script now
+  writes SEVEN phone-shaped pieces, in reading order, each legible at full width with nothing to zoom:
+
+    /downloads/review-1-reference.png        780x1002   reference photograph | shipped baseline
+    /downloads/review-2-hue.png              780x1357   shipped | sky hue
+    /downloads/review-3-weight.png           780x1326   shipped | reflection weight 0.75
+    /downloads/review-4-level-estimate.png   780x1357   shipped | sky level x0.96 (estimate)
+    /downloads/review-5-level-measured.png   780x1357   shipped | sky level x0.85 (measured)
+    /downloads/review-6-record-arms.png      780x962    the sky arm and the far-field pair, side by side
+    /downloads/review-7-record-encode.png    780x1215   the encode that was tried and reverted
+
+  Every comparison piece carries the full frame and then THE SAME TWO IN NEAR WATER - the bottom third, where the glitter
+  is - because the differences between these variants live in the near field and a single wide row hides them.
+
+  /downloads/review-water-2026-12-15.png stays as the ARCHIVE version, the same content in one file for the record. It is
+  not what he is sent.
+
+  A DEFECT FOUND AND FIXED IN THE FIRST VERSION OF THE SHEET, which is worth keeping because it is the class this lane keeps
+  catching: the baseline column was taken from the RIGHT half of each held pair, and the right half is the variant. Every
+  row's "SHIPPED BASELINE" was therefore the hue build. Proved by measurement rather than by eye - the left half of all
+  four pairs reads R/B 1.71 with mean RGB 48/34/28, identical in each, while the right half of the hue pair reads R/B 1.35 -
+  and the script now asserts the left half's R/B before it draws anything, so the baseline column cannot silently become a
+  variant again.
