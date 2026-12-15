@@ -1,0 +1,66 @@
+SECOND CORRECTION: THE RESIZE WAS DONE THROUGH AN 8-BIT GAMMA ROUND TRIP, AND THE CORE IS FIVE AND A HALF TIMES TOO WIDE (2026-12-15 11:25)
+
+1. WHAT WAS WRONG IN tests/matchedres.txt. The reference was resampled to our resolution by converting it to 8-bit
+   sRGB, resizing, and inverting - but the forward step used a 2.2 power while the inverse used the sRGB piecewise
+   curve. The round trip brightened the reference by about 30 per cent and pushed a quarter of its water over the 0.25
+   threshold. A resize averages LIGHT, so it is now done on the linear luminance in float with no encoding step at all.
+
+2. THE CORRECTED MATCHED-RESOLUTION TABLE, 412 px over 32.2 degrees, 12.8 px/deg, ours from the probe at native size:
+
+     band   ours f50   ref f50   ratio   ours slope   ref slope   ours CV   ref CV   CV ratio
+      1      0.372     0.124    3.00      -1.01       -1.72      0.726    0.666     1.09
+      2      0.434     0.155    2.80      -1.26       -1.81      1.665    0.676     2.46
+      3      0.310     0.279    1.11      -1.30       -1.97      2.810    0.671     4.19
+      4      0.620     0.372    1.67      -1.11       -1.91      3.041    0.946     3.21
+      5      0.558     0.496    1.12      -1.43       -1.93      2.134    0.432     4.94
+
+   WHAT SURVIVES: our spectrum is still too FLAT, -1.01 to -1.43 against -1.72 to -1.97; our dominant texture is still
+   FINER, by 1.1 to 3.0 times; and the contrast excess is real but much smaller than the last file said - 1.1 to 4.9
+   times, not 3.6 to 14.6, with band 1 almost matched at 1.09. The 14.6 in the last record was the gamma bug.
+
+3. THE BRIGHT CORE AT NATIVE RESOLUTION, threshold 0.25 linear, both images at 12.8 px/deg:
+
+     image       bright share   50 % of bright within   80 % of bright within   centre
+     ours           0.0240            5.64 deg               13.23 deg           0.75
+     reference      0.0076            1.02 deg                1.88 deg           0.56
+     ours, as a 1.62x upscale shows it   0.0681   9.39 deg    15.97 deg           0.69
+
+   THE CORE IS 5.5 TIMES TOO WIDE - 5.64 degrees against 1.02 - and the bright population is 3.2 times the reference's.
+   The last row is what the earlier measurement saw: the desktop upscale widens the core to 9.39 degrees and nearly
+   triples the bright share, which is why the 1.62-fold figure had to be withdrawn. ON THE PHONE THE UPSCALE IS 1.18
+   FOLD, NOT 1.62: at devicePixelRatio 2.6, min(dpr,1.5) is 1.5, base is 1.5*0.62 = 0.93 and scale = min(.85, .93) =
+   0.85, so the canvas is 350x777 over a 412x915 CSS box. That is the number the fleet resolution audit independently
+   measured at 0.850 buffer-to-CSS, and it is the number to put to the user. The 0.62/1.62 pair exists only on a
+   headless desktop browser at dpr 1.
+
+4. THE NEXT UNIT, WITH ITS SIDE AND ITS PREDICTION STATED BEFORE THE RENDER.
+
+   SIDE: THE SPIKES, NOT THE FLOOR. The probe says the specular carries band 3's contrast - removing it halves the CV
+   from 2.815 to 1.393 at a cost of 26.6 per cent of the level - while the reflection DAMPENS contrast, so raising the
+   floor would lift the whole field, and band 5's level is already 3.3 times the reference's. So this moves the
+   specular's exponent and not the reflection.
+
+   THE MODEL BEHIND THE PREDICTION. The bright region's angular width is set by the facet SLOPE DISTRIBUTION, not by
+   the specular exponent: this lane already measured a tilt sigma of 5.96 degrees in band 1 against a lobe half-width
+   of 1.95, a ratio of 2.56. A region whose half-width is 5.64 degrees and a slope sigma of 5.96 degrees are the same
+   number, which is what that model predicts. The exponent sets how sharply the region's edges fall off and how many
+   facets inside it clear the threshold, not how far the region reaches.
+
+   THE ARM: the specular exponent mix(1200., 240., rough) becomes mix(4000., 800., rough), the gain mix(3., .35,
+   rough) untouched, the second lobe pow(...,240.)*.10 untouched.
+
+   PREDICTION, with a falsifier for each:
+   a. the bright share falls by at least 40 per cent - falsified if it falls by less than 20;
+   b. THE CORE WIDTH BARELY MOVES, under 15 per cent - and this is the one that tests the model. If the core narrows by
+      more than 25 per cent then the exponent, not the slope distribution, sets the width and the model is wrong;
+   c. band 3's CV falls by 25 to 45 per cent - falsified if it rises, or if it falls by more than 60, which would mean
+      the level loss is doing the work rather than the shape;
+   d. the level falls by 8 to 15 per cent - falsified above 20, because a shape fix that costs a fifth of the level is
+      not a shape fix;
+   e. THE CV PROFILE FLATTENS as well as falls. The reference's CV is 0.666, 0.676, 0.671, 0.946, 0.432 - remarkably
+      flat across bands - while ours runs 0.726 to 3.041. If a narrower exponent lowers the near-field CV without
+      flattening that profile, width alone was not the cause and the next lever is the slope distribution itself.
+
+INSTRUMENTS: tests/matchedres.py (corrected), the core-width measurement in this record, tests/termstats.py for the
+leave-one-out three statistics. Probe native 412x915, sea as the page, t = 12. Reference /downloads/ref-original.jpg,
+CC BY-SA 4.0, Patrickroque01.

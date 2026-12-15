@@ -89,8 +89,11 @@ def main():
         r1 = int(REF_HZ + REF_FPX * math.tan(math.radians(a1)))
         crop = ref[r0:r1, c0:c1]
         nh = max(2, int(round((r1 - r0) * 412.0 / (c1 - c0))))
-        im = Image.fromarray((np.clip(crop, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)).resize((412, nh), Image.LANCZOS)
-        rr = lum_arr(np.asarray(im, dtype=np.float64) / 255.0)
+        # RESIZE IN LINEAR LIGHT. The first version resized through an 8-bit gamma round trip, which brightened the
+        # reference by 30 per cent and pushed a quarter of its water over the 0.25 threshold. A resize averages light,
+        # so it is done on the linear values in float with no encoding step at all.
+        Lc = lum_arr(crop).astype(np.float32)
+        rr = np.asarray(Image.fromarray(Lc, mode='F').resize((412, nh), Image.LANCZOS), dtype=np.float64)
         rf, rsl = f50_slope([rr[j, :] for j in range(rr.shape[0])], OUR_DPP)
         rcv = float(rr.std() / rr.mean())
         print('  %d      %6.3f    %6.3f    %5.2f      %6.2f      %6.2f    %6.3f  %6.3f    %5.2f'
