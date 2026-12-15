@@ -114,23 +114,41 @@ def sparsity(lo, hi):
     return '%.2f' % (lo / float(hi))
 
 
+def field_count(sub, k, own):
+    """Components in one field at threshold median + k*(peak - median).
+
+    OWN THRESHOLD. With own=False the threshold comes from the WHOLE water region, which is the contamination this
+    fixes: a change in one field's peak moves the threshold in every field, so a near-only change moves the far count.
+    With own=True each field sets its own threshold from its own statistics, and a change in one field cannot move
+    another field's mask. Both are printed so the size of the contamination stays visible.
+    """
+    if own:
+        b = float(np.median(sub)); pk = float(sub.max())
+    else:
+        b, pk = field_count.ref
+    return len(components(sub > (b + k * (pk - b))))
+
+
 def sweep(g, horizon, label):
     """The three-threshold table with the sparsity ratio per field. Every fleck claim reports this, not one threshold."""
     water = g[int(horizon):, :]
     base = float(np.median(water)); peak = float(water.max())
+    field_count.ref = (base, peak)
     far = int(0.25 * water.shape[0]); near = int(0.75 * water.shape[0])
-    rows = []
-    print()
-    print('  k      total   far   near   bright share')
-    for k in (0.35, 0.50, 0.65):
-        m = water > (base + k * (peak - base))
-        rows.append((len(components(m)), len(components(m[:far])), len(components(m[near:])), float(m.mean())))
-        print('  %.2f   %5d  %5d  %5d   %.4f' % ((k,) + rows[-1]))
-    print()
-    print('  glint sparsity ratio, k 0.35 over k 0.65 - broad bright field reads near 1, sparse glint tail reads high')
-    print('    total %s     far %s     near %s'
-          % (sparsity(rows[0][0], rows[2][0]), sparsity(rows[0][1], rows[2][1]),
-             sparsity(rows[0][2], rows[2][2])))
+    fields = [('total', water), ('far', water[:far]), ('near', water[near:])]
+    for own in (True, False):
+        rows = []
+        print()
+        print('  thresholds %s' % ('from EACH FIELD\'s own statistics' if own else 'from the WHOLE water region (contaminated)'))
+        print('  k      total   far   near   bright share')
+        for k in (0.35, 0.50, 0.65):
+            r = tuple(field_count(sub, k, own) for _, sub in fields) + (float((water > (base + k * (peak - base))).mean()),)
+            rows.append(r)
+            print('  %.2f   %5d  %5d  %5d   %.4f' % ((k,) + r))
+        print('  glint sparsity ratio, k 0.35 over k 0.65 - broad bright field near 1, sparse glint tail high')
+        print('    total %s     far %s     near %s'
+              % (sparsity(rows[0][0], rows[2][0]), sparsity(rows[0][1], rows[2][1]),
+                 sparsity(rows[0][2], rows[2][2])))
     return 0
 
 

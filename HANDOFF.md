@@ -7224,3 +7224,38 @@ max, so a change in the near field's peak moves the threshold everywhere. The se
 sweep with a threshold fixed by the far quarter's own statistics.
 
 REVERTED, shader.js back at 295afa6, numbers kept.
+
+### THE INSTRUMENT IS FIXED AND THE LEAK IS REAL: the far quarter moves on a change gated to zero beyond 40 m (2026-12-15 08:58)
+
+THE FIX. `glitter_geom.py --sweep` now prints two tables: thresholds from EACH FIELD's own statistics, and thresholds from
+the whole water region. The second is the contamination - one field's peak moving every field's mask - and keeping both
+columns makes the size of that contamination visible instead of silent. On the baseline the two differ by up to 9 counts in
+the far quarter at k 0.35 (92 against 101), which is 0.09 of ratio: the same size as the "leak" arm J showed on the old
+instrument, so the contamination was a real candidate.
+
+THE BASELINE AT ALL THREE THRESHOLDS AT dpr 1, which was owed:
+
+    own-field thresholds, baseline, 412x907, horizon 393, t 10.000
+    k        total   far   near   bright share
+    0.35       307    92    110    0.0448
+    0.50       293    87    114    0.0277
+    0.65       264    86    104    0.0165
+    sparsity ratio   total 1.16   far 1.07   near 1.06
+
+THE LEAK SURVIVES BOTH FIXES. Re-measured on the fixed instrument AND on a frame cropped to the same 907 rows as arm J, so
+neither the threshold nor the frame height can explain it:
+
+    far quarter     count at k 0.35     far sparsity ratio
+    baseline             92                  1.07
+    arm J                67                  0.80
+
+A change that is mathematically zero beyond 40 m moves the far quarter's count by 27 per cent and its ratio by 0.27. So the
+gate is not isolating, and the parent's inference that the two fields share one cause is now the only reading left standing.
+Two candidates and this run does not separate them: the far quarter (rows 393-521, the top 25 per cent of the water) contains
+water inside 40 m at this camera, or the fields are coupled through something in the mask geometry that has not been found.
+The first is testable directly by printing the distance field for the far quarter's rows; that is the first thing the next run
+does, before any lobe arm, because a per-field verdict cannot be read off an instrument whose fields move each other.
+
+ARM J STANDS AS RECORDED AND ITS LESSON IS NOW PROVED RATHER THAN ASSUMED: the count is not a measure of pieces, it is a
+measure of how fragmented a given bright area is. Cutting the count without cutting the area is the blob defect wearing the
+number that was asked for. So the bright share is the near-field gate and the count is a diagnostic, proved by arm J.
