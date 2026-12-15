@@ -1,0 +1,78 @@
+THE SHAPE OF THE FLECK FIELD: THE REFERENCE'S PROFILE, THE SOURCE READ, AND ONE ARM (2026-12-15 09:56)
+
+1. THE REFERENCE'S FULL PROFILE, same ten bands, same 0.25 linear threshold, frame-detected horizon at row 453:
+
+  band      1      2      3      4      5      6      7      8      9     10
+  ref    .0030  .0381  .0081  .0121  .0036  .0054  .0057  .0033  .0003  .0000
+  ours   .0336  .0265  .0092  .0027  .0001  .0001  .0000  .0000  .0000  .0329*
+  (*band 10 contains the timestamp strip; its median is water, its bright share is not.)
+
+  The reference is not a decaying profile: it peaks at band 2, holds 0.003 to 0.012 down the whole frame, and only
+  falls away at band 9. Ours peaks at band 1 and is empty from band 5 down. THE SHAPES ARE DIFFERENT, not just the
+  levels, and a two-point comparison could not have shown that.
+
+2. THE SOURCE READ, in shader.js.
+
+ a. WHERE A FLECK'S AMPLITUDE COMES FROM. Line 245:
+      float spec=pow(max(dot(n,hv),0.),mix(1200.,240.,rough))*mix(3.,.35,rough)+pow(max(dot(n,hv),0.),240.)*.10;
+    The amplitude is the normal's alignment with the half-vector between the sun and the view, raised to a 1185 to
+    1200 exponent in bands 1 to 6. The normal comes from waveN, lines 138 to 175: the seven-wave spectrum plus a
+    detail layer (two fbm octaves, a facet octave and a near cap) gated by det at line 151. Nothing else makes a fleck;
+    the sky reflection, the body, the rake and the foam are all smooth terms.
+
+ b. EVERY GATE ON THAT TERM THAT VARIES WITH DISTANCE, with its value at the three bands' median distances:
+
+    line  term                                   48.8 m (b1)   24.8 m (b2)   6.0 m (b6)
+    236   rough = smoothstep(40,240,dist)           0.016         0.0           0.0
+    245   exponent k = mix(1200,240,rough)          1185          1200          1200
+    245   lobe gain mix(3,.35,rough)                 2.96          3.0           3.0
+    247   bandBump mix(1,2.6,sstep(16,22)*sstep(40,30))  1.00      2.60          1.00
+    248   arm N gain mix(.18,1,sstep(5,26,dist))     1.000         0.993         0.182
+    151   det = smoothstep(150,30,d)                0.93          1.00          1.00
+    167   nearBoost = smoothstep(40,8,d)            0.00          0.49          1.00
+    168   cap = smoothstep(26,4,d)                  0.00          0.06          0.94
+    263   rake = smoothstep(60,3,dist)              0.16          0.74          1.00
+    278   vignette                                 ~0.99         ~0.97         ~0.93
+
+    THE INVERSION IS IN TWO LINES AND THEY MULTIPLY. bandBump is 2.6 at 22 to 30 m and 1.0 below 16 m; arm N is 1.0
+    above 26 m and 0.18 below 8 m. Their product is 1.00 at band 1, 2.58 at band 2 and 0.18 at band 6 - BAND 2 GETS
+    14.3 TIMES THE SPECULAR GAIN THE NEAR WATER GETS. The detail gates (det, nearBoost, cap) all work the other way and
+    ADD normals in the near field, so the geometry is not what is missing.
+
+ c. CAN THE SURFACE TILT FAR ENOUGH AT BAND 1? Yes, and it is the most capable band. Measured from the code's own
+    normals (tests/farslope.py, dot(n,hv) and the exponent read per pixel): the fraction of pixels above half the
+    band's own specular maximum is 0.96 per cent in band 1, 0.29 in band 2, 0.10 in band 6, 0.30 in band 9. The near
+    water is not geometrically incapable of glinting; it is gated down.
+
+3. THE ONE ARM. Remove arm N's proximity ramp: line 248's mix(.18,1.,smoothstep(5.,26.,dist)) becomes 1.
+
+   PREDICTION, stated before the render: the near-field bright share rises from 0.000 to at least 0.002 in bands 5 to
+   9, band 1 stays within 10 per cent of its shipped value, and the sparsity ratio does not fall.
+   TOLERANCE, stated before the measurement: accept at a near-field share of 0.002 or more with band 1 at 0.040 or
+   less; reject otherwise.
+
+   RESULT, four frames per build at t = 12 to 15, averaged:
+
+    band    shipped >0.25   noN >0.25   reference   shipped med/sky   noN med/sky
+     1        0.0336         0.0335      0.0030         0.426            0.427
+     2        0.0265         0.0268      0.0381         0.203            0.204
+     3        0.0092         0.0116      0.0081         0.099            0.099
+     4        0.0027         0.0067      0.0121         0.089            0.089
+     5        0.0001         0.0043      0.0036         0.161            0.163
+     6        0.0001         0.0099      0.0054         0.172            0.179
+     7        0.0000         0.0086      0.0057         0.149            0.157
+     8        0.0000         0.0034      0.0033         0.121            0.127
+     9        0.0000         0.0024      0.0003         0.089            0.094
+
+   IT PASSES EVERY CONDITION IT WAS GIVEN: the near field rises to 0.0024 to 0.0099 where the prediction asked for
+   0.002, band 1 moves by 0.3 per cent, and the sparsity ratio rises 16.50 to 22.00 rather than falling. AND THE SHAPE
+   COMES RIGHT: with the ramp gone, bands 2 to 8 sit between 0.55 and 1.8 times the reference's share, where before
+   band 5 and below were empty. The remaining defect is band 1 at 11 times the reference's 0.0030, which is the wide
+   bright band the critic named, and it is now isolated in one band instead of being the whole profile.
+
+   THE CHANGE ARRIVES AS CONTRAST AND NOT AS A UNIFORM DIM, which was the parent's second failure mode: the median
+   luminance moves by less than 4 per cent in every band (0.172 to 0.179 at band 6) while the bright share multiplies.
+   And the structure does not collapse, which was the first: it appears.
+
+   NOT SHIPPED, because it reverts arm N, which was accepted at 09:04 for its own reason. That reason has to be weighed
+   against this one, and it is the parent's call rather than mine. The tree stays at arm M2 plus the azimuth fix.
