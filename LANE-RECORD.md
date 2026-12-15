@@ -1,8 +1,9 @@
 # LANE-RECORD - the authoritative state of the LOW TIDE water lane
 
 Read this at HEAD and check it against `git log`, `git show --stat` and `git hash-object shader.js` before trusting any
-sentence here. Everything below was written on 2026-12-15 at commit **034114f** and is stated as facts that the tree can
-be made to reproduce.
+sentence here. Everything below was written on 2026-12-15 against the tree at **034114f** and is stated as facts the tree
+can be made to reproduce; this file itself was added at **a0c651f**. Where the two disagree, git wins and this file is
+stale - fix it rather than trusting it.
 
 ---
 
