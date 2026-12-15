@@ -7829,3 +7829,39 @@ defect that conserves total brightness while redistributing it is invisible at o
 ARM V's prediction is written to tests/prediction-V.txt before any code: all ten bands at all three thresholds, with the mechanism
 named - the LOD fade flattens distant normals into a wash, so letting the far field keep more of its slope should break the wash into
 flecks, and a far-field gain holds the k 0.50 share while the k 0.20 share falls. Sparser and brighter, never dimmer.
+
+### ARM V FAILED, AND THE k 0.20 EXCESS SURVIVES AN ABSOLUTE THRESHOLD - BUT THE k-SHARES THEMSELVES DO NOT (2026-12-15 09:28)
+
+ARM V (LOD fade floor .30 plus a far gain of 1.35) moves the top tenth's k 0.20 share only 0.2451 to 0.2274, where the prediction said
+at least half, and it dims 30-40 per cent at k 0.50 from 0.0024 to 0.0017. FAILED, reverted.
+
+THE HISTORY OF THE TOP TENTH ACROSS THE ARMS, which is worth having in one place:
+
+    build             k0.20    k0.35    k0.50
+    baseline          0.3043   0.0600   0.0302
+    arm K             0.2635   0.0271   0.0109
+    arm L             0.2553   0.0189   0.0066
+    arm R             0.2451   0.0185   0.0062
+    reference         0.0179   0.0122   0.0073
+
+At k 0.35 and k 0.50 the lane has converged on the reference - 0.0185 against 0.0122 and 0.0062 against 0.0073. At k 0.20 it has barely
+moved, 0.3043 to 0.2451 against a reference of 0.0179. So the top tenth carries a large population of MODERATELY bright pixels that no
+arm has touched, while everything above that level is now right.
+
+THE ABSOLUTE CHECK, because a share relative to an image's own max moves when the max moves - the control that proved it is a frame with
+the specular switched off, whose top-tenth k 0.20 share went UP to 0.5921, purely because removing the specular lowered the maximum and
+therefore lowered the threshold:
+
+    share above an absolute linear luminance, per tenth
+    threshold   reference                                              arm R
+    0.20 L      0.0189 0.0588 0.0170 0.0170 0.0057 0.0071 0.0079 ...  0.2918 0.0547 0.0143 0.0137 0.0003 0.0002 0.0001 ...
+    0.35 L      0.0123 0.0180 0.0061 0.0065 0.0021 0.0027 0.0028 ...  0.0195 0.0175 0.0052 0.0065 0.0001 0.0000 0.0000 ...
+    0.50 L      0.0069 0.0083 0.0021 0.0020 0.0006 0.0005 0.0008 ...  0.0064 0.0091 0.0024 0.0025 0.0000 0.0000 0.0000 ...
+
+THE EXCESS IS REAL AND IT IS IN ONE NARROW RANGE OF BRIGHTNESS: at 0.20 L our top tenth is 0.2918 against 0.0189, fifteen times over; at
+0.35 L it is 1.6 times over; at 0.50 L it is matched. So the defect is a POPULATION OF PIXELS AT 0.20 TO 0.35 L in the far water that the
+reference does not have - a pedestal under the sun path, not the path itself.
+
+AND A METHOD WARNING THAT BELONGS WITH THE ACCEPTANCE: a k-share is relative to its own image's maximum, so any change that moves the
+maximum moves every band's share without moving the picture. The k-sweep is still the right acceptance - it is what caught the pedestal -
+but every k figure must be quoted beside the absolute-luminance share, or a future arm will move the maximum and be credited with a fix.
