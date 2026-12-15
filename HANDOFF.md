@@ -7259,3 +7259,31 @@ does, before any lobe arm, because a per-field verdict cannot be read off an ins
 ARM J STANDS AS RECORDED AND ITS LESSON IS NOW PROVED RATHER THAN ASSUMED: the count is not a measure of pieces, it is a
 measure of how fragmented a given bright area is. Cutting the count without cutting the area is the blob defect wearing the
 number that was asked for. So the bright share is the near-field gate and the count is a diagnostic, proved by arm J.
+
+### THE CHEAP CANDIDATE SETTLES IT: the "far" row band is 93 per cent INSIDE the near-field gate (2026-12-15 08:59)
+
+The distance from the camera to each water row, from the shader's own camera - ro = (0, camH + waveAmp*1.2 + bob, 0), rd
+= normalize(uv.x + pan, uv.y + camPitch, -1.6), with camH = 2.2 m and camPitch = -0.14 for the opening hour:
+
+    row      distance
+      393 (horizon)   400.1 m
+      521 (bottom of the "far quarter")   12.3 m
+      778 (top of the "near quarter")      4.7 m
+      906 (bottom)                         3.8 m
+
+    93.0 per cent of the water rows (478 of 514) are inside 40 m
+    92 of the far quarter's 128 rows are inside 40 m
+    the 40 m boundary is row 429; the 8 m boundary is row 597
+
+SO THE LEAK IS EXPLAINED AND IT IS NOT A MYSTERY: det = smoothstep(150,30,d) and nearBoost = smoothstep(40,8,d) are fully
+open across almost the whole water, and the band this lane has been calling "far" is 93 per cent inside the gate that was
+supposed to exclude it. A near-only change moves the far quarter because the far quarter IS the near field, in the shader's
+terms, for all but its top 36 rows.
+
+THE ROW BANDS ARE THE WRONG VARIABLE FOR JUDGING AN ARM PER FIELD. Distance from the camera is the variable the shader itself
+uses, and by it the water splits into >40 m (36 rows), 8-40 m (168 rows) and <8 m (310 rows) at this camera. Any per-field
+verdict has to be read on bands defined that way, or it is a verdict about rows rather than about fields.
+
+WHAT THIS DOES NOT CHANGE: the churn work, which is about the water surface's temporal behaviour at the rows it names, and the
+critic's defect, which is a statement about the picture at the rows the critic looked at. It changes how an arm's per-field
+consequences may be read, which is what the lobe arm needs.
