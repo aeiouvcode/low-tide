@@ -7454,3 +7454,32 @@ AGAINST THE TRADE AS WRITTEN BEFORE THE FRAME:
 ALL FOUR CONDITIONS PASS, which is the first arm tonight that has done so, and it does it by taking bright share out of the
 far field rather than by adding coverage. COMMITTED AND APPLIED as the baseline, reverting is one commit if the parent
 disagrees; the picture pair for L against M has not been staged and should be before it is called final.
+
+### THE IMPOSSIBILITY WAS MINE, NOT THE INSTRUMENT'S: I COMPARED A k 0.35 FIGURE WITH k 0.50 BANDS (2026-12-15 09:02)
+
+The parent is right that the table cannot be true as printed, and the fault is in the table rather than in the code. The
+bands partition the water - 36 + 168 + 310 = 514 rows - so the whole-water share must be a weighted average of the band
+shares AT THE SAME THRESHOLD. Recomputed directly on arm M:
+
+    region: median 0.0265, max 0.9591, threshold at k 0.50 = 0.4928, share 0.0050
+    >40 m   rows  36  own threshold 0.5547  share 0.0028   (share at the REGION threshold 0.0047)
+    8-40 m  rows 168  own threshold 0.4962  share 0.0051   (at the region threshold 0.0051)
+    <8 m    rows 310  own threshold 0.4850  share 0.0052   (at the region threshold 0.0050)
+    union reconstructed from the bands at the region threshold 0.0050 = the region share measured directly 0.0050
+
+THE INSTRUMENT RECONCILES EXACTLY. What does not reconcile is what I printed: THE WHOLE-WATER FIGURE I HAVE BEEN QUOTING ALL
+NIGHT IS THE k 0.35 ROW (0.0098 for arm M) AND THE BAND FIGURES ARE k 0.50. Every "whole against bands" comparison in the last
+several tables mixed two thresholds, and the factor of two the parent spotted is exactly the gap between k 0.35 and k 0.50.
+
+WHAT THAT COSTS, stated plainly: the "five times the reference" claims are wrong. At MATCHED thresholds the bright share is
+
+    k 0.35   ours 0.0098   reference 0.0051   1.9x
+    k 0.50   ours 0.0050   reference 0.0023   2.2x
+    k 0.65   ours 0.0024   reference 0.0009   2.7x
+
+so the gap is about TWO times, not five, and the earlier statements were inflated by comparing our loosest threshold against
+the reference's middle one. The glint sparsity ratio is unaffected - it is a ratio of two counts from the same image at two
+thresholds - so 1.74 against 4.44 stands, and it remains the headline for that reason among others.
+
+THE RULE: a bright share is quoted WITH ITS k, and no two bright shares are compared unless their k matches. The sweep prints
+all three so this cannot recur silently; what recurred was my reading of it.
