@@ -6300,3 +6300,62 @@ horizon row 224 is known from its README, and against our own frame, whose horiz
 NOT MEASURED YET, ON PURPOSE. The spatial comparison is the critic's question first, and the parent asked that this
 lane not duplicate it: wait for the verdict, then measure whatever the verdict makes worth measuring. The 0.69 static
 floor is unaffected by this file - one frame cannot show a decay - and stays open.
+
+### THE CRITIC'S VERDICT, AND THE WITHDRAWAL OF THE ORDERING (2026-12-15 07:56)
+
+THE VERDICT IS POSITIVE, and it is the first on this lane: THE SEA READS AS A LIVING SEA, not a still with noise in
+it. The critic could not watch motion, so it decoded all 40 frames and read them as frames plus amplified difference
+maps, naming its instrument per question. Three measurements: frame-to-frame difference is spatially coherent
+(autocorrelation 0.70 far, 0.72 mid, 0.74 near, where independent noise sits near 0.0); the change lands on wave
+structure, crescents along crests and streaks inside the path, with the sky inert at 0.42 L against 16.3 L in the near
+water; and per-pixel temporal autocorrelation gives real half-times of 0.10 to 0.22 s across the water while the sky
+sits at 0.03 s, one frame of dither.
+
+THE ORDERING IS WITHDRAWN, AND THE REASON GENERALISES. The critic's per-pixel measurement gives far FASTEST at 0.10 to
+0.12 s and near SLOWEST at 0.14 to 0.22 s - the opposite of the region-wide correlation, which reported far slowest at
+0.489 s and near fastest under 0.05 s. A REGION-WIDE CORRELATION OF A MOSTLY-STATIONARY FIELD MEASURES THE ENVELOPE'S
+PERSISTENCE, NOT THE TEXTURE'S TURNOVER, and that is why it reports long half-times exactly where the envelope is
+strongest. The scale sensitivity found earlier (9.3x across 15/31/63 px) now has its explanation: that statistic was
+never measuring texture. What survives from the scale work is the sensitivity itself.
+
+THE 0.69 MUST CARRY ITS REGION OR NOT BE QUOTED. Over all far water, rows 395-560, the static floor is 0.87. Over the
+bright-band pixels alone, the top 15 per cent of mean brightness in that region, it is 0.49. The region choice is
+worth 0.38 - more than any filter in the record. The lane's own 0.69 was the water-fraction far band 1180-1334 at
+dpr3 on scene 0. Rule from here: a floor is quoted with its region and its brightness selection, or it is not quoted.
+
+THE DEFECTS, from the critic, and the near field is the worst:
+    near field     churn slows to 0.14-0.22 s and highlights reach median 222 px in the bottom band - slow shifting
+                   sheets of light rather than sparkle
+    width          at half-maximum below the horizon, the reference is 1.9 per cent of frame width at 0.15 down and
+                   0.9 per cent at 0.75; ours is 16.7 and 40.3 per cent. Five to twenty times too wide.
+    position       ours sits right of centre, 0.47-0.80 of width, against the reference's 0.39-0.64
+    breaking       discrete highlight components: reference 167 in the far quarter at median 4 px and 88 in the near
+                   at median 8 px; ours 13 at median 20 px and 4 at median 222 px
+    reach          MATCHES. Both carry contrast at 0.85 of the water, 43 L both, nearly gone at 0.95. The path does
+                   not fade early; it stops being a path because it is too wide and never breaks.
+
+### The static floor across the four chapters: the prediction failed (2026-12-15 07:55)
+
+The parent's prediction was that the floor falls as the sea roughens, because wave slopes scatter the reflection. Same
+bands (water-region fractions, computed per scene from that scene's horizon), same gaps 2/4/6/8 s, same baseline phase
+10.14 s, no filter, sea only. Far band only:
+
+    scene   sea state from the model's own parameters          far-band floor at 2 / 4 / 6 / 8 s
+    0 dusk  waveAmp 0.28  choppy 1.4  windSpd 1.0              0.749  0.705  0.685  0.668
+    1 storm waveAmp 1.25  choppy 2.6  windSpd 2.2              0.840  0.824  0.856  0.836
+    2 night waveAmp 0.42  choppy 1.2  windSpd 1.0              0.451  0.238  0.310  0.342
+    3 dawn  waveAmp 0.16  choppy 0.7  windSpd 1.0              0.661  0.640  0.678  0.663
+
+THE PREDICTION IS FALSIFIED IN THE DIRECTION THAT MATTERS: the roughest sea has the HIGHEST floor, 0.84 against the
+calmest chapter's 0.66. The sea state figures above are the model's, read out of setScene's mix chain, not a
+description.
+
+WHAT THAT LIKELY MEANS, and it is inference rather than measurement: in the storm the far band is dominated by fog
+(fogAmt = .16 + .30*storm, so .46 there) which is a smooth static gradient, so the floor there may be measuring
+atmosphere rather than water. The cheap test is the high-pass: if the storm's 0.84 collapses under a 31 px high-pass
+while dusk's 0.67 does not, the two numbers are measuring different objects and neither is a property of the sea. Not
+yet run.
+
+EITHER WAY THE NUMBER IS NOT A STABLE PROPERTY: it moves from 0.24 to 0.86 across four chapters of one page, before
+any region choice is applied. Combined with the critic's 0.87 / 0.49 by region, the static floor as this lane has been
+quoting it does not survive as a single number.

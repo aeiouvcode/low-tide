@@ -43,6 +43,7 @@ def main():
     seaonly = '--seaonly' in argv
     sweep = [float(v) for v in argv[argv.index('--sweep') + 1].split(',')] if '--sweep' in argv else None
     hp = int(argv[argv.index('--hp') + 1]) if '--hp' in argv else 0
+    scene = int(argv[argv.index('--scene') + 1]) if '--scene' in argv else 0
     gaps = sweep if sweep else [gap]
     # the timestamp strip can only prove 10.000 to 18.191 s (13 bits at ms resolution), so the sweep must fit there
     base = capture.BASE_MS / 1000.0 + (1 << capture.NBITS) / 1000.0 - max(gaps) - 0.05
@@ -54,16 +55,16 @@ def main():
                                        'BITS': json.dumps([0] * capture.NCELL)})
         if seaonly:
             s.evaluate(pathpos.SEA_ONLY)
-        capture.grab(s, base, 0, '/tmp/fc-a.png', band=bands[0])
+        capture.grab(s, base, scene, '/tmp/fc-a.png', band=bands[0])
         for g in gaps:
-            capture.grab(s, base + g, 0, '/tmp/fc-%g.png' % g, band=bands[0])
+            capture.grab(s, base + g, scene, '/tmp/fc-%g.png' % g, band=bands[0])
         return True
 
     cdp.with_session(412, 915, 3, go)
     A = capture.lum('/tmp/fc-a.png')
     if sweep:
-        print('DECORRELATION CURVE, sea only %s, high-pass %d px, baseline t = %.2f s, Pearson correlation of each '
-              'band with itself' % (seaonly, hp, base))
+        print('DECORRELATION CURVE, scene %d, sea only %s, high-pass %d px, baseline t = %.2f s, Pearson correlation '
+              'of each band with itself' % (scene, seaonly, hp, base))
         print()
         print('  rows          ' + ''.join('  %6gs' % g for g in gaps))
         for r0, r1 in bands:
