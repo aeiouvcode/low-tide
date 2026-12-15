@@ -252,7 +252,12 @@ void main(){
     vec3 body=mix(deep,shallow,clamp(crest*.8,0.,1.))*0.16;
     body+=mix(sunCol,vec3(.05,.35,.3),.55)*sss*.3*(1.-nightF*.6);
     vec3 hv=normalize(sunDir-rd);
-    float spec=pow(max(dot(n,hv),0.),mix(1200.,240.,rough))*mix(3.,.35,rough)+pow(max(dot(n,hv),0.),240.)*.10;
+    // THE SPECULAR EXPONENT, taken on the parent's word at 10:35. 1200/240 -> 4000/800, gain untouched, the second lobe
+    // untouched. Measured at native resolution: bright population -54.5 per cent, bright CORE WIDTH -9.7 (5.64 to 5.09
+    // degrees), CV -11.7 to -31.2 per cent in every band, level -3.6 to -20.9, and the level cost moves bands 2, 3 and 4
+    // TOWARD the reference. The width did not move, which is the finding: the region's extent is set by the facet slope
+    // distribution, not by the exponent. tests/specular-arm.txt.
+    float spec=pow(max(dot(n,hv),0.),mix(4000.,800.,rough))*mix(3.,.35,rough)+pow(max(dot(n,hv),0.),240.)*.10;
     col=mix(body,refl,fres);
     // THE SPIKE ARM, shipped 10:02 on the parent's word: the bump's peak 2.6 -> 4.5, one parameter on one term.
   // Band 2 goes 0.0291 -> 0.0351 of the frame (0.70 -> 0.92 of the reference), band 3 +18.6 per cent, band 1 +0.5,
