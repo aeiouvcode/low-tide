@@ -1,0 +1,40 @@
+THE GRID: SLOPE x SKY LEVEL, AND THE TWO LEVERS MULTIPLY
+2026-12-16 on d3e2f6d (water 05bfc26a). python3 tests/grid.py, one session, six cells, six distinct
+shaders. Thresholds fixed before any of this (absolute 0.25 for both cuts), never recomputed per build.
+
+THE PREDICTION, WRITTEN BEFORE THE RENDER: at every level the slope still takes the high cut down by a
+similar factor, so the two effects multiply rather than substitute, and slope 0.70 with level 0.85 is the
+best structure per unit of lost near luminance. If the level dominated and the slope stopped mattering
+once the sky was dimmed, that would collapse the candidate set to one lever.
+
+  slope/level   low cut 0.15   0.75 ABS   near comps  largest   meanL near   meanL sky
+  1.00/1.00       25.5%        13.8%        573       186      0.2103      0.4748
+  0.70/1.00       31.1%         3.6%        377       926      0.1829      0.4748
+  1.00/0.85       23.5%         8.3%        687      1655      0.1969      0.4276
+  0.70/0.85       26.2%         1.5%        391       167      0.1722      0.4276
+  1.00/0.70       19.4%         2.7%        697       319      0.1833      0.3785
+  0.70/0.70       23.1%         1.0%        352       134      0.1614      0.3785
+
+THE HIGH CUT, both levers: shipped 13.8 -> slope only 3.6 (x0.26), level only 8.3 (x0.60), both 1.5
+(x0.11). The product of the two factors is x0.16 against a measured x0.11, so they MULTIPLY AND SLIGHTLY
+BETTER THAN THAT - neither lever is redundant, and applying both is worth more than either alone.
+
+THE RESULT THAT DECIDES THE CANDIDATE: THE SLOPE ARM'S WORST REGRESSION IS UNDONE BY DIMMING THE SKY. On
+its own, slope 0.70 made the largest near component WORSE, 186 -> 926 px - the arm that fixed the
+component count had grown the biggest sheet. At slope 0.70 with level 0.85 it is 167 px, better than
+shipped, with components 573 -> 391. So the earlier reading that the slope arm "improved the sheets" was
+half right: it improved the count and grew the largest feature, and the sky's level was the other half of
+the story. Neither lever alone is the fix; the pair is.
+
+THE LOW CUT GOES THE OTHER WAY WITH THE SLOPE, as it has every time: slope alone raises it 25.5 -> 31.1,
+level alone lowers it 25.5 -> 23.5, and together 26.2. So on the low cut the two levers fight and the net
+is roughly a wash; the low cut is still the exposure question, and the cell that serves it best is
+1.00/0.70 at 19.4 per cent.
+
+THE CANDIDATE, and it is the cheapest cell that reaches the photograph on structure: SLOPE 0.70 WITH SKY
+LEVEL 0.85. High cut 13.8 -> 1.5 per cent, largest near component 186 -> 167 px, components 573 -> 391,
+near mean luminance 0.2103 -> 0.1722 (minus 18 per cent), sky mean 0.4748 -> 0.4276. It is one shader
+constant plus one level constant, both already measured, and nothing about it is new work.
+
+NOTHING SHIPPED. The water stays at 05bfc26a. Next: the labelled frame set from this cell in one session,
+then the bundle.
