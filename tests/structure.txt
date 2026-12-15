@@ -1,0 +1,45 @@
+THE CANDIDATE'S HIGH-CUT ADVANTAGE DOES NOT SURVIVE THE DIMMING BEING FACTORED OUT
+2026-12-16 on 2ae5f4e (water 05bfc26a). python3 tests/structure.py, one session, two distinct builds
+(ship fc6737d19f, candidate c64b1f32e3).
+
+THE QUESTION, from the parent: the high cut is an ABSOLUTE 0.75 threshold and the candidate is 18 per cent
+dimmer, so a pixel at 0.80 shipped becomes 0.656 in the candidate and falls below the cut purely because
+the image got darker. If so, "13.8 -> 1.5 per cent" restates the dimming and the two levers "multiplying"
+are two ways of darkening the same pixels. The low cut already agreed with that reading: 25.5 -> 26.2, more
+pixels below 0.15, which is what dimming does.
+
+TEST 1, NORMALISED. Candidate scaled so its near mean luminance matches shipped (x1.210), then both cuts
+re-measured at the same absolute thresholds:
+  measurement                              0.15 cut   0.75 cut
+  shipped, raw                                25.5%      13.8%
+  candidate, raw                              26.2%       1.5%
+  candidate, NORMALISED to shipped mean       35.7%      10.9%
+
+THE ADVANTAGE MOSTLY VANISHES. At equal brightness the high cut is 10.9 per cent against shipped's 13.8 -
+a 21 per cent improvement, not the 89 per cent the raw numbers showed - and the LOW cut is 35.7 against
+25.5, i.e. 40 per cent WORSE at equal brightness rather than 0.7 of a point worse. So the raw table was
+mostly measuring the dimming, and the low cut's apparent near-parity was the dimming cancelling a real
+structural regression.
+
+TEST 2, SHAPE STATISTICS, which a global dim cannot move (near band, rows 700-907):
+  build      frac > mean+2sd    p99/median    kurtosis    skew
+  ship          1.4469%          2.88        23.25      3.35
+  cand          1.7987%          4.43        44.06      5.55
+The candidate is MORE peaked, not less: more pixels above mean+2 sigma, a higher p99/median, and roughly
+double the kurtosis. Structurally the candidate has more extreme highlights than shipped; it looks calmer
+only because it is darker.
+
+WHAT THE CANDIDATE ACTUALLY IS, stated the way it has to be stated to the owner: THIS MAKES THE SCENE
+DARKER AND THE SHEETS READ BETTER AS A RESULT. It is not a change to the structure of the water - at equal
+brightness the structure is slightly worse on both cuts. That is still a perfectly good thing to offer
+him, and it is the kind of thing he can approve in a sentence, but it is an exposure change and the block
+must not claim otherwise.
+
+WHAT SURVIVES FROM THE GRID: the two levers do multiply on the RAW high cut (x0.26 and x0.60 separately,
+x0.11 together against a x0.16 product), and that multiplication is real - but it is a multiplication of
+two darkenings, so it says nothing about the water model. The slope lever's own structural claim now rests
+only on the equal-brightness number, which is a 21 per cent improvement on the high cut at a 40 per cent
+regression on the low cut.
+
+SIXTH WITHDRAWAL OF THE NIGHT: "the candidate reaches the photograph on structure" is withdrawn. It reaches
+it on brightness, and brightness is the owner's axis.
