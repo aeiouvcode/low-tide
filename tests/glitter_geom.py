@@ -101,17 +101,54 @@ def components(mask):
     return [(v[4], v[1] - v[0], v[3] - v[2] + 1) for v in agg.values()]
 
 
+def sparsity(lo, hi):
+    """Count at the loosest threshold over the count at the tightest, or a bound when the tight count is zero.
+
+    THE GLINT SPARSITY RATIO. A count that barely responds to where the threshold is put describes a broad bright
+    field; a count that collapses describes a sparse glint tail. It is dimensionless, needs no absolute target, and
+    cannot be gamed by choosing a threshold - which is why it is the headline figure for the fleck defect. Where the
+    tight count is zero the ratio is unbounded and a bound is reported instead of a number.
+    """
+    if hi == 0:
+        return '>= %d (none at the tight threshold)' % lo
+    return '%.2f' % (lo / float(hi))
+
+
+def sweep(g, horizon, label):
+    """The three-threshold table with the sparsity ratio per field. Every fleck claim reports this, not one threshold."""
+    water = g[int(horizon):, :]
+    base = float(np.median(water)); peak = float(water.max())
+    far = int(0.25 * water.shape[0]); near = int(0.75 * water.shape[0])
+    rows = []
+    print()
+    print('  k      total   far   near   bright share')
+    for k in (0.35, 0.50, 0.65):
+        m = water > (base + k * (peak - base))
+        rows.append((len(components(m)), len(components(m[:far])), len(components(m[near:])), float(m.mean())))
+        print('  %.2f   %5d  %5d  %5d   %.4f' % ((k,) + rows[-1]))
+    print()
+    print('  glint sparsity ratio, k 0.35 over k 0.65 - broad bright field reads near 1, sparse glint tail reads high')
+    print('    total %s     far %s     near %s'
+          % (sparsity(rows[0][0], rows[2][0]), sparsity(rows[0][1], rows[2][1]),
+             sparsity(rows[0][2], rows[2][2])))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--image', required=True)
     ap.add_argument('--horizon', type=float, required=True)
     ap.add_argument('--label', default='image')
     ap.add_argument('--k', type=float, default=0.5, help='component threshold: median + k*(max-median)')
+    ap.add_argument('--sweep', action='store_true',
+                    help='three thresholds, far/near quarters, and the glint sparsity ratio')
     args = ap.parse_args()
 
     g = lum(args.image)
     h, w = g.shape
     print('%s  %dx%d  horizon row %.1f  water rows %d' % (args.label, w, h, args.horizon, h - args.horizon))
+    if args.sweep:
+        return sweep(g, args.horizon, args.label)
     print()
     print('  depth   row    width at half   span (first..last)')
     for t in (0.15, 0.40, 0.75):

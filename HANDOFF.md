@@ -7165,3 +7165,27 @@ against 0.005 / 0.002 / 0.0009, nine to twenty times at every threshold.
 SO THE NEAR-FIELD TARGET IS A RANGE AND NOT A NUMBER: the near quarter must come down toward 19 pieces at k 0.35 while the
 bright share falls toward 0.005, and the far quarter must not be allowed to fall below its own 150-164 while that happens.
 Two arms, never one, and this is the acceptance for the first of them.
+
+### THE GLINT SPARSITY RATIO: one dimensionless number for the fleck defect (2026-12-15 08:57)
+
+The count at the loosest threshold over the count at the tightest, k 0.35 against k 0.65. A count that barely responds to
+where the threshold is put describes a BROAD BRIGHT FIELD; a count that collapses describes a SPARSE GLINT TAIL. It needs
+no absolute target, it cannot be gamed by choosing a threshold, and it is now printed by `glitter_geom.py --sweep` with the
+three-threshold table, so no fleck claim can leave the instrument at a single threshold.
+
+    glint sparsity ratio            total    far     near
+    reference (1280x960)            4.44     2.71    >= 19 (none at the tight threshold)
+    ours, dpr 3 (1236x2721)         1.08     0.84    1.00
+
+TOTAL 4.44 AGAINST 1.08 is the defect in one figure. The reference's glints appear when you look loosely and vanish when you
+look tightly - a sparse tail. Ours are there at any threshold, within seven per cent across the whole range - a dense field.
+This is the headline number for the defect and every arm reports it beside the table.
+
+THE FAR QUARTER'S RATIO IS 0.84, BELOW ONE, AND THAT IS THE BLOB DEFECT IN A SINGLE NUMBER. Our far count RISES as the
+threshold tightens, 150 to 179, which means that at a loose threshold neighbouring flecks MERGE into one component. The
+reference's far field does the opposite, 263 to 97. So the far field is not simply "fine" because its absolute count is
+comparable - it is the same defect as the near field, smaller, and it shares the cause. The parent's suspicion that the two
+fields share one cause rather than having two is supported by this figure.
+
+THE NEAR QUARTER'S REFERENCE RATIO IS A BOUND, NOT A NUMBER, because the tight-threshold count is zero: it reads "at least
+19", and no arm may claim to have matched it by driving our near count to zero.
