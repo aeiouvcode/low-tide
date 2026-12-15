@@ -28,14 +28,42 @@ LOBE2 = '+pow(max(dot(n,hv),0.),240.)*.10'
 A1 = ''
 A2 = '+pow(max(dot(n,hv),0.),240.)*.10*mix(3.,.35,rough)'
 
-BUILDS = ['ship', 'A1 lobe deleted', 'A2 lobe roughness-scaled']
+# ARM B: gate the reflection's GLOW by proximity to the sun, so the bright region becomes a function of
+# the facet slope distribution instead of the sky's azimuthal glow width. The sky gradient stays
+# untouched - the water still reflects sky everywhere - and only the part that is the sun's own glow is
+# confined to reflected rays that actually point at the sun (within 3 degrees, gone by 10).
+REFL = 'vec3 refl=sky(r,rough)*mix(1.,.72,smoothstep(24.,7.,dist));'
+B = ('vec3 refl=(skyGrad(r)+(sky(r,rough)-skyGrad(r))'
+     '*smoothstep(0.9848,0.9986,dot(normalize(r),sunDir)))'
+     '*mix(1.,.72,smoothstep(24.,7.,dist));')
+
+# ARM C: the rake term pays MORE off the path - gain .24 on the sun's azimuth line, .50 at 0.45 rad or
+# more off it. Inverting it to .50 on the line and .24 off keeps the average gain and reverses the
+# preference. rake is zero beyond 60 m, so this can only move the near field, which is where the low
+# cut sits.
+RAKE = '(0.24+0.26*offPath)'
+C = '(0.50-0.26*offPath)'
+
+# ARM D: the control the model never had. Every term above is ADDITIVE, and together they took 16 and 26
+# per cent of the width - so 74 to 84 per cent comes from somewhere else. The remaining candidate is the
+# primary specular lobe itself, i.e. the spread of the sea's facet slopes: a wider slope distribution
+# reflects the sun over a wider arc. D halves the slopes at the end of waveN, which is exactly "the sea
+# is half as rough", and it answers the question the model assumed rather than tested.
+NEND = ('n=normalize(n+vec3((n0-nx)*.16+(m0-mx)*.10,0.,(n0-nz)*.16+(m0-mz)*.10)*det*(1.+nearBoost*.9));')
+D = NEND + '\n  n=normalize(mix(vec3(0.,1.,0.),n,0.50));'
+
+BUILDS = ['ship', 'A1+B combined', 'D slopes halved']
 
 
 def builds():
     vert, b = NF.shader_builds()
     base = b[0][1]
-    return vert, [('ship', base), ('A1 lobe deleted', P.sub(base, LOBE2, A1, 'A1')),
-                  ('A2 lobe roughness-scaled', P.sub(base, LOBE2, A2, 'A2'))]
+    a1 = P.sub(base, LOBE2, A1, 'A1')
+    b = P.sub(base, REFL, B, 'B')
+    c = P.sub(base, RAKE, C, 'C')
+    ab = P.sub(a1, REFL, B, 'A1+B')
+    d = P.sub(base, NEND, D, 'D')
+    return vert, [('ship', base), ('A1+B combined', ab), ('D slopes halved', d)]
 
 
 def row(L, hz, d):

@@ -1,0 +1,53 @@
+ARMS B, C AND D: THE WIDTH IS SET BY THE SEA'S SLOPE SPREAD, NOT BY THE THREE ADDITIVE TERMS
+2026-12-16 on ddb846e (water 05bfc26a). python3 tests/widtharm.py, two independent sessions, spread
+0.0000 of frame width on every build and cut. Positive control: all builds distinct shaders.
+MASS50 = the central interval holding half a row's bright pixels (tests/widthcut.py). Cuts: 0.15 and
+0.75 of the way down our water column. Shipped: 25.5% and 13.8%.
+
+THE ARMS
+  A1  the constant second lobe at shader.js:260 deleted                       (tests/width-arm-a.txt)
+  B   the reflection's GLOW gated to reflected rays within 3 deg of the sun (gone by 10 deg); the sky
+      gradient untouched, so the water still reflects sky everywhere
+  C   the rake term inverted: gain .50 on the sun's azimuth line, .24 off it, where it was .24 on and
+      .50 off - the only term that paid more for being away from the path
+  D   THE CONTROL THE MODEL NEVER HAD: the sea's facet slopes halved at the end of waveN
+      (n = normalize(mix(vec3(0,1,0), n, 0.50))), i.e. "the sea is half as rough"
+
+  build                 0.15 down            0.75 down            meanL 0.15 / 0.75
+  shipped               25.5%                13.8%                0.2919 / 0.2103
+  A1 lobe deleted       22.3%  (-12.4%)      12.9%  (-7.0%)       0.2793 (-4.3%) / 0.2048 (-2.6%)
+  B glow gated          24.8%  (-2.9%)       10.7%  (-22.8%)      0.2829 (-3.1%) / 0.2053 (-2.4%)
+  C rake inverted       25.0%  (-1.9%)       15.0%  (+8.8%)       0.2914 (-0.2%) / 0.2167 (+3.1%)
+  A1+B combined         21.4%  (-16.2%)      10.2%  (-26.3%)      0.2702 (-7.4%) / 0.1998 (-5.0%)
+  D slopes halved       38.3%  (+50.5%)       1.0%  (-93.0%)      0.3453 (+18.3%) / 0.1511 (-28.2%)
+
+WHAT EACH PREDICTION SAID AND WHAT HAPPENED
+  B was predicted to narrow both cuts, the low cut most. It narrowed the HIGH cut 22.8 per cent and the
+  low cut 2.9. Refuted, and it is the largest single effect on the high cut found.
+  C was predicted to be small and to touch only the near field. It moved the low cut 1.9 per cent down
+  and the HIGH cut 8.8 per cent UP. Refuted twice over: it is not small in the direction predicted, and
+  it widens rather than narrows.
+  D was framed as a control rather than a fix: if the primary lobe's slope spread sets the width, halving
+  the slopes should move both cuts far more than the additive terms did. IT DOES, AND ONLY AT ONE END.
+
+THE FINDING. The three additive terms - halo, glow, rake - together take 16.2 per cent off the low cut
+and 26.3 per cent off the high cut. They are second-order, and the model's ranking of them was wrong in
+both directions. Halving the sea's slopes takes 93.0 per cent off the high cut on its own. So at the
+high cut the width IS the facet slope distribution, as the physics says it should be, and the three
+terms were arguing about the remaining 7 per cent.
+AT THE LOW CUT IT GOES THE OTHER WAY: halving the slopes made that cut 50.5 per cent WIDER and 18.3 per
+cent BRIGHTER. A smoother sea concentrates the specular into a tighter, brighter path in the near field,
+and higher up it puts more of the row above the brightness threshold, so the bright MASS covers more
+columns. So the two cuts are not one defect: the high cut is a roughness defect and the low cut is a
+brightness defect, which is what the parent suspected when they said 40.3 per cent at the high cut says
+the band is diffuse as well as wide and that may be a different fix.
+
+WHAT D COSTS AND WHAT IT DOES NOT PROVE. Mean luminance at the high cut falls 28.2 per cent - the same
+kind of cost the sheet arm paid - and at the low cut it RISES 18.3 per cent, so D is not a narrowing,
+it is a redistribution. One point of a slope scale is not a curve: 0.50 is one sample and the next unit
+is a sweep (0.70, 0.50, 0.35) with both cuts, the mean luminance and the sheet statistic reported at
+every point, because a slope change also changes the fleck size and population that the earlier work
+measured.
+
+WHAT IS PARKED AND WHAT IS NOT. All of A1, B, C and D are parked arms with numbers. None is shipped, the
+water stays at 05bfc26a, and the owner's look is still the next move on any change to the water.
