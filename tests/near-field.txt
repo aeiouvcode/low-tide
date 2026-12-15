@@ -1,143 +1,121 @@
-THE FOUR PARKED VARIANTS AGAINST THE REFERENCE IN THE NEAR FIELD, RANKED ON GLITTER STATISTICS (2026-12-15 15:51)
 
-WHAT THIS IS FOR, AND WHAT IT IS NOT. Choosing between the four held variants is the owner's look call. This does not make
-that call. It measures the four, and the shipped build, against the reference photograph on the one thing this lane has
-measured hardest - the near field, where the reference breaks into flecks and ours runs to sheets - and it ranks them, so
-he comes back to one line and a recommendation instead of four images and an open question. If his eye disagrees with the
-ranking, that disagreement is worth knowing and it is not overruled by this file.
+THE INSTRUMENT RUN TWICE ON THE SAME SUBJECT, AND WHAT THAT DOES TO THE RANKING (2026-12-15 15:55)
 
-THE MASK IS ONE MASK FOR ALL SIX ROWS. Luminance above 0.25 in linear light, the lane's standing threshold: the reference
-linearised from its JPEG, the renders already linear, the same band, the same code, the same threshold. Components are
-4-connected in the 412 px frame. A component that touches the band's own edge has an area that is not its own, so
-edge-touching components are excluded from the area statistics and counted in their own column.
+THE RULE. An instrument must be run twice on the same subject before it is used to compare two subjects, and when the two
+runs disagree the instrument's own spread is the first number reported. Another lane found its headless rasteriser
+non-deterministic today - two renders of one build differing on 51 per cent of the frame - so every build here is rendered
+in TWO SEPARATE BROWSER SESSIONS and the spread is printed beside every number.
 
-THE BAND IS A LIMIT, NOT A CHOICE. The reference photograph ends 19.6 degrees below the horizon and our near field runs to
-35. The comparison is therefore made in 12.0 to 19.6 degrees below the horizon - render rows 549 to 654, 105 rows - the
-deepest band both images cover. The render's own water below that is reported separately, with no reference row beside it.
+THE SPREAD IS ZERO, AND NOT BY ROUNDING. The two sessions produce bit-identical frames on all five builds: mean absolute
+difference 0.00000, maximum 0.00000, and 0.000 per cent of pixels differing by more than 0.02. Every statistic in the table
+is identical to the digit: share difference 0.00000, component-count difference 0, median difference 0.0, score difference
+0.000. The reference row is identical too, which is the control on the measurement path rather than the renderer.
 
-THE MASK WAS CHECKED FOR TRUNCATION RATHER THAN ASSUMED, AND THE CHECK CAUGHT MY OWN BUG FIRST. Three tone-based masks in
-this fleet clipped a distribution today, so every row is measured at 0.20, 0.25 and 0.30 and the share's local slope is
-printed. On the first run the reference read ZERO bright pixels in every band at every threshold, which is impossible for a
-photograph with a glitter path in it: the cause was a one-dimensional row handed to PIL as a float array, which PIL reads
-as a column of width 1, so the reference panel was the frame's own noise. Fixed, and the reason is written at the line.
-The check is what surfaced it; a plausible-looking table would not have.
+WHY THIS PIPELINE REPEATS WHEN ANOTHER LANE'S DID NOT. The probe pins the clock as a uniform - t = 12 - and the shader's
+grain is a hash of the fragment coordinate plus that pinned clock, so nothing in the frame depends on wall-clock time or on
+when the frame was captured. That is a property of THIS instrument, not a claim that headless rendering is deterministic in
+general; the other lane's failure is the counter-example and the rule stays.
 
-PROVENANCE. The five builds are rebuilt from the patches in tests/heldset.py, the shipped fragment is asserted to hash to
-fc6737d19f, and every rendered frame is compared against the panel in the held pair he is shown. The pixel difference is
-about 0.011 (the grain is drawn from the fragment coordinate and the clock, and the pairs are a 2x LANCZOS round trip) and
-the near-band share agrees to within 0.0015 on every row. THE COMPONENT COUNT DOES NOT SURVIVE THAT ROUND TRIP - 94
-components in the native render against 145 in the downscaled pair panel - so granularity is measured on native renders
-only and the pair comparison is not used for it. That is also a warning for anyone measuring fleck counts off the 2x pairs:
-the upscale splits components and inflates the count by about half again.
+WHAT IT MEANS FOR THE RANKING. The shipped build and sky level x0.96 are 8 components apart with a score gap of 0.057, and
+the instrument's spread is 0, so that ordering is resolvable here and the ranking stands as published: 1.03 for sky level
+x0.96, 1.08 shipped, 1.64 hue, 1.65 weight, 1.68 level x0.85. It remains a five per cent difference on the one arm that is
+an interpolation rather than a measured build, which is why the recommendation did not change.
 
-THE NUMBERS. Verbatim from the instrument:
+THE TWO MASKS, RECONCILED, AND THE FIX SHOULD BE AIMED AT THE OTHER ONE.
+
+  reference photograph   50 components, 98 px of bright area in the band, NONE over 20 px, largest 9 px
+  shipped               159 components, 2196 px of bright area, 81 PER CENT OF IT IN 13 COMPONENTS OVER 20 px, largest 711 px
+
+  So both statements in the record are true and they describe different populations. The median component is 1 px in the
+  reference AND in ours - that is the fleck population, and the flecks are the right size. Underneath them sit 13 large
+  structures carrying 81 per cent of our bright area, the largest 711 px, and the reference has nothing over 20 px at all.
+  The "median 222 px in the bottom band" was a statistic of THAT population - the sheets - and it is the one a fix should be
+  aimed at. The earlier line "no fleck work should be aimed at a component size" was right about flecks and wrong as a
+  summary: the sheets are a size defect and they are where the population excess lives.
+
+  The decomposition, from the same numbers: the reference's whole bright area is 98 px and ours is 2196. Of ours, 1780 px
+  is in the 13 sheets and about 417 px is in the remaining 146 flecks. Against the reference's 50 flecks at about 2 px
+  each, that is roughly 18 times the reference's bright area in sheets and about 4 times in flecks. THE SHEETS ARE THE
+  DEFECT; the fleck density is a secondary excess.
+
+A CAUTION FOR THE RECOMMENDATION, FROM THE SAME RUN. Below the photograph's reach - rows 654 to 907, where there is no
+reference row - the largest bright structure is 186 px in the shipped build against 589 to 2904 px in the four variants.
+None of them is a sheet fix, and three of them make the largest structure several times bigger than shipped's. That is
+another reason the four are look changes rather than near-field repairs, and it belongs beside the recommendation for his
+return.
+
+THE TABLE AS MEASURED, BOTH SESSIONS IDENTICAL:
 
 POSITIVE CONTROL: 5 builds, 5 distinct shaders
+BAND: 12.0 to 19.6 degrees below the horizon = render rows 549 to 654 (105 rows); the photograph ends at 19.6.
 
-PROVENANCE: each render against the panel in its held pair, downscaled from 2x (mean abs difference)
-  shipped                        0.0108   near band: share 0.0497 vs 0.0508   comps 94 vs 145   median 2.0 vs 1.0
-  sky hue                        0.0110   near band: share 0.0305 vs 0.0320   comps 96 vs 126   median 2.0 vs 2.0
-  reflection weight 0.75         0.0115   near band: share 0.0319 vs 0.0334   comps 95 vs 128   median 3.0 vs 2.0
-  sky level x0.96 (estimate)     0.0121   near band: share 0.0460 vs 0.0470   comps 96 vs 137   median 2.0 vs 1.0
-  sky level x0.85 (measured)     0.0118   near band: share 0.0357 vs 0.0366   comps 94 vs 131   median 3.0 vs 2.0
+PROVENANCE: session 1 against the panel in the held pair (pixel difference), and the two sessions against
+each other, which is the instrument's own repeatability on the same subject.
+  shipped                  vs pair 0.0108   session1 vs session2: mean 0.00000  max 0.00000  pixels>0.02 0.000%
+  sky hue                  vs pair 0.0110   session1 vs session2: mean 0.00000  max 0.00000  pixels>0.02 0.000%
+  reflection weight 0.75   vs pair 0.0115   session1 vs session2: mean 0.00000  max 0.00000  pixels>0.02 0.000%
+  sky level x0.96 (estimate) vs pair 0.0121   session1 vs session2: mean 0.00000  max 0.00000  pixels>0.02 0.000%
+  sky level x0.85 (measured) vs pair 0.0118   session1 vs session2: mean 0.00000  max 0.00000  pixels>0.02 0.000%
 
-BAND: 12.0 to 19.6 degrees below the horizon = render rows 549 to 654 (105 rows). The photograph ends at 19.6.
+SESSION 1. The mask at 0.25 linear, one mask for all six rows. Components are 4-connected in the 412 px frame, areas in px, edge-touching components excluded and counted.
+  row                          share   comps  kept  median   p90    max   edge  score
+  reference photograph         0.0023     50    49    1.0    3.2    9.0     1   0.00
+  shipped                      0.0508    159   145    1.0   10.6  711.0    14   1.08
+  sky hue                      0.0320    137   126    2.0   10.5  613.0    11   1.64
+  reflection weight 0.75       0.0334    137   128    2.0    9.3  589.0     9   1.65
+  sky level x0.96 (estimate)   0.0470    149   137    1.0   12.8  697.0    12   1.03
+  sky level x0.85 (measured)   0.0366    141   131    2.0   12.0  595.0    10   1.68
 
-THE MASK AT 0.25 LINEAR, ONE MASK FOR ALL SIX ROWS. Components are 4-connected in the 412 px frame;
-areas are px; edge-touching components are excluded from the area statistics and counted in the edge column.
+SESSION 2, same builds, same arguments, a separate browser session.
+  row                          share   comps  kept  median   p90    max   edge  score
+  reference photograph         0.0023     50    49    1.0    3.2    9.0     1   0.00
+  shipped                      0.0508    159   145    1.0   10.6  711.0    14   1.08
+  sky hue                      0.0320    137   126    2.0   10.5  613.0    11   1.64
+  reflection weight 0.75       0.0334    137   128    2.0    9.3  589.0     9   1.65
+  sky level x0.96 (estimate)   0.0470    149   137    1.0   12.8  697.0    12   1.03
+  sky level x0.85 (measured)   0.0366    141   131    2.0   12.0  595.0    10   1.68
 
-  row                          share   comps  kept   median  p90   edge  edge-area-share
-  reference                    0.0023     50    49     1.0    3.2     1   0.05
-  ship                         0.0508    159   145     1.0   10.6    14   0.33
-  hue                          0.0320    137   126     2.0   10.5    11   0.17
-  weight                       0.0334    137   128     2.0    9.3     9   0.19
-  level 0.96                   0.0470    149   137     1.0   12.8    12   0.30
-  level 0.85                   0.0366    141   131     2.0   12.0    10   0.22
+THE INSTRUMENT'S OWN SPREAD - the same subject measured twice. This is the first number reported, and every
+difference in the ranking has to be read against it.
+
+  row                          d_share      d_comps  d_median   d_score   score s1  score s2
+  reference photograph         +0.00000       +0       +0.0    +0.000      0.00       0.00
+  shipped                      +0.00000       +0       +0.0    +0.000      1.08       1.08
+  sky hue                      +0.00000       +0       +0.0    +0.000      1.64       1.64
+  reflection weight 0.75       +0.00000       +0       +0.0    +0.000      1.65       1.65
+  sky level x0.96 (estimate)   +0.00000       +0       +0.0    +0.000      1.03       1.03
+  sky level x0.85 (measured)   +0.00000       +0       +0.0    +0.000      1.68       1.68
+
+
+THE TRUNCATION CHECK AND THE RENDER-ONLY BAND, verbatim from the same run:
+
+  this instrument has.
 
 THE TRUNCATION CHECK: the same rows at three thresholds. A mask that is clipping the population it measures
-moves the share fast with the threshold; the last column is the share change per 0.01 of threshold between
-0.20 and 0.30, and the ordering column says whether the ranking below survives all three.
+moves the share fast with the threshold; the last column is the change per 0.01 of threshold, 0.20 to 0.30.
 
   row                          share@0.20  share@0.25  share@0.30   d(share)/d(thr)
-  reference                    0.0037      0.0023      0.0014       -0.0236
-  ship                         0.0949      0.0508      0.0244       -0.7053
-  hue                          0.0727      0.0320      0.0117       -0.6103
-  weight                       0.0737      0.0334      0.0121       -0.6163
-  level 0.96                   0.0901      0.0470      0.0209       -0.6926
-  level 0.85                   0.0749      0.0366      0.0140       -0.6089
+  reference photograph         0.0037      0.0023      0.0014       -0.0236
+  shipped                      0.0949      0.0508      0.0244       -0.7053
+  sky hue                      0.0727      0.0320      0.0117       -0.6103
+  reflection weight 0.75       0.0737      0.0334      0.0121       -0.6163
+  sky level x0.96 (estimate)   0.0901      0.0470      0.0209       -0.6926
+  sky level x0.85 (measured)   0.0749      0.0366      0.0140       -0.6089
+  ordering at 0.20: ship > level 0.96 > level 0.85 > weight > hue
+  ordering at 0.25: ship > level 0.96 > level 0.85 > weight > hue
+  ordering at 0.30: ship > level 0.96 > level 0.85 > weight > hue
+  Population ratio, shipped against the reference, as a RANGE: 25.5 at 0.20, 22.4 at 0.25, 17.9 at 0.30.
 
-RANKING BY DISTANCE TO THE REFERENCE ON THE NEAR-FIELD GLITTER PAIR (count and median area), the two
-statistics the lane has measured the near field with. Score = |ln(count/ref)| + |ln(median/ref)|; 0 = identical.
+THE RENDER-ONLY NEAR FIELD, rows 654 to 907 - below the photograph, so no reference row. Session 1.
 
-  variant                        count/ref   median/ref   score   share/ref  rank
-  sky level x0.96 (estimate)       2.80         1.00       1.03      20.8     1
-  sky hue                          2.57         2.00       1.64      14.1     2
-  reflection weight 0.75           2.61         2.00       1.65      14.7     3
-  sky level x0.85 (measured)       2.67         2.00       1.68      16.2     4
+  row                          share   comps  kept  median   p90    max   edge
+  shipped                      0.1122    745   721    1.0   10.0  186.0    24
+  sky hue                      0.0581    803   785    2.0    8.0  1343.0    18
+  reflection weight 0.75       0.0569    797   783    2.0    8.0  1350.0    14
+  sky level x0.96 (estimate)   0.1006    759   735    1.0    8.6  2904.0    24
+  sky level x0.85 (measured)   0.0681    815   795    1.0    8.0  1655.0    20
 
-  shipped, for reference           2.96         1.00       1.08      22.4     -
-
-IS THE RANKING THRESHOLD-STABLE? The share ordering at the three thresholds:
-  0.20  ship > level 0.96 > level 0.85 > weight > hue
-  0.25  ship > level 0.96 > level 0.85 > weight > hue
-  0.30  ship > level 0.96 > level 0.85 > weight > hue
-  So the population ratio against the reference is a RANGE, not a number: shipped is 25.5 times the
-  reference at 0.20, 22.4 at 0.25 and 17.9 at 0.30.
-
-THE RENDER-ONLY NEAR FIELD, rows 654 to 907 (below the photograph, so no reference row).
-
-  row                          share   comps  kept   median  p90   edge
-  ship                         0.1122    745   721     1.0   10.0    24
-  hue                          0.0581    803   785     2.0    8.0    18
-  weight                       0.0569    797   783     2.0    8.0    14
-  level 0.96                   0.1006    759   735     1.0    8.6    24
-  level 0.85                   0.0681    815   795     1.0    8.0    20
-
-WHAT IT SAYS.
-
-1. ON THE NEAR-FIELD GLITTER PAIR, NOTHING IN THE HELD SET BEATS THE SHIPPED BUILD BY MORE THAN NOISE. The composite score
-   is |ln(count/ref)| + |ln(median/ref)|, so 0 is identical to the reference and equal factors either way cost the same.
-   Sky level x0.96 scores 1.03 against shipped's 1.08 - five per cent, on a variant that is an ESTIMATE rather than a
-   measured arm. Hue is 1.64, weight 1.65, level x0.85 1.68. None of the four is a near-field fix, and none should be sold
-   as one.
-
-2. THE DEFICIT AT THIS MASK IS POPULATION, NOT SIZE. The reference's near-field bright population is 0.0023 of the band
-   with a median component of 1 px; ours is 0.0508 with a median of 1 px as well. The median component is the same size in
-   both, and the reference's is not smaller. What differs is how many: shipped carries 22.4 times the reference's
-   population at 0.25, 25.5 times at 0.20 and 17.9 times at 0.30 - a range, because the share's slope is steep, and the
-   ordering of all five rows is identical at all three thresholds. The heavier tail is real too: p90 component area is 3.2
-   px in the reference against 9.3 to 12.8 in ours, which is where the sheets the earlier work saw live - they are the top
-   decile, not the population.
-
-3. THE BIGGEST MOVER ON THE POPULATION IS THE HUE ARM: 22.4 times the reference becomes 14.1. Weight 0.75 gets to 14.7,
-   level x0.85 to 16.2, and level x0.96 barely moves it at all, to 20.8.
-
-4. IT DISAGREES WITH A NUMBER IN THE RECORD AND THE DISAGREEMENT IS NOT RESOLVED. The lane's spatial comparison reports
-   near-field highlights at a median of 222 px against the reference's 8. At this mask the median component is 1 px in both
-   images. Both cannot be describing the same measurement: the 222 px figure must come from a different mask - most likely
-   one set relative to the local water level, which selects the sheets and not the specks - and until that is settled, no
-   fleck work should be aimed at a component SIZE, because at an absolute threshold the size is already right and the
-   count is 20 times too high. That is the finding that changes the next unit, and it is worth more than the ranking.
-
-MY RECOMMENDATION, AND IT IS SEPARABLE FROM THE NUMBERS ABOVE.
-
-  If he wants one of the four shipped, the SKY HUE variant is the one the numbers support, and for two independent reasons:
-  it is the only arm that moves both whole-frame bands toward the reference at once (band 1 1.79x to 1.40x, band 2 1.73x
-  to 0.93x) with the far/sky ratio at 0.404 against the reference's 0.396 - within two per cent - and it is also the
-  biggest mover on the near-field population, 22.4 times down to 14.1. It is a measured arm, not an interpolation.
-
-  If he wants the smallest change that still improves something, REFLECTION WEIGHT 0.75 is the answer: band 1 to 1.44x,
-  band 2 to 1.07x, near-field population to 14.7 times, and the water keeps its hue.
-
-  NOT the level arms as a recommendation. x0.85 is the measured arm and it overshoots - band 1 to 0.51x, half the
-  reference - and x0.96 is an interpolation between two measured points on a curve that is not linear in the input, which
-  is why it is labelled an estimate everywhere it appears.
-
-  And the honest line that goes with any of them: none of the four closes the near-field gap. The gap is a population
-  ratio between 18 and 25 times at this mask, and the best held arm takes it to 14. That is a different lever - the one
-  the open unit is about - and no parked variant substitutes for it.
-
-NOTHING IS SHIPPED. The water is at 05bfc26ac92492343db2c503045ebd0df144081d and the four stay parked for his look. The
-five builds were re-rendered from the patches in tests/heldset.py at the same probe, because the held pairs are a 2x
-upscale and the component count does not survive that round trip; no shader changed, and the shipped fragment is asserted
-to hash to fc6737d19f before anything is measured.
+THE SIZE DISTRIBUTION, which is what reconciles the two masks. Share of the bright AREA carried by
+components above 20 px, and the largest component, for the reference and the shipped build:
+  reference photograph 50 components, 98 px of bright area, 0% of it in 0 components over 20 px, largest 9 px
+  shipped      159 components, 2196 px of bright area, 81% of it in 13 components over 20 px, largest 711 px

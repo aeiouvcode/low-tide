@@ -166,12 +166,23 @@ band 2 (1.73x to 0.93x) toward the reference at once, with far/sky 0.404 against
 near-field mover besides. **If he wants the smallest change, REFLECTION WEIGHT 0.75** - band 2 to 1.07x, hue untouched.
 Neither level arm is a recommendation: x0.85 overshoots to half the reference and x0.96 is an interpolation.
 
-**THE NEAR-FIELD DEFICIT IS POPULATION, NOT SIZE, AND THAT CHANGES THE OPEN UNIT.** At one mask the median component is
-1 px in the reference AND in every build of ours; what differs is how many - 18 to 25 times too many depending on where the
-threshold sits, with the ordering stable across 0.20, 0.25 and 0.30 - plus a heavier top decile (p90 3.2 px against 9.3 to
-12.8). The record's earlier "median 222 px in the bottom band" cannot be describing this mask and is not reconciled yet;
-until it is, no fleck work should be aimed at a component SIZE, because the size is already right and the count is 20 times
-too high.
+**THE NEAR-FIELD DEFICIT IS POPULATION, AND THE POPULATION IS CARRIED BY THE SHEETS.** At one mask the median component is
+1 px in the reference AND in every build of ours - that is the fleck population, and the flecks are the right size. The
+population ratio is 18 to 25 times depending on where the threshold sits, ordering stable across 0.20, 0.25 and 0.30. The
+size distribution says where it lives: the reference's whole bright area in the band is 98 px with nothing over 20 px, the
+largest component 9 px; ours is 2196 px, **81 per cent of it in 13 components over 20 px, the largest 711 px**. So the
+record's earlier "median 222 px in the bottom band" and this instrument's 1 px describe different populations and both are
+true: 1 px is the median of all components, 222 px is a property of the sheets. **THE FIX SHOULD BE AIMED AT THE SHEETS** -
+roughly 18 times the reference's bright area sits in them, against about 4 times in the flecks. The line "no fleck work
+aimed at a component size" was right about flecks and wrong as a summary.
+
+**THE INSTRUMENT WAS RUN TWICE, AND THE SPREAD IS ZERO.** Two separate browser sessions, bit-identical frames on all five
+builds (mean absolute difference 0.00000, 0.000 per cent of pixels over 0.02), every statistic identical to the digit. The
+ranking stands as published. It repeats because the probe pins the clock as a uniform and the grain is a hash of the
+fragment coordinate plus that pinned clock, so nothing in the frame depends on wall time - a property of this instrument,
+not a claim that headless rendering is deterministic in general. **Caution carried with the recommendation:** below the
+photograph's reach (rows 654-907) the largest bright structure is 186 px in shipped against 589 to 2904 px in the four
+variants, so none of them is a sheet fix and three make the largest structure several times bigger.
 
 ---
 
