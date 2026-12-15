@@ -177,3 +177,52 @@ THE DISTANCE AXIS, THE TWO BAND-1 NUMBERS RECONCILED, BAND 2 DECOMPOSED, AND ONE
     A SINGLE PHASE CAN BE WRONG BY ANY FACTOR IN THE NEAR FIELD, including reporting zero where the population is
     0.043. The rule is now enforceable: no near-field bright share is quoted from fewer than seven phases, and it is
     quoted as a range, never as a point.
+
+12. THE THREE SINGLE-TERM CONTROLS, MEASURED ON THE POPULATION (10:06). Band 1, page sea state, each detail term
+    removed on its own, with the population as the statistic and sigma only as context:
+
+     control              band 1 abs   own tail   mean/sky   tilt sigma   vs shipped
+     shipped                0.0355      0.0079     0.463       5.96        -
+     fbm octave n (.16)     0.0358      0.0079     0.463       5.90        abs +0.8 %   sigma -1.0 %
+     fbm octave m (.10)     0.0351      0.0077     0.463       5.93        abs -1.2 %   sigma -0.5 %
+     near cap               0.0355      0.0079     0.463       5.96        abs +0.0 %   sigma +0.0 %  (cap is 0 at 48.8 m - arithmetic)
+     FACET ZEROED           0.0360      0.0099     0.463       4.19        abs +1.3 %   sigma -29.7 %  tail +24.0 %
+     nodet (all three)      0.0357      0.0099     0.463       4.06        abs +0.5 %   sigma -31.8 %  tail +25.1 %
+
+    THREE FINDINGS, and the second corrects the record.
+    a. THE FACET OCTAVE SUPPLIES ALMOST ALL OF THE DETAIL LAYER'S SLOPE SPREAD - zeroing it alone gives -29.7 per cent
+       against nodet's -31.8 - and the two fbm octaves together supply about 2 per cent.
+    b. THE 44.5 PER CENT QUOTED AT 09:40 FOR nodet DOES NOT REPRODUCE. On the current build, at the page's sea state,
+       it is 31.8 per cent. The earlier figure came from a single probe phase at sea (1,1,0) on the pre-bump build.
+       Corrected here rather than left standing.
+    c. THE DETAIL LAYER IS NOT THE SUPPLIER OF BAND 1'S BRIGHT POPULATION, AND REMOVING IT MAKES THE POPULATION WORSE:
+       the facet zeroed raises the tail 24 per cent and the absolute share 1.3 per cent. The mechanism is visible in the
+       source - the facet octave perturbs the normal in x only, so more of it tilts facets AWAY from the half-vector's
+       direction and there are fewer aligned facets, not more. Sigma and population move in OPPOSITE directions here,
+       which is exactly why the parent's instruction to measure the population rather than the proxy was right.
+
+13. THE NEAR FIELD RESTATED AS RANGES, and one earlier conclusion with it. A photograph is one phase of a real sea, so
+    the reference's near-field shares are single-phase values too. The valid test is whether they fall INSIDE our
+    phase range, and they do:
+
+     band 6   reference 0.0054   ours 0.0016 to 0.0426   inside
+     band 7   reference 0.0057   ours 0.0000 to 0.0410   inside
+     band 8   reference 0.0033   ours 0.0000 to 0.0432   inside
+     band 9   reference 0.0003   ours 0.0000 to 0.0418   inside
+
+    SO OUR NEAR FIELD IS CONSISTENT WITH THE REFERENCE IN ALL FOUR BANDS, which is a different statement from the point
+    comparison that was quoted when arm N came out. The N decision still stands, on a narrower ground: N held those
+    bands at 0.0000 consistently across four frames, which is the FLOOR of a range whose middle is 0.02 - it was
+    suppressing a population, not matching one.
+    AND ANY NEAR-FIELD NUMBER QUOTED FROM A FOUR-FRAME AVERAGE BEFORE THE RANGE EXISTED IS NOT ESTABLISHED. That
+    includes the noN comparison itself; it needs re-taking under the seven-phase rule before it is used again.
+
+14. BAND 1's "ELEVEN TIMES" IS ALSO LEVEL-DEPENDENT, and this may be the same class of error as the ratio. The fixed
+    threshold 0.25 linear is 2.02 times OUR band-1 mean (0.124) and 3.84 times the REFERENCE's (0.0651), because the
+    two band means differ by the viewpoint - ours reflects 0.53 of its sky, the reference 0.25. A threshold that sits
+    closer to a band's own mean yields a larger bright share by construction, so 0.0355 against 0.0030 is not a
+    like-for-like population comparison. The reference at our band's relative level would be measured at 0.131, where
+    it reads 0.0229 rather than 0.0030 - a factor of 7.6 closer.
+    NOT RETIRED YET, because unlike the ratio there is a defensible fix rather than only a caveat: quote the share at a
+    threshold scaled to each band's own mean. That needs the parent's ruling on whether a mean-scaled threshold is an
+    acceptable comparison or another self-normalised statistic in disguise.
