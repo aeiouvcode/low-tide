@@ -1,0 +1,44 @@
+THE PEAK ARM: THE LOW CUT IS THE MIRRORED SKY, NOT THE SPECULAR PEAK AND NOT THE BODY
+2026-12-16 on c8c891a (water 05bfc26a). python3 tests/peakarm.py, two sessions, spread 0.0000 of frame
+width. Positive control: 7 builds, 7 distinct shaders. Base for every arm is slope 0.70.
+
+THE PREDICTION, WRITTEN BEFORE THE RENDER: P1 (first-lobe gain at 60 per cent) and P2 (a highlight
+rolloff, spec = spec/(1+0.8*spec)) each lower the low cut's absolute width and its luminance, the high
+cut barely moving because it is slope-driven; and P2 lowers the width WITHOUT costing as much luminance
+as P1. The falsifier named in advance: if the rolloff costs the same luminance per unit of width as a
+gain cut, the rolloff buys nothing.
+
+  build          0.15 ABS   0.15 REL(p95)   meanL    0.75 ABS   0.75 REL   meanL   near comps  largest
+  ship               25.5%       23.3%     0.2919      13.8%      39.8%    0.2103      573       186
+  slope 0.70         31.1%       24.3%     0.3204       3.6%      38.8%    0.1829      377       926
+  P1 gain 60%        31.1%       25.5%     0.3187       3.4%      39.1%    0.1798      384       827
+  P2 rolloff         31.1%       25.2%     0.3187       3.4%      39.1%    0.1785      383       844
+  SPECULAR OFF       30.3%       34.0%     0.2942       2.2%      38.1%    0.1649      315       123
+  BODY OFF           29.9%       24.0%     0.3152       2.4%      37.9%    0.1738      368       478
+  REFLECTION OFF      6.1%       10.0%     0.1629       1.0%      49.5%    0.1253      291       120
+
+THE PREDICTION IS REFUTED IN THE STRONGEST FORM: P1 AND P2 CHANGE THE LOW CUT BY NOTHING AT ALL. Both
+read 31.1 per cent, identical to the base to the third digit, with 0.5 per cent of luminance between
+them. Neither the gain cut nor the rolloff buys anything, so the comparison the falsifier asked for never
+arises - and the two controls that follow say why.
+
+THE LOW CUT'S BRIGHT MASS IS THE REFLECTION. Removing the specular ENTIRELY moves the low cut 31.1 ->
+30.3 per cent. Removing the body entirely moves it 31.1 -> 29.9. Removing the reflection takes it
+31.1 -> 6.1 per cent and halves the row's mean luminance (0.3204 -> 0.1629). So the low cut's width is
+the mirrored sky: sky(r,rough) sampled across the water, whose brightness is the sky's own azimuthal
+glow (glowAz = .30+.70*pow(.5+.5*az,2.)). That also explains the earlier result that arm B, gating the
+reflection's GLOW by proximity to the sun, took only 2.9 per cent off the low cut: the sky GRADIENT
+part of sky() was left in place and the gradient is what the low cut is made of.
+
+WHAT THIS MEANS, AND IT IS A HAND-BACK RATHER THAN A FIX. The low cut cannot be narrowed from the water
+side without flattening the mirror - and the thing being mirrored is the sky, whose azimuthal glow width
+is the parent's composition axis (sky hue and level were decided there, not here). So the low cut has no
+water-side lever left in the terms measured tonight: slope fixes the high cut and the sheets, and the low
+cut is the sky showing through the water. The owner's options are a narrower sky glow, or accepting it.
+That is the honest end of this line of arms, and it is worth having reached by measurement rather than
+by another arm.
+
+NOTE ON THE CONTROLS, because an injection must prove it fires: all seven builds are distinct shaders and
+each control moves the high cut (specular off 3.6 -> 2.2, body off 3.6 -> 2.4, reflection off 3.6 -> 1.0),
+so the patches took effect and the low cut's indifference is a property of the scene, not of a failed
+patch.
