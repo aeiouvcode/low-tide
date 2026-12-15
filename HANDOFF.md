@@ -7316,3 +7316,18 @@ rather than on the row-band evidence that killed it.
 AND THE BRIGHT SHARE STILL DOES NOT FOLLOW THE COUNT: under 8 m it goes 0.0296 to 0.0319 while the count falls two thirds. Arm
 J's lesson holds on the corrected split: the count is a measure of fragmentation, not of pieces, so the bright share is the
 gate and the count is the diagnostic.
+
+### THE NEAR ARM ON THE LOBE: the trade, stated before the render (2026-12-15 08:59)
+
+Target: the bright share in the under-8 m band, 0.0296 at baseline, down toward 0.005. The only lever that reaches it is
+the specular lobe, which is global - acceptable now because the distance bands are separable and its consequences elsewhere
+can be seen rather than contaminating the reading.
+
+WHAT I WILL ACCEPT FOR THAT GAIN, written before the frame is captured:
+    - the 8-40 m bright share may RISE to at most 0.028 (baseline 0.0237), a fifth;
+    - the >40 m band may lose up to a third of its count (baseline 10 / 21 / 20 across the three thresholds);
+    - the whole-water glint sparsity ratio must NOT fall below the baseline's 1.16, and the >40 m ratio must not fall
+      below its baseline 0.47.
+    - the under-8 m count must not fall below half its baseline (178 at k 0.50), because a bright-share gain bought by
+      removing pieces is the blob defect in reverse and is not the picture the reference shows.
+An arm that gains the near bright share and breaks any of those is a failed arm and keeps its numbers.
