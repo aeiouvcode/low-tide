@@ -94,7 +94,14 @@ def decode(png, dpr=3):
     return v + BASE_MS, c == (sum(data) % 16)
 
 
-def grab(s, t, scene, out, tries=6):
+def grab(s, t, scene, out, tries=6, band=None):
+    """Pin the clock, prove the timestamp with the strip, and reject a frame whose sea did not render.
+
+    THE STRIP PROVES THE TIMESTAMP, NOT THAT ANYTHING WAS DRAWN. On 2026-12-15 a frame at t = 12.95 s decoded its
+    strip perfectly and was black: the canvas had not drawn, so the strip was there and the sea was not, and the
+    frame passed every check this function had. A flat band is not a slow sea, and it must not reach a statistic.
+    `band` is a (row0, row1) pair; when given, a frame whose band has no variance is rejected and retried.
+    """
     rejected = 0
     for _ in range(tries):
         before = int(float(s.evaluate('String((window.__probe && window.__probe.frames) || 0)')))
@@ -110,6 +117,12 @@ def grab(s, t, scene, out, tries=6):
         s.screenshot(out)
         got, ok = decode(out)
         if ok and got == int(round(t * 1000)):
+            if band is not None:
+                import numpy as np
+                a = lum(out)[band[0]:band[1]]
+                if float(a.std()) < 1e-4:
+                    rejected += 1
+                    continue
             return rejected
         rejected += 1
     raise SystemExit('capture refused after %d tries' % tries)

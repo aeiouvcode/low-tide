@@ -180,9 +180,9 @@ def main():
                                            'BITS': json.dumps([0] * capture.NCELL)})
             if seaonly:
                 s.evaluate(SEA_ONLY)
-            capture.grab(s, base, 0, '/tmp/pathpos-g0.png')
+            capture.grab(s, base, 0, '/tmp/pathpos-g0.png', band=(rows.start, rows.stop))
             for g in gaps:
-                capture.grab(s, base + g, 0, '/tmp/pathpos-g%g.png' % g)
+                capture.grab(s, base + g, 0, '/tmp/pathpos-g%g.png' % g, band=(rows.start, rows.stop))
             return True
 
         cdp.with_session(412, 915, 3, go3)

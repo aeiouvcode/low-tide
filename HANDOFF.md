@@ -6057,3 +6057,81 @@ WHAT THIS LEAVES. The acceptance as written - a third of the band's width in two
 scored at two seconds, because neither band has any self-similarity left there. Where correspondence does exist, at
 0.1 s, the path band does not translate: 0 px. The next step is a velocity from the short gaps where the peak is real,
 checked outside its range at 0.5 s before anything is extrapolated to the acceptance gap.
+
+### RULE: a control that moves the artefact with the signal cannot detect it (2026-12-15 07:40)
+
+THE CASE. pathpos's positive control shifts the captured band by a known displacement and requires the estimator to
+return it. It passed. The band it shifted was a page screenshot, which contains the sea canvas AND .film, .curtain,
+#weatherfx and the type. Shifting the band shifted the type along with the water, so the type stayed perfectly
+correlated with itself and held the phase-correlation peak at zero lag: travel 0.0 px, peak 0.98. The overlay was
+invisible to the very check designed to catch a broken instrument, and because the check passed, the wrong number
+looked verified. Hiding every body child except #sea and the timestamp strip changed the same measurement from
+width 381.2 px to 197.2 px and the 2 s peak from 0.98 to 0.023.
+
+THE RULE, stated so it can be applied before the next instrument is built: a positive control must move the signal
+and leave the artefact where it is, or remove the artefact and re-run. If the control and the thing under test travel
+together, the control measures its own input and reports success.
+
+ITS SIBLING, found the same hour: check that the band is where you think it is. The frame is 2745 device rows at
+412x915 dpr3, and at scene 0 camPitch is -0.1400, so the horizon is row 1180.3. The "path band" measured all session,
+1100-1400, was therefore 80 rows of sky above the horizon and 220 rows of water below it. Bands from here are stated
+relative to the computed horizon row, never to a row number carried over from another frame size:
+
+    scene   camPitch   horizon row of 2745
+    0.000   -0.1400     1180.3
+    1.000   -0.3400      905.8
+    2.000   -0.1876     1115.1
+    3.000   -0.1700     1139.2
+
+AND A THIRD HOLE IN THE CAPTURE, which the timestamp strip cannot close. A frame at t = 12.95 s decoded its strip
+perfectly and was black: mean luminance 0.0014, band 1200-1400 standard deviation exactly 0.000000. The strip proves
+the timestamp, not that the canvas drew, so a dead frame passed every check and produced a correlation of 0.000 that
+looked like a measurement. capture.grab now takes `band=(row0,row1)` and rejects a frame whose band has no variance.
+
+### The two acceptances that replaced translation: churn and the near-to-far ratio (2026-12-15 07:41)
+
+THE TRANSLATION ACCEPTANCE IS RETIRED, on the parent's ruling and on the measurement: the path's position is set by
+the sun's azimuth, which does not change over seconds, so a real glitter path does not translate either. What
+replaced it is measurable on our build and on a real sea.
+
+FIRST, THE CHURN - Pearson correlation of each band against itself, sea only, bands relative to the horizon:
+
+    fine sweep, baseline t = 11.95 s
+    rows          0.05s    0.1s    0.2s    0.5s      1s      2s
+    1200-1400     0.976   0.901   0.881   0.843   0.759   0.590
+    1500-1800     0.926   0.850   0.731   0.664   0.517   0.343
+    1900-2200     0.827   0.705   0.577   0.394   0.299   0.161
+    2300-2600     0.702   0.524   0.373   0.258   0.122  -0.049
+
+    long sweep, baseline t = 10.45 s
+    rows          0.5s      1s    1.5s      2s    2.5s    3.5s
+    1200-1400     0.829   0.752   0.672   0.623   0.605   0.509
+    1500-1800     0.603   0.539   0.490   0.406   0.354   0.200
+    2300-2600     0.209   0.031   0.203   0.316   0.193   0.052
+
+    HALF-TIME, where the curve crosses 0.5:
+    1200-1400, the path band just below the horizon   3.5 s (0.509 at 3.5 s, so just over)
+    1500-1800                                         1.45 s
+    1900-2200                                         0.35 s
+    2300-2600, near water                             0.11 s
+
+    The near band's long-sweep column is non-monotonic (0.031 then 0.316) because it has already decorrelated and is
+    oscillating around zero; a half-time is only meaningful on the crossing before that.
+
+    REPEATABILITY, measured rather than assumed: the two sweeps share a 0.5 s and a 2 s point at different baseline
+    phases. Path band 0.843 against 0.829 at 0.5 s, 0.590 against 0.623 at 2 s. So the statistic carries a spread of
+    about 0.03 at one gap between runs, and a difference smaller than that is not a difference.
+
+SECOND, THE NEAR-TO-FAR RATIO. Near 2300-2600 against far 1200-1400, 2.0 s, sea only:
+
+    mean |diff|   near 0.1346  far 0.0549  ratio 2.45   (absolute; scales with brightness)
+    1 - corr      near 1.0427  far 0.3952  ratio 2.64   (scale-free; saturates as the far band approaches 1)
+
+Both statistics agree at about 2.5, which is the first time the two have agreed on this page. But the ratio is
+gap-dependent, because the near band's correlation passes zero and (1 - corr) saturates: at 0.5 s the same ratio is
+0.209 against 0.157 in (1 - corr) terms, about 4.7. The ratio of half-times, about 32, is the more stable form and
+does not saturate, and that is the number to carry to the comparator.
+
+THE COMPARATOR IS NOT IN THIS BOX. The ocean clip the parent described - 306 frames, 10.3 s at 59.94 fps, 1276x720,
+low sun, with a provenance file - is not in /downloads, not in the ocean-backup repo (which holds three stills in
+docs/footage and no video), and not described anywhere in memory. It needs routing.
