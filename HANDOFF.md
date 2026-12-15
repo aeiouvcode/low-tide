@@ -6733,3 +6733,29 @@ particular is a 20 fps 6 s number that does not transfer.
 WHAT IS NOT IN DOUBT: the arm's claim, which rests on same-window pairs at two sampling rates with the same direction
 and the same bands; the ordering far > mid > near within each capture; the spatial coherence rising rather than
 falling; and the critic's verdict on motion, which was measured on one capture at one rate.
+
+### RATE INVARIANCE: the estimator passes, so the 20-against-60 discrepancy is in the captures (2026-12-15 08:31)
+
+THE TEST, with the tolerance stated before it ran: take ONE synthetic realisation, sample it at 17 ms and again at
+51 ms by taking every third frame, and require the ACF at the same absolute lag to agree within 0.02. Two true
+half-times, not one, because a bug that scales with lag relative to the half-time would hide at a single value.
+
+    case              20 fps lag 1   60 fps lag 3   difference   verdict
+    AR(1) tau 0.10        0.528          0.536        +0.0084      PASS
+    AR(1) tau 0.30        0.742          0.754        +0.0117      PASS
+    white noise          -0.025         -0.008        +0.0176      PASS
+
+THE ESTIMATOR IS RATE-INVARIANT on processes it generates itself. A first pass reported the frozen case as FAIL at
++0.081; that was an artefact of the throwaway script used for the sweep, which lacks the variance filter the real code
+applies (v > 1e-9, and a frozen field has zero variance at every pixel, so it is excluded by construction and its
+half-time is reported as "none"). The real code's frozen control is correct.
+
+SO THE 0.667-AGAINST-0.482 DISAGREEMENT IS NOT IN THE ESTIMATOR. It is in the captures, and the clue to follow is the
+contradiction already recorded: the 60 fps steps change LESS per step (median 0.00930 over 17 ms) than the 20 fps steps
+(0.01591 over 50 ms), while the ACF says the 60 fps band decorrelates FASTER at the same absolute lag. Those two cannot
+both be true of the same process, so something in one capture is not what the other one is - and the candidates are the
+per-frame dither (driven by the unpinned wall clock, tg, so it is independent on every rendered frame at any sampling
+rate) and the screenshot's relationship to the frame the pin asked for.
+
+THE RULE STANDS UNTIL THAT IS SETTLED: an ACF half-time is comparable to another at the same rate and the same window
+length and to nothing else. The arm's claim satisfies it at two rates; the absolute figures do not.
