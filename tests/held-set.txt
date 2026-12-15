@@ -1,0 +1,33 @@
+THE HELD SET: THREE VARIANTS AND A MEASURED OVERSHOOT, EACH AGAINST THE SAME SHIPPED BASELINE (2026-12-15 15:50)
+
+THE SWEEP IS STOPPED. These are not arms to be judged by a bar. They are separately inspectable variants for the owner,
+each paired with the identical shipped baseline, each labelled on the frame, and each one a LOOK change that waits on his
+phone rather than on a measurement.
+
+  held-1-hue.png              the reflection gradient tinted to the reference's own sky hue (linear R/B 3.881 against our
+                              16.648), at full weight
+  held-2-weight.png           the reflection gradient's weight at 0.75, hue untouched
+  held-3-level-estimate.png   the sky's gradient level at 0.96 - AN ESTIMATE, NOT A RESULT
+  held-4-level-measured.png   the sky's gradient level at 0.85 - the MEASURED arm, which overshoots
+
+WHAT EACH IS WORTH, from tests/grad-weight.txt and tests/sky-level.txt, against the reference:
+
+  variant              band 1 share   band 1 mean   far/sky ratio   band 2 share
+  shipped                  1.79x          1.41x        0.466 (+17.6%)     1.73x
+  hue                      1.40x          1.22x        0.404 (+2.0%)      0.93x
+  weight 0.75              1.44x          1.27x        0.420 (+5.9%)      1.07x
+  level x0.85 (measured)   0.51x          1.11x        0.470              1.10x
+
+THE 0.96 FRAME IS AN ESTIMATE AND IS LABELLED AS ONE. The measured arms are 1.00 (band 1 at 1.79 times the reference) and
+0.85 (0.51 times, a 71.3 per cent fall), and the match lies between them near a 3 to 5 per cent cut - interpolated between
+two points on a curve that is not linear in the input. It is included because a 15 per cent cut is a visible change and a
+3 to 5 per cent one is not, so both ends are available to look at.
+
+AND THE CAVEAT THAT GOES WITH THE RATIO COLUMN: THE FAR-WATER-TO-SKY RATIO WAS INSENSITIVE ACROSS THESE ARMS AND IS NOT A
+SUBSTITUTE FOR ABSOLUTE BRIGHTNESS. It reads 0.466 to 0.486 across a 45 per cent sky cut, because both the water and the
+sky scale together. It is a target for how much of the sky the water returns, not for how bright either of them is, and no
+row in the table above should be read as a brightness match on that column alone.
+
+WHERE THESE LIVE: /downloads/held-1-hue.png, held-2-weight.png, held-3-level-estimate.png, held-4-level-measured.png, and
+the builder tests/heldset.py, which prints its positive control - five distinct shader hashes - before rendering anything.
+Local and the private backup only; no public write, no deploy, public v3 untouched.
