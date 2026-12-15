@@ -1,4 +1,20 @@
 # NOTICE - READ THIS BEFORE ANY NUMBER IN THIS FILE OR IN `git log`
+> **STATE OF THE RECORD, 2026-12-15 08:37.** Three classes of figure in this file are WITHDRAWN and are marked in
+> place. Read this before quoting anything from it.
+>
+> 1. EVERY BAND STATISTIC TAKEN BEFORE 07:40 TONIGHT on rows 1100-1400 - the band straddled the horizon (row 1180.3).
+> 2. EVERY CHURN HALF-TIME MEASURED AT 20 fps. 8.1 per cent of the far band's temporal power lies above the 20 fps
+>    Nyquist, so those captures fold it down and overstate the decorrelation time. Withdrawn including the 6 s figures
+>    the arm was first judged on. The 60 fps numbers are the ones to quote; even they leave 4.1 per cent unresolved in
+>    the 15-29.4 Hz band, so every half-time carries that fraction beside it.
+> 3. THE 2.0 s NEAR-TO-FAR RATIO and the "0.69 static floor" as single numbers - no decay in the first, uncontrolled
+>    region choice in the second.
+>
+> WHAT STANDS: the critic's motion verdict (independently confirmed at 60 fps); the arm F change and its direction,
+> which holds in same-window pairs at both sampling rates; the spatial-coherence figures, which are not ACF-derived;
+> and the ordering far > mid > near within any single capture.
+>
+
 
 This tree was rebuilt on 2026-12-11 from the lane's own transcript after a workspace
 reset destroyed the working tree at 95a01b1 and every archive v31-v40.
@@ -6536,6 +6552,9 @@ gap is real and it is a factor of about 1.6, not the factor of 4 the region-wide
 field should be judged against this instrument and this window, with the bias stated, not against a region-wide number.
 
 ### The 6 s window: the ordering survives, and the numbers land inside the critic's intervals (2026-12-15 08:05)
+    ALL FIGURES IN THIS TABLE ARE 20 fps AND THEREFORE ALIASED - withdrawn, see the aliasing section and the
+    state of the record above.
+
 
 120 frames at 0.05 s steps, 5.95 s, captured in three blocks of 40 that join seamlessly - every frame decodes its
 timestamp with a valid checksum, 10.000 to 15.950 s, and all 119 steps are exactly 50 ms. Sea only, dpr 1, scene 0,
@@ -6574,6 +6593,9 @@ ordering must not invert. The arm must also be shown able to move the number at 
 the AR(1) cases showed the estimator can.
 
 ### The bounded statistic: the ordering holds on a measure that cannot be censored (2026-12-15 08:06)
+    ALL FIGURES IN THIS TABLE ARE 20 fps AND THEREFORE ALIASED - withdrawn, see the aliasing section and the
+    state of the record above.
+
 
 Censoring is uneven - 0.317 far, 0.546 mid, 0.445 near, 0.306 front - and a censored pixel is one that never crossed
 inside the window, so the median is a median of the survivors and is faster than the band's true value by an amount
@@ -6606,6 +6628,9 @@ near band's absolute value is an estimate, its ordering relative to the far band
 arm at the near field is judged on movement in both.
 
 ### ARM E INERT, ARM F MOVES THE NEAR FIELD ONTO THE FAR FIELD (2026-12-15 08:13)
+    ALL FIGURES IN THIS TABLE ARE 20 fps AND THEREFORE ALIASED - withdrawn, see the aliasing section and the
+    state of the record above.
+
 
 Target, stated before either arm: bring the near band from 0.176 s toward the far band's 0.115 s on churn.py, this
 window (120 frames, 5.95 s), with the far band not slowing, the ordering not inverting, and the bounded fraction as
@@ -6691,6 +6716,9 @@ THE NEXT INSTRUMENT IMPROVEMENT, if one is wanted: phase-average the statistic o
 and report the spread, the way the three blocks above do. Until then every half-time carries its window.
 
 ### THE PHASE AVERAGE, AND AN INCONSISTENCY THE ESTIMATOR HAS NOT RESOLVED (2026-12-15 08:30)
+    ALL FIGURES IN THIS TABLE ARE 20 fps AND THEREFORE ALIASED - withdrawn, see the aliasing section and the
+    state of the record above.
+
 
 PHASE AVERAGE, six 1 s windows of the same 20 fps 6 s capture, base build, per-window values then median and range:
 
@@ -6807,3 +6835,28 @@ because both sides of it are aliased the same way in the same capture session, a
 
 THE RULE IS NOW: churn is measured at 60 fps or finer. A 20 fps capture can compare two builds to each other and cannot
 report a half-time.
+
+### ABOVE-NYQUIST POWER BY BUILD: the symmetric-aliasing argument holds, so the arm is not confounded (2026-12-15 08:37)
+
+The arm was judged on a 20 fps pair, and aliasing is not a neutral filter - a build with more fast motion folds more
+energy down, so two builds with different above-Nyquist content would have been compared as two differently-biased
+numbers. Measured on 60 fps captures of BOTH builds over the same window (T 10.000 to 12.023), dither on in both:
+
+    band    build   above 10 Hz   above 15 Hz
+    far     base      9.2%          4.9%
+    far     armF      8.5%          4.5%
+    mid     base      6.7%          3.8%
+    mid     armF      6.2%          3.4%
+    near    base      5.8%          3.3%
+    near    armF      5.8%          3.1%
+    front   base      6.7%          3.7%
+    front   armF      7.2%          3.7%
+
+The two builds differ by at most 0.7 percentage points in above-10 Hz content, and by 0.4 points above 15 Hz. The
+symmetric-aliasing argument therefore holds on measurement rather than on expectation: the 20 fps comparison is not
+materially confounded by unequal folding, and the arm stands as judged, with the 60 fps pair as the independent
+confirmation.
+
+THE RULE, QUALIFIED: never measure churn below 60 fps, and every half-time quoted carries the fraction of that band's
+temporal power lying above the sampling Nyquist. The 60 fps figures carry about 4 per cent unresolved; a number with
+8 per cent unresolved is not a half-time at all.
