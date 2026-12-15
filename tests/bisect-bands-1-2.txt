@@ -1,0 +1,54 @@
+THE BISECT ON THE SHARE: BANDS 1 AND 2 ARE THREE TERMS, NOT ONE, AND THE PREDICTION'S FALSIFIER COULD NOT TELL ITS TWO HYPOTHESES APART (2026-12-15 14:55)
+
+1. WHY. Bands 1 and 2 are the worst remaining and they barely moved under the two knobs that fixed band 4: across the whole
+   peak sweep band 1 went 1.82 to 1.57 and band 2 1.70 to 1.66, while band 4 went 5.56 to 1.38. So the bisect, one term
+   at a time, on the SHIPPED build, watching the SHARE and not the mean.
+
+2. THE TABLE. Ratio to the reference with one term switched off:
+
+     build                       band 1   band 2   band 3   band 4   band 1 change
+     shipped                      1.79x    1.73x    1.79x    5.44x        +0.0%
+     reflection off               1.04x    0.54x    1.24x    2.94x       -42.0%
+     reflection: gradient only    1.16x    0.81x    1.38x    3.62x       -35.5%
+     specular off                 1.40x    0.52x    0.43x    1.38x       -22.0%
+     bump off                     1.76x    0.87x    1.17x    5.44x        -1.9%
+     fog off                      2.29x    1.86x    1.81x    5.44x       +27.6%
+     body off                     1.78x    1.70x    1.79x    5.44x        -0.6%
+     sss off                      1.79x    1.73x    1.79x    5.44x        +0.0%
+     foam off                     1.79x    1.73x    1.79x    5.44x        -0.2%
+
+3. WHAT CARRIES WHAT.
+   - BAND 1 IS THE REFLECTION'S SKY GRADIENT. With the reflection off band 1 falls to 1.04 times the reference - the floor
+     is almost exactly the reference - and of the 0.75 of ratio the reflection contributes, the GRADIENT accounts for
+     0.63 and the sun's halo for only 0.12.
+   - BAND 2 IS THE BUMP. Switching bandBump off takes it from 1.73 to 0.87, half of it, and the specular off takes it to
+     0.52. The bump does nothing to band 1 (1.79 to 1.76) even though its factor at 34 metres is about 3.3 - because the
+     specular it multiplies is only 22 per cent of band 1.
+   - BAND 3 IS THE SPECULAR: 1.79 to 0.43 with it off.
+   - FOG SUPPRESSES BANDS 1 AND 2. Removing it RAISES band 1 from 1.79 to 2.29 and band 2 from 1.73 to 1.86, so the fog
+     is already doing downward work there and MORE FOG IS A LEVER NOBODY HAS TRIED. It is the only term in the table
+     that moves band 1 downward without touching the specular.
+   - Body, sss and foam carry nothing in any of the four bands.
+
+4. THE PREDICTION, AND A FALSIFIER THAT COULD NOT DO ITS JOB. I predicted the reflection carries bands 1 and 2 and that
+   the SUN'S HALO inside sky() is the part doing it. The falsifier I wrote was "replacing the reflection with the gradient
+   alone leaves band 1 within 10 per cent of where it is" - and it did not, it left it 35.5 per cent lower, so the
+   prediction reads as HELD. IT IS NOT: the prediction's substance was halo-versus-gradient and the falsifier only tested
+   reflection-versus-not. The gradient carries 0.63 of the ratio and the halo 0.12, so the halo reading is wrong and the
+   falsifier could not have caught it.
+
+   THE LESSON, and it is the sharper one from tonight: A FALSIFIER HAS TO SEPARATE THE HYPOTHESES THE PREDICTION NAMES,
+   not merely test the hypothesis against the null. This one tested "does the reflection matter" when the claim was "which
+   part of it matters", and it passed a claim that was half wrong.
+
+5. WHAT IS LEFT TO TRY, in order of what the table says rather than what is easiest:
+   - MORE FOG, the only downward lever on band 1 that does not touch the specular, and it is currently fitted rather than
+     free (tests/fogshare.py fitted it to the reference's far-water-to-sky ratio).
+   - THE REFLECTION'S GRADIENT in the far field: it is the largest single carrier of band 1's excess and its weight is
+     the Fresnel term, which the far field takes at nearly full strength because the view is grazing.
+   - THE BUMP for band 2 specifically, which is now measured as band 2's carrier rather than as a general specular term.
+
+INSTRUMENTS: tests/bisect12.py, positive control printing nine distinct hashes before any number was measured. Native
+412x915, the page's sea, the shipped sea state, t = 12, scene 0, water rows 400 to 907, ten bands at the lane's existing
+edges, threshold 0.25 linear on both images, reference /downloads/ref-original.jpg resampled in linear float at 412 px
+over 32.2 degrees. Bright-share caveat stands. CC BY-SA 4.0, Patrickroque01. Nothing shipped.
