@@ -1,0 +1,55 @@
+THE PER-FACET MASK THINS BUT WIDENS, AND THE POPULATION EXCESS IS THE SKY'S COLOUR, NOT THE GLITTER (2026-12-15 12:10)
+
+1. THE MASK, BUILT AS SPECIFIED AND MEASURED. World-space cell hash (0.125 m cells), threshold on the random value alone
+   at 0.667 so a third of the facets keep their glint, multiplied into the specular. Against G without the mask:
+
+     build              bright share   core50      tilt sigma unchanged?
+     G, no mask            0.0226      1.57 deg          -
+     G + world mask        0.0135      3.29 deg          yes
+
+   IT THINS THE POPULATION BY 40 PER CENT AND IT WIDENS THE CORE BY A FACTOR OF 2.1. The reason is the same one the
+   earlier decomposition found: once the specular is thinned, the bright pixels that remain are the SMOOTH REFLECTION,
+   which is broad. So the mask moves the population in the wanted direction and the width in the wrong one, and it is
+   not a fix.
+
+2. THE MOTION TEST, WITH A POSITIVE CONTROL, because the parent is right that a static frame cannot show crawling.
+   Two frames 0.08 in uv.x apart - a geometric shift of 37 pixels - and the bright masks cross-correlated over shifts of
+   plus or minus 70 pixels:
+
+     world-space mask    best shift +37 px, IoU 0.456
+     screen-space mask   best shift +37 px, IoU 0.328
+
+   THE WORLD MASK'S GLINT PATTERN IS ATTACHED TO THE SURFACE AND THE SCREEN-SPACE CONTROL'S IS NOT - the same shift,
+   but a third lower agreement - which is the direction the argument predicts. It is not a clean discriminator, because
+   both peak at the geometric shift: the bright field is dominated by the surface itself, not by the mask. The stronger
+   reason to hash in world space remains the one that cannot be tested on stills, and the IoU is consistent with it
+   rather than proof of it.
+
+3. AND THEN THE MEASUREMENT THAT REFRAMES THE WHOLE POPULATION QUESTION. The 0.25 threshold is a LUMINANCE threshold,
+   and luminance is 21 per cent red. Our water's red-to-blue ratio outside the bright region is 6.23 against the
+   reference's 1.21, because the sky is four times too red-saturated. So the same water crosses the same threshold far
+   more easily on our side. Scaling our red channel to the reference's R/B and re-counting:
+
+     as rendered                         bright share 0.0135
+     red scaled to the reference's R/B   bright share 0.0037
+     reference                           0.0076
+
+   WITH A NEUTRAL SKY OUR BRIGHT POPULATION WOULD BE 0.0037, WHICH IS HALF THE REFERENCE'S, NOT THREE TIMES IT. The
+   "three times too many bright pixels" that the mask was built to fix is substantially a colour artefact: our water is
+   counted as bright because it is orange, not because it is carrying more light.
+
+4. WHAT THIS MEANS FOR THE ORDER OF WORK.
+   - THE MASK SHOULD NOT SHIP. It widens the core, and the population it was aimed at may not be a population problem
+     at all. Shipping it would take us from half the reference's bright population to a quarter of it while making the
+     path broader.
+   - THE SKY ARM COMES NEXT, as the parent deferred it, and it is now the measurement that decides whether there is a
+     population problem left. If neutralising the sky takes the share to 0.0037 against the reference's 0.0076, then the
+     glitter is if anything too SPARSE once the colour is right, and the next unit would be the opposite of the mask.
+   - AND A CAVEAT THAT NOW APPLIES TO EVERY BRIGHT-SHARE NUMBER IN THIS LANE: the 0.25 threshold is not colour-neutral,
+     so every comparison of bright populations made before this file was partly a comparison of hue. The absolute
+     luminance means are unaffected - a mean is a mean - but the thresholded shares are.
+
+INSTRUMENTS: the probe at native 412x915 with the page's sea, G's parameters (swell and detail at 0.08, detail frequency
+x3), world-space and screen-space masks with the same keep fraction, the pan test at 0.08 uv.x, and the red-channel
+neutralisation on the rendered frame. Reference /downloads/ref-original.jpg, CC BY-SA 4.0, Patrickroque01. Nothing
+shipped.
