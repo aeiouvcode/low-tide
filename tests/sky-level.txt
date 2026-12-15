@@ -1,46 +1,45 @@
-THE LAST 0.3 IS THE SKY'S LEVEL, AND THE RATIO THE FOG WAS FITTED TO IS BLIND TO IT (2026-12-15 15:35)
+THE SKY LEVEL, WITH THE REFERENCE FIXED OUTSIDE THE BUILD: OUR SKY'S FLOOR IS BRIGHTER THAN THE
+PHOTOGRAPH'S PEAK
+2026-12-16 on 1a05ae5 (water 05bfc26a). python3 tests/skylevel.py, one session, five distinct builds
+(ship fc6737d19f, level 0.85 9015257839, 0.70 72e1a09fe0, 0.55 145ae95960, 0.45 052a5e46b1).
 
-1. WHY. tests/grad-weight.txt left band 1 at a plateau of 1.34 to 1.40 times the reference however far the reflection
-   gradient's weight or its tint was pushed, with the reflection-off floor at 1.04. Two candidates for the missing 0.3:
-   C1 the sky's own gradient level, C2 what the gradient is multiplied by (Fresnel times fade). This file tests C1 alone -
-   the sky's gradient scaled, the reflection's weight and tint untouched.
+THE RULE, now written as a rule because it was broken four times in one night: A REFERENCE MUST BE FIXED
+OUTSIDE THE THING UNDER TEST. Here the half-level used for the sky width is computed ONCE from the
+photograph - peak 0.2761, floor 0.1697, half-level 0.2229 - and applied unchanged to every build. The low
+cut keeps the lane's fixed absolute 0.25.
 
-2. THE PREDICTION, with a falsifier that separates the two candidates: C1 IS CONFIRMED IF band 1's share falls with the
-   sky's level and the fall is large enough to explain 0.3 of the ratio, roughly 1.6 or lower at a 15 per cent cut; C2 IS
-   CONFIRMED IF the share stays within 5 per cent at every level. BOTH CAN FAIL.
+THE PREDICTION, WRITTEN BEFORE THE RENDER: the parent read the shipped-vs-photograph sky table as a
+uniform ~2.24 scale (peak 0.6149/0.2761 = 2.23, floor 0.3820/0.1697 = 2.25, excess 0.2329/0.1064 = 2.19),
+i.e. exposure and not shape. So the sky half-width should stay nearly constant across a level sweep while
+the LOW cut falls with the level. If the half-width moved with the level, the "1.55x too wide" claim in
+tests/sky-glow.txt would have to be withdrawn.
 
-3. THE TABLE:
+  build          sky width @ fixed level   low cut 0.15   0.75 ABS   near comps  largest   meanL near
+  photograph     23.3% at 0.471-0.701
+  ship           100.0%  (0.00-1.00)         25.5%          13.8%        573        186     0.2103
+  level 0.85     100.0%                      23.5%           8.3%        687       1655     0.1969
+  level 0.70     100.0%                      19.4%           2.7%        697        319     0.1833
+  level 0.55     100.0%                      16.3%           1.2%        607        111     0.1695
+  level 0.45      78.9%  (0.21-1.00)         12.4%           1.0%        555         63     0.1602
 
-     build                  band 1 share  ratio   band 1 mean  ratio   sky      far/sky   band 2 ratio   share change
-     sky x1.00 (shipped)     0.04269    1.79x    0.12266   1.41x   0.26317   0.466     1.73x          +0.0%
-     sky x0.85               0.01223    0.51x    0.09631   1.11x   0.20485   0.470     1.10x         -71.3%
-     sky x0.70               0.00976    0.41x    0.07282   0.84x   0.15362   0.474     0.84x         -77.1%
-     sky x0.55               0.00819    0.34x    0.05240   0.60x   0.10776   0.486     0.76x         -80.8%
+THE FINDING, AND IT IS STRONGER THAN THE 2.24 RATIO: OUR SKY'S FLOOR IS 0.3820 AND THE PHOTOGRAPH'S PEAK
+IS 0.2761. The whole of our sky profile sits above the brightest point of the photograph's sky, so at a
+level fixed outside the build the width comparison cannot even be made until our sky is dimmed to 0.45 -
+and at 0.45 it reads 78.9 per cent against the photograph's 23.3. That is not a glow 1.55 times too wide;
+it is a sky whose entire profile is brighter than the reference's brightest sky pixel.
 
-4. C1 IS CONFIRMED, AND IT IS THE MOST SENSITIVE NUMBER IN THIS LANE: a 15 per cent sky cut takes band 1 from 1.79 to
-   0.51 times the reference, a 71.3 per cent fall. The last 0.3 is the sky's own level, and the reflection has been
-   faithfully reporting a sky that is too bright. C2 is falsified.
+SO THE "1.55x TOO WIDE" CLAIM IS WITHDRAWN AND REPLACED. It was measured against a floor recomputed from
+each image, which is the fourth reference failure, and it cannot survive a fixed reference. What stands is
+the level statement, which is stronger and simpler: our sky is uniformly about 2.2 times the photograph's,
+and the water mirrors it.
 
-5. AND IT EXPLAINS THE PLATEAU: BAND 1'S POPULATION IS MARGINAL PIXELS. The far water sits just above the threshold, which
-   is why a 15 per cent luminance cut removes 71 per cent of the population, and why neither the weight nor the tint could
-   reach it - both redistribute within a band whose LEVEL was set by the sky. A statistic that stops responding to two
-   levers while a third switch moves it by 0.3 is telling you the remaining error lives upstream of both, and upstream is
-   the sky's level.
+THE LOW CUT TRACKS THE LEVEL MONOTONICALLY, as predicted: 25.5 -> 23.5 -> 19.4 -> 16.3 -> 12.4 per cent.
+AND SO DOES THE HIGH CUT: 13.8 -> 8.3 -> 2.7 -> 1.2 -> 1.0, which was NOT predicted - the high cut was
+attributed to the slope term alone. It is not: at level 0.85 the high cut already falls from 13.8 to 8.3
+before any slope change, so the two terms overlap and the slope knee measured earlier was measured on a
+sky at its shipped level.
 
-6. THE INSTRUMENT FINDING, which matters beyond this arm: THE FAR-WATER-TO-SKY RATIO IS BLIND TO THE SKY'S LEVEL. It reads
-   0.466, 0.470, 0.474 and 0.486 across a 45 per cent sky cut, because both the water and the sky scale together. So the
-   ratio the fog was fitted to in tests/fogshare.py could never have detected the sky being too bright. It is a good
-   target for HOW MUCH of the sky the water returns and not a target for HOW BRIGHT either of them is - a limitation worth
-   carrying beside every use of it.
-
-7. WHAT THAT LEAVES ON THE HELD SET. Three measured items now wait on the owner's phone rather than on a bar:
-   - THE SKY'S HUE: the tint row of tests/grad-weight.txt, band 1 1.40 and the far/sky ratio within 2.0 per cent;
-   - THE REFLECTION'S WEIGHT: band 1 1.44, band 2 1.07, ratio within 5.9 per cent;
-   - THE SKY'S LEVEL: a few per cent closes band 1 outright, and a 15 per cent cut overshoots it to 0.51.
-   All three are look changes on the same axis family and none should be swept further. The next artifact is the set, not
-   another arm.
-
-INSTRUMENTS: tests/skylevel.py, positive control printing four distinct hashes before any number was measured. Native
-412x915, the page's sea, the shipped sea state, t = 12, scene 0, threshold 0.25 linear on both images, sky read from the
-full frame, reference /downloads/ref-original.jpg resampled in linear float at 412 px over 32.2 degrees. CC BY-SA 4.0,
-Patrickroque01. Nothing shipped.
+WHAT THIS MEANS FOR THE VERDICT: a large part of "not impressive" may be an exposure difference rather
+than a water model at all. Dimming the sky is a large visible change and it is the owner's look call, so
+it is a candidate frame and not a change. The next measurement is the level sweep WITH the slope knee
+applied, because the two levers are not independent.

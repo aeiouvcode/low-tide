@@ -1,104 +1,82 @@
-"""skylevel: is the last 0.3 of band 1's ratio in the sky's own gradient level, or in what the gradient is multiplied by?
+"""skylevel: the sky LEVEL swept, with every reference FIXED OUTSIDE the build under test.
 
-FROM tests/grad-weight.txt. Band 1 plateaus at 1.34 to 1.40 times the reference however far the reflection gradient's
-weight or its tint is pushed, while the floor with the reflection switched off is 1.04. So about 0.3 of the ratio is in
-neither. Two candidates, and they separate in one arm:
+THE RULE THIS IMPLEMENTS, from four failures in one night: A REFERENCE MUST BE FIXED OUTSIDE THE THING
+UNDER TEST. The half-level used for the sky width here is computed once from the PHOTOGRAPH (its own floor
+and peak) and then applied unchanged to every build, so the reference cannot move when a build changes.
+The low cut's threshold stays the lane's absolute 0.25, which is also fixed.
 
-  C1 THE SKY'S OWN GRADIENT LEVEL - the reflection has been faithfully reporting a sky that is too bright;
-  C2 THE MULTIPLIER - the Fresnel term times the distance fade.
-
-THIS FILE TESTS C1 ALONE: the sky's gradient is scaled, and the reflection's weight and tint are left exactly as shipped.
-Nothing else is touched.
-
-PREDICTION, with a falsifier that separates the two candidates rather than testing against the null:
-  - C1 IS CONFIRMED IF band 1's share falls with the sky's level, at a rate that would explain 0.3 of the ratio: a
-    15 per cent sky cut should take band 1 from 1.79 toward about 1.6 or lower.
-  - C2 IS CONFIRMED IF band 1's share stays within 5 per cent of the shipped row at every sky level tried - the gradient
-    would then be a multiplier's problem, not a level's.
-  - BOTH CAN FAIL: if band 1 moves only slightly and the far-water-to-sky ratio collapses, the sky's level is not the
-    0.3 either and the multiplier is the only candidate left.
+THE PREDICTION, WRITTEN BEFORE THE RENDER. The parent's reading of the shipped-vs-photograph sky table is
+that the whole profile is scaled by about 2.24 uniformly - peak 0.6149/0.2761 = 2.23, floor 0.3820/0.1697
+= 2.25, excess 0.2329/0.1064 = 2.19 - i.e. an exposure difference, not a shape difference. So:
+  - the sky's half-width should stay NEARLY CONSTANT across the level sweep, because scaling a profile
+    does not change its shape;
+  - the LOW cut should fall with the level, since the low cut tracks the reflection's brightness;
+  - a level near 1/2.24 = 0.45 should bring the low cut toward the photograph's.
+IF THE HALF-WIDTH MOVES WITH THE LEVEL, the width was a brightness artefact all along and the "1.55x too
+wide" claim in tests/sky-glow.txt has to be withdrawn.
 
     python3 tests/skylevel.py
 """
-import json, math, os, sys
+import os, sys
 import numpy as np
-from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import cdp, capture, fogshare as F, patchlib as P, seaderive as SD, banddist as BD
+import nearfield as NF
+import patchlib as P
+import widthcut as WC
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-W, H, R0 = F.W, F.H, F.R0
-THR = 0.25
-EDGES, WATER = BD.EDGES, BD.WATER
 GRAD = '  return mix(zn,hz*glowAz,g);'
-LEVELS = [1.0, 0.85, 0.70, 0.55]
+SKY_BAND = (-10.0, -2.0)
+LEVELS = [1.00, 0.85, 0.70, 0.55, 0.45]
+
+
+def prof(L, r0, r1):
+    return np.nanmean(L[r0:r1, :], axis=0)
+
+
+def width_above(profile, level):
+    """Width of the contiguous run around the peak that stays above a level FIXED ELSEWHERE."""
+    pk = int(np.argmax(profile))
+    if profile[pk] <= level:
+        return float('nan'), (float('nan'), float('nan'))
+    lo = hi = pk
+    while lo - 1 >= 0 and profile[lo - 1] >= level:
+        lo -= 1
+    while hi + 1 < len(profile) and profile[hi + 1] >= level:
+        hi += 1
+    return (hi - lo + 1) / float(len(profile)), (lo / float(len(profile)), hi / float(len(profile)))
 
 
 def main():
-    src = open(os.path.join(ROOT, 'shader.js')).read()
-    vert = src.split('const vertex=`', 1)[1].split('`;', 1)[0]
-    base = src.split('const fragment=`', 1)[1].split('`;', 1)[0]
-    P.keep(base, GRAD, 'the sky gradient return')
-    builds = {}
-    for lv in LEVELS:
-        if lv == 1.0:
-            builds['sky x%.2f (shipped)' % lv] = base
-        else:
-            builds['sky x%.2f' % lv] = P.sub(
-                base, GRAD, '  return mix(zn,hz*glowAz,g)*%.3f;' % lv, 'sky level %.2f' % lv)
-    print('POSITIVE CONTROL: %s' % ', '.join('%s %s' % (k, h) for k, h in P.distinct(builds).items()))
+    vert, b = NF.shader_builds()
+    base = b[0][1]
+    builds = [('ship', base)] + [('level %.2f' % k, P.sub(base, GRAD, '  return mix(zn,hz*glowAz,g)*%.2f;' % k, 'level %g' % k))
+                                  for k in LEVELS if k != 1.00]
+    hashes = P.distinct(dict(builds), 'shipped and the level sweep')
+    hz = NF.row_at(0.0)
+    sr0, sr1 = NF.row_at(SKY_BAND[0]), NF.row_at(SKY_BAND[1])
+    print('positive control: %d builds, %d distinct (%s)' % (len(builds), len(set(hashes.values())), ', '.join(hashes.values())))
 
-    cache = '/tmp/skylevel-cache.npz'
-    if os.path.exists(cache):
-        z = np.load(cache)
-        R = {k: z[k] for k in z.files}
-    else:
-        def go(s):
-            s.goto('file://' + os.path.join(ROOT, 'index.html'), 2.6)
-            s.evaluate(capture.STRIP_JS % {'CELL': capture.CELL, 'NCELL': capture.NCELL,
-                                           'BITS': json.dumps([0] * capture.NCELL)})
-            return {k: SD.render(s, vert, v) for k, v in builds.items()}
-        R = cdp.with_session(W, H, 3, go)
-        np.savez(cache, **R)
+    R = NF.render_session(vert, [(k, fa, None, None) for k, fa in builds])
+    refL = NF.lum(NF.reference_linear())
+    rp = prof(refL, sr0, sr1)
+    rpk, rfl = float(np.max(rp)), float(np.percentile(rp, 5))
+    LEVEL = rfl + 0.5 * (rpk - rfl)          # FIXED, from the photograph, used for every build
+    print('FIXED REFERENCE LEVEL from the photograph: peak %.4f floor %.4f -> half-level %.4f' % (rpk, rfl, LEVEL))
+    rw, rpos = width_above(rp, LEVEL)
+    print('photograph at that level: half-width %.1f%%  position %.3f-%.3f' % (100 * rw, rpos[0], rpos[1]))
 
-    ref = np.asarray(Image.open('/downloads/ref-original.jpg').convert('RGB'), dtype=np.float64) / 255.0
-    rl = np.where(ref <= 0.04045, ref / 12.92, ((ref + 0.055) / 1.055) ** 2.4)
-    Lref = SD.lum(rl)
-    half = int(round(32.2 / BD.REF_DPP / 2))
-    c0, c1 = ref.shape[1] // 2 - half, ref.shape[1] // 2 + half
-    rsh, rmn = [], []
-    for i in range(5):
-        a0 = float(BD.our_angle(np.array([float(EDGES[i])]))[0])
-        a1 = float(BD.our_angle(np.array([float(EDGES[i + 1])]))[0])
-        r0, r1 = BD.ref_rows(a0, a1)
-        crop = Lref[r0:r1, c0:c1].astype(np.float32)
-        nh = max(2, int(round((r1 - r0) * 412.0 / (c1 - c0))))
-        rr = np.asarray(Image.fromarray(crop, mode='F').resize((412, nh), Image.LANCZOS), dtype=np.float64)
-        rsh.append(float((rr > THR).mean())); rmn.append(float(rr.mean()))
-    sr0 = int(round(BD.REF_HZ - BD.REF_FPX * math.tan(math.radians(2.0))))
-    sr1 = int(round(BD.REF_HZ - BD.REF_FPX * math.tan(math.radians(0.35))))
-    ref_ratio = rmn[0] / float(np.median(Lref[sr0:sr1]))
-
-    print('\n  reference: band 1 share %.5f, mean %.5f, far/sky %.3f' % (rsh[0], rmn[0], ref_ratio))
-    print('\n  build                  band 1 share  ratio   band 1 mean  ratio   sky      far/sky   band 2 ratio')
-    s0 = None
-    for k in builds:
-        Lfull = SD.lum(SD.lin(R[k]))
-        L = Lfull[WATER]
-        b1 = L[EDGES[0] - R0 - WATER.start:EDGES[1] - R0 - WATER.start]
-        b2 = L[EDGES[1] - R0 - WATER.start:EDGES[2] - R0 - WATER.start]
-        sky = float(np.median(Lfull[368 - R0:389 - R0]))
-        sh = float((b1 > THR).mean()); mn = float(b1.mean())
-        if s0 is None:
-            s0 = sh
-        print('  %-22s %8.5f   %5.2fx   %8.5f  %5.2fx   %7.5f  %6.3f    %5.2fx  (%+5.1f%% share)'
-              % (k, sh, sh / rsh[0], mn, mn / rmn[0], sky, mn / sky, float((b2 > THR).mean()) / rsh[1],
-                 100 * (sh - s0) / s0))
-    print('\n  C1 is confirmed if the share falls with the sky level and the fall is large enough to explain 0.3 of the')
-    print('  ratio; C2 if the share stays within 5 per cent at every level.')
-    return 0
+    print('\n  build         sky width@fixed   low cut 0.15   0.75 ABS   near comps  largest   meanL near')
+    for k, _ in builds:
+        L = NF.lum(R[k][:, :, :3])
+        w, pos = width_above(prof(L, sr0, sr1), LEVEL)
+        lo = WC.mass_interval(L, int(round(hz + 0.15 * (WC.WATER_END - hz))), 0.50)
+        hi = WC.mass_interval(L, int(round(hz + 0.75 * (WC.WATER_END - hz))), 0.50)
+        st = NF.stats(L, 700, 907, 0.25)
+        r75 = int(round(hz + 0.75 * (WC.WATER_END - hz)))
+        mn = float(np.nanmean(L[r75 - 3:r75 + 4]))
+        print('  %-13s %8.1f%%  pos %.2f-%.2f   %6.1f%%    %6.1f%%   %8d  %7.0f   %.4f'
+              % (k, 100 * w, pos[0], pos[1], 100 * lo['w'], 100 * hi['w'], st['n'], st['mx'], mn))
 
 
-if __name__ == '__main__':
-    sys.exit(main())
+main()
