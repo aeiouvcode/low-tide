@@ -7010,3 +7010,47 @@ A fix that removed pieces would be moving the one figure that is already in our 
 So the acceptance stands as retargeted: the bright share and the width at both heights are primary, the component count
 is a guard that must not fall below 447 at dpr 3 (295-equivalent at dpr 1 scale), and the largest component rides along as
 the diagnostic. A dpr 1 reading of the arm is enough to judge it; the dpr 3 frame is the confirmation, not the loop.
+
+### BAND FIRST, AND THE HYPOTHESIS IS CONFIRMED: narrowing the lobe alone breaks the blobs (2026-12-15 08:54)
+
+The parent's reading: bright area is count times median area, so the bright share is not a separate defect from the
+component sizes - it is the tail, and the tail is the wide band, because flecks that should be separate spread until they
+touch. One root cause, three symptoms. So the band was narrowed FIRST, with nothing else touched.
+
+    figure, dpr 1, sea only, t 10.000      baseline     arm G1     arm G2     reference
+    width at half max, t 0.15              0.066        0.029      0.032      0.030
+    width at half max, t 0.40              0.012        0.036      0.034      0.008
+    width at half max, t 0.75              0.189        0.053      0.053      0.007
+    span at t 0.75                         0.391-0.811  0.403-0.772 0.403-0.772  0.470-0.548
+    components (guard, must not fall)      297          245        243        295
+    median sqrt(area)                      1.7 px       1.7 px     1.7 px     1.4 px
+    largest component                      37.2 px      7.8 px     7.9 px     16.9 px
+    bright share of the water              0.028        0.007      0.007      0.002
+
+    G1: the specular lobe narrowed - mix(320,60,rough) to mix(960,180,rough), and the broad term from exponent 90 at .22
+        to exponent 240 at .10. Nothing else in the shader touched.
+    G2: G1 with the rough-end amplitude raised, mix(3,.35) to mix(3,.70) and the broad term .10 to .16.
+
+THE CAUSE IS CONFIRMED AND IT IS THE BAND. Narrowing the lobe and nothing else cut the width at t 0.75 by 72 per cent,
+took the largest component from 37.2 to 7.8 px - through the reference's 16.9 and out the other side - and dropped the
+bright share from 0.028 to 0.007. The blobs were merged flecks, exactly as the parent read it. That is a measured
+confirmation of the tail explanation, not an inference from it.
+
+G1 AND G2 BOTH FAIL THE GUARD, and the failure is informative. Count fell 297 to 245, so the path lost pieces as well as
+width: this arm narrowed partly by dimming. Raising the rough-end amplitude (G2) moved the count by two, 245 to 243, so
+the loss is NOT in the near field - it is in the far and mid field, where rough is near zero and the core exponent is now
+960 with its amplitude unchanged at 3. The next arm needs a two-lobe lobe (a narrow core plus a broader halo at low
+amplitude) rather than a single sharper one, or the far field keeps losing its flecks as the core sharpens.
+
+REVERTED. G1 and G2 keep their numbers and the shader is back at 295afa6, per the standing rule for a failed arm.
+
+THE ACCEPTANCE RULE, AS THE PARENT AMENDED IT: bright share is GATED, the component count is a GUARD, and the median and
+largest sizes are DIAGNOSTICS that explain which way the gate failed. Bright share is count times median area, so the
+three are not independent checks and a pass on all three does not mean three things passed.
+
+A CORRECTION TO THE ARITHMETIC THE RETARGET RESTED ON, because it was quoted across two scales: 447 components at 3.6 px
+is the dpr 3 reading and 412x915 is the dpr 1 frame, and the two cannot be multiplied together. At dpr 1, one reading
+throughout: bright area 0.028 of 211,768 px of water is 5,930 px; the median component is 1.7^2 = 2.9 px times 297 = 858
+px, which is 14 per cent of it; the largest is 37.2^2 = 1,384 px, 23 per cent. So the tail is about 86 per cent of the
+bright area rather than two thirds, and the single largest blob is nearly a quarter rather than a tenth - the conclusion
+holds harder than the figures it was drawn from.
