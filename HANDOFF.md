@@ -8075,3 +8075,42 @@ band 9, so the guard fails both arms and cannot discriminate. Recorded rather th
 guard should have been written as a comparison with arm R rather than an absolute.
 
 SHIPPED as the new baseline.
+
+### THE AUDIT OF THE REJECTIONS: MOST OF TONIGHT'S FAILURES WERE JUDGED ON THE WRONG INSTRUMENT (2026-12-15 09:38)
+
+Every arm this lane reverted tonight, marked with how it was judged. The clean instrument means: horizon from the frame with the assertion,
+absolute-luminance shares, bands starting four rows below the horizon. The bad anchor means the row-band profile with the horizon at 393,
+which put seven rows of sky in the first band; and the k-share means shares relative to each image's own maximum, which cannot compare two images.
+
+    arm   change                                   judged on                     verdict stands?
+    G1    lobe narrowed                            bad anchor + k-share          NOT TESTED
+    G2    lobe narrowed, rough amplitude up        bad anchor + k-share          NOT TESTED
+    H1    two-lobe, halo 40/.08                    bad anchor + k-share          NOT TESTED
+    H2    two-lobe, halo 60/.30                    bad anchor + k-share          NOT TESTED
+    I     crest-direction stretch raised           bad anchor + k-share          NOT TESTED
+    J     near-field detail cut                    bad anchor, then distance bands  PARTLY (re-read once)
+    M     LOD fade floor .30                       bad anchor + k-share          NOT TESTED -> re-run as M2, SHIPPED
+    O     attenuation ramp 4-15 m                  bad anchor + k-share          NOT TESTED
+    P     specular weighted by Fresnel             bad anchor + k-share          NOT TESTED
+    S     gain floor .18 -> .34                    bad anchor + k-share          NOT TESTED
+    T     near facet amplitude .35 -> .85          bad anchor + k-share          NOT TESTED
+    U     sun-azimuth rake gain doubled            bad anchor + k-share          NOT TESTED
+    V     LOD .30 + far gain 1.35                  bad anchor + k-share          NOT TESTED
+    W     fog .0022                                clean instrument              FAILED, stands
+    W2    fog .0032                                clean instrument              FAILED, stands
+    X     bump window moved to 9-13 m              clean instrument              FAILED, stands
+    Y     depth weighting peaks at 5-8 m           clean instrument              FAILED, stands
+    Z     sun elevation 9.15 -> 13.4 deg           clean instrument              FAILED, stands
+
+THIRTEEN ARMS WERE JUDGED ON THE BAD ANCHOR AND FIVE ON THE CLEAN ONE. The one that was re-run on the clean instrument is the one that shipped.
+That does not make the thirteen right - it makes them UNTESTED, and every one of them is a candidate to re-run against the current baseline.
+The highest-value ones are the far-field arms, because that is where the surviving defect is: V (LOD floor plus a far gain, the direct
+extension of what just worked), T (facet amplitude, which is the far field's slope supply), and P (the Fresnel weight, which is the far water's
+reflection coefficient).
+
+### THE GUARD RULE, IN THE CANON (2026-12-15 09:38)
+
+EVERY GUARD IS A DELTA AGAINST THE CURRENT BUILD. State the current measured value, the direction, and the tolerance - never an absolute number
+that has not been measured. Three guards failed tonight for want of this: a relative floor ("not below a third") applied to a count of twenty; a
+ratio built from eleven components; and an absolute 0.0015 on a near field that measures 0.0051 in the shipped build. Each failed both arms and
+could not discriminate between them, which is a guard doing nothing while appearing to work.
