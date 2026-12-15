@@ -1,0 +1,46 @@
+THE LAST 0.3 IS THE SKY'S LEVEL, AND THE RATIO THE FOG WAS FITTED TO IS BLIND TO IT (2026-12-15 15:35)
+
+1. WHY. tests/grad-weight.txt left band 1 at a plateau of 1.34 to 1.40 times the reference however far the reflection
+   gradient's weight or its tint was pushed, with the reflection-off floor at 1.04. Two candidates for the missing 0.3:
+   C1 the sky's own gradient level, C2 what the gradient is multiplied by (Fresnel times fade). This file tests C1 alone -
+   the sky's gradient scaled, the reflection's weight and tint untouched.
+
+2. THE PREDICTION, with a falsifier that separates the two candidates: C1 IS CONFIRMED IF band 1's share falls with the
+   sky's level and the fall is large enough to explain 0.3 of the ratio, roughly 1.6 or lower at a 15 per cent cut; C2 IS
+   CONFIRMED IF the share stays within 5 per cent at every level. BOTH CAN FAIL.
+
+3. THE TABLE:
+
+     build                  band 1 share  ratio   band 1 mean  ratio   sky      far/sky   band 2 ratio   share change
+     sky x1.00 (shipped)     0.04269    1.79x    0.12266   1.41x   0.26317   0.466     1.73x          +0.0%
+     sky x0.85               0.01223    0.51x    0.09631   1.11x   0.20485   0.470     1.10x         -71.3%
+     sky x0.70               0.00976    0.41x    0.07282   0.84x   0.15362   0.474     0.84x         -77.1%
+     sky x0.55               0.00819    0.34x    0.05240   0.60x   0.10776   0.486     0.76x         -80.8%
+
+4. C1 IS CONFIRMED, AND IT IS THE MOST SENSITIVE NUMBER IN THIS LANE: a 15 per cent sky cut takes band 1 from 1.79 to
+   0.51 times the reference, a 71.3 per cent fall. The last 0.3 is the sky's own level, and the reflection has been
+   faithfully reporting a sky that is too bright. C2 is falsified.
+
+5. AND IT EXPLAINS THE PLATEAU: BAND 1'S POPULATION IS MARGINAL PIXELS. The far water sits just above the threshold, which
+   is why a 15 per cent luminance cut removes 71 per cent of the population, and why neither the weight nor the tint could
+   reach it - both redistribute within a band whose LEVEL was set by the sky. A statistic that stops responding to two
+   levers while a third switch moves it by 0.3 is telling you the remaining error lives upstream of both, and upstream is
+   the sky's level.
+
+6. THE INSTRUMENT FINDING, which matters beyond this arm: THE FAR-WATER-TO-SKY RATIO IS BLIND TO THE SKY'S LEVEL. It reads
+   0.466, 0.470, 0.474 and 0.486 across a 45 per cent sky cut, because both the water and the sky scale together. So the
+   ratio the fog was fitted to in tests/fogshare.py could never have detected the sky being too bright. It is a good
+   target for HOW MUCH of the sky the water returns and not a target for HOW BRIGHT either of them is - a limitation worth
+   carrying beside every use of it.
+
+7. WHAT THAT LEAVES ON THE HELD SET. Three measured items now wait on the owner's phone rather than on a bar:
+   - THE SKY'S HUE: the tint row of tests/grad-weight.txt, band 1 1.40 and the far/sky ratio within 2.0 per cent;
+   - THE REFLECTION'S WEIGHT: band 1 1.44, band 2 1.07, ratio within 5.9 per cent;
+   - THE SKY'S LEVEL: a few per cent closes band 1 outright, and a 15 per cent cut overshoots it to 0.51.
+   All three are look changes on the same axis family and none should be swept further. The next artifact is the set, not
+   another arm.
+
+INSTRUMENTS: tests/skylevel.py, positive control printing four distinct hashes before any number was measured. Native
+412x915, the page's sea, the shipped sea state, t = 12, scene 0, threshold 0.25 linear on both images, sky read from the
+full frame, reference /downloads/ref-original.jpg resampled in linear float at 412 px over 32.2 degrees. CC BY-SA 4.0,
+Patrickroque01. Nothing shipped.
