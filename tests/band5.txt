@@ -1,0 +1,63 @@
+BAND 5 DECOMPOSED: THE EXCESS FROM 13 TO 19.6 DEGREES IS THE BODY TERM (2026-12-15 10:24)
+
+WHY BAND 5. On the corrected mapping the level ratio against the reference is not monotonic - 0.94 to 1.01 at 2 to 5
+degrees and at 7 to 8, but 1.53 at 13-14, 1.52 at 14-15 and 2.32 at 18-19. A bump in the middle of a profile is a term
+behaving specifically, so this removes one term at a time and reads each band's mean-to-sky ratio. Band 5, 15.97 to
+19.59 degrees (7.7 to 6.2 m), is the worst band inside the reference's own range at 1.85.
+
+THE PROBE IS CHECKED AGAINST THE FRAME FIRST, at the same band edges and the same sky rows, with sea passed explicitly
+as the page's value (1.472, 0.6897, 0.1222) rather than the probe's default (1,1,0):
+
+  band     1      2      3      4      5      6      7      8      9     10
+  probe  0.514  0.327  0.148  0.136  0.106  0.191  0.248  0.240  0.152  0.198
+  frame  0.504  0.299  0.134  0.121  0.099  0.143  0.176  0.181  0.102  0.137
+  delta  +2.0%  +9.2% +10.0% +12.5%  +6.4% +33.6% +41.1% +32.8% +49.2% +44.0%
+
+  THE PROBE IS VALID WHERE THE COMPARISON LIVES AND ONLY THERE. Bands 1 to 5 agree within 2 to 12.5 per cent; bands 6
+  to 10, which are past the reference's frame, diverge by 33 to 49. This is the same near-field probe gap the record
+  already carries, and it now has a boundary: the divergence starts at band 6, which is 19.6 degrees, the same angle
+  at which the photograph ends.
+
+THE DECOMPOSITION, band mean-to-sky with one term removed, probe at t = 12:
+
+  band   shipped    foam     rake      sss      amb      spec     body     refl     largest
+   1      0.514    0.513    0.517    0.514    0.511    0.484    0.478    0.325    refl  37%
+   2      0.327    0.326    0.343    0.327    0.306    0.265    0.277    0.171    refl  48%
+   3      0.148    0.147    0.177    0.148    0.128    0.121    0.096    0.105    body  35%
+   4      0.136    0.135    0.160    0.136    0.115    0.106    0.084    0.100    body  38%
+   5      0.106    0.105    0.121    0.105    0.085    0.098    0.053    0.083    body  50%
+
+AS SHARES OF THE BAND MEAN - MARGINAL, leave-one-out, and they do not sum to a whole (band 1's sum to 50 per cent,
+because these terms overlap in what they reveal):
+
+  band   foam     rake     sss      amb      spec     body     refl
+   1      0.2%   -0.5%    0.0%     0.7%     5.9%     7.0%    36.8%
+   2      0.3%   -4.8%    0.0%     6.5%    19.1%    15.3%    47.7%
+   3      0.6%  -19.6%    0.0%    13.6%    18.2%    35.3%    29.1%
+   4      0.3%  -17.6%    0.0%    15.0%    21.8%    37.9%    26.3%
+   5      0.5%  -14.4%    0.0%    19.7%     7.4%    50.1%    21.2%
+
+FINDINGS.
+1. THE BODY TERM OWNS THE BUMP. `vec3 body=mix(deep,shallow,clamp(crest*.8,0.,1.));` carries 35 per cent of band 3,
+   38 of band 4 and 50 of band 5, and it is the largest single term in all three. The specular, which is what the
+   last arm was pointed at, carries 7.4 per cent of band 5 - the smallest of the three big terms. Arming the
+   specular's angular behaviour at band 5 would have moved almost nothing, and that is worth having measured before
+   the arm rather than after.
+2. THE REFLECTION TERM OWNS THE FAR FIELD AND LOSES ITS HOLD WITH ANGLE: 36.8 per cent at band 1, 47.7 at band 2,
+   then 29.1, 26.3, 21.2. It peaks at band 2, which is where the reference is darkest relative to Fresnel.
+3. THE RAKE IS NEGATIVE FROM BAND 3 DOWNWARD, minus 14 to minus 20 per cent, and that is not a sign error. Removing
+   `clamp(sl,-.35,.35)` RAISES the band mean, so the rake is currently DARKENING the water at 8 to 20 degrees. It is
+   the only term in the list pushing in the direction the reference wants, and it is doing so by a fifth.
+4. Foam and sss are zero everywhere in the far field, which is consistent with the earlier band-1 decomposition and
+   retires both as candidates for anything above 20 degrees.
+5. Ambient rises with angle, 0.7 to 19.7 per cent, which is the expected shape for a term with a smoothstep(60,4,dist)
+   envelope.
+
+THE ARM THIS NAMES: the body term at 13 to 19.6 degrees. To close band 5's 1.85 the mean has to fall 46 per cent, and
+half of the band's mean is the body, so a body contribution scaled to about 0.9 at that distance would do it without
+touching bands 1 and 2, where the ratio is 1.35 and 1.25 and the body is 7 and 15 per cent. That is a distance-gated
+change, not a global one, and the shader already has the gate shape to hang it on - smoothstep(6.,22.,dist) is in the
+sss line beside it.
+
+NOT YET DONE: the same decomposition on the two ends, the top two degrees (2.5 times) and the bottom two (3.5), and
+whether the body's excess there is the same term or a different one.

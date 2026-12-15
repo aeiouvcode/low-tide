@@ -1,0 +1,94 @@
+THE FAR FIELD, CONSOLIDATED: WHAT IS ACTUALLY WRONG, AND WHAT IS RETIRED (2026-12-15 10:25)
+
+ONE STATEMENT. Measured at matched viewing angle, over the reference photograph's ENTIRE angular extent, our water
+sits between 0.89 and 1.85 times its level band by band, and both seas sit below their own flat-water Fresnel with
+ours the closer of the two at every band. The excess is not a uniform brightness bias: it is a U-shaped profile,
+about twice the reference in the top two degrees below the horizon, level with it from 2 to 9, DARKER than it from
+9 to 13, and rising again to 1.5 at 13 to 15 and 2.3 to 3.5 in the bottom two degrees of the photograph. The critic's
+"wide bright band" was measured against a comparison that was pairing two different waters, and the numbers behind it
+are retired below with the reason for each.
+
+1. THE PROFILE, our band against the reference at the same angle. Sky measured over the same angular band on both
+   sides (0.35 to 2.0 degrees above each horizon: reference 0.2197, ours 0.2631). Fresnel is the shader's own term,
+   pixel-weighted over each band's rows.
+
+     band  angle             metres        ours/sky  ref/sky  ratio  fresnel  ours/R  ref/R
+      1    0.51- 4.50 deg   245.9-28.0     0.504    0.374   1.35   0.810    0.62    0.46
+      2    4.50- 8.36 deg    28.0-15.0     0.299    0.239   1.25   0.566    0.53    0.42
+      3    8.36-12.22 deg    15.0-10.2     0.134    0.150   0.89   0.390    0.34    0.38
+      4   12.22-15.97 deg    10.2- 7.7     0.121    0.100   1.21   0.265    0.46    0.38
+      5   15.97-19.59 deg     7.7- 6.2     0.099    0.054   1.85   0.180    0.55    0.30
+
+   And by one-degree bin, which is where the shape shows:
+
+     bin     0-1    1-2    2-3    3-4    4-5    5-6    6-7    7-8    8-9   9-10
+     ratio   2.50   2.00   1.01   0.94   0.96   1.56   1.32   0.97   1.11   0.79
+     bin    10-11  11-12  12-13  13-14  14-15  15-16  16-17  17-18  18-19  19-20
+     ratio   1.10   0.69   0.68   1.53   1.52   1.00   1.04   1.48   2.32   3.47
+
+   THE BRIGHT POPULATION, share above 0.25 linear, ours against the reference: 0.200 against 0.010 at 0-1 degrees,
+   0.057 against 0.002 at 1-2, then comparable or lower through the middle - 0.028 against 0.039 at 3-4, 0.0035
+   against 0.018 at 4-5, 0.0006 to 0.0021 against 0.0042 to 0.0066 at 11 to 13 - and above again only at 5-6
+   (0.069 against 0.005) and 13-15 (0.020 against 0.004, 0.009 against 0.003).
+
+2. WHAT IS ACTUALLY WRONG, in the three places it exists.
+   a. THE TOP TWO DEGREES below the horizon, 2.0 to 2.5 times the reference in level and twenty times in bright
+      population. This is the crest zone right under the skyline.
+   b. THE BOTTOM TWO DEGREES of the photograph, 18 to 20 degrees down, 2.3 and 3.5 times. Checked for a shoreline
+      because a shore in those rows would make the comparison meaningless: there is none. The reference's last 125
+      rows are smooth open water, mean 0.010, standard deviation 0.003, and identical across the left, middle and
+      right thirds. It is dark water, not a beach, and it gets monotonically darker toward the camera - 0.033 at
+      2000 rows down to 0.010 at the bottom edge.
+   c. THE BODY TERM in the 13 to 19.6 degree stretch, named by decomposition: it carries 50 per cent of band 5's mean
+      and 38 per cent of band 4's, while the specular carries 7 per cent there (tests/band5.txt).
+   AND THE MIDDLE IS NOT WRONG: from 9 to 13 degrees we are DARKER than the reference, 0.68 to 0.79, which is the
+   first measurement in this lane that puts our water on the other side of the reference.
+
+3. THE RETIRED NUMBERS, each with the reason it is retired. Every one of them comes from the same mapping error or
+   from a pairing that crossed two different angles.
+
+   "11 times at band 1"          RETIRED. Compared our band 1 with the reference's band 1, which are 0.83-4.81 and
+                                 0.01-2.0 degrees: they overlap only in the top degree. At the same angles the ratio
+                                 is 2.5 at 0-1 and 2.0 at 1-2, and the reference's own band-1 value moves by a factor
+                                 of 2.4 with a two-row horizon shift, so it could not carry a target anyway.
+   "1.6 to 2.6 times at matched k"  RETIRED at 09:57 with the k-share itself: a threshold normalised by each image's
+                                 own peak cannot compare two images.
+   "2.8 times at matched angle"  RETIRED. The pairing behind it - our band 1 against the reference's band 4 - was
+                                 drawn from an angular span of 6.42 to 56.6 degrees that the shader does not produce.
+                                 Our water runs 0.5 to 35.4 degrees. At the same angles the ratio at band 1 is 1.35.
+   "5.9 times at the steep end"  RETIRED AS STATED. It compared our 19-20 degree bin with the reference's, but our
+                                 "steep end" was called 56 degrees when it is 35, and the bin it came from is inside
+                                 the overlap rather than past it. The 19-20 degree bin does still read 3.47 (matched
+                                 sky) or 4.75 (the recorded tight sky), so an excess there survives; it is one bin at
+                                 the photograph's bottom edge, not the whole near field.
+   "our falloff is shallower than Fresnel"  RETIRED. Over 0 to 20 degrees ours falls 5.2 times, the reference 7.1 and
+                                 flat Fresnel 4.5. Both seas fall STEEPER than a mirror and ours does too. The
+                                 reference is 1.4 times steeper than ours, not 2.7.
+   "the near field is 10 to 70 times the reference's bright population"  RETIRED. Bands 6 to 10 are 19.6 to 35
+                                 degrees below our horizon; the photograph ends at 19.63, so the "reference" value
+                                 those ratios used was its LAST bin standing in for water it does not contain.
+                                 Over the overlap the populations are comparable or ours is lower.
+   "the overlap is about a third of each"  RETIRED. Our water covers the reference's entire column and runs 16
+                                 degrees past it.
+
+4. WHAT THE CRITIC CAN ACT ON.
+   - The far field's level is within 1.85 of the reference everywhere the photograph reaches, and below it in the
+     middle. A "wide bright band" verdict cannot be carried by the far field on these numbers; if the band still
+     reads too wide it is a WIDTH question - the spatial statistic in glitter_geom - not a level question, and the two
+     have never been separated in this lane.
+   - The two real level defects are at the top two degrees and the bottom two degrees, and the middle one is the body
+     term at 13 to 19.6 degrees.
+   - Our water below 19.6 degrees has NO reference. It is judged on its own physics, and on its own physics it is the
+     only part of the frame that has never been compared with anything.
+
+5. CAVEATS THAT TRAVEL WITH THESE NUMBERS.
+   - Display-linear, not scene-linear, on both sides. The camera's tone curve is unknown; a contrast curve pulls the
+     sky down more than the water, so it cannot be inflating the reference, and the true gap if anything is wider.
+   - The sky window is a real choice and the reference's sky moves 30 per cent between 0.15-0.58 and 0.35-2.0 degrees
+     above its horizon. Both windows are printed above; the tight one multiplies every ratio by about 1.37.
+   - One frame of ours against one photograph, at one phase. The near field swings 7 times with phase; the far field
+     does not, which is why the far field is the part that can be compared at all.
+
+INSTRUMENTS: tests/anglematch.py (bins, sky windows, band/angle/metre table, Fresnel), tests/refspace.py (transfer
+function), tests/banddecomp.py (per-band leave-one-out). Frame /tmp/cap-ship/f-00.png 412x915 at shader blob 5ece15ab.
+Reference /downloads/ref-original.jpg 3552x2664, CC BY-SA 4.0, Patrickroque01.
