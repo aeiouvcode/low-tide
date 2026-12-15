@@ -11,15 +11,12 @@ float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*noise(p);p=p*2.03+vec2(19.7,7.3);a*=.5;}return v;}
-// THE DETAIL LAYER'S OCTAVE GAIN, shipped on the parent's go at 10:45 and used by waveN ONLY - the clouds, the foam
-// mask and the trail keep fbm(), because the sky is composition and a commit that moved it could not be read as a
-// slope result. fbm() halves its amplitude per octave, which is a 1D power slope of 2 log(0.5)/log(2.03) = -1.96, and
-// the image measured -2.09 to -2.25 against the reference's -1.32 to -0.85. The reference's own slopes invert to an
-// octave gain of 0.63 to 0.75, so the gain is 0.70, which is 2 log(0.7)/log(2.03) = -1.01. The first amplitude is
-// 0.4181 rather than the parent's 0.8361 because that figure is relative to a first amplitude of 1 and this generator
-// starts at 0.5: the sum of squared amplitudes is 0.3332 here against fbm()'s 0.3330, so the value's variance is held.
-// The 0.5 is subtracted inside so the mean is zero and the ridged octave below needs no offset. tests/fbm-slope.txt.
-float fbmD(vec2 p){float v=0.,a=.4181;for(int i=0;i<5;i++){v+=a*(noise(p)-.5);p=p*2.03+vec2(19.7,7.3);a*=.7;}return v;}
+// THE DETAIL LAYER'S OCTAVE GAIN WAS TRIED HERE AND IS REVERTED at 11:10, with its numbers kept. It was justified by
+// the image's spectral slope reading -2.09 to -2.25 against the reference's -1.32 to -0.85, and that reading was an
+// ARTEFACT: the captured frames are a 1.62-fold upscale of a 255x567 canvas (applyScale gives base = min(dpr,1.5)*0.62
+// = 0.62 at dpr 1) and the reference was measured at its native 68 px/deg against our 12.8. At matched resolution the
+// render's slope is -0.87 to -1.29 against the reference's -1.73 to -2.26, so OUR SPECTRUM IS TOO FLAT, NOT TOO RED,
+// and this arm moved it the wrong way. tests/fbm-result.txt keeps the numbers, tests/matchedres.txt the correction.
 vec3 sunDir;vec3 sunCol;float waveAmp;float choppy;float windSpd;float fogAmt;float cloudCov;float nightF;float rainF;float camH;float camPitch;
 void setScene(float s){
   float storm=smoothstep(.45,1.,s)*(1.-smoothstep(1.2,2.,s));
@@ -162,22 +159,22 @@ vec3 waveN(vec2 p,float eps){
     float e=.5;
     // chop stretched along the crest direction: glints break into dashes, not blobs
     vec2 dq=vec2(p.x*.75,p.y*1.45)*2.2+vec2(0.,-t*1.15);
-    float n0=fbmD(dq),nx=fbmD(dq+vec2(e,0.)),nz=fbmD(dq+vec2(0.,e));
+    float n0=fbm(dq),nx=fbm(dq+vec2(e,0.)),nz=fbm(dq+vec2(0.,e));
     vec2 dq2=vec2(p.x*.45,p.y*.87)*5.5+vec2(t*.35,t*.12);
-    float m0=fbmD(dq2),mx=fbmD(dq2+vec2(e,0.)),mz=fbmD(dq2+vec2(0.,e));
+    float m0=fbm(dq2),mx=fbm(dq2+vec2(e,0.)),mz=fbm(dq2+vec2(0.,e));
 
     // facet octave: mid-scale, CROSS axis only, ridged so neighbouring facets meet at a crease.
     {
       float K=1.80;
       vec2 dq4=vec2(p.x*K,p.y*K*.35)+vec2(-t*1.40,t*1.80);
-      float f0=abs(fbmD(dq4)),fx=abs(fbmD(dq4+vec2(.3*K,0.)));
+      float f0=abs(fbm(dq4)-.5),fx=abs(fbm(dq4+vec2(.3*K,0.))-.5);
       n=normalize(n+vec3((f0-fx)*1.0*(1.-0.9*nightF),0.,0.)*det);
     }
     float nearBoost=smoothstep(40.,8.,d);
     float cap=smoothstep(26.,4.,d);
     if(cap>0.01){
       vec2 dq3=vec2(p.x*1.3,p.y*2.1)*9.0+vec2(-t*.9,t*1.7);
-      float q0=fbmD(dq3),qx=fbmD(dq3+vec2(.6,0.)),qz=fbmD(dq3+vec2(0.,.6));
+      float q0=fbm(dq3),qx=fbm(dq3+vec2(.6,0.)),qz=fbm(dq3+vec2(0.,.6));
       n=normalize(n+vec3(q0-qx,0.,q0-qz)*0.35*cap);
     }
     n=normalize(n+vec3((n0-nx)*.16+(m0-mx)*.10,0.,(n0-nz)*.16+(m0-mz)*.10)*det*(1.+nearBoost*.9));

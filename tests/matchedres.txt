@@ -1,0 +1,75 @@
+THE TEXTURE STATISTICS WERE MEASURED ON AN UPSCALE: CORRECTION, REVERT, AND THE TERM THAT CARRIES THE CONTRAST (2026-12-15 11:15)
+
+1. THE ERROR. Every texture statistic this lane has measured on captured frames - the slope, f50, f90, and the CV that
+   was compared against the reference's - was measured on a 1.62-FOLD UPSCALE OF A SMALLER RENDER. The page's
+   applyScale computes base = min(devicePixelRatio,1.5) * (innerWidth>700 ? .5 : .62), then scale = min(.85, max(.35,
+   base*qScale)). At devicePixelRatio 1 and innerWidth 412 that is 0.62, so THE CANVAS BUFFER IS 255x567 while the
+   screenshot is 412x915. Read from the page directly:
+
+     PAGE STATE: {"scale":0.62,"cw":255,"ch":567,"iw":412,"ih":915,"dpr":1}
+
+   And the reference was measured at its NATIVE 68 pixels per degree against our 12.8, so the two spectra were never at
+   the same resolution either. Both faults point the same way: the comparison made our spectrum look redder than it is.
+
+   MEASURED, the same shader rendered natively at 412x915 and at 255x567 upscaled to 412x915:
+
+     band   slope native   slope upscaled   CV native   CV upscaled
+      1        -0.87          -1.67          0.728       2.001
+      2        -0.99          -1.88          1.648       1.773
+      3        -0.88          -1.65          2.815       2.028
+      4        -0.89          -1.33          3.173       1.392
+      5        -1.29          -1.33          2.641       1.564
+
+   The upscale steepens the measured slope by 0.4 to 0.9 and moves the measured CV by -28 to +175 per cent. EVERY
+   TEXTURE NUMBER QUOTED BEFORE THIS FILE IS CONTAMINATED BY IT, and the f50 ratios in tests/wavescale.txt are void in
+   both directions at once - our side measured through the blur, the reference's at five times our resolution.
+
+2. THE CORRECTION, at matched resolution. Both images at 412 px over 32.2 degrees, 12.8 px per degree, ours from the
+   probe which renders natively at the size asked for, the reference Lanczos-resampled from its central 2215 px:
+
+     band   ours f50   ref f50   ratio   ours slope   ref slope   ours CV   ref CV   CV ratio
+      1      0.372     0.124    3.00      -1.01       -1.73      0.726    0.204     3.56
+      2      0.434     0.155    2.80      -1.26       -1.84      1.665    0.203     8.18
+      3      0.310     0.279    1.11      -1.30       -2.08      2.810    0.193    14.56
+      4      0.620     0.310    2.00      -1.11       -2.12      3.041    0.265    11.49
+      5      0.558     0.279    2.00      -1.43       -2.26      2.134    0.173    12.31
+
+   THREE CONCLUSIONS, TWO OF WHICH INVERT WHAT WAS REPORTED:
+   a. OUR SPECTRUM IS TOO FLAT, NOT TOO RED. -1.01 to -1.43 against the reference's -1.73 to -2.26. The reference has
+      large smooth structures carrying most of the power with fine detail on top; we have a whiter, more uniform
+      texture. The octave-gain arm was aimed at making our spectrum flatter and it moved it the wrong way.
+   b. OUR DOMINANT TEXTURE IS 2 TO 3 TIMES FINER THAN THE REFERENCE'S, not coarser. f50 0.31 to 0.62 cycles per degree
+      against the reference's 0.12 to 0.31. The earlier "ours is 2.4 to 2.7 times coarser" was the upscale blur moving
+      our f50 down and the reference's native resolution moving its f50 up.
+   c. THE CONTRAST EXCESS IS FAR LARGER THAN REPORTED: the CV ratio is 3.6 to 14.6 at matched resolution, not 2.9.
+      Band 3 is 2.810 against 0.193. This is the biggest number in the whole comparison and it is what the frame shows.
+
+3. THE REVERT. The octave-gain arm is reverted, shader blob 0377d54c, with its numbers kept in tests/fbm-result.txt and
+   the reason written at the site. Reverting also moves the slope the right way: the fbmD build measured -0.87 to
+   -1.29 at matched resolution, the reverted build -1.01 to -1.43.
+
+4. AND THE PROBE THAT WAS RUN BEFORE THE ERROR WAS FOUND, which stands because it was measured natively: leave one term
+   out at a time, three statistics, probe at t = 12 with the page's sea.
+
+     band 3            CV      CV delta    level    level delta   slope
+     shipped         2.815        -        0.0277        -        -0.88
+     spec off        1.393     -50.5 %    0.0203     -26.6 %     -1.11
+     refl off        4.546     +61.5 %    0.0151     -45.5 %     -0.75
+     rake off        2.286     -18.8 %    0.0335     +21.0 %     -0.87
+     amb off         3.230     +14.7 %    0.0239     -13.9 %     -0.87
+     body off        2.998      +6.5 %    0.0259      -6.4 %     -0.87
+     foam off        2.835      +0.7 %    0.0275      -0.7 %     -0.87
+     sss off         2.816      +0.0 %    0.0277      -0.0 %     -0.87
+
+   THE SPECULAR CARRIES THE CONTRAST - removing it halves band 3's CV, 2.815 to 1.393, at a cost of 26.6 per cent of
+   the level. THE REFLECTION DAMPENS IT - removing it raises the CV by 61.5 per cent while taking 45.5 per cent of the
+   level, so the sky-sampling term is a smooth floor under a spiky field and the contrast is the spikiness.
+   SO THE HYPOTHESIS THAT THE CONTRAST EXCESS IS THE SKY'S SATURATION APPEARING AS VARIANCE IS FALSIFIED in its simple
+   form: the term that samples the sky makes the field SMOOTHER, not spikier. The sky's four-fold red saturation is a
+   colour defect and a separate one; the contrast is the specular's.
+   The rake is the second largest CV contributor at -18.8 per cent and the only term whose removal RAISES the level,
+   which is the same compensation already recorded in tests/body-magnitude.txt.
+
+INSTRUMENTS: tests/matchedres.py (the matched-resolution comparison, both images, one probe render), tests/termstats.py
+(three statistics per leave-one-out term). Frames: probe native 412x915, sea as the page, t = 12. Reference
+/downloads/ref-original.jpg, CC BY-SA 4.0, Patrickroque01.
