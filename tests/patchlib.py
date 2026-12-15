@@ -19,7 +19,14 @@ def sub(text, old, new, note=''):
     if n != 1:
         raise AssertionError('patchlib: anchor matched %d times, expected 1%s: %r'
                              % (n, (' (' + note + ')') if note else '', old[:90]))
-    return text.replace(old, new)
+    if new == old:
+        raise AssertionError('patchlib: the replacement is identical to the anchor%s, so this patch does nothing: %r'
+                             % ((' (' + note + ')') if note else '', old[:90]))
+    out = text.replace(old, new)
+    if out == text:
+        raise AssertionError('patchlib: text unchanged after replacing%s: %r'
+                             % ((' (' + note + ')') if note else '', old[:90]))
+    return out
 
 
 def sub_all(text, pairs, note=''):

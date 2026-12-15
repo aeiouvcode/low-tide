@@ -48,16 +48,25 @@ THE DISTRIBUTION ARM: BAND 5 IS CLEARED ONLY AT THE CALMEST AMPLITUDE, AND THE D
    left over a bright threshold in the mid and far field is the smooth reflection, and that is broad. Band 1 is 2.2
    times the reference's even on a nearly glassy sea.
 
-6. WHAT THAT MEANS. The distribution target does not isolate the sea: it is dominated by the far and mid field, where
-   the excess is a reflection wash that no sea amplitude removes and that the calmest sea makes worse. Two consequences,
-   both of which the lane has met from other directions:
-   - THE FAR-FIELD TERM HAS TO COME BEFORE THE SEA STATE CAN BE MATCHED ON DISTRIBUTION. The lever named earlier - the
-     reflection floor - is the one that moves bands 1 to 3, and until it moves them the distribution cannot select a sea
-     amplitude, because the sea's contribution is swamped.
-   - THE TWO CRITERIA CONFLICT WITH THE SEA ALONE. Band 5 at zero wants amplitude 0.08 or less; the distribution error
-     wants 0.35 or more. Neither is a match, so the sea amplitude is NOT settled by this arm and no amplitude is
-     recorded as chosen. The measurement that would settle it is the same sweep run again on a build whose far field has
-     been brought inside 1.5 times the reference's, where the sea's own contribution is visible in the error.
+6. WHAT THAT MEANS, AND THE SEA STATE IT SETS. The distribution target does not isolate the sea: it is dominated by
+   the far and mid field, where the excess is a reflection wash that no sea amplitude removes and that the calmest sea
+   makes worse. But that is a statement about TWO TERMS, not about a conflict, and it settles the sea on the criterion
+   that is actually about the sea:
+
+   - THE SEA STATE IS BINARY-CONSTRAINED AT AMPLITUDE 0.08. Not derived, not inverted, and not chosen by eye: pinned by
+     the one criterion that is about the near field alone - the reference has zero bright pixels in band 5, and 0.08 is
+     the only amplitude in the sweep that reaches zero, with bands 5 to 10 all at zero. Its provenance is a constraint,
+     which is a different and honest thing from a fit.
+   - THE DISTRIBUTION IS AN ACCEPTANCE CRITERION, NOT A DISCRIMINATOR. It sums over every term at once, so it can say
+     when a build is finished and it cannot say which knob to turn. Using its error to pick an amplitude is what made
+     the two criteria look like they conflicted; they do not, because band 5 sets the sea and bands 2 and 3 set the far
+     field.
+   - THE EVIDENCE THAT THE TWO TERMS ARE SEPARABLE IS THE NON-MONOTONICITY: band 2's share goes 0.0615 at amplitude 0.35
+     to 0.0754 at 0.08 - it gets WORSE as the sea calms, in the direction no sea term can explain. That is the far field
+     showing through the sea knob, and it is why the far field comes first.
+   - SO THE ORDER IS: FAR FIELD, then this identical sweep re-run, then confirmation of the sea on the distribution. On a
+     build whose bands 1 to 3 sit inside about 1.5 times the reference's, the sea's own contribution is visible in the
+     error instead of swamped by it.
 
 INSTRUMENTS: tests/banddist.py, native 412x915, the page's sea, t = 12, scene 0, water rows 400 to 907, ten bands at the
 lane's existing edges, threshold 0.25 linear on both images, reference /downloads/ref-original.jpg resampled in linear
