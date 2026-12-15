@@ -155,6 +155,24 @@ match lies between them near a 3 to 5 per cent cut, interpolated on a curve that
 
 **All four are look changes and wait for the owner. None is a deploy and none should be swept further.**
 
+**THE NEAR-FIELD RANKING, so his decision comes back to one line.** tests/near-field.txt measures the four against the
+reference in the deepest band the photograph covers (12.0 to 19.6 degrees below the horizon, render rows 549-654), on one
+mask at 0.25 linear for all six rows, with edge-touching components excluded. On the glitter pair - component count and
+median area - NOTHING in the held set beats the shipped build by more than noise: sky level x0.96 scores 1.03 against
+shipped's 1.08, hue 1.64, weight 1.65, level x0.85 1.68. On the bright population, where the deficit actually is, hue is
+the biggest mover (22.4 times the reference down to 14.1), then weight 0.75 (14.7), then level x0.85 (16.2); level x0.96
+barely moves it (20.8). **Recommendation: if he wants one, SKY HUE** - the only arm that moves band 1 (1.79x to 1.40x) and
+band 2 (1.73x to 0.93x) toward the reference at once, with far/sky 0.404 against the reference's 0.396, and the biggest
+near-field mover besides. **If he wants the smallest change, REFLECTION WEIGHT 0.75** - band 2 to 1.07x, hue untouched.
+Neither level arm is a recommendation: x0.85 overshoots to half the reference and x0.96 is an interpolation.
+
+**THE NEAR-FIELD DEFICIT IS POPULATION, NOT SIZE, AND THAT CHANGES THE OPEN UNIT.** At one mask the median component is
+1 px in the reference AND in every build of ours; what differs is how many - 18 to 25 times too many depending on where the
+threshold sits, with the ordering stable across 0.20, 0.25 and 0.30 - plus a heavier top decile (p90 3.2 px against 9.3 to
+12.8). The record's earlier "median 222 px in the bottom band" cannot be describing this mask and is not reconciled yet;
+until it is, no fleck work should be aimed at a component SIZE, because the size is already right and the count is 20 times
+too high.
+
 ---
 
 ## 7. WHAT A FRESH RUN SHOULD DO FIRST

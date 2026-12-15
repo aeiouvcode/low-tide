@@ -1,52 +1,143 @@
-THE NEAR FIELD'S EXCESS LIGHT: WHAT SURVIVES MEASUREMENT, AND WHAT THE PROBE CANNOT REPRODUCE (2026-12-15 09:52)
+THE FOUR PARKED VARIANTS AGAINST THE REFERENCE IN THE NEAR FIELD, RANKED ON GLITTER STATISTICS (2026-12-15 15:51)
 
-1. THE PROFILE ON A PHASE AVERAGE, which is the only form this statistic is allowed to take. Six phases spanning the
-s60L set, averaged, linear luminance, bands from the frame-detected horizon, ratio to the horizon sky, against the
-water's own Fresnel reflectance at the angle the band is actually seen at:
+WHAT THIS IS FOR, AND WHAT IT IS NOT. Choosing between the four held variants is the owner's look call. This does not make
+that call. It measures the four, and the shipped build, against the reference photograph on the one thing this lane has
+measured hardest - the near field, where the reference breaks into flecks and ours runs to sheets - and it ranks them, so
+he comes back to one line and a recommendation instead of four images and an open question. If his eye disagrees with the
+ranking, that disagreement is worth knowing and it is not overruled by this file.
 
-  band   median/sky   Fresnel R   ratio to R   share of pixels above 0.25 L
-    1      0.475        0.531        0.89          0.103
-    2      0.258        0.344        0.75          0.089
-    3      0.102        0.350        0.29          0.022
-    4      0.075        0.347        0.22          0.062
-    5      0.095        0.228        0.42          0.011
-    6      0.123        0.107        1.15          0.024
-    7      0.177        0.069        2.57          0.086
-    8      0.232        0.102        2.27          0.249
-    9      0.230        0.092        2.50          0.105
-   10      0.394        0.050        7.88          0.195
+THE MASK IS ONE MASK FOR ALL SIX ROWS. Luminance above 0.25 in linear light, the lane's standing threshold: the reference
+linearised from its JPEG, the renders already linear, the same band, the same code, the same threshold. Components are
+4-connected in the 412 px frame. A component that touches the band's own edge has an area that is not its own, so
+edge-touching components are excluded from the area statistics and counted in their own column.
 
-  THE SAME FOR THE REFERENCE, for the bright-pixel share only, which is a structural statistic and survives the
-  change of viewpoint:
-    band    1      2      3      4      5      6      7      8      9     10
-    ref   0.003  0.038  0.008  0.012  0.004  0.005  0.006  0.003  0.000  0.000
-    ours  0.103  0.089  0.022  0.062  0.011  0.024  0.086  0.249  0.105  0.195
+THE BAND IS A LIMIT, NOT A CHOICE. The reference photograph ends 19.6 degrees below the horizon and our near field runs to
+35. The comparison is therefore made in 12.0 to 19.6 degrees below the horizon - render rows 549 to 654, 105 rows - the
+deepest band both images cover. The render's own water below that is reported separately, with no reference row beside it.
 
-  THE EXCESS GROWS TOWARD THE CAMERA. Band 6 sits at its own reflectance (1.15x), band 8 at 2.3x, band 10 at 7.9x. The
-  far field is under its reflectance (0.89x at band 1), which is the same finding as the Fresnel validation from the
-  other side. And the bright-pixel share in the near field is ten to seventy times the reference's: a quarter of
-  band 8 is above 0.25 linear where the reference has 0.3 per cent of that band there.
+THE MASK WAS CHECKED FOR TRUNCATION RATHER THAN ASSUMED, AND THE CHECK CAUGHT MY OWN BUG FIRST. Three tone-based masks in
+this fleet clipped a distribution today, so every row is measured at 0.20, 0.25 and 0.30 and the share's local slope is
+printed. On the first run the reference read ZERO bright pixels in every band at every threshold, which is impossible for a
+photograph with a glitter path in it: the cause was a one-dimensional row handed to PIL as a float array, which PIL reads
+as a column of width 1, so the reference panel was the frame's own noise. Fixed, and the reason is written at the line.
+The check is what surfaced it; a plausible-looking table would not have.
 
-2. A CORRECTION TO THE NUMBER THAT WAS REPORTED. Band 10's excess is partly the timestamp strip: the strip is drawn in
-  the bottom 8 rows of the 915-row frame and band 10 includes them, and its cells run from 0.03 to 0.38 linear with
-  the timestamp. Band 9 is clean of it, and band 9's excess is real on the median (2.5x), not only on the mean.
+PROVENANCE. The five builds are rebuilt from the patches in tests/heldset.py, the shipped fragment is asserted to hash to
+fc6737d19f, and every rendered frame is compared against the panel in the held pair he is shown. The pixel difference is
+about 0.011 (the grain is drawn from the fragment coordinate and the clock, and the pairs are a 2x LANCZOS round trip) and
+the near-band share agrees to within 0.0015 on every row. THE COMPONENT COUNT DOES NOT SURVIVE THAT ROUND TRIP - 94
+components in the native render against 145 in the downscaled pair panel - so granularity is measured on native renders
+only and the pair comparison is not used for it. That is also a warning for anyone measuring fleck counts off the 2x pairs:
+the upscale splits components and inflates the count by about half again.
 
-3. THE PROBE CANNOT REPRODUCE THE FRAMES' NEAR FIELD, AND THAT IS AN OPEN INSTRUMENT GAP. The same shader rendered by
-  the probe at res 412x915 reads band 9 at 0.06 to 0.10 of the sky; the captured frames read 0.23 on the median at the
-  same clock. Ruled out as causes: the clock (probe swept t = 10 to 16, frames span 12 to 24, the probe stays at a
-  trough throughout), the sea amplitude (sea.x swept 0.7 to 1.6, band 9 moves 0.082 to 0.122), and the chapter (both
-  read the same horizon sky to four decimals). Until that is found, no decomposition of the near field can be run on
-  the probe, and the near-field decomposition is therefore NOT ANSWERED.
+THE NUMBERS. Verbatim from the instrument:
 
-4. WHAT THE TROUGH-PHASE DECOMPOSITION SHOWED ANYWAY, labelled as unrepresentative: at t = 12 the probe's band 9 is
-  0.0252, and removing one term at a time gives body 53.2 per cent, ambient 23.1, rake 20.5, reflection 15.2,
-  specular 3.6, foam 0.0, subsurface 0.0. Those shares sum past 100 because the terms interact through the tone map.
-  They say what the near field is made of in a state that is NOT the state the frames are in, so they are a lead and
-  not a result.
+POSITIVE CONTROL: 5 builds, 5 distinct shaders
 
-5. THE NEXT STEP, in order: find why the probe and the frames disagree in the near field - the remaining candidates are
-  the page's render scale (the frames are a 255x567 buffer upscaled to 412x915, the probe renders 412x915 natively)
-  and anything else that differs between a live capture and a probe render; then run the decomposition on captured
-  frames with the page's own state, which is what the acceptance needs; then judge the two failure modes the parent
-  named - the CV must not collapse with the mean, and the above-half fraction must stay roughly put while the mean
-  falls, because the dark should arrive as contrast and not as a uniform dim.
+PROVENANCE: each render against the panel in its held pair, downscaled from 2x (mean abs difference)
+  shipped                        0.0108   near band: share 0.0497 vs 0.0508   comps 94 vs 145   median 2.0 vs 1.0
+  sky hue                        0.0110   near band: share 0.0305 vs 0.0320   comps 96 vs 126   median 2.0 vs 2.0
+  reflection weight 0.75         0.0115   near band: share 0.0319 vs 0.0334   comps 95 vs 128   median 3.0 vs 2.0
+  sky level x0.96 (estimate)     0.0121   near band: share 0.0460 vs 0.0470   comps 96 vs 137   median 2.0 vs 1.0
+  sky level x0.85 (measured)     0.0118   near band: share 0.0357 vs 0.0366   comps 94 vs 131   median 3.0 vs 2.0
+
+BAND: 12.0 to 19.6 degrees below the horizon = render rows 549 to 654 (105 rows). The photograph ends at 19.6.
+
+THE MASK AT 0.25 LINEAR, ONE MASK FOR ALL SIX ROWS. Components are 4-connected in the 412 px frame;
+areas are px; edge-touching components are excluded from the area statistics and counted in the edge column.
+
+  row                          share   comps  kept   median  p90   edge  edge-area-share
+  reference                    0.0023     50    49     1.0    3.2     1   0.05
+  ship                         0.0508    159   145     1.0   10.6    14   0.33
+  hue                          0.0320    137   126     2.0   10.5    11   0.17
+  weight                       0.0334    137   128     2.0    9.3     9   0.19
+  level 0.96                   0.0470    149   137     1.0   12.8    12   0.30
+  level 0.85                   0.0366    141   131     2.0   12.0    10   0.22
+
+THE TRUNCATION CHECK: the same rows at three thresholds. A mask that is clipping the population it measures
+moves the share fast with the threshold; the last column is the share change per 0.01 of threshold between
+0.20 and 0.30, and the ordering column says whether the ranking below survives all three.
+
+  row                          share@0.20  share@0.25  share@0.30   d(share)/d(thr)
+  reference                    0.0037      0.0023      0.0014       -0.0236
+  ship                         0.0949      0.0508      0.0244       -0.7053
+  hue                          0.0727      0.0320      0.0117       -0.6103
+  weight                       0.0737      0.0334      0.0121       -0.6163
+  level 0.96                   0.0901      0.0470      0.0209       -0.6926
+  level 0.85                   0.0749      0.0366      0.0140       -0.6089
+
+RANKING BY DISTANCE TO THE REFERENCE ON THE NEAR-FIELD GLITTER PAIR (count and median area), the two
+statistics the lane has measured the near field with. Score = |ln(count/ref)| + |ln(median/ref)|; 0 = identical.
+
+  variant                        count/ref   median/ref   score   share/ref  rank
+  sky level x0.96 (estimate)       2.80         1.00       1.03      20.8     1
+  sky hue                          2.57         2.00       1.64      14.1     2
+  reflection weight 0.75           2.61         2.00       1.65      14.7     3
+  sky level x0.85 (measured)       2.67         2.00       1.68      16.2     4
+
+  shipped, for reference           2.96         1.00       1.08      22.4     -
+
+IS THE RANKING THRESHOLD-STABLE? The share ordering at the three thresholds:
+  0.20  ship > level 0.96 > level 0.85 > weight > hue
+  0.25  ship > level 0.96 > level 0.85 > weight > hue
+  0.30  ship > level 0.96 > level 0.85 > weight > hue
+  So the population ratio against the reference is a RANGE, not a number: shipped is 25.5 times the
+  reference at 0.20, 22.4 at 0.25 and 17.9 at 0.30.
+
+THE RENDER-ONLY NEAR FIELD, rows 654 to 907 (below the photograph, so no reference row).
+
+  row                          share   comps  kept   median  p90   edge
+  ship                         0.1122    745   721     1.0   10.0    24
+  hue                          0.0581    803   785     2.0    8.0    18
+  weight                       0.0569    797   783     2.0    8.0    14
+  level 0.96                   0.1006    759   735     1.0    8.6    24
+  level 0.85                   0.0681    815   795     1.0    8.0    20
+
+WHAT IT SAYS.
+
+1. ON THE NEAR-FIELD GLITTER PAIR, NOTHING IN THE HELD SET BEATS THE SHIPPED BUILD BY MORE THAN NOISE. The composite score
+   is |ln(count/ref)| + |ln(median/ref)|, so 0 is identical to the reference and equal factors either way cost the same.
+   Sky level x0.96 scores 1.03 against shipped's 1.08 - five per cent, on a variant that is an ESTIMATE rather than a
+   measured arm. Hue is 1.64, weight 1.65, level x0.85 1.68. None of the four is a near-field fix, and none should be sold
+   as one.
+
+2. THE DEFICIT AT THIS MASK IS POPULATION, NOT SIZE. The reference's near-field bright population is 0.0023 of the band
+   with a median component of 1 px; ours is 0.0508 with a median of 1 px as well. The median component is the same size in
+   both, and the reference's is not smaller. What differs is how many: shipped carries 22.4 times the reference's
+   population at 0.25, 25.5 times at 0.20 and 17.9 times at 0.30 - a range, because the share's slope is steep, and the
+   ordering of all five rows is identical at all three thresholds. The heavier tail is real too: p90 component area is 3.2
+   px in the reference against 9.3 to 12.8 in ours, which is where the sheets the earlier work saw live - they are the top
+   decile, not the population.
+
+3. THE BIGGEST MOVER ON THE POPULATION IS THE HUE ARM: 22.4 times the reference becomes 14.1. Weight 0.75 gets to 14.7,
+   level x0.85 to 16.2, and level x0.96 barely moves it at all, to 20.8.
+
+4. IT DISAGREES WITH A NUMBER IN THE RECORD AND THE DISAGREEMENT IS NOT RESOLVED. The lane's spatial comparison reports
+   near-field highlights at a median of 222 px against the reference's 8. At this mask the median component is 1 px in both
+   images. Both cannot be describing the same measurement: the 222 px figure must come from a different mask - most likely
+   one set relative to the local water level, which selects the sheets and not the specks - and until that is settled, no
+   fleck work should be aimed at a component SIZE, because at an absolute threshold the size is already right and the
+   count is 20 times too high. That is the finding that changes the next unit, and it is worth more than the ranking.
+
+MY RECOMMENDATION, AND IT IS SEPARABLE FROM THE NUMBERS ABOVE.
+
+  If he wants one of the four shipped, the SKY HUE variant is the one the numbers support, and for two independent reasons:
+  it is the only arm that moves both whole-frame bands toward the reference at once (band 1 1.79x to 1.40x, band 2 1.73x
+  to 0.93x) with the far/sky ratio at 0.404 against the reference's 0.396 - within two per cent - and it is also the
+  biggest mover on the near-field population, 22.4 times down to 14.1. It is a measured arm, not an interpolation.
+
+  If he wants the smallest change that still improves something, REFLECTION WEIGHT 0.75 is the answer: band 1 to 1.44x,
+  band 2 to 1.07x, near-field population to 14.7 times, and the water keeps its hue.
+
+  NOT the level arms as a recommendation. x0.85 is the measured arm and it overshoots - band 1 to 0.51x, half the
+  reference - and x0.96 is an interpolation between two measured points on a curve that is not linear in the input, which
+  is why it is labelled an estimate everywhere it appears.
+
+  And the honest line that goes with any of them: none of the four closes the near-field gap. The gap is a population
+  ratio between 18 and 25 times at this mask, and the best held arm takes it to 14. That is a different lever - the one
+  the open unit is about - and no parked variant substitutes for it.
+
+NOTHING IS SHIPPED. The water is at 05bfc26ac92492343db2c503045ebd0df144081d and the four stay parked for his look. The
+five builds were re-rendered from the patches in tests/heldset.py at the same probe, because the held pairs are a 2x
+upscale and the component count does not survive that round trip; no shader changed, and the shipped fragment is asserted
+to hash to fc6737d19f before anything is measured.
