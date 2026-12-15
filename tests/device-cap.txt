@@ -1,0 +1,39 @@
+WHAT THE COMPOSITOR DOES: THE DEVICE KEEPS ABOUT 44 PER CENT OF THE BUFFER'S FINE ENERGY, AT EVERY LEVEL
+2026-12-16 on bb29ecb (water 05bfc26a). python3 tests/devicecap.py, plus tests/compare7.py for the frames.
+
+WHY. Every number in this lane and every review frame comes from the renderer's own 412x915 buffer
+(gl.readPixels). The owner sees the page composited at dpr 2.626, where a canvas drawn at 0.35-0.85 scale is
+upscaled. This measures what that upscale does, and whether it treats the three sky positions differently.
+
+METHOD, ON ONE GRID AS REQUIRED. For each level (1.00, 0.70, 0.45): a device screenshot through the
+screenshot path at deviceScaleFactor 2.626 (capture size 1082x2403, shape reports dpr 2.626), then that
+capture brought BACK DOWN to 412x915 with a named filter and compared with the buffer at the same size. No
+scaling correction anywhere: a Laplacian scales as the inverse square of pixel spacing, so a correction
+would be a model of the relationship and could swallow the effect.
+  NULL: the downsample compared against itself is exactly 0.000000.
+  FILTERS: box and Lanczos, both reported; they agree within about 5 per cent of the ratio, so the answer is
+  the compositor's and not the filter's.
+
+  level   buffer energy   device (box)   ratio    device (Lanczos)   ratio   box-vs-Lanczos
+  1.00    0.067448       0.029332       0.435    0.032340           0.479   0.045
+  0.70    0.063869       0.028259       0.442    0.031188           0.488   0.046
+  0.45    0.060985       0.027496       0.451    0.030333           0.497   0.047
+SECOND RUN, same script: 0.434 / 0.442 / 0.467 (box), so the instrument's own spread is 0.001 at 1.00 and
+0.70 and 0.016 at 0.45 - the darker level is the least repeatable of the three.
+
+THE ANSWER: THE DEVICE KEEPS 43 TO 47 PER CENT OF THE FINE ENERGY, and it does so AT EVERY LEVEL. So:
+  - THE COMPOSITOR DOES NOT DECIDE BETWEEN THE POSITIONS. 0.45 is not specially damaged; its ratio is the
+    HIGHEST of the three, and the differences between levels (0.435 to 0.451) are inside the run-to-run
+    spread at 0.45. Nothing here says the dark option is a worse choice than the bright one.
+  - EVERY REVIEW FRAME OVERSTATES CRISPNESS BY ROUGHLY A FACTOR OF TWO. The buffer frames the owner has been
+    shown are about twice as crisp in the near water as the composite he will see. That is true of every
+    frame this lane has produced, including tonight's sky-axis set, and it is now a number rather than a
+    suspicion.
+  - WHAT IT MEANS FOR THE PICTURE: the fine glitter that carries the "sun on water" read is exactly what the
+    upscale smears, and the smear is uniform across the three positions, so the choice between them is
+    unaffected but the absolute impression is softer than any frame we have sent.
+
+FRAME SET: /downloads/compare-device-vs-buffer-2026-12-16.png, 498x1707, each level twice - buffer on the
+left, device composite on the right - with the measured fine energy and the ratio on every label. Inspected:
+the device column is visibly softer, the near-water glitter smears into dashes and the sun disc gains a
+halo, and the darker level shows the same loss as the bright one.
