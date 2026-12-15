@@ -55,11 +55,22 @@ COL = 'col=mix(body,refl,fres);'
 # the measured distance ranges, from a build that outputs dist: far band 0-6 deg 23.3-60+ m, mid 6-12 deg 16.0-23.5,
 # shared 12-19.6 deg 12.0-16.9, near-only 19.6-35 deg 5.4-12.0. A ramp that tops out at 22 m therefore leaves the far
 # band alone by measurement rather than by hope, and reaches the whole shared band.
-ARMS = [('arm 0.45/45-6', .45, 45., 6.), ('arm 0.45/22-14', .45, 22., 14.), ('arm 0.30/22-14', .30, 22., 14.)]
+REFL_LINE = 'vec3 refl=sky(r,rough)*mix(1.,.72,smoothstep(24.,7.,dist));'
+BODY_LINE = 'vec3 body=mix(deep,shallow,clamp(crest*.8,0.,1.))*0.16;'
+# (name, term, cut, ramp top, ramp inner). 'both' patches the mix, 'refl' the reflection alone, 'body' the body alone -
+# the split is the point of this pass: which term carries the sheets, and what each costs in the water's own light.
+ARMS = [('arm both 0.30/22-14', 'both', .30, 22., 14.),
+        ('arm refl 0.30/22-14', 'refl', .30, 22., 14.),
+        ('arm body 0.30/22-14', 'body', .30, 22., 14.)]
 
 
-def arm_src(cut, top, inner):
-    return 'col=mix(body,refl,fres)*mix(1.,%.2f,smoothstep(%.0f.,%.0f.,dist));' % (cut, top, inner)
+def arm_patch(term, cut, top, inner):
+    f = 'mix(1.,%.2f,smoothstep(%.0f.,%.0f.,dist))' % (cut, top, inner)
+    if term == 'both':
+        return COL, 'col=mix(body,refl,fres)*' + f + ';'
+    if term == 'refl':
+        return REFL_LINE, REFL_LINE[:-1] + '*' + f + ';'
+    return BODY_LINE, BODY_LINE[:-1] + '*' + f + ';'
 BANDS = {'near 12-19.6 deg': (549, 654), 'far 0-6 deg': (400, 485), 'near-only 19.6-35 deg': (654, 907)}
 
 
@@ -78,7 +89,7 @@ def sheets(L, a, b, thr=0.25):
             if k:
                 touch[k] = True
     kept = areas[~touch[1:]]
-    return dict(n=int(n), share=float(m.mean()), big=int(len(big)),
+    return dict(n=int(n), share=float(m.mean()), mean=float(band.mean()), big=int(len(big)),
                 bigshare=float(big.sum() / areas.sum()), mx=float(areas.max()),
                 med=float(np.median(areas)),
                 n_kept=int(len(kept)), med_kept=float(np.median(kept)) if len(kept) else float('nan'))
@@ -89,7 +100,11 @@ def main():
     vert = src.split('const vertex=`', 1)[1].split('`;', 1)[0]
     base = src.split('const fragment=`', 1)[1].split('`;', 1)[0]
     P.keep(base, COL, 'the body/reflection mix')
-    builds = [('ship', base, None)] + [(nm, P.sub(base, COL, arm_src(c, t, i), nm), None) for nm, c, t, i in ARMS]
+    builds = [('ship', base, None)]
+    for nm, term, c, t, i in ARMS:
+        old, new = arm_patch(term, c, t, i)
+        P.keep(base, old, '%s anchor' % nm)
+        builds.append((nm, P.sub(base, old, new, nm), None))
     hashes = P.distinct({k: fa for k, fa, _ in builds}, 'shipped, the arm and the held set')
     print('POSITIVE CONTROL: %d builds, %d distinct shaders; shipped %s' % (len(builds), len(set(hashes.values())),
                                                                            hashes['ship']))
@@ -110,7 +125,7 @@ def main():
     print('object in both sessions, so the measurement path is the control.')
 
     print('\nTHE SHARED NEAR BAND, 12.0-19.6 degrees below the horizon, rows 549-654, one mask at 0.25 linear.')
-    print('\n  row                       share   comps  kept  median  max   >20px  area>20px  score')
+    print('\n  row                       share   meanL   comps  kept  median  max   >20px  area>20px  score')
     rows = ['reference', 'ship'] + [k for k, _, _ in builds if k != 'ship']
     st = {}
     for k in rows:
@@ -118,8 +133,9 @@ def main():
     for k in rows:
         s = st[k]
         sc = NF.score(s, st['reference']) if k != 'reference' else 0.0
-        print('  %-24s %.4f  %5d  %4d  %5.1f  %5.0f  %5d    %5.0f%%   %5.2f'
-              % (k, s['share'], s['n'], s['n_kept'], s['med'], s['mx'], s['big'], 100 * s['bigshare'], sc))
+        print('  %-24s %.4f  %.4f  %5d  %4d  %5.1f  %5.0f  %5d    %5.0f%%   %5.2f'
+              % (k, s['share'], s['mean'], s['n'], s['n_kept'], s['med'], s['mx'], s['big'],
+                 100 * s['bigshare'], sc))
 
     print('\nTHE FAR BAND, 0-6 degrees below the horizon, rows 400-485 - where an arm confined under 25 m must read 1.000:')
     print('\n  row                       share   comps  median  max   >20px  area>20px')

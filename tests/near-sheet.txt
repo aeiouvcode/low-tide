@@ -142,3 +142,38 @@ against the reference's 9, sheets 13 to 1 against the reference's 0, bright area
 cent against the reference's zero, the far band unchanged to the digit, and the near-only band's 7100 px sheet down to 62 px.
 It costs the near water visible light - that is what it is for, and it is the reason it is his look call and not a repair.
 Its pair is /downloads/held-5-sheet-arm.png and its review piece is piece 5 of 8.
+
+THE SPLIT PASS: THE SHEETS LIVE IN THE REFLECTION, AND CUTTING IT ALONE KEEPS 11 PER CENT MORE LIGHT (16:07)
+
+PREDICTION, WRITTEN BEFORE THE RENDER. If the sheets live mostly in the reflection term, cutting reflection alone in the
+near field removes them with less loss of the water's own body light; and a body-only cut of the same size leaves them where
+they are. Both stated so that either outcome is a result.
+
+RESULT. Both held, and the attribution is clean:
+
+  row                       share   meanL   comps  kept  median  max   >20px  area>20px  score
+  reference                0.0023  0.0186     50    49    1.0      9      0        0%    0.00
+  ship                     0.0508  0.1083    159   145    1.0    711     13       81%    1.08
+  arm both 0.30/22-14      0.0042  0.0787     67    67    2.0     23      1       13%    1.01
+  arm refl 0.30/22-14      0.0043  0.0871     66    66    2.0     23      1       12%    0.99
+  arm body 0.30/22-14      0.0477  0.1001    151   138    2.0    696     14       82%    1.73
+
+  THE SHEETS ARE THE REFLECTION. Cutting it alone takes the largest bright structure from 711 px to 23 px, the components
+  over 20 px from 13 to 1 and their share of the bright area from 81 to 12 per cent - the same removal the combined cut
+  achieved - while the near band's mean luminance stays at 0.0871 against the combined cut's 0.0787. That is 11 per cent
+  more of the water's light kept for the same sheet removal. The body-only cut leaves the sheets essentially untouched
+  (largest 696 px, 14 components over 20 px, 82 per cent of the bright area) and its score rises to 1.73 because it moved
+  the median without touching the sheets at all.
+
+  The far band is unchanged in all three arms, identical to shipped to the digit (0.6708, 140 components, largest 22198).
+  The near-only band below the photograph: reflection-only 0.0145 with a 62 px largest and 5 components over 20 px against
+  shipped's 0.1122, 7100 px and 36.
+
+WHAT IT COSTS, SAID PLAINLY RATHER THAN LEFT TO THE PICTURE. The near band's mean luminance goes 0.1083 to 0.0871 - a 20 per
+cent fall - against a reference at 0.0186. So the arm moves the near water a fifth of the way toward the photograph's level
+and nowhere near all of it: the water is still 4.7 times the reference's mean brightness after the cut. It is a step toward
+the reference, not a match, and it is the reason the arm is a look change for the owner rather than a repair.
+
+THE ARM OFFERED IS NOW THE REFLECTION-ONLY CUT. Its pair is /downloads/held-5-sheet-arm.png (relabelled SHEET ARM:
+REFLECTION 0.30 UNDER 22 m) and its review piece is piece 5 of 8. The combined cut is recorded above as the arm that came
+first and was superseded by the split, with its numbers kept.

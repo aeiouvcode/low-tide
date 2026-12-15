@@ -199,9 +199,16 @@ that leaves four sheets at 145 px, which scores 0.94. A build that removed every
 still score about 0.69. **Judge this defect on the sheet statistic, not the score**; the score stays in the tables because it
 is how the four held variants were ranked.
 
-**THE SHEET ARM: A FIFTH CANDIDATE, AND THE ONLY BUILD THAT MOVES THE SHEET STATISTIC.** tests/near-sheet.txt. One term:
-`col=mix(body,refl,fres)` gains `*mix(1.,.45,smoothstep(45.,6.,dist))`, a 55 per cent cut to the near field's body and
-reflection with the specular untouched. Measured on the same twice-run instrument, same mask, same six rows: score **0.94
+**THE SHEET ARM, FINAL FORM: THE REFLECTION ALONE, AND IT IS THE ONLY BUILD THAT MOVES THE SHEET STATISTIC.**
+tests/near-sheet.txt. The reflection term gains `*mix(1.,.30,smoothstep(22.,14.,dist))` - a 70 per cent cut to the near
+field's sky reflection, ramping to nothing by 22 m, body and specular untouched. Largest bright structure 711 px to 23 px
+against the reference's 9, components over 20 px 13 to 1, their share of the bright area 81 to 12 per cent, the far band
+unchanged to the digit. **The split is what named the cause: cutting reflection alone does all of it and keeps 11 per cent
+more of the near band's mean luminance (0.0871 against the combined cut's 0.0787, shipped 0.1083), while cutting the body
+alone leaves the sheets at 696 px and 14 components.** The cost, stated rather than left to the picture: mean luminance
+falls 20 per cent, and the near water is still 4.7 times the reference's mean brightness - a step toward the reference, not
+a match, which is why it is a look change for the owner. An earlier combined cut (0.45/45-6) is recorded with its numbers
+and was superseded by this one. Measured on the same twice-run instrument, same mask, same six rows: score **0.94
 against shipped's 1.08** - the only build in the lane below shipped - with the sheets reduced from 13 components over 20 px
 carrying 81 per cent of the bright area and a 711 px largest, to 4 components carrying 67 per cent and a 145 px largest, and
 the near-only band below the photograph from a 7100 px sheet to 62 px. It does NOT remove the sheets, and it leaks 5.5 per

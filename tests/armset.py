@@ -4,10 +4,15 @@ He will look at this one rather than read a score, so it is rendered at the same
 places, as held-1 to held-4: SHIPPED BASELINE on the left, the arm on the right, 2x, no numbers burned in - the numbers
 travel in the message and in tests/near-sheet.txt, where they scale to any screen.
 
-THE ARM: `col=mix(body,refl,fres)` gains `*mix(1.,.30,smoothstep(22.,14.,dist))`. A 70 per cent cut to the near field's
-body and reflection, ramping to nothing by 22 m, which is above the shared band's measured 12.0 to 16.9 m and below the far
-band's measured 23.3 m - so the far band does not move at all, which is measured rather than argued. The specular term is
-untouched, so the flecks stay where they are.
+THE ARM: the REFLECTION term alone gains `*mix(1.,.30,smoothstep(22.,14.,dist))` - a 70 per cent cut to the near field's
+sky reflection, ramping to nothing by 22 m, which is above the shared band's measured 12.0 to 16.9 m and below the far
+band's measured 23.3 m, so the far band does not move. The body and the specular are untouched.
+
+WHY THE REFLECTION AND NOT BOTH. Cutting body and reflection together removed the sheets, but cutting each alone attributed
+it: the reflection-only cut removes them identically (largest 711 px to 23 px, 13 components over 20 px to 1, bright area in
+them 81 per cent to 12 per cent) while keeping 11 per cent more of the near band's mean luminance (0.0871 against 0.0787 for
+the combined cut, shipped 0.1083), and the body-only cut leaves the sheets where they were (largest 696 px, 14 components).
+The sheets live in the reflection.
 
     python3 tests/armset.py
 """
@@ -21,8 +26,8 @@ import cdp, capture, fogshare as F, patchlib as P
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W, H = F.W, F.H
-COL = 'col=mix(body,refl,fres);'
-ARM = ('col=mix(body,refl,fres)*mix(1.,.30,smoothstep(22.,14.,dist));', 'SHEET ARM 0.30 UNDER 22 m')
+REFL = 'vec3 refl=sky(r,rough)*mix(1.,.72,smoothstep(24.,7.,dist));'
+ARM = (REFL[:-1] + '*mix(1.,.30,smoothstep(22.,14.,dist));', 'SHEET ARM: REFLECTION 0.30 UNDER 22 m')
 OUT = '/downloads/held-5-sheet-arm.png'
 
 
@@ -40,8 +45,8 @@ def main():
     src = open(os.path.join(ROOT, 'shader.js')).read()
     vert = src.split('const vertex=`', 1)[1].split('`;', 1)[0]
     base = src.split('const fragment=`', 1)[1].split('`;', 1)[0]
-    P.keep(base, COL, 'the body/reflection mix')
-    arm = P.sub(base, COL, ARM[0], ARM[1])
+    P.keep(base, REFL, 'the reflection term')
+    arm = P.sub(base, REFL, ARM[0], ARM[1])
     hashes = P.distinct({'ship': base, 'arm': arm}, 'the pair')
     print('POSITIVE CONTROL: %s' % ', '.join('%s %s' % (k, h) for k, h in hashes.items()))
 
