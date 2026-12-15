@@ -20,6 +20,34 @@ THE WIDTH IS REPORTED BESIDE EVERY DISPLACEMENT, because a metric whose feature 
 is comparing two different objects.
 
     python3 tests/pathpos.py [--band 1100,1400]
+    python3 tests/pathpos.py --travel [--gap 2.0]
+    python3 tests/pathpos.py --gaps 0.1,0.25,0.5,1,1.5,2,3,4,6
+
+THE HIGH-PASS, AND WHY THE RAW BAND CANNOT ANSWER IT EITHER. The band's variance is dominated by the path's overall
+luminance envelope, which is set by the sun's azimuth and does not move over seconds. A zero-lag cross-correlation
+peak of 0.98 on the raw band can therefore mean "the envelope is still the envelope" while the fine structure inside
+it has churned completely. --hp K subtracts a K-pixel box mean before anything is measured, so the estimator sees
+the structure rather than the envelope. The positive control is re-run on the high-passed band, because a filter
+that removes the feature being tracked would make the travel read zero for a reason that has nothing to do with
+the sea.
+
+THE PEAK THRESHOLD, AND WHY A DISPLACEMENT IS WITHHELD WITHOUT ONE. Phase correlation always returns a lag, so a band
+with no self-similarity at all still produces a number. Measured on a sea-only frame, the null is: unrelated content
+gives a peak of 0.011 to 0.029 (path band against sky band 0.013, path against near 0.020, sky against near 0.011),
+while the same band against itself gives 1.000. PEAK_MIN = 0.10 is about four times the highest null, and below it
+this file prints NO CORRESPONDENCE instead of a distance.
+
+THE OVERLAY, AND WHY THE SCREENSHOT CAN PIN A MOVING SEA AT ZERO LAG. A page screenshot contains the sea canvas plus
+.film, .curtain, #weatherfx and the type. Any static overlay inside the measured band holds the cross-correlation
+peak at zero lag no matter what the water does, and the positive control cannot see this because it shifts the
+overlay along with the sea. --seaonly hides every body child except the sea canvas and the timestamp strip, so the
+screenshot is water and the proof and nothing else.
+
+THE GAP SWEEP, AND WHY A SINGLE GAP CANNOT ANSWER THE QUESTION. The travel at the acceptance gap of 2.0 s is 0 px.
+There are two very different worlds that both produce that number: the band does not change at all, or the band
+recurs with a period that divides the gap. One gap cannot tell them apart, and the second world would make the
+acceptance look impossible when the sea is in fact moving. The sweep measures the same displacement at a series of
+gaps and reports the correlation at each, so a frozen band shows a flat high curve and a recurrence shows a dip.
 """
 import json, os, sys
 
@@ -92,8 +120,41 @@ def shift(b, dx, dy):
     return out
 
 
+PEAK_MIN = 0.10
+
+
+def travel_of(b, b2):
+    """Displacement and peak, with the peak's own threshold. Returns (dx, dy, distance, peak, reportable)."""
+    dx, dy, pk = est_xcorr(b, b2)
+    return dx, dy, (dx * dx + dy * dy) ** 0.5, pk, pk >= PEAK_MIN
+
+
+def highpass(b, k):
+    """Subtract a k-pixel box mean, so the band's own envelope stops dominating the correlation."""
+    import numpy as np
+    if not k:
+        return b
+    r = k // 2
+    p = np.pad(b, r, mode='edge')
+    ii = np.cumsum(np.cumsum(p, axis=0), axis=1)
+    ii = np.pad(ii, ((1, 0), (1, 0)))
+    h, w = b.shape
+    box = (ii[k:k + h, k:k + w] - ii[0:h, k:k + w] - ii[k:k + h, 0:w] + ii[0:h, 0:w]) / float(k * k)
+    return b - box
+
+
+SEA_ONLY = """(function(){
+  var st=document.getElementById('__sea_only');
+  if(!st){st=document.createElement('style');st.id='__sea_only';
+    st.textContent='body > *:not(#sea):not(#__capture_strip){visibility:hidden !important}';
+    document.head.appendChild(st);}
+  return 'sea only';})()"""
+
+
 def main():
     argv = sys.argv[1:]
+    hp = int(argv[argv.index('--hp') + 1]) if '--hp' in argv else 0
+    seaonly = '--seaonly' in argv
     rows = slice(*[int(v) for v in (argv[argv.index('--band') + 1].split(',')
                                     if '--band' in argv else ['1100', '1400'])])
 
@@ -101,8 +162,48 @@ def main():
         s.goto('file://' + os.path.join(ROOT, 'index.html'), 2.6)
         s.evaluate(capture.STRIP_JS % {'CELL': capture.CELL, 'NCELL': capture.NCELL,
                                        'BITS': json.dumps([0] * capture.NCELL)})
+        if seaonly:
+            s.evaluate(SEA_ONLY)
         capture.grab(s, 12.0, 0, '/tmp/pathpos-a.png')
         return True
+
+    if '--gaps' in argv:
+        gaps = [float(v) for v in argv[argv.index('--gaps') + 1].split(',')]
+        # capture's timestamp strip encodes t*1000-10000 in 12 bits, so it can only prove a frame between 10.0
+        # and 14.095 s. The whole sweep has to fit inside that window or the frames cannot prove their own stamps.
+        base = 14.0 - max(gaps) - 0.05
+        assert base >= 10.0, 'sweep does not fit the strip window; shorten the gaps'
+
+        def go3(s):
+            s.goto('file://' + os.path.join(ROOT, 'index.html'), 2.6)
+            s.evaluate(capture.STRIP_JS % {'CELL': capture.CELL, 'NCELL': capture.NCELL,
+                                           'BITS': json.dumps([0] * capture.NCELL)})
+            if seaonly:
+                s.evaluate(SEA_ONLY)
+            capture.grab(s, base, 0, '/tmp/pathpos-g0.png')
+            for g in gaps:
+                capture.grab(s, base + g, 0, '/tmp/pathpos-g%g.png' % g)
+            return True
+
+        cdp.with_session(412, 915, 3, go3)
+        b = highpass(band_of(capture.lum('/tmp/pathpos-g0.png'), rows), hp)
+        w = width(b)
+        print('band rows %d-%d, high-pass %d px, width %.1f px, baseline t = %.2f s'
+              % (rows.start, rows.stop, hp, w, base))
+        print()
+        print('  gap (s)   xcorr dx,dy     distance   fraction of width   xcorr peak')
+        for g in gaps:
+            bg = highpass(band_of(capture.lum('/tmp/pathpos-g%g.png' % g), rows), hp)
+            dx, dy, d, pk, ok = travel_of(b, bg)
+            if ok:
+                print('  %-8g  (%4d,%4d)      %6.1f px      %6.2f            %.3f'
+                      % (g, dx, dy, d, d / w if w else float('nan'), pk))
+            else:
+                print('  %-8g  NO CORRESPONDENCE (peak %.3f, below %.2f) - no displacement reported'
+                      % (g, pk, PEAK_MIN))
+        print()
+        print('  A frozen band reads a flat curve near 1.0 at every gap; a recurrence dips and comes back.')
+        return 0
 
     travel = '--travel' in argv
     gap = float(argv[argv.index('--gap') + 1]) if '--gap' in argv else 2.0
@@ -111,19 +212,27 @@ def main():
         s.goto('file://' + os.path.join(ROOT, 'index.html'), 2.6)
         s.evaluate(capture.STRIP_JS % {'CELL': capture.CELL, 'NCELL': capture.NCELL,
                                        'BITS': json.dumps([0] * capture.NCELL)})
+        if seaonly:
+            s.evaluate(SEA_ONLY)
         capture.grab(s, 12.0, 0, '/tmp/pathpos-a.png')
         if travel:
             capture.grab(s, 12.0 + gap, 0, '/tmp/pathpos-b.png')
         return True
 
     cdp.with_session(412, 915, 3, go2)
-    b = band_of(capture.lum('/tmp/pathpos-a.png'), rows)
-    print('band rows %d-%d, width %.1f px' % (rows.start, rows.stop, width(b)))
+    b = highpass(band_of(capture.lum('/tmp/pathpos-a.png'), rows), hp)
+    print('band rows %d-%d, high-pass %d px, sea only %s, width %.1f px'
+          % (rows.start, rows.stop, hp, seaonly, width(b)))
     if travel:
-        b2 = band_of(capture.lum('/tmp/pathpos-b.png'), rows)
-        dx, dy, pk = est_xcorr(b, b2)
-        d = (dx * dx + dy * dy) ** 0.5
+        b2 = highpass(band_of(capture.lum('/tmp/pathpos-b.png'), rows), hp)
+        dx, dy, d, pk, ok = travel_of(b, b2)
         w = width(b)
+        if not ok:
+            print('  TRAVEL over %.1f s: NO CORRESPONDENCE (peak %.3f, below %.2f). The band has no self-similarity '
+                  'at this gap, so it has no trackable position and no distance is reported.'
+                  % (gap, pk, PEAK_MIN))
+            print('  ACCEPTANCE (a third of the width, %.0f px): NOT MEASURABLE at this gap' % (w / 3.0 if w else 0))
+            return 0
         print('  TRAVEL over %.1f s: dx %d, dy %d, distance %.1f px = %.2f of the band width '
               '(xcorr peak %.3f)' % (gap, dx, dy, d, d / w if w else float('nan'), pk))
         print('  ACCEPTANCE (a third of the width, %.0f px): %s'

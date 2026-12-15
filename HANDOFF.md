@@ -5994,3 +5994,66 @@ line that is itself falsifiable in a way the replica was not. No target is named
 NIGHT FRAMES ARE OUT OF THE DISTANCE TABLE. refdist now prints them below it under "NOT DISTANCES - THE REFERENCE IS
 A LOW SUN, so these measure the light and not the water", so a later reader cannot lift 7.13 / 9.93 / 7.18 as
 distances.
+
+### The glitter position metric: built, controlled, and it retired its own first answer (2026-12-15 07:35)
+
+THE METRIC. tests/pathpos.py already carried two candidates and a positive control: take the captured band, shift it by
+a known amount, and require the estimator to return that amount. Re-run at this tip:
+
+    applied        peak dx,dy        peak error      xcorr dx,dy     xcorr error
+    (  20,   0)   (  20.0,   0.0)   (  0.0,  0.0)     (  20,   0)     (   0,   0)
+    (  60,   6)   (  60.0,   6.5)   (  0.0,  0.5)     (  60,   6)     (   0,   0)
+    (   0,  40)   (   0.0,  40.5)   (  0.0,  0.5)     (   0,  40)     (   0,   0)
+    ( -45, -12)   ( -45.0,   0.0)   (  0.0, 12.0)     ( -45, -12)     (   0,   0)
+
+xcorr recovers all four exactly; peak fails one outright (dy error 12 px) and, on a 31 px high-pass, fails another by
+24.7 px. xcorr is kept and peak is retired as a position estimator.
+
+THE ANSWER IT FIRST GAVE, AND WHY IT WAS WITHDRAWN. On a page screenshot the path band read a width of 381 px and a
+2.0 s travel of 0.0 px with a cross-correlation peak of 0.98 - a band that had not moved, with the correlation to say
+so. It is wrong, and the reason is that a page screenshot contains .film, .curtain, #weatherfx and the type, and any
+static overlay inside the measured band holds the phase-correlation peak at zero lag whatever the water does. The
+positive control cannot catch this because it shifts the overlay along with the sea. Hiding every body child except
+#sea and the timestamp strip:
+
+    path band 1100-1400     width 381.2 px -> 197-199 px     2 s peak 0.98 -> 0.023
+    near band 2300-2600     width 331-340 px                  2 s peak 0.014
+
+So the overlay doubled the measured width and manufactured the correlation that made 0 px look like a result. The
+earlier note that "the measured width doubled to 395 px against the shipped build's 182" is explained by the same
+cause, and every pathpos number taken from a page screenshot is withdrawn with this reason.
+
+THE GAP SWEEP, sea only, path band 1100-1400, baseline t = 10.95 s:
+
+    gap (s)   result
+    0.1       0 px, peak 0.353
+    0.5       NO CORRESPONDENCE (peak 0.037)
+    1.0       NO CORRESPONDENCE (peak 0.024)
+    2.0       NO CORRESPONDENCE (peak 0.020)
+    3.0       NO CORRESPONDENCE (peak 0.018)
+
+THE NULL THAT JUSTIFIES REFUSING. On one sea-only frame, phase correlation gives 1.000 for a band against itself and
+0.011 to 0.029 for unrelated content (path against sky 0.013, path against near 0.020, sky against near 0.011). So a
+peak of 0.02 is indistinguishable from two unrelated pictures. PEAK_MIN = 0.10, about four times the highest null,
+and below it pathpos prints NO CORRESPONDENCE instead of a distance. At the acceptance gap of 2.0 s neither the path
+band nor the near water clears it: the acceptance is NOT MEASURABLE there, for either band, rather than failed.
+
+THE FRAME IS NOT DEAD, which is the control that keeps the zero from being a broken clock. tests/frameclock.py,
+t = 12.00 s against 14.00 s, page screenshot:
+
+    rows          corr      mean |diff|
+    WHOLE FRAME   0.912     0.0236
+    200-500       0.994     0.0016
+    700-1000      0.998     0.0029
+    1100-1400     0.994     0.0105
+    1500-1800     0.786     0.0230
+    1900-2200     0.640     0.0661
+    2300-2600     0.527     0.0609
+
+The clock advances and the near water changes 6.3 times more than the path band over the same two seconds. That run
+is on page screenshots and will be re-taken sea-only before any number is quoted from it.
+
+WHAT THIS LEAVES. The acceptance as written - a third of the band's width in two seconds, by translation - cannot be
+scored at two seconds, because neither band has any self-similarity left there. Where correspondence does exist, at
+0.1 s, the path band does not translate: 0 px. The next step is a velocity from the short gaps where the peak is real,
+checked outside its range at 0.5 s before anything is extrapolated to the acceptance gap.
