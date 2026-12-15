@@ -60,7 +60,7 @@ def width_at(L, row, k=1):
     return dict(w=(hi - lo + 1) / float(n), pos=(lo / float(n), hi / float(n)), peak=M, bright=int(m.sum()))
 
 
-def mass_interval(L, row, frac):
+def mass_interval(L, row, frac, thr=None):
     """The central interval of columns holding `frac` of the row's bright pixels.
 
     ROBUST TO BOTH ENDS, which half-max is not: it does not care whether the bright feature is one
@@ -70,7 +70,8 @@ def mass_interval(L, row, frac):
     prof = L[row]
     if np.isnan(prof).any():
         return None
-    cols = np.where(prof > THR)[0]
+    thr = THR if thr is None else thr
+    cols = np.where(prof > thr)[0]
     if len(cols) < 2:
         return dict(w=0.0, pos=(float('nan'), float('nan')), n=int(len(cols)))
     c = cols - cols[0]

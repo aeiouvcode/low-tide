@@ -1,0 +1,54 @@
+THE SLOPE SWEEP, AND THE ANSWER TO "IS THE THRESHOLD ABSOLUTE?"
+2026-12-16 on 62dd423 (water 05bfc26a). python3 tests/slopesweep.py, two independent sessions, spread
+0.0000 of frame width. Positive control: 4 builds, 4 distinct shaders (ship fc6737d19f, 0.70 fb6f5cc81a,
+0.50 15d7a7f08c, 0.35 286cb9119a).
+
+THE PREDICTION, WRITTEN BEFORE THE RENDER: the HIGH cut (0.75 down) falls monotonically as the sea's
+slopes are reduced; the LOW cut (0.15 down) RISES if it is a brightness effect and stays FLAT if it is
+not. If the two cuts move in the same direction, the split in tests/width-arms.txt is wrong.
+
+THE THRESHOLD QUESTION FIRST, because it decides how to read everything below. MASS50's "bright" is an
+ABSOLUTE threshold, 0.25 in linear luminance - not relative to the row's peak. So the parent's suspicion
+is right in principle: a brighter row crosses a fixed threshold in more columns and reads wider with no
+change in band structure. Both readings were therefore run, the absolute one and one where the threshold
+is HALF OF EACH ROW'S OWN PEAK, so brightness cancels at both ends.
+
+  slope   0.15 ABS   meanL   0.75 ABS   meanL   near comps  >20px  largest  share_big   0.15 REL  0.75 REL
+  1.00       25.5%   0.2919     13.8%   0.2103      573       25     6585     84.9%         4.6%      0.7%
+  0.70       31.1%   0.3204      3.6%   0.1829      377       25      926     76.3%         5.6%      1.0%
+  0.50       38.3%   0.3453      1.0%   0.1511      209        9      618     67.7%         5.6%      0.2%
+  0.35       43.7%   0.3642      0.0%   0.1254       70        3       56     43.2%         6.8%     34.5%
+
+THE PREDICTION HELD ON THE ABSOLUTE READING, monotonically at both cuts: the high cut falls 13.8 -> 3.6
+-> 1.0 -> 0.0 per cent as the slopes are reduced, and the low cut rises 25.5 -> 31.1 -> 38.3 -> 43.7. Two
+monotone curves, no fitting needed.
+
+AND THE THRESHOLD ANSWER IS SPLIT, which is why the question was worth asking:
+  THE LOW CUT SURVIVES AS A PHYSICAL EFFECT. With brightness cancelled the low cut still rises, 4.6 ->
+  5.6 -> 5.6 -> 6.8 per cent, so a smoother sea really does spread the bright mass wider across that
+  row. But the effect is SMALL once brightness is removed: the absolute column exaggerates it about
+  sixfold (25.5 to 43.7) because it is counting luminance as well as structure. So the low cut is a
+  brightness defect with a real but minor geometry component, and the honest number for the geometry is
+  4.6 to 6.8 per cent, not 25 to 44.
+  THE HIGH CUT'S RELATIVE COLUMN IS UNUSABLE, and it fails instructively: 0.7 -> 1.0 -> 0.2 -> 34.5. As
+  the slopes fall the row's peak stops being a glint and becomes the diffuse field, so half of the peak
+  sinks into the background and catches almost everything. A threshold relative to the row's MAX is only
+  stable while the max is a specular feature. The fix, next unit, is a robust peak - the 95th percentile
+  of the row - not the maximum.
+
+THE SHEET STATISTIC IMPROVES WITH THE SAME CHANGE, which was not predicted and matters: over the near
+band (rows 700-907, absolute 0.25), components 573 -> 377 -> 209 -> 70, components over 20 px 25 -> 25 ->
+9 -> 3, largest component 6585 -> 926 -> 618 -> 56 px, share of bright area in large components 84.9 ->
+76.3 -> 67.7 -> 43.2 per cent. So the slope spread is upstream of BOTH the high cut's width and the
+near-field sheets, which were the verdict's first two defects - one term, two defects, and the second one
+was attributed to the reflection earlier because the arms then in hand did not include the slopes.
+(These component counts are in this script's own near band and threshold and are not the earlier
+record's 13-over-20 px / 711 px numbers; internally consistent, not comparable across scripts.)
+
+WHAT IT COSTS: near water mean luminance falls 0.2103 -> 0.1829 -> 0.1511 -> 0.1254, i.e. 40 per cent by
+slope 0.35, and the low cut brightens instead (0.2919 -> 0.3642). So a slope change is a redistribution
+again, and the trade is a real one for the owner's eye, not a free win.
+
+PARKED, NOT SHIPPED. No change to the water; it stays at 05bfc26a. Next: the same sweep with a robust
+relative peak (95th percentile), the best scale paired with arm B (the gated glow, the largest high-cut
+effect among the additive terms), and the fleck size measured at every point, since slope sets it.
