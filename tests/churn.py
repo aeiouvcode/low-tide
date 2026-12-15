@@ -82,6 +82,21 @@ def acf_half(img, dt, kmax=KMAX, cross_lag=0.15):
             float(censored.sum()) / float(max(ok.sum(), 1)), int(vals.size), crossed)
 
 
+def spatial_coherence(sub):
+    """1 px spatial autocorrelation of the frame-to-frame CHANGE, averaged over consecutive pairs and over the
+    horizontal and vertical lag. If the change is glints boiling independently of their neighbours the change image is
+    white and this falls toward zero; if the change follows the wave structure, neighbours change together."""
+    d = np.diff(sub, axis=0).astype(np.float32)
+    d = d - d.mean(axis=(1, 2), keepdims=True)
+    v = (d * d).mean(axis=(1, 2))
+    ok = v > 1e-12
+    if not ok.any():
+        return float('nan')
+    hx = (d[:, :, :-1] * d[:, :, 1:]).mean(axis=(1, 2)) / v
+    vy = (d[:, :-1, :] * d[:, 1:, :]).mean(axis=(1, 2)) / v
+    return float(np.mean((hx[ok] + vy[ok]) / 2.0))
+
+
 def synth(kind, n=40, shape=(120, 160), dt=0.05, tau=0.20, seed=0):
     rng = np.random.default_rng(seed)
     if kind == 'frozen':
@@ -139,6 +154,8 @@ def main():
     ap.add_argument('--horizon', type=float, default=None)
     ap.add_argument('--bands', default=None, help='comma list of row0-row1')
     ap.add_argument('--cross', type=float, default=0.15, help='fixed lag for the bounded statistic, seconds')
+    ap.add_argument('--kmax', type=int, default=KMAX, help='lags computed; must cover the slowest half-time in the window')
+    ap.add_argument('--spatial', action='store_true', help='also report the 1 px spatial autocorrelation of the change')
     args = ap.parse_args()
 
     if args.controls:
@@ -158,14 +175,18 @@ def main():
         h = stack.shape[1]
         water = h - args.horizon
         print()
-        print('  band                 rows            median half-time   censored   crossed by %.2f s' % args.cross)
+        print('  band                 rows            median half-time   censored   crossed by %.2f s%s'
+              % (args.cross, '   spatial coh' if args.spatial else ''))
         for spec in args.bands.split(','):
             a, b = [float(v) for v in spec.split('-')]
             r0 = int(round(args.horizon + a * water))
             r1 = int(round(args.horizon + b * water))
-            ht, cens, k, x = acf_half(stack[:, r0:r1, :], args.dt, cross_lag=args.cross)
-            print('  %-20s %5d-%-5d     %-17s  %.3f      %.3f'
-                  % ('%.2f-%.2f of water' % (a, b), r0, r1, '%.3f s' % ht if ht == ht else 'none', cens, x))
+            ht, cens, k, x = acf_half(stack[:, r0:r1, :], args.dt, kmax=args.kmax, cross_lag=args.cross)
+            line = ('  %-20s %5d-%-5d     %-17s  %.3f      %.3f'
+                    % ('%.2f-%.2f of water' % (a, b), r0, r1, '%.3f s' % ht if ht == ht else 'none', cens, x))
+            if args.spatial:
+                line += '      %.3f' % spatial_coherence(stack[:, r0:r1, :])
+            print(line)
     else:
         ht, cens, k, x = acf_half(stack, args.dt, cross_lag=args.cross)
         print('  whole frame: median half-time %s, censored %.3f, crossed by %.2f s %.3f'
