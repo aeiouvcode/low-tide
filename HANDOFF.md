@@ -5926,3 +5926,30 @@ both detectors fail in its docstring so the next reader cannot re-adopt either.
 THE STRETCH SWEEP IS NOW A STANDING CONTROL: any instrument here has to reproduce, at factor 1.0 on the shipped
 shader, the near-band acf8 it produced an hour ago. That disagreement is what exposed the first horizon defect and it
 would have exposed this one.
+PROVENANCE OF EVERY NUMBER IN THE LAST TWO REPORTS. MEASURED = a tool printed it. INFERRED = derived by formula,
+computed from other numbers, or read from a table.
+
+    number                                  value                                status    source
+    known-answer horizons, texture edge     34 / 34 / 34 / 34                     MEASURED  inline script, camPitch forced to 0, printed per scene
+    known-answer horizons, luminance edge   193 / 77 / 203 / 194                 MEASURED  same script
+    required row at camPitch 0              340                                  INFERRED  H/2 = 680/2
+    shipped-pitch horizons, texture edge    34 / 34 / 34 / 34                    MEASURED  same script at the shipped pitches
+    shipped-pitch horizons, luminance edge  241 / 192 / 267 / 252                MEASURED  same script
+    camPitch per scene                      -0.140 / -0.340 / -0.188 / -0.170    INFERRED  refdist.cam_pitch replicating the shipped mix() chain, NOT read from the page
+    computed horizon per scene              292 / 224 / 276 / 282                INFERRED  row = H*(1+camPitch)/2
+    the formula itself                      row = H*(1+camPitch)/2               INFERRED  derived from rd = normalize(vec3(uv.x+pan, uv.y+camPitch, -1.6)) in shader.js
+    distance table, all bands and totals    4.22 3.15 2.75 3.28 1.40 1.16 1.66 1.78 1.64   MEASURED  python3 tests/refdist.py, computed UNDER the inferred anchor
+    frame 03 near band                      3.05                                 MEASURED  same run
+    other storm near bands                  0.48 / 0.57 / 0.50                   MEASURED  same run
+    shimmer, frames 03 and 05               1.740 -> 1.473 / 3.634 -> 3.203      MEASURED  python3 tests/bobsweep.py --canvas 306 680 [--lod]
+    shimmer band start                      170 of 680                           INFERRED  int(0.25*680)
+    shimmer band below the horizon          136 rows                             INFERRED  170 - 34, arithmetic
+    "wrong by up to 300 rows"               306 rows                             INFERRED  340 - 34, arithmetic
+    the reference's sky is clear, ours is textured   -                            NOT A MEASURED VALUE - a visual judgement from opening both images. It is the reason offered for why the texture-edge detector works on the reference and not on ours, and it has not been quantified.
+
+DEPENDENCE, which matters more than the labels: the distance table is MEASURED under an INFERRED anchor. If the
+formula is wrong, the measured numbers are wrong with it. That is why no target is named from them yet.
+
+NIGHT FRAMES ARE OUT OF THE DISTANCE TABLE. refdist now prints them below it under "NOT DISTANCES - THE REFERENCE IS
+A LOW SUN, so these measure the light and not the water", so a later reader cannot lift 7.13 / 9.93 / 7.18 as
+distances.

@@ -120,6 +120,7 @@ def main():
     print()
     print('our frames, downsampled to the reference raster (412x915), distance per band and total:')
     print('  frame  chapter       far    mid   near  front   TOTAL      grid')
+    held = []
     for i in range(12):
         p = os.path.join(frame_dir, '412-%02d.png' % i)
         if not os.path.exists(p):
@@ -132,9 +133,20 @@ def main():
         ds = {n: float(np.linalg.norm(vec(f[n]) - vec(rf[n]))) for n, _, _ in BANDS}
         total = float(np.sqrt(sum(d * d for d in ds.values())))
         ch = 'last light' if i < 2 else 'storm' if i < 6 else 'night' if i < 9 else 'first light'
+        if ch == 'night':
+            held.append((i, ds, total, x.shape[1], x.shape[0], hz, horizon(x)))
+            continue
         print('  %02d     %-12s %5.2f  %5.2f  %5.2f  %5.2f   %5.2f      %dx%d  horizon %3d (computed, detected %3d)'
               % (i, ch, ds['far'], ds['mid'], ds['near'], ds['front'], total, x.shape[1], x.shape[0],
                  hz, horizon(x)))
+    if held:
+        print()
+        print('  NOT DISTANCES - THE REFERENCE IS A LOW SUN, so these measure the light and not the water.')
+        print('  They are printed for completeness and must not be lifted as distances:')
+        for i, ds, total, w, h, hz, det in held:
+            print('    frame %02d  night   far %.2f  mid %.2f  near %.2f  front %.2f  TOTAL %.2f   (no reference)'
+                  % (i, ds['far'], ds['mid'], ds['near'], ds['front'], total))
 
 if __name__ == '__main__':
     main()
+
