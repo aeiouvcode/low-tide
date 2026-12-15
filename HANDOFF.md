@@ -7886,3 +7886,33 @@ TWO FOG ARMS, both FAILED and both reverted: .0022 took the pedestal only to 0.2
 reference's 0.0069; .0032 took it to 0.2746 with the 0.50 L share at 0.0080. The fog is a real contributor and a small one - the pedestal
 moves six to ten per cent when the fog is halved, against an excess of fourteen times. The next probe is the other 43 per cent: the
 water's own body brightness and the ambient add, which is the only place left for it to live.
+
+### THE PEDESTAL WAS PARTLY SKY: the horizon row is 400, not 393, and the top tenth straddled it (2026-12-15 09:31)
+
+THE PROBE THAT FOUND IT. Three more terms switched off one at a time - the specular halo, the ambient add, the water body - each moved the
+top tenth's 0.20 L share by 1 to 5 per cent, which is nothing against an excess of 0.27. So the next probe switched off BOTH the sky
+reflection and the sun specular together, and the top tenth STILL read 0.1617 above 0.20 L with every band below it at exactly zero.
+
+NOTHING IN THE WATER CAN DO THAT. The remaining brightness is the SKY, inside the water region, because the horizon row this lane has been
+using is wrong.
+
+    mean luminance by row, arm R:  rows 378-392 about 0.262 to 0.278 (sky), 393-399 about 0.276 to 0.278 (still sky),
+    then 400 0.2609, 401 0.2413, 402 0.2175, 405 0.1998 - the water begins at row 400, and the water region has been starting at 393.
+
+    the reference, checked the same way, is a clean step: row 452 mean 0.3713, row 453 mean 0.1372. Its horizon row of 452 is right.
+
+    top tenth at 0.20 L, arm R, as the horizon row moves:
+      393  0.2918      396  0.2361      398  0.2010      400  0.1617      402  0.1272      405  0.0983      410  0.0722
+    reference 0.0189.
+
+SO PART OF THE PEDESTAL WAS SEVEN ROWS OF SKY. At the corrected horizon the excess is 8.6 times rather than 15, and the 0.50 L share is
+0.0066 against the reference's 0.0069 - matched, as it was before.
+
+AND THE FIGURE IS FRAGILE IN A WAY THAT MUST BE STATED WITH IT: the top tenth is 51 rows, so the first seven rows are 14 per cent of it,
+and moving the horizon by three rows moves the share by a factor of two. A top-tenth figure is a measurement of the first few rows of the
+water more than of the tenth, and it is quoted from here with the horizon row beside it.
+
+WHY THE ROW WAS WRONG: seq.py takes the horizon from refdist.computed_row(H, 0.0), which returns 393.45 for a 915-row frame, and the
+rendered horizon is at 400 - a six-and-a-half row disagreement between the camera formula this lane has used as its anchor and the frame
+the shader actually draws. Every band on every measurement tonight inherits it. It is the same class of error as the withdrawal at the top
+of this file, where a band straddled the horizon at 1180.3: the row was taken from a formula instead of from the frame.
