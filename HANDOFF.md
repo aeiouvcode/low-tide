@@ -6987,3 +6987,26 @@ THE RETARGET IS PROVISIONAL UNTIL IT IS CONFIRMED AT THE CRITIC'S dpr 3. The fig
 the critic's are a dpr 3 page frame; they are not interchangeable and the retarget is only safe if both instruments agree
 on the direction of the gap. If at dpr 3 the count is genuinely low, the count comes back into play and the arm is not
 judged on the retarget. That check comes before the arm, not after it.
+
+### THE RETARGET IS CONFIRMED AT THE CRITIC'S dpr 3: count is not the defect (2026-12-15 08:53)
+
+One sea-only frame at the critic's shape, 412x915 at dpr 3, clock pinned at t 10.000, strip cropped (frame kept at
+/downloads/opening-dpr3-seaonly.png). Same instrument on both images, so the two columns are one reading:
+
+    figure                        ours, dpr 3 (1236x2721)        reference (Basilan, 1280x960)
+    width at half max, t 0.15     0.057 of frame width            0.030
+    width at half max, t 0.40     0.048                           0.008
+    width at half max, t 0.75     0.176                           0.007
+    span at t 0.75                0.400 .. 0.807, right          0.470 .. 0.548, centred
+    components at k 0.50          447 at median 3.6 px           295 at median 1.4 px
+                                  largest 109.4 px                largest 16.9 px
+    bright share of the water     0.030                           0.002
+
+THE DIRECTION OF THE GAP IS THE SAME AT dpr 3 AS AT dpr 1, so the retarget holds and the count is not in play: 447
+components against the reference's 295 at a comparable frame width, with the median piece 2.6x the reference's linear
+size, the largest 6.5x, the bright share 15x, and the band at t 0.75 twenty-five times too wide and still right of centre.
+A fix that removed pieces would be moving the one figure that is already in our favour.
+
+So the acceptance stands as retargeted: the bright share and the width at both heights are primary, the component count
+is a guard that must not fall below 447 at dpr 3 (295-equivalent at dpr 1 scale), and the largest component rides along as
+the diagnostic. A dpr 1 reading of the arm is enough to judge it; the dpr 3 frame is the confirmation, not the loop.
