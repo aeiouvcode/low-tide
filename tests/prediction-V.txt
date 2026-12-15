@@ -1,0 +1,34 @@
+ARM V, THE PREDICTION, WRITTEN BEFORE THE CODE (2026-12-15 09:28).
+
+THE DEFECT, as the k-sweep states it: at k 0.20 our top tenth carries 0.2451 against the reference's 0.0179 - a broad dim wash
+where the reference has a sparse bright scatter - while the middle is empty at every threshold. Same energy at k 0.50, completely
+different structure.
+
+THE MECHANISM I AM TESTING: the LOD fade takes every wave component down to 12 per cent of its amplitude by distance, so at 40 m and
+beyond the normals are nearly flat and the whole far field reflects the sky at almost the same angle. A flat surface gives a WASH; a
+rough one gives FLECKS. So the far field's wash is made by the fade, and letting the far field keep more of its slope should break
+that wash into pieces - fewer pixels above a loose threshold, and the ones that remain brighter.
+
+THE CHANGE, two parameters, and they are one idea - sparser and brighter, not dimmer:
+  1. the LOD fade floor from .12 to .30, so distant water keeps a third of its slope (this is arm M's change, which failed the
+     single-k profile and may be right under the three-k one);
+  2. a far-field specular gain of 1.35 beyond 40 m, to hold the top tenth's k 0.50 share where it is while its k 0.20 share falls.
+
+THE PREDICTION, all ten bands at three thresholds. "holds" means within ten per cent at k 0.50 and within twenty per cent at the
+looser thresholds.
+
+    band      k 0.20 must        k 0.35 must        k 0.50 must
+    0- 10%    FALL from 0.2451 toward the reference's 0.0179, by at least half      hold 0.0062
+    10- 20%   hold 0.0185        hold 0.0166        hold 0.0091
+    20- 30%   hold 0.0051        hold 0.0051        hold 0.0023
+    30- 40%   hold 0.0062        hold 0.0062        hold 0.0024
+    40- 50%   RISE from 0.0002 toward 0.0050        rise toward 0.0006
+    50- 60%   RISE from 0.0001 toward 0.0065        rise toward 0.0006
+    60- 70%   RISE from 0.0001 toward 0.0072        rise toward 0.0008
+    70- 80%   hold 0.0024        hold 0.0002        hold 0.0000
+    80- 90%   hold 0.0038        hold 0.0001        hold 0.0000
+    90-100%   hold 0.0006        hold 0.0000        hold 0.0000
+
+WHAT MUST NOT MOVE: the 10-20 band at 0.0091 at k 0.50, the middle 20-40 at 0.0023 and 0.0024, and the bottom three tenths at zero.
+FAILURE MODES I WILL REPORT AS FAILURE: the top tenth dimming at k 0.50 (that is arm M's error, not fixed by the gain); the middle
+rising at k 0.20 without the top falling (that is more energy, not a redistribution); the 10-20 band moving.

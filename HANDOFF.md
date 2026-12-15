@@ -7816,3 +7816,16 @@ spread, because it is all concentrated where the reference has least of it relat
 WHAT THAT POINTS AT: the DISTRIBUTION of the sun path across the water rather than any local shading term - the width and falloff of the
 glitter band in depth. It is the defect the critic named first ("five to twenty times too wide") seen from the other side: our band is not
 merely wide, it is concentrated at the horizon and empty below, where the reference's falls off gradually across the top forty per cent.
+
+### THE ACCEPTANCE IS THE K-SWEEP NOW, AND THE SINGLE-k PROFILE IS RETIRED (2026-12-15 09:28)
+
+The parent's ruling, and the night's own evidence for it: a threshold statistic is only valid at the threshold it was taken at, and a
+defect that conserves total brightness while redistributing it is invisible at one k and glaring at another. Our top tenth reads
+0.0062 against the reference's 0.0073 at k 0.50 - apparently matched - and 0.2451 against 0.0179 at k 0.20, fourteen times over.
+
+    FROM HERE the profile is reported at k 0.20, 0.35 and 0.50 together and ALL THREE are required. Every bright-share figure on this
+    lane before tonight was quoted at one k as though that settled the distribution.
+
+ARM V's prediction is written to tests/prediction-V.txt before any code: all ten bands at all three thresholds, with the mechanism
+named - the LOD fade flattens distant normals into a wash, so letting the far field keep more of its slope should break the wash into
+flecks, and a far-field gain holds the k 0.50 share while the k 0.20 share falls. Sparser and brighter, never dimmer.
