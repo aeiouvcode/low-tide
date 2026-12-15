@@ -7509,3 +7509,29 @@ change that improved every total while moving the distribution the wrong way.
 THE NEAR-FIELD CLUSTER IN THE BOTTOM 30 PER CENT IS NOW THE LARGEST SINGLE DISAGREEMENT WITH THE REFERENCE, larger than the
 overall bright share: 0.0138 against the reference's 0.0003 in the same band, forty times over, in the part of the frame the
 viewer looks at most.
+
+### THE ACCEPTANCE IS THE PROFILE NOW, AND ARM J SAYS THE OBVIOUS LEVER FOR IT IS ALREADY SPENT (2026-12-15 09:04)
+
+THE ACCEPTANCE CHANGES, on the parent's ruling: an arm is judged on the vertical profile per tenth of water depth, ours against
+the reference, not on the whole-water share or ratio - those stay as summaries only. The shape is the finding:
+
+    top two tenths   ours 0.0066 / 0.0048   reference 0.0073 / 0.0088   close, slightly dim
+    middle 40-70     ours 0.0003 / 0 / 0    reference 0.0006 / 0.0006 / 0.0008   we are EXACTLY ZERO
+    bottom 70-100    ours 0.0138 / 0.0122 / 0.0043   reference 0.0003 / 0.0000 / 0.0000   46x over
+
+The reference's glitter lives at the horizon and dies toward the viewer, because the facets that can reflect the sun subtend a
+tiny angle far away and a large one close up, so the near field is mostly wave faces angled away. Ours has a second bright
+region in the third of the frame a viewer looks at most, and nothing at all in the middle. Every arm that reduced the total was
+dimming the top, where we are right, and barely touching the bottom, where we are wrong.
+
+THE PARENT'S HYPOTHESIS FOR THE NEXT ARM, and the evidence against it, which has to be settled before it is spent: the reading
+is that the near cluster is high-frequency NORMAL ROUGHNESS creating specular facets a real wave face would not have at that
+scale, and that the same lever would lift the exactly-zero middle. BUT ARM J ALREADY CUT THE NEAR FIELD'S DETAIL NORMALS - the
+cap block's perturbation .35 to .12 and the near detail boost 1+nearBoost*.9 to 1+nearBoost*.25 - and the near bright share did
+NOT move: 0.0296 to 0.0319 on row bands, and on distance bands the under-8 m count fell two thirds while the share went up. So
+the near cluster is not made by the detail normals. It is made by the base lobe acting on the near waves, which is why arm K and
+arm L, which only touched the lobe, cut it.
+
+SO THE NEXT ARM SHOULD TEST THE LOBE'S DISTANCE BEHAVIOUR, NOT THE NORMALS' ROUGHNESS: the same specular term applied with a
+distance-dependent exponent, sharp in the near field where the reference is dark and broad in the middle where it is bright.
+That is a hypothesis, labelled as one, and it is cheap to test against the profile.
