@@ -239,7 +239,15 @@ variants, so none of them is a sheet fix and three make the largest structure se
 3. `git status --porcelain` - the tree is clean at HEAD. Anything uncommitted is a scratch result and is not a result.
 4. **PUSHES ARE PAUSED** as of 2026-12-15 under a fleet-wide token containment: no GitHub write from this lane until the
    parent lifts it. Local commits continue; the durable copies in section 2 are the safety net.
-5. **IF THE WORKING TREE IS GONE, RESTORE IT AND RUN THE GATE THERE BEFORE TRUSTING ANYTHING.**
+5. **A BUNDLE CUT FROM A BRANCH REF ALONE RESTORES TO AN EMPTY WORKTREE - CUT IT WITH BOTH `HEAD` AND THE BRANCH.**
+   `git bundle create x.bundle rebuild-eba3df3` records only `refs/heads/rebuild-eba3df3`, so a plain `git clone x.bundle
+   dir` reports "remote HEAD refers to nonexistent ref" and checks out nothing: 0 files, and the bundle verifies as a
+   complete history while doing it. Proved side by side on 2026-12-15 - the branch-only bundle cloned to 0 files, the same
+   content cut as `git bundle create x.bundle HEAD rebuild-eba3df3` cloned to the branch at 607a9dd with 245 files. Every
+   containment bundle cut before that date has the flaw and was re-cut; the restore drill below only passed because it
+   cloned with `-b rebuild-eba3df3`, which is exactly the kind of workaround that hides a broken artefact.
+
+6. **IF THE WORKING TREE IS GONE, RESTORE IT AND RUN THE GATE THERE BEFORE TRUSTING ANYTHING.**
    `git clone -b rebuild-eba3df3 ~/lt-preserve-2026-12-15/lt57-rebuild-eba3df3.bundle lt57 && sh tests/gate.sh`. Drilled
    on 2026-12-15: the clone restored 239 tracked files at the tip with no alternates and no reference to the working tree,
    and its gate printed the same five bytes (13/26/51/102/204, mean error 0.0006) and the same eight shader hashes as the
