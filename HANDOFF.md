@@ -7596,3 +7596,18 @@ is the only candidate left standing, which is where the parent had it before thi
 SO THE FRESNEL ARM IS AIMED CORRECTLY, with the prediction to write before the frame: the 10-20 per cent band rises from 0.0046
 toward 0.0088, the 20-40 per cent middle HOLDS at 0.0022 and 0.0027 - arm N bought it and arm O spent it, so it is the guard -
 and the bottom three tenths stay at zero.
+
+### THE SEVEN-ROW ZERO WAS THE SAMPLE, NOT A SEAM (2026-12-15 09:06)
+
+The parent's check: widen the full-gain half past 26 m and see whether the zero survives.
+
+    26-29 m    6 rows, 26.3-28.6 m   share 0.0000
+    24-32 m   16 rows, 24.3-31.4 m   share 0.0032
+    22-40 m   33 rows, 22.3-40.0 m   share 0.0026
+
+IT COMES BACK NON-ZERO, so there is no brightness discontinuity at the ramp edge and no second thing to fix. A finer pass in
+2 m bins shows the reason the seven-row reading was zero: with two to five rows per bin the share swings from 0.0000 to 0.0154
+between adjacent bins, which is sampling noise and not structure. THE BAND IS UNIFORMLY SHORT, which is the simpler story and
+the one that fits the 44-row half at 0.0053.
+
+So the Fresnel arm stands alone as the next unit, with nothing queued behind it for that band.
