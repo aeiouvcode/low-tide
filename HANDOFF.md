@@ -7411,3 +7411,23 @@ slope distribution is now the arm that has to carry the rest.
 
 REVERTED TO ARM K, the accepted baseline. The choice between K and L is the parent's: K has the far ratio 2.09 and a near
 share of 0.0102, L has the near share at target 0.0052 and a far ratio of 1.43.
+
+### ARM L SHIPPED AS THE BASELINE, ON THE PARENT'S RULING (2026-12-15 09:01)
+
+L failed the trade it was run under - the >40 m ratio fell 2.09 to 1.43 - and the parent overrode that condition and shipped
+it anyway, for a reason that stands on its own: BOTH geometry-free global measures favour L (whole-water bright share 0.0171
+to 0.0101 toward the reference's 0.002; whole-water sparsity 1.34 to 1.57 toward 4.44), and the only measure where K wins is
+a ratio built from 23, 20 and 11 pieces in seven per cent of the frame. A ratio built from eleven is not the same kind of
+number as one built from two hundred and fourteen.
+
+    THE RULE THAT FOLLOWS: the >40 m ratio is DEMOTED TO A DIAGNOSTIC until its counts are large enough to be stable, and
+    the far band is judged on its bright share and on the whole-water ratio. When the far arm brings its counts up, the
+    band's own ratio becomes a gate again.
+
+This is the second gate on that band the parent has had to withdraw for the same reason - a relative floor on a count of
+twenty, then a ratio built from eleven - and the general form is worth keeping: A GATE ON A QUANTITY TOO SMALL TO CARRY ONE
+IS NOT A GATE, IT IS A COIN TOSS WITH A THRESHOLD ON IT.
+
+SHIPPED: lobe mix(1200,240,rough), broad term 240 at .10. The picture pair that settles K against L by eye as well as by
+number is staged unlabelled at /downloads/compare-A.png and /downloads/compare-B.png with the mapping in
+tests/picture-pair-2026-12-15.txt, so it can be graded blind first and checked afterwards.
