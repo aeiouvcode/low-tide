@@ -6448,3 +6448,36 @@ the fog must not be what fills it. Either the haze is applied to the surface's c
 (fog attenuating body and reflection separately, at different strengths), or the far water needs enough facet structure
 that the reflection itself carries the band and the fog only dims it. Both are structural changes to the shading order,
 not parameters, and both need the haze decision first.
+
+### THE DOUBLE-COUNT TEST: the sky is counted once, and the arm is inert (2026-12-15 08:00)
+
+The hypothesis was that fogCol and the reflection are the same sky, so mixing toward fogCol adds it a second time and
+the far water is brighter and flatter than the geometry allows. Three builds, same capture, same measurement, sea only,
+scene 0, far quarter = the top 25 per cent of the water region:
+
+    build                far-quarter mean luma   far flecks   median   coverage at k=0.15
+    baseline (current)   0.1356                   185          2.0 px   17.270%
+    T2 additive haze     0.1855  (+36.8%)         164          2.0 px   21.566%  (+24.9%)
+    T3 decomposition     0.1326  (-2.2%)          161          2.0 px   17.047%  (-1.3%)
+
+    T2 is the positive control: the haze ADDED on top of the surface without attenuating it, which is what a genuine
+    double count looks like. The instrument sees it - far luma up 36.8 per cent, coverage up 24.9.
+
+    T3 is the parent's decomposition: surface fogged toward fogCol, the reflection carried with its own transmittance,
+    col = surface*(1-f) + fogCol*f + refl*fres*(1-f).
+
+THE FINDING IS THE NULL. T3 reads within 2.2 per cent of luma and 1.3 per cent of coverage of the current build, and
+the algebra says why: mix(col,fogCol,f) is col*(1-f) + fogCol*f, which already keeps (1-f) of the surface and
+attenuates the reflection by the same f, adding fogCol*f once. The sky enters once. There is no arithmetic error to
+fix, the arm is inert, and that is the result rather than an improvement.
+
+CONSEQUENCE, stated plainly because it closes a route: the far water's brightness is the fog doing what the fog is
+written to do, in a single count. The only lever measured to move coverage is the fog's AMOUNT - 0.35 buys -46.4 per
+cent at k=0.15 and -92 per cent at k=0.50 - and the parent has ruled that out as a trade rather than a fix. Coverage is
+therefore not reachable by parameter, and the remaining routes are compositional (how much water the frame shows,
+where the horizon sits) rather than in the water's shading.
+
+COVERAGE IS DEMOTED FROM GATE TO REPORTED NUMBER. A fraction-of-frame statistic compared across two cameras with
+unknown field of view and unknown exposure cannot carry a pass or fail, and chasing 1.89 exactly is how a number
+starts choosing the picture. The gate rests on comparisons within our own frames: the three critic instruments, the
+churn, and the temporal pair. The reference is used for character, never for a threshold.
