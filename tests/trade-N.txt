@@ -1,0 +1,15 @@
+ARM N TRADE, written before the frame is captured (2026-12-15 09:04).
+
+Change: ONE parameter - the specular GAIN attenuates as distance closes, so glitter reaching the eye at close range is rare
+the way it is in the reference, where near wave faces are angled away from a low sun. The exponent is untouched.
+
+    col+=sunCol*spec*(1.-cloudCov*.5);
+  becomes
+    col+=sunCol*spec*mix(.18,1.,smoothstep(5.,26.,dist))*(1.-cloudCov*.5);
+
+Accept, judged on the vertical profile per tenth of water depth:
+  - the bottom three tenths fall from 0.0138 / 0.0122 / 0.0043 toward the reference's 0.0003 / 0.0000 / 0.0000;
+  - the top two tenths stay within ten per cent of 0.0066 and 0.0048;
+  - the middle may move either way.
+If a single gain cannot do that, the near-field specular needs a different SHAPE rather than a different level, and that is a
+finding worth having.

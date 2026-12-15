@@ -1,0 +1,7 @@
+Third unlabelled pair, 09:05 on 2026-12-15: arm L against arm N, the specular gain that falls with proximity.
+
+Both frames: 412x907, dpr 1, sea only, clock pinned at t 10.000, opening hour, identical camera and lobe. They differ only in
+whether the specular gain attenuates as distance closes.
+
+compare-E.png = arm L, no proximity attenuation
+compare-F.png = arm N, gain mix(.18,1.,smoothstep(5.,26.,dist))

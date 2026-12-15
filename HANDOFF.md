@@ -7535,3 +7535,27 @@ arm L, which only touched the lobe, cut it.
 SO THE NEXT ARM SHOULD TEST THE LOBE'S DISTANCE BEHAVIOUR, NOT THE NORMALS' ROUGHNESS: the same specular term applied with a
 distance-dependent exponent, sharp in the near field where the reference is dark and broad in the middle where it is bright.
 That is a hypothesis, labelled as one, and it is cheap to test against the profile.
+
+### ARM N, THE SPECULAR GAIN THAT FALLS WITH PROXIMITY: the profile now tracks the reference (2026-12-15 09:05)
+
+ONE parameter: the specular gain attenuated as distance closes, mix(.18,1.,smoothstep(5.,26.,dist)), exponent untouched.
+Trade written to tests/trade-N.txt before the frame.
+
+    depth      0-10    10-20   20-30   30-40   40-50   50-60   60-70   70-80   80-90   90-100
+    reference  0.0073  0.0088  0.0023  0.0022  0.0006  0.0006  0.0008  0.0003  0.0000  0.0000
+    arm L      0.0066  0.0048  0.0038  0.0062  0.0003  0.0000  0.0000  0.0138  0.0122  0.0043
+    arm N      0.0067  0.0046  0.0022  0.0027  0.0000  0.0000  0.0000  0.0000  0.0000  0.0000
+
+AGAINST THE TRADE:
+    - bottom three tenths 0.0138 / 0.0122 / 0.0043 to 0.0000 / 0.0000 / 0.0000, against the reference's 0.0003 / 0 / 0. PASS,
+      and past it by 0.0003 in one band.
+    - top two tenths 0.0066 to 0.0067 and 0.0048 to 0.0046, both inside ten per cent. PASS.
+    - the middle moved TOWARD the reference without being asked to: 20-30 per cent 0.0038 to 0.0022 against the reference's
+      0.0023, and 30-40 per cent 0.0062 to 0.0027 against 0.0022. PASS, in the direction nobody aimed at.
+
+SO ONE GAIN PARAMETER TOOK THE BOTTOM CLUSTER TO ZERO AND BROUGHT THE MIDDLE WITH IT, and the shape now tracks the reference from
+the horizon to 40 per cent of the water. What is left is the opposite error: the 10-20 per cent band reads 0.0046 against the
+reference's 0.0088, about half, and 40-70 per cent is exactly zero against a reference that carries 0.0006 to 0.0008 there.
+
+WHICH MEANS THE SHAPE WAS THE ANSWER AND THE LEVEL NEVER WAS. Every arm before this one traded a total against a total; this one
+moved one number and the distribution fell into line.
