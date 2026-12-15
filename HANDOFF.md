@@ -6277,3 +6277,26 @@ WHAT IS CARRIED NOW: the ordering far > mid > near > front at all three scales; 
 function of scale, 0.092 / 0.489 / 0.853 s at 15 / 31 / 63 px; the far band's raw static floor 0.69 that does not decay
 out to 8 s; and the explicit statement that the ratio between bands is scale-dependent with these three values rather
 than a single number.
+
+### The comparator of record: a real low-sun sea still, and its geometry (2026-12-15 07:54)
+
+WHAT IT IS. /downloads/low-sun-sea-reference-31dd44c7.jpg, 1280x960, 192,629 bytes, sha256
+36c0b1e319dbd6810f0a99be330b64aa141a81fe69f8caeea6a5c62b035ca40f. Basilan Strait sunrise, Wikimedia Commons,
+CC BY-SA 4.0 - SHARE-ALIKE, NOT OURS. It travels with its provenance and licence; nothing built from it may be
+published without carrying the licence.
+
+WHAT IT SHOWS, as described by the parent who routed it and checked against the file: open sea, sun just above the
+horizon partly veiled by cloud, a narrow glitter path from the horizon to the bottom edge broken into discrete orange
+highlights, dark blue-grey water either side with no foam, grey-blue cloud over most of the sky with an orange band at
+the horizon. This is the first low-sun water in the fleet, so the spatial comparison no longer has the daylight
+mismatch that the 412x915 still carried.
+
+ITS HORIZON IS ROW 452 OF 960 by the row-to-row luminance jump (52.9 at row 452, the largest in the frame), and the
+most saturated row is 444, which is the orange band at the horizon. ONE DETECTOR, ONE IMAGE, AND THIS LANE'S RULE IS
+THAT A DETECTOR NEEDS A CONTROL BEFORE A NUMBER RESTS ON IT - so 452 is a lead for the spatial measurement, not a
+figure to compute against yet. The control when it is taken: the same detector against the 412x915 still, whose
+horizon row 224 is known from its README, and against our own frame, whose horizon the camera formula gives exactly.
+
+NOT MEASURED YET, ON PURPOSE. The spatial comparison is the critic's question first, and the parent asked that this
+lane not duplicate it: wait for the verdict, then measure whatever the verdict makes worth measuring. The 0.69 static
+floor is unaffected by this file - one frame cannot show a decay - and stays open.
