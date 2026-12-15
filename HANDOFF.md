@@ -6644,3 +6644,48 @@ THE OTHER INSTRUMENT DID NOT GET WORSE: coverage 17.270 -> 16.692 per cent at k=
 THE GUARD IS NOT DISCHARGED BY A STILL. The critic's living-sea verdict was earned on motion, and a 4x faster ridge
 octave is exactly the kind of change that could turn structure into jitter. The frame looks right and the churn is
 faster, but "faster" is not the same as "still water", and that judgement belongs to the critic, not to this file.
+
+### 60 fps: the ordering, the movement and the coherence all survive - and the churn is phase-dependent (2026-12-15 08:29)
+
+CAPTURE. 120 frames at 17 ms steps (58.8 samples per second; 17 ms is the nearest exact millisecond step to 60 fps,
+and the strip cannot encode 16.667), spanning 10.000 to 12.023 s, every frame decoding its timestamp with a valid
+checksum and all 119 steps exactly 17 ms. Both builds captured over the same window, same view, same framing.
+
+    60 fps, dt 0.017, kmax 24 (0.41 s of lags)
+    band              base: half-time / crossed by 0.15 s / spatial coh    armF: same
+    far  0.00-0.10    0.049 s / 0.870 / 0.816                             0.051 s / 0.885 / 0.819
+    mid  0.10-0.30    0.094 s / 0.733 / 0.811                             0.094 s / 0.790 / 0.817
+    near 0.30-0.60    0.119 s / 0.622 / 0.812                             0.092 s / 0.776 / 0.824
+    front 0.60-1.00   0.117 s / 0.635 / 0.824                             0.080 s / 0.747 / 0.843
+
+    censoring is essentially zero at this lag range: 0.000 to 0.009 in every band.
+
+SO AT THREE TIMES THE SAMPLING RATE: the ordering holds (far fastest, near slowest in the base); the arm's movement
+holds (near 0.119 -> 0.092, front 0.117 -> 0.080, far and mid unmoved); and the spatial coherence of the change does
+not fall - it rises slightly in every band, 0.816 to 0.843, which is the opposite of the boiling signature. The critic's
+20 fps verdict is not a resolution artefact.
+
+AND THE DISAGREEMENT THAT LOOKED LIKE A BROKEN CAPTURE IS PHASE DEPENDENCE, MEASURED. At the same absolute lag of
+50 ms the two captures disagreed: the far band read ACF 0.794 at 20 fps and 0.482 at 60 fps, and the near band changed
+LESS at 60 fps than at 20 fps. Splitting the 20 fps capture into three 2 s blocks and taking mean |change| at 50 ms:
+
+    block (frames)   far band   near band
+      0- 39          0.00997    0.01411
+     40- 79          0.00970    0.03138
+     80-119          0.00853    0.03644
+
+    the 60 fps capture covers the same window as block 0, and its near-band figure is 0.01454 against block 0's 0.01411.
+
+So the near field's churn rate varies by a factor of 2.6 between two-second windows of the same build, the 60 fps
+capture happens to sit in the quietest of them, and neither capture is wrong. EVERY HALF-TIME THIS LANE HAS QUOTED IS
+THEREFORE A WINDOW-SPECIFIC NUMBER, not a property of the build: the 20 fps 6 s figures average over phases, the 60 fps
+2 s figures sample one. Comparisons within a window are sound - base against arm, same window, same everything - and
+comparisons ACROSS windows are not, including 20 fps against 60 fps.
+
+WHAT THAT MEANS FOR THE ARM'S CLAIM. The arm was accepted on a same-window comparison (20 fps, 6 s, base against armF),
+and the 60 fps pair repeats it on a different window with the same direction and the same bands. Two windows, same
+verdict, which is stronger than either alone. What is not supported is any absolute figure such as "the near field
+churns in 0.11 s" - that number belongs to its window.
+
+THE NEXT INSTRUMENT IMPROVEMENT, if one is wanted: phase-average the statistic over several windows of the same build
+and report the spread, the way the three blocks above do. Until then every half-time carries its window.
