@@ -1,5 +1,10 @@
 BACKING SWEEP: THE SPARKLE IS A CLIFF, NOT A SLOPE            (2026-12-16 04:07-04:09, HEAD dcd98b4)
 
+THE LOOK ON THE TABLE IS A LOW-RESOLUTION LOOK. Shipped, sky 0.70, sky 0.45 and the photograph are all
+rendered with the canvas backed at 350 px wide for a 412 CSS viewport, so the near-water sparkle in every
+one of them is undersampling. Any change to the backing alters all four at once, and nobody can pick a
+ceiling until that is on the page.
+
 Method: same page, same dpr 2.626 capture at 1082x2403, only the backing-store line multiplied by K. Crop is
 device rows 2000-2320, cols 381-701 (near water) in every case; full-frame fine energy from the whole capture.
 The prediction, written before the run: if the glitter loss is a resolution-proportional effect the numbers
