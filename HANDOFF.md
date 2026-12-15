@@ -1,5 +1,5 @@
 # NOTICE - READ THIS BEFORE ANY NUMBER IN THIS FILE OR IN `git log`
-> **STATE OF THE RECORD, 2026-12-15 08:37.** Three classes of figure in this file are WITHDRAWN and are marked in
+> **STATE OF THE RECORD, 2026-12-15 10:56.** Four classes of figure in this file are WITHDRAWN and are marked in
 > place. Read this before quoting anything from it.
 >
 > 1. EVERY BAND STATISTIC TAKEN BEFORE 07:40 TONIGHT on rows 1100-1400 - the band straddled the horizon (row 1180.3).
@@ -9,6 +9,14 @@
 >    the 15-29.4 Hz band, so every half-time carries that fraction beside it.
 > 3. THE 2.0 s NEAR-TO-FAR RATIO and the "0.69 static floor" as single numbers - no decay in the first, uncontrolled
 >    region choice in the second.
+>
+> 4. EVERY BRIGHT-SHARE FIGURE - a share of pixels above 0.25 in linear luminance - taken before 10:56 on
+>    2026-12-15 IS PARTLY A COMPARISON OF HUE, and must be read with the water's red-to-blue ratio beside it. 0.25 is
+>    a LUMINANCE threshold and luminance is 21 per cent red, so a frame whose water is orange crosses it more easily
+>    than a frame whose water is not. Absolute luminance means are unaffected - a mean is a mean. tests/sky-arm.txt
+>    measures what the hue was worth and withdraws the "the population excess is the colour" reading of
+>    tests/mask-and-colour.txt: at the reference's own sky hue, held at constant luminance, the population is still
+>    2.1 times the reference's.
 >
 > WHAT STANDS: the critic's motion verdict (independently confirmed at 60 fps); the arm F change and its direction,
 > which holds in same-window pairs at both sampling rates; the spatial-coherence figures, which are not ACF-derived;
