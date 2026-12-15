@@ -1,0 +1,53 @@
+THE TWO REFERENCE PROFILES ARE TWO STATISTICS. RECONCILIATION, AND A TOLERANCE FOR EACH. (2026-12-15 09:57)
+
+1. WHAT EACH PROFILE IS.
+
+  09:04 (the one arm N was accepted on): the SELF-NORMALISED per-band threshold from glitter_geom.sweep -
+  median + 0.50*(peak - median), computed inside each band of each image. That is a k-share: its threshold moves with
+  the image's own peak, so no two of its numbers can be compared across images, and the lane's own canon retired it -
+  "no two bright shares are compared unless their k matches", and a k-share is relative to its own image's maximum.
+  It was quoted as "each image at its own k 0.50" in HANDOFF at 09:03, which is the tell: each image at its own
+  threshold is precisely what cannot be compared.
+
+  09:56 (the one used since): absolute linear luminance above 0.25, one threshold for both images. This is the
+  comparison that is valid across images, and it is the one that counts.
+
+  SO THE 4.3x DISAGREEMENT AT BAND 2 AND THE 6x AT BAND 5 ARE NOT TWO READINGS OF ONE NUMBER. They are two different
+  statistics. Nothing in either was mismeasured.
+
+2. THE 09:04 ROW IS NOT EXACTLY REPRODUCIBLE, and here is how close it comes. The frame it must have come from is
+  low-sun-sea-reference-31dd44c7.jpg (1280x960, mtime 07:54, horizon row 453 from the frame). At k 0.50 that frame
+  gives
+
+    band      1      2      3      4      5      6      7      8      9     10
+    09:04  0.0073 0.0088 0.0023 0.0022 0.0006 0.0006 0.0008 0.0003 0.0000 0.0000
+    now    0.0008 0.0085 0.0021 0.0041 0.0020 0.0020 0.0015 0.0016 0.0003 0.0010
+
+  Bands 2 and 3 agree to 0.0002, which identifies the frame and the threshold. Bands 1 and 4 to 10 do not, so that
+  run used band edges or a crop that differed slightly, and the record does not say which. The exact edges cannot be
+  recovered and are not worth recovering: the statistic is retired either way.
+
+3. THE TOLERANCE THE PROFILES SHOULD CARRY FROM NOW ON, taken before it is allowed to set a target. The measurement
+  is deterministic - the same frame measured twice gives a spread of 0.0000 in every band - so the tolerance has to
+  come from the band edges, which is where the sensitivity actually lives. Horizon row moved by two rows either way:
+
+    reference  band 1    0.0018 to 0.0044   (a factor of 2.4 - the band next to a hard horizon edge)
+               bands 2-10  within 15 per cent
+    ours       band 1    plus or minus 5 per cent
+               bands 2-10 within 2 per cent
+
+  SO THE BAND-1 COMPARISON IS NOT "11 TIMES". It is 0.0336 against 0.0030 with the reference spanning 0.0018 to
+  0.0044, which is 8 to 19 times. Band 1 is the one band whose reference value cannot carry a tight target, and any
+  future statement about it must quote that range rather than a point.
+
+4. WHAT THIS MEANS FOR ARM N, and it is a fact the record needs even though the ruling stands. N was accepted at 09:05
+  on the retired k-share, where the reference's bottom three tenths read 0.0003 / 0.0000 / 0.0000. ON THE VALID
+  ABSOLUTE STATISTIC THE REFERENCE'S NEAR BANDS ARE NOT EMPTY: bands 6, 7 and 8 read 0.0054, 0.0057 and 0.0033.
+  Arm N took ours to 0.0000 in all three. So N did not restore a match in the near water; it removed a population
+  the reference has. That does not reverse the ruling - N stays - but its status in the record is "accepted on a
+  statistic this lane no longer uses", not "accepted on the reference's own numbers", and the difference matters if
+  the near field is ever revisited.
+
+5. AND THE PARENT'S CORRECTION IS TAKEN: two bands are off by an order of magnitude, not one. Band 1 at 8 to 19 times
+  the reference's share and band 9 at 0.0024 against 0.0003, eight times. A summary that names one of two is the
+  within-X-in-every-band error the canon records, and it was mine.
