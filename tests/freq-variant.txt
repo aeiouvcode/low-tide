@@ -1,0 +1,42 @@
+THE FREQUENCY VARIANT: THE TRADE DISSOLVES, AND THE FRAME HAS THE REFERENCE'S PATH AND ITS RIPPLE AT ONCE (2026-12-15 12:00)
+
+THE ARGUMENT, which is the parent's and is right: slope is amplitude over WAVELENGTH, so a sea can have small slopes and
+still show texture if the ripple is high-frequency and low-amplitude. Cutting the detail's amplitude alone removes the
+ripple instead of making it finer - which is exactly what the endpoint frame showed. So the detail needs a frequency
+shift as well as a gain cut.
+
+THE VARIANT: E's amplitudes (swell 0.08, detail 0.08) with the detail octaves' base frequency multiplied. All four of
+waveN's detail samplings - dq at 2.2, dq2 at 5.5, the facet octave's K at 1.80, and dq3 at 9.0 - are scaled together.
+
+THE PREDICTION, stated before the render: the tilt sigma stays near 1.3 to 1.5 because the amplitude is cut, the core
+stays near 1.6, and the visible ripple in the lower half returns because the spatial frequency moves above what the eye
+resolves at that distance. FALSIFIED IF the sigma climbs with the frequency, which would mean the two are coupled
+through amplitude and the trade is real.
+
+     build  freq   tilt sigma, bands 1-5              bright share   core50    f50, rows 700-760
+     ship    1.0   3.94  4.68  5.21  6.02  5.65        0.0109       5.09 deg      1.426
+     E       1.0   0.76  1.21  1.39  1.55  1.43        0.0218       1.64 deg      0.093
+     G       3.0   0.79  1.21  1.42  1.46  1.46        0.0226       1.57 deg      0.496
+     H       6.0   0.78  1.23  1.45  1.46  1.44        0.0223       1.64 deg      0.620
+
+THE PREDICTION HOLDS ON ALL THREE COUNTS. The sigma does NOT climb with the frequency - 0.76-1.55 at x1 and 0.78-1.46
+at x6 - because the amplitude is already at eight per cent, so a frequency rise adds almost no slope. The core stays at
+1.57 to 1.64 degrees. And the near-field spatial frequency rises 5.3 times, 0.093 to 0.496 cycles per degree, which is
+the ripple coming back. x6 buys only a further 25 per cent, so x3 is the efficient point and x6 is where aliasing would
+start to show.
+
+AND THE FRAME SAYS THE SAME THING. In the pair, G reads as a calm sea with the reference's narrow vertical sun path AND
+visible fine ripple across the whole frame - the smooth gradient of the lower half is gone. It is the closest frame this
+lane has produced to the reference's structure and texture together, and the trade between width and texture does not
+exist.
+
+WHAT IS LEFT IS THE POPULATION AND ONLY THE POPULATION. G carries 0.0226 of the frame above 0.25 linear against the
+reference's 0.0076, three times as many bright pixels, and no knob in the shader moves that: the specular gain bought
+nine per cent and the exponent sharpens rather than thins. THE NEXT UNIT IS THE PER-FACET RANDOM MASK the parent named:
+hash the facet's grid cell, multiply the hash into the specular, and let only the facets above a threshold glint. It
+moves the population and leaves the tilt distribution and the width alone, which is the axis nothing so far could
+reach. The target is a thinning of about two thirds, which is a threshold rather than a tuning.
+
+INSTRUMENTS: the tilt diagnostic (angle in the red channel), the bright-core measurement, the f50 in the near rows, all
+at native 412x915 with the page's sea, probe pinned at t = 12. Reference /downloads/ref-original.jpg, CC BY-SA 4.0,
+Patrickroque01. Nothing shipped: G and H are probe variants, the tree still carries only the exponent arm.
