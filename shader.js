@@ -51,7 +51,14 @@ vec3 skyGrad(vec3 d){
   else if(s<2.){hz=mix(horizonStorm,horizonNight,s-1.);zn=mix(zenithStorm,zenithNight,s-1.);}
   else{hz=mix(horizonNight,horizonDawn,s-2.);zn=mix(zenithNight,zenithDawn,s-2.);}
   float g=pow(1.-max(h,0.),3.5);
-  return mix(zn,hz,g);
+  // AZIMUTH. The horizon glow was the same in every direction, which is not a sky: a sunrise is bright toward the
+  // sun and dark away from it. This is a correctness fix and it was measured as one - band 1 moved 0.552 to 0.550
+  // and the sparsity ratio did not move at all, because this frame spans about 30 degrees either side of a view
+  // axis that sits 7 degrees off the sun. Recorded in tests/fresnel-far.txt rather than judged as a lever.
+  vec2 dxz=normalize(vec2(d.x,d.z)+vec2(1e-5)),sxz=normalize(vec2(sunDir.x,sunDir.z)+vec2(1e-5));
+  float az=clamp(dot(dxz,sxz),-1.,1.);
+  float glowAz=.30+.70*pow(.5+.5*az,2.);
+  return mix(zn,hz*glowAz,g);
 }
 vec3 sky(vec3 d,float gls){
   vec3 col=skyGrad(d);

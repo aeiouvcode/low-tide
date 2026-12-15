@@ -51,3 +51,24 @@ WHAT IS LEFT, stated as the choice it is:
 
 NOT RUN, and nothing shipped: the azimuth arm, because its prediction above is a few per cent and the parent asked to
 be told which case we are in before spending the render on it.
+
+THE AZIMUTH FIX, RUN AS A CORRECTNESS FIX AND MEASURED AS ONE (2026-12-15 09:49)
+skyGrad now dims the horizon glow away from the sun's azimuth: glowAz = .30 + .70*pow(.5+.5*az, 2), az the cosine
+between the direction's horizontal bearing and the sun's. Toward the sun it is unchanged; at right angles it is .65;
+behind, .30. The zenith colour and the sky's own light source are untouched.
+
+  statistic                        before      after
+  band 1 mean / horizon sky         0.552      0.550
+  horizon sky                       0.2708     0.2670
+  band 1 above half (t = 12)        0.0982     0.0925
+  sparsity ratio, whole water       1.66       1.66
+  bright share, k .35               0.0089     0.0089
+  band profile, all ten bands       -          unchanged to three decimals in every band
+
+WHY IT MOVES SO LITTLE, and this is the number that matters for judging it: the frame spans about 30 degrees either
+side of a view axis that sits 7 degrees off the sun, so az runs from about .87 to 1 across the whole picture and
+glowAz from .97 to 1. The term is now right and it is invisible in this composition. It would matter for a camera
+looking away from the sun or for a wider field.
+
+SHIPPED as a correctness fix, not as a lever: no guard was promised and none is claimed. The sparsity ratio and the
+bright share, which are the structural statistics that survive a change of viewpoint, did not move.

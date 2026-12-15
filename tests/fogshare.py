@@ -32,6 +32,13 @@ ANCHORS = {
     'norefl': ('float fres=.02+.98*pow(1.-max(dot(-rd,n),0.),5.);', 'float fres=0.;'),
     'nobody': ('vec3 body=mix(deep,shallow,clamp(crest*.8,0.,1.));', 'vec3 body=vec3(0.);'),
 }
+GRAD = ('  float g=pow(1.-max(h,0.),3.5);\n  return mix(zn,hz,g);',
+        '  float g=pow(1.-max(h,0.),3.5);\n'
+        '  vec2 dxz=normalize(vec2(d.x,d.z)+vec2(1e-5)),sxz=normalize(vec2(sunDir.x,sunDir.z)+vec2(1e-5));\n'
+        '  float az=clamp(dot(dxz,sxz),-1.,1.);\n'
+        '  float glowAz=.30+.70*pow(.5+.5*az,2.);\n'
+        '  return mix(zn,hz*glowAz,g);')
+ANCHORS['az'] = GRAD
 FRES = 'float fres=.02+.98*pow(1.-max(dot(-rd,n),0.),5.);'
 for _t in ('0.50', '0.35', '0.20'):
     ANCHORS['fres' + _t[2:]] = (FRES, 'float fres=(.02+.98*pow(1.-max(dot(-rd,n),0.),5.))*%s;' % _t)
@@ -114,9 +121,8 @@ def main():
         out = {'ship': draw(s, vert, base)}
         for name in ('nofog', 'nospec', 'norefl', 'nobody'):
             out[name] = draw(s, vert, frag(base, name=name))
-        for name in ('fres50', 'fres35', 'fres20'):
+        for name in ('az',):
             out[name] = draw(s, vert, frag(base, name=name))
-        out['nofogfres50'] = draw(s, vert, frag(frag(base, name='nofog'), name='fres50'))
         return out
 
     R = cdp.with_session(W, H, 3, go)
