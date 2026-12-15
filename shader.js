@@ -131,7 +131,7 @@ float waveH(vec2 p){
     // 1.740 -> 1.473 on frame 03 and 3.634 -> 3.203 on frame 05, both lower than the shipped ramp. Flat share is
     // retired as a statistic and its column in that table is diagnostic only - do not re-adopt it from there.
     float lod=smoothstep(gLen[i]*3.0,gLen[i]*20.0,d+gLen[i]);
-    h+=gAmp[i]*waveAmp*mix(1.,.12,lod)*sin(f);
+    h+=gAmp[i]*waveAmp*mix(1.,.30,lod)*sin(f);
   }
   return h;
 }

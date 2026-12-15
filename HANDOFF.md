@@ -7431,3 +7431,26 @@ IS NOT A GATE, IT IS A COIN TOSS WITH A THRESHOLD ON IT.
 SHIPPED: lobe mix(1200,240,rough), broad term 240 at .10. The picture pair that settles K against L by eye as well as by
 number is staged unlabelled at /downloads/compare-A.png and /downloads/compare-B.png with the mapping in
 tests/picture-pair-2026-12-15.txt, so it can be graded blind first and checked afterwards.
+
+### ARM M, THE FAR FIELD'S SLOPE DISTRIBUTION: every condition passed, and the far ratio doubles (2026-12-15 09:01)
+
+Change: the LOD fade floor from .12 to .30, so distant water keeps a third of its slope instead of an eighth. The lobe is
+untouched - arm L already took the near field to its target - so this is the far field's own lever, which is what the parent
+asked for after L proved the lobe to be a trade rather than a slope. Trade written to tests/trade-M.txt before the frame.
+
+    band      rows   arm L count      arm M count      L share  M share   L ratio  M ratio
+    >40 m       36   20 / 20 / 14     19 / 12 /  9     0.0043   0.0028    1.43     2.11
+    8-40 m     168   86 / 78 / 57     98 / 83 / 55     0.0049   0.0051    1.51     1.78
+    <8 m       310   159 / 138 / 95   156 / 137 / 95   0.0052   0.0052    1.67     1.64
+    whole water      260 / 239 / 166  277 / 234 / 159  0.0101   0.0098    1.57     1.74
+
+AGAINST THE TRADE AS WRITTEN BEFORE THE FRAME:
+    - whole-water sparsity 1.57 to 1.74, rising and far below the reference's 4.44. PASS.
+    - whole-water bright share 0.0101 to 0.0098, did not rise. PASS.
+    - >40 m bright share 0.0043 to 0.0028, did not rise; it fell. PASS.
+    - under-8 m bright share 0.0052 to 0.0052, unchanged. PASS.
+    - and the >40 m ratio, a diagnostic now, doubles 1.43 to 2.11 on counts of 19, 12 and 9.
+
+ALL FOUR CONDITIONS PASS, which is the first arm tonight that has done so, and it does it by taking bright share out of the
+far field rather than by adding coverage. COMMITTED AND APPLIED as the baseline, reverting is one commit if the parent
+disagrees; the picture pair for L against M has not been staged and should be before it is called final.

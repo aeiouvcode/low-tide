@@ -1,0 +1,11 @@
+ARM M TRADE, written before the frame is captured (2026-12-15 09:01).
+
+Change: the LOD fade floor from .12 to .30, so distant water keeps a third of its slope instead of an eighth - the far
+field's slope distribution widened without touching the lobe, which arm L has already taken to the near target.
+
+Accept:
+  - the whole-water sparsity ratio RISES above 1.57, toward the reference's 4.44, and does not pass it;
+  - the whole-water bright share does not rise above 0.0101;
+  - the >40 m bright share does not rise above 0.0065 (its own 0.0043 plus half again);
+  - the under-8 m bright share does not rise above 0.0052.
+A bright-share gain bought by adding coverage rather than by separating flecks is not progress and is a failed arm.
