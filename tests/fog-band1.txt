@@ -1,0 +1,55 @@
+WHAT CARRIES BAND 1's BRIGHTNESS, AND WHY THE FOG CANNOT BE FITTED TO THE TARGET (2026-12-15 09:46)
+instrument: tests/fogshare.py. The shipped fragment shader is rendered at 412x915 with one term removed at a time and
+the final colour read back from the framebuffer, so the tone map, the vignette and the dither are the page's own.
+
+CROSS-CHECK AGAINST THE REAL CAPTURE: the probe reads the horizon sky at 0.2708 and band 1 at 0.1494 where the frame
+capture of the same build reads 0.2709 and 0.1549 - a 3.5 per cent difference in band 1, which is the phase (the probe
+is pinned at t = 12, the frame is at its own phase). The probe's colour path is the page's.
+
+DECOMPOSITION of band 1's mean luminance, one term removed at a time:
+  term removed     band 1 mean    drop      share of the band   ratio to sky with it gone
+  (shipped)             0.1494        -             -                   0.552
+  fog                   0.1181    +0.0313        21.0 per cent          0.436
+  reflection (fres)     0.0742    +0.0752        50.4 per cent          0.274
+  specular              0.1396    +0.0098         6.6 per cent          0.515
+  body                  0.1403    +0.0091         6.1 per cent          0.518
+The remaining 15.9 per cent is foam, rake, ambient and the tone map. THE SKY REFLECTION OWNS HALF OF BAND 1. The fog
+is second at a fifth, and the specular - the term the whole night's arms have been aiming at - is 6.6 per cent.
+
+THE FOG ARM FAILS ITS OWN PRE-STATED ACCEPTANCE. The condition was far water at 0.20 to 0.22 of the horizon sky.
+Fog is 21 per cent of the band, so the most it can do is what it does with the fog removed entirely: 0.552 to 0.436.
+It cannot reach the target from either end. NOT SHIPPED, and the numbers stay here with the reason.
+
+  build                    band 1 mean   ratio to sky   above half (t = 12)   band 2    band 3
+  shipped                       0.1494        0.552            0.0982          0.0842   0.1001
+  fog off                       0.1181        0.436            0.0951          0.0675   0.0897
+  reflection x0.50              0.1082        0.400            0.0289          0.0592   0.0717
+  reflection x0.35              0.0972        0.359            0.0256          0.0528   0.0644
+  reflection x0.20              0.0869        0.321            0.0234          0.0469   0.0577
+  reflection off                0.0742        0.274            0.0199          0.0400   0.0498
+  fog off + reflection x0.50    0.0597        0.220            0.0279          0.0411   0.0602
+The target needs BOTH: neither term alone gets there, and the pair lands at 0.220 with the above-half statistic down
+from 0.098 to 0.028 against the reference's 0.0176.
+
+A CAVEAT ON THE ABOVE-HALF STATISTIC: it is phase-dependent. The shipped build reads 0.0982 at t = 12 through the
+probe and 0.168 on frame 000 of the s60L set. Every comparison of it has to be at a fixed phase, so the acceptance
+number quoted from frame 000 is not the same quantity as the one quoted from the probe.
+
+WHY OUR FAR WATER IS BRIGHT, AND IT IS NOT THE AIR. skyGrad takes one argument that varies, h = clamp(d.y,-.05,1.),
+and returns mix(zenith, horizon, pow(1-max(h,0),3.5)). IT HAS NO AZIMUTHAL TERM: every direction at the horizon is the
+same bright dusk glow, vec3(.98,.44,.18). Far water reflects at a grazing angle into exactly that glow, whichever way
+it is looking, so at a Fresnel weight of roughly 0.6 to 0.9 it mirrors a horizon that is uniformly bright. In the
+reference the far water is 0.065 against a 0.3063 sky because its surface is looking at a sky that is dark away from
+the sun. The term that makes our far field bright lives in the sky, not in the water and not in the fog.
+
+A SECOND CAVEAT, on the target itself: the ratio's denominator is comparable across the two images - the horizon sky
+is the horizon sky - but the numerator's distance range is not. Our band 1 spans 29 m to 229 m at a 2.63 m eye. The
+reference's band 1 spans whatever its own camera height and pitch put in its top tenth, which could be kilometres. If
+its far band is much farther away, its water is darker for reasons that have nothing to do with haze or reflection
+weight, and 0.21 would be too dark a target for our geometry. Worth settling before the target is treated as exact.
+
+WHAT I WOULD RUN NEXT, and the prediction stated before it: give the horizon glow an azimuthal falloff - bright toward
+the sun's azimuth, dark away from it - so a grazing reflection samples the glow only when it is looking at it. This
+changes the sky, which is the parent's axis and not mine to decide. PREDICTION: band 1's mean falls toward the target
+with the reflection term intact, the horizon sky's brightness is unchanged so the denominator holds, and the above-half
+statistic narrows toward the reference's; the slope field does not move at all, because nothing here touches a normal.
