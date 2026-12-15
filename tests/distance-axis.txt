@@ -102,3 +102,35 @@ THE DISTANCE AXIS, THE TWO BAND-1 NUMBERS RECONCILED, BAND 2 DECOMPOSED, AND ONE
    a smooth mirror at grazing incidence and ours is a mirror with isolated glints in it. 3.36 per cent of our band-1
    pixels are above 0.25 linear against 0.30 per cent of the reference's, on two bands that are both correct in level.
    THE LEVER IS THE SPECULAR LOBE'S BEHAVIOUR AT GRAZING INCIDENCE, NOT THE REFLECTION WEIGHT.
+
+9. THE LOBE-RAMP ARM: REJECTED BY ITS OWN TOLERANCE. Stated before the render: exponent at 30.9, 100 and 167 m before
+   and after; bands 2 to 10 cannot move because the ramp is zero below 40 m and every one of those bands is under 31 m -
+   that is arithmetic, not a control; and the term is pow(dot,k)*mix(3,.35,rough) with NO energy normalisation, so a
+   narrower lobe removes light and a fall in the mean under 10 per cent is the arithmetic rather than a dimming.
+
+     distance   before: rough, k        after (ramp 240 -> 600): rough, k
+      30.9 m      0.000   1200.0           0.000   1200.0
+     100.0 m      0.216    992.6           0.032   1169.3
+     167.0 m      0.698    530.3           0.131   1074.3
+
+   PREDICTION: band 1's absolute bright share falls at least 30 per cent with its mean within 10 per cent.
+   TOLERANCE: accept at a 30 per cent fall in the bright share with the mean within 10 per cent and bands 2 to 10
+   unchanged; reject if the mean falls more than 10 per cent.
+
+     band   abs bright ship / k600   change    own tail ship / k600   change    mean/sky
+      1        0.0355 / 0.0324        -8.8 %     0.0079 / 0.0088      +10.8 %    0.463 / 0.461
+      2-10     unchanged              +0.0 %     unchanged             +0.0 %     unchanged
+
+   IT FAILS: an 8.8 per cent fall where the bar was 30, the mean barely moved (-0.4 per cent), and the within-band TAIL
+   ROSE 10.8 per cent. REVERTED, shader back to 5ece15ab. The finding is clean and it closes the lobe-width route: THE
+   BRIGHT POPULATION OF BAND 1 IS NOT CREATED BY A WIDE LOBE. Tightening the exponent across band 1 from 1200/530 to
+   1200/1074 leaves the population essentially where it was and concentrates what is left.
+
+   SO THE REMAINING CANDIDATE IS THE SLOPE TAIL ITSELF. The probe's own measurement of band 1's glint capability - the
+   fraction of pixels above half the band's specular maximum - is 0.96 per cent, and the nodet control showed the detail
+   layer (two fbm octaves plus the facet octave) supplies 44.5 per cent of band 1's tilt spread. A narrower slope tail
+   means fewer facets that can align at all, which is the only mechanism left that changes the population rather than
+   the level. PREDICTION for that arm, stated before it runs: scaling the facet octave's amplitude down with distance
+   cuts band 1's bright share by 30 per cent or more and its tilt sigma by 20 to 30 per cent, with the mean within 10 per
+   cent; the risk is the opposite defect - a far field that goes back to reading as sheets - which the sparsity ratio
+   will show by falling.
