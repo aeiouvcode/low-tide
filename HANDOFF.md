@@ -7697,3 +7697,61 @@ REVERTED to arm R. TWO LEVERS HAVE NOW FAILED TO LIFT THAT BAND - the Fresnel we
 fail the same way: the band is at 4 to 8 m, the view there is steep and the sun is low behind it, so a level change adds brightness
 where the geometry already works and nothing where it does not. What that band needs is FACETS TILTED TOWARD THE SUN at close range,
 which is a shape rather than a level, and it is the one thing this lane has not tried on it.
+
+### WHAT THE SPARSITY RATIO IS, IN ONE SENTENCE, NUMERICALLY (2026-12-15 09:26)
+
+THE GLINT SPARSITY RATIO IS: the number of 4-connected bright components in the region, thresholded at median + 0.35*(max - median),
+divided by the number of such components thresholded at median + 0.65*(max - median) - the same image, the same region, two
+thresholds, a ratio of COMPONENT COUNTS and not of pixels.
+
+    code: tests/glitter_geom.py, sparsity(lo, hi) = count at k 0.35 / count at k 0.65, with components() 4-connected.
+
+WHY IT READS AS IT DOES: a broad bright field has nearly the same components at both thresholds, so the ratio sits near 1; a sparse
+glint tail has many pieces only when the threshold is loose and almost none when it is tight, so the ratio is large. The reference
+reads 4.44 over the whole water, ours 2.00.
+
+WHAT IT IS NOT: it is not a pixel ratio, not a peak-to-mean, and not a measure of brightness. It is unaffected by making the picture
+uniformly darker, which is why arm P improved it while ruining the profile - and it is exactly why it is a headline and not an
+acceptance. THE ACCEPTANCE IS THE PROFILE; the ratio is the summary that cannot be gamed by a threshold but can be gamed by dimming.
+
+### THE TEN BANDS IN METRES AND DEGREES: the labels are per cent of water depth, top of the water first (2026-12-15 09:26)
+
+The header says "depth" and the entries are 0-10 through 90-100, which reads as metres and is not: they are TENTHS OF THE WATER
+DEPTH BELOW THE HORIZON, so 0-10 per cent is the water nearest the horizon and 90-100 per cent is the water at the viewer's feet.
+That is why the bands run far to near down the table and why the 20-40 per cent middle sits at 8 to 15 m, CLOSER than the 10-20
+per cent band at 15 to 29 m. Distances from the shader's own camera, camH 2.2 m, pitch -0.14, frame 412x907 at dpr 1.
+
+    band (% of water depth)  rows        distance (m)      viewing angle below horizontal
+       0- 10%               393-443      29.6 -  400.1       0.3 -   4.2 deg
+      10- 20%               444-494      15.4 -   29.1       4.3 -   8.1 deg
+      20- 30%               495-546      10.4 -   15.2       8.2 -  11.9 deg
+      30- 40%               547-597       8.0 -   10.3      12.0 -  15.4 deg
+      40- 50%               598-649       6.5 -    7.9      15.5 -  18.6 deg
+      50- 60%               650-700       5.6 -    6.5      18.7 -  21.5 deg
+      60- 70%               701-751       4.9 -    5.6      21.6 -  24.1 deg
+      70- 80%               752-803       4.4 -    4.9      24.1 -  26.4 deg
+      80- 90%               804-854       4.1 -    4.4      26.4 -  28.3 deg
+      90-100%               855-906       3.8 -    4.1      28.4 -  30.1 deg
+
+THE 40-70 PER CENT BAND IS 4.9 TO 7.9 m AT 15.5 TO 24.1 DEGREES: CLOSE AND STEEP, not far and grazing. So the mechanism the arm needs
+is the one the parent named - facets tilted far enough from vertical to meet the half-vector of a low sun seen steeply - and the shape arm
+is aimed correctly.
+
+### ARM T, THE NEAR-FIELD FACET PERTURBATION RAISED: it empties the middle and does not fill the band (2026-12-15 09:26)
+
+Change: one parameter, the cap block's cross-axis normal perturbation from .35 to .85, gated smoothstep(26.,4.,d). Trade written to
+tests/trade-T.txt before the frame.
+
+    depth      0-10    10-20   20-30   30-40   40-50   50-60   60-70   70-80   80-90   90-100
+    reference  0.0073  0.0088  0.0023  0.0022  0.0006  0.0006  0.0008  0.0003  0.0000  0.0000
+    arm R      0.0062  0.0091  0.0023  0.0024  0.0000  0.0000  0.0000  0.0000  0.0000  0.0000
+    arm T      0.0061  0.0094  0.0013  0.0007  0.0001  0.0000  0.0000  0.0000  0.0000  0.0000
+
+IT FAILS, AND IN THE OPPOSITE DIRECTION TO THE ONE IT WAS AIMED AT: the 40-70 per cent band stays at zero while 20-40 per cent HALVES,
+0.0023 to 0.0013 and 0.0024 to 0.0007. More near-field normal perturbation scatters the reflection away from the alignment that was
+already working at 8 to 15 m and creates no new alignment at 5 to 8 m. That is the same lesson as arm J from the other side: the
+detail normals break the specular up rather than create it, whether they are cut or raised.
+
+REVERTED to arm R. Three mechanisms have now failed on this band - the Fresnel weight, the gain floor, and the facet amplitude - and
+the two that failed by adding brightness or roughness both took something away from a neighbouring band. What has not been tried is
+a change in the ORIENTATION of the facets relative to the sun rather than their size or number.

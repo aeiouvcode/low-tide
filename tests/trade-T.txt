@@ -1,0 +1,17 @@
+ARM T TRADE, written before the frame is captured (2026-12-15 09:27).
+
+THE TARGET: the 40-70 per cent band reads exactly 0.0000 where the reference carries 0.0006, 0.0006 and 0.0008 - a thin sparse scatter
+of flecks at 4 to 8 m. Two level levers have failed on it (the Fresnel weight, arm P; the gain floor, arm S), so what is left is shape:
+at 4 to 8 m the eye is steep and the sun is low behind it, so a glint needs a facet tilted far from vertical, and the near field does
+not carry enough of them.
+
+Change: ONE parameter - the near-field cross-axis facet perturbation, the cap block's amplitude from .35 to .85. That block is gated
+smoothstep(26.,4.,d), so it acts only inside 26 m.
+
+Prediction, band by band, written before the frame:
+  - 40-70 per cent RISES into 0.0004 to 0.0012;
+  - 0-10 per cent HOLDS within ten per cent of 0.0062;
+  - 10-20 per cent HOLDS within ten per cent of 0.0091;
+  - 20-40 per cent HOLDS within twenty per cent of 0.0023 and 0.0024;
+  - 70-100 per cent stays at or below 0.0015.
+If the middle rises again the arm has re-brightened the near field rather than added facets where the geometry needs them, and it fails.
