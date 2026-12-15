@@ -1,0 +1,66 @@
+THE DISTRIBUTION ARM: BAND 5 IS CLEARED ONLY AT THE CALMEST AMPLITUDE, AND THE DISTRIBUTION IS NOT MATCHED BY ANY AMPLITUDE BECAUSE THE FAR FIELD IS NOT THE SEA (2026-12-15 13:00)
+
+1. WHAT THIS ARM IS. The parent's correction, and it is the right one: stop inverting a derived statistic and match the
+   DISTRIBUTION OF BRIGHT PIXELS ACROSS BANDS, which is a count of pixels over a threshold measured the same way on both
+   images. The tilt amplitude is the knob, the amplitude that matches is reported as an EMPIRICAL result, and nothing is
+   inverted. Band 5 is the binary constraint: the reference has ZERO bright pixels in the nearest comparable band.
+
+2. THE REFERENCE'S DISTRIBUTION, measured here rather than carried over. Threshold 0.25 linear, bands set by the same
+   ten angles in both frames, the reference resampled to our 412 px width in linear light:
+
+     band   angle range          share     count
+     1      0.51 -  4.50 deg    0.0238      508
+     2      4.50 -  8.36 deg    0.0106      219
+     3      8.36 - 12.22 deg    0.0020       42
+     4     12.22 - 15.97 deg    0.0008       16
+     5     15.97 - 19.59 deg    0.0000        0
+     6-10  beyond 19.59 deg     -           -      the photograph ends at 19.6 deg
+
+3. THE SWEEP. Shares per band, the shipped build's sea replaced by swell, both detail components, the facet octave and
+   the cap octave at one amplitude with the detail frequency tripled:
+
+     band   a=0.08  a=0.12  a=0.16  a=0.20  a=0.25  a=0.30  a=0.35   reference
+     1      0.0528  0.0522  0.0531  0.0531  0.0564  0.0567  0.0556     0.0238
+     2      0.0754  0.0793  0.0814  0.0806  0.0743  0.0681  0.0615     0.0106
+     3      0.0452  0.0333  0.0281  0.0252  0.0237  0.0217  0.0195     0.0020
+     4      0.0119  0.0118  0.0099  0.0069  0.0044  0.0039  0.0033     0.0008
+     5      0.0000  0.0026  0.0082  0.0111  0.0135  0.0126  0.0097     0.0000
+
+4. THE BINARY CONSTRAINT IS CLEARED AT ONE AMPLITUDE ONLY. Bright-pixel count in band 5:
+
+     a=0.08    0        a=0.12   55        a=0.16  173        a=0.20  233
+     a=0.25  283        a=0.30  264        a=0.35  203
+
+   At 0.08 the whole near field is clear - bands 5 to 10 hold ZERO bright pixels - which is the structural thing the
+   reference has. At every other amplitude the near field carries them. So the constraint, applied alone, selects the
+   calmest build in the sweep.
+
+5. AND THE DISTRIBUTION ITSELF IS NOT MATCHED AT ANY AMPLITUDE, because the mismatch is in the FAR FIELD and the
+   amplitude moves it the wrong way. Sum of absolute share errors over bands 1 to 5, and the ratio to the reference per
+   band at the two ends of the sweep:
+
+     amplitude   error    band 1 ratio   band 2 ratio   band 3 ratio
+     a=0.08      0.1480      2.2x           7.1x          22.6x
+     a=0.35      0.1123      2.3x           5.8x           9.8x
+
+   Bands 2 and 3 carry 5.8 to 22.6 TIMES the reference's bright share at every amplitude in the sweep, and they get
+   WORSE as the sea calms - band 2 goes 0.0615 to 0.0754 between 0.35 and 0.08 - because with the glints gone what is
+   left over a bright threshold in the mid and far field is the smooth reflection, and that is broad. Band 1 is 2.2
+   times the reference's even on a nearly glassy sea.
+
+6. WHAT THAT MEANS. The distribution target does not isolate the sea: it is dominated by the far and mid field, where
+   the excess is a reflection wash that no sea amplitude removes and that the calmest sea makes worse. Two consequences,
+   both of which the lane has met from other directions:
+   - THE FAR-FIELD TERM HAS TO COME BEFORE THE SEA STATE CAN BE MATCHED ON DISTRIBUTION. The lever named earlier - the
+     reflection floor - is the one that moves bands 1 to 3, and until it moves them the distribution cannot select a sea
+     amplitude, because the sea's contribution is swamped.
+   - THE TWO CRITERIA CONFLICT WITH THE SEA ALONE. Band 5 at zero wants amplitude 0.08 or less; the distribution error
+     wants 0.35 or more. Neither is a match, so the sea amplitude is NOT settled by this arm and no amplitude is
+     recorded as chosen. The measurement that would settle it is the same sweep run again on a build whose far field has
+     been brought inside 1.5 times the reference's, where the sea's own contribution is visible in the error.
+
+INSTRUMENTS: tests/banddist.py, native 412x915, the page's sea, t = 12, scene 0, water rows 400 to 907, ten bands at the
+lane's existing edges, threshold 0.25 linear on both images, reference /downloads/ref-original.jpg resampled in linear
+float at 412 px over 32.2 degrees. The bright-share caveat stands: 0.25 is a luminance threshold, so these shares are
+partly a hue comparison and the shipped sky is the one measured here. CC BY-SA 4.0, Patrickroque01. Nothing shipped and
+nothing chosen: the tree still carries the body scale and the specular exponent and nothing else.
