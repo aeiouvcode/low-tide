@@ -1,0 +1,38 @@
+THE SKY'S AZIMUTHAL GLOW: OURS IS 1.55 TIMES THE PHOTOGRAPH'S WIDTH
+2026-12-16 on e773d1d (water 05bfc26a). python3 tests/skyglow.py, two sessions, spread 0.0000.
+Shipped shader fc6737d19f; the photograph mapped into the same 412x915 angular grid by
+nearfield.reference_linear, so a column means the same horizontal angle in both.
+
+WHY THIS MEASUREMENT. The peak arm showed the low cut's bright mass is the MIRRORED SKY - removing the
+reflection takes the low cut 31.1 -> 6.1 per cent while removing the specular or the body takes about one
+per cent. So the low cut is a question about the sky, and both sides of that comparison are images.
+
+METHOD. Sky band only, 2 to 10 degrees above the horizon (rows 264-368: no water, no sun disc). Mean
+linear luminance per column, then the contiguous run around the peak column that stays above HALF OF THE
+EXCESS over the profile's own floor (its 5th percentile).
+
+THE BASELINE IS NOT OPTIONAL, and it is the first thing that went wrong: half of the RAW peak returns
+100 per cent of frame for both images, because a sky is bright across the whole width and its azimuthal
+profile never falls to half of its own peak inside the frame. That version of the measurement said
+"1.00x" and would have been reported as a match. It is a baseline problem, not a sky problem.
+
+  run  image        half-width   position        peak     floor   peak column
+  1-2  shipped      36.2%        0.580-0.939     0.6149   0.3820  321
+  1-2  photograph   23.3%        0.471-0.701     0.2761   0.1697  226
+
+THE ANSWER: OUR SKY GLOW IS 1.55 TIMES THE PHOTOGRAPH'S WIDTH. Not a taste question - a measured
+difference between two images of the same thing, in the same angular space, with a zero spread. So
+narrowing our glow toward the photograph is MATCHING THE REFERENCE, which is what the verdict is about,
+rather than a composition change made for its own sake. It also explains the whole low-cut column: the
+water's low cut is the sky's glow width mirrored, so a glow 1.55 times too broad puts a bright region
+1.55 times too broad into the water - and the water cannot fix that from its side.
+
+AND THE POSITION REPRODUCES THE VERDICT AT THE SKY LEVEL: our glow sits at 0.580-0.939 of the frame, the
+photograph's at 0.471-0.701. Ours is right of centre, the reference's is near centre. That is the same
+displacement the verdict reported for the water band (0.47-0.80 against 0.39-0.64) and it lives in the
+sky, not in the sea.
+
+WHAT FOLLOWS. A narrowed-glow candidate belongs in the presentation set as a third panel, because it is
+the one that answers the verdict rather than working around it. The width to aim at is the photograph's
+23.3 per cent half-width against our 36.2, i.e. a glow about two thirds as broad. Position stays the
+parent's axis: it is composition, and nothing here changes it.
