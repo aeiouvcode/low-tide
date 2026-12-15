@@ -6933,3 +6933,37 @@ Neither is in the build loop and neither is a gap in the arm's evidence; both ar
 2. NO MEASUREMENT OF THE ARM'S COST ON A PHONE. These captures run on software WebGL at about 1.3 s per frame, which
    says nothing about the target device. He judges on a phone, so this is the first thing the device gate has to answer,
    and it is not answerable from anything in this tree.
+
+### THE SHIMMER ACCEPTANCE: the four spatial figures re-measured on this build, and the direction stated before the render (2026-12-15 08:52)
+
+The critic's five defects: one is temporal and is now fixed in rate. The other four are spatial and none has been touched.
+So the next unit is the shimmer acceptance - the term that decides which slopes become highlights - and its acceptance is
+the critic's own four figures, re-measured here because the critic's are a day old and pre-arm, and a change judged against
+stale reference numbers is a change judged against nothing.
+
+FIRST READING, `tests/glitter_geom.py` (this lane's implementation of the critic's definitions, run on both images by one
+instrument), current build against the reference:
+
+    figure                         ours (412x915, dpr 1, sea only, t 10.0)   reference (Basilan, horizon 452/960)
+    width at half max, t 0.15      0.066 of frame width                      0.030
+    width at half max, t 0.75      0.189                                      0.007
+    span at t 0.75                 0.391 .. 0.811 (right of centre)           0.470 .. 0.548 (centred)
+    components, k 0.50             297 at median 1.7 px, largest 37.2 px      295 at median 1.4 px, largest 16.9 px
+    bright area, share of water    0.028                                      0.002
+
+CONDITIONS, because they differ from the critic's and the numbers are therefore not interchangeable with it: a single
+sea-only frame at dpr 1, not the critic's dpr 3 page frame. The counts and the width are threshold-relative and move with
+the k and the row; the share of bright area and the largest component are the two that survive that, and they are 14x and
+2.2x the reference here.
+
+DIRECTION, STATED BEFORE ANY RENDER, one line per figure:
+    1. width at half max at t 0.15 falls toward 0.030, and does not rise;
+    2. width at half max at t 0.75 falls toward 0.007, and does not rise;
+    3. the span at t 0.75 moves LEFT toward 0.470 .. 0.548, and its width narrows;
+    4. the bright share of the water falls toward 0.002 while the component count rises and the median size falls - a
+       narrower, more broken path, not a dimmer one.
+A change that moves any of the four away from the reference is a failed arm and keeps its numbers, per the standing rule.
+
+STILL OWED ON THIS UNIT, and not done: the render itself; the same four figures on the arm at the critic's dpr 3 page
+frame; and the blind read at device size on the water crop, unlabelled, with the choice recorded rather than reported as
+agreement. The file's own guard says that read has never been done and that the only one on this lane chose the baseline.
