@@ -176,6 +176,17 @@ true: 1 px is the median of all components, 222 px is a property of the sheets. 
 roughly 18 times the reference's bright area sits in them, against about 4 times in the flecks. The line "no fleck work
 aimed at a component size" was right about flecks and wrong as a summary.
 
+**THE SHEET ARM: A FIFTH CANDIDATE, AND THE ONLY BUILD THAT MOVES THE SHEET STATISTIC.** tests/near-sheet.txt. One term:
+`col=mix(body,refl,fres)` gains `*mix(1.,.45,smoothstep(45.,6.,dist))`, a 55 per cent cut to the near field's body and
+reflection with the specular untouched. Measured on the same twice-run instrument, same mask, same six rows: score **0.94
+against shipped's 1.08** - the only build in the lane below shipped - with the sheets reduced from 13 components over 20 px
+carrying 81 per cent of the bright area and a 711 px largest, to 4 components carrying 67 per cent and a 145 px largest, and
+the near-only band below the photograph from a 7100 px sheet to 62 px. It does NOT remove the sheets, and it leaks 5.5 per
+cent into the far band, which the prediction said it would not - both recorded as falsified predictions. The prediction that
+the count would hold or rise was also falsified: it fell 145 to 63, which says much of what the mask counted as flecks was
+water just above the threshold rather than specular. It costs the near water visible light, so it is a look change for the
+owner, not a repair, and it is parked with the other four.
+
 **THE INSTRUMENT WAS RUN TWICE, AND THE SPREAD IS ZERO.** Two separate browser sessions, bit-identical frames on all five
 builds (mean absolute difference 0.00000, 0.000 per cent of pixels over 0.02), every statistic identical to the digit. The
 ranking stands as published. It repeats because the probe pins the clock as a uniform and the grain is a hash of the

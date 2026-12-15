@@ -1,0 +1,87 @@
+THE SHEET ARM: ONE TERM, PREDICTED BEFORE THE RENDER, AND IT LANDS AT 0.94 AGAINST SHIPPED'S 1.08 (2026-12-15 15:59)
+
+WHAT IT TARGETS. The reconciliation in tests/near-field.txt: in the shared near band the reference's whole bright area is 98
+px with nothing over 20 px and a largest structure of 9 px; ours is 2196 px with 81 per cent of it in 13 components over 20
+px, the largest 711 px. The flecks are the right size in both images, so this arm leaves the specular alone and attacks the
+sheets.
+
+WHERE THE SHEETS COME FROM, MEASURED BEFORE THE ARM WAS BUILT. They are not glints. The largest component in the shared band
+spans 14 rows by 114 columns with a mean colour of 143/85/50 and a peak luminance of 0.977 - the sun's path region, welded
+into ONE component because the water around the glints is itself above 0.25. Below the photograph's reach the largest
+component is 7100 px spanning 108 rows and the full width: that is the near water above the threshold, not any specular
+structure. So the sheets are the near field's non-specular brightness.
+
+THE ARM, ONE ANCHOR AND ONE REPLACEMENT:
+
+    col=mix(body,refl,fres);                                    (shipped)
+    col=mix(body,refl,fres)*mix(1.,.45,smoothstep(45.,6.,dist));  (arm, 55 per cent cut to the near body and reflection)
+
+It exists as a patch inside tests/nearsheet.py, the same way the held set exists as patches inside tests/heldset.py, so the
+tree stays at 05bfc26ac92492343db2c503045ebd0df144081d. If he wants it, it lands as one commit the way the body scale did.
+
+THE PREDICTION, WRITTEN BEFORE THE RENDER, AND ITS RESULT:
+
+  predicted                                            measured                                          verdict
+  share 0.0508 -> 0.008 to 0.014                       0.0101                                            HELD
+  components over 20 px: 13 -> 0 to 2                  4                                                 MISSED, but 13 -> 4
+  largest component: 711 px -> under 60 px             145 px                                            MISSED, but 711 -> 145
+  kept component count: 145 -> 130 to 200              63                                                MISSED, and in the
+                                                                                                         opposite direction
+  median area: 1 px -> 1 px                            2 px                                              MISSED
+  score 0.96 to 1.40, probably not below shipped's     0.94, BELOW shipped's 1.08                        DIRECTION WRONG
+
+  Two predictions falsified, one of them in the interesting direction. I predicted the count would hold or rise because
+  flecks welded into sheets would separate; it FELL to 63, which says a large share of what the mask was counting as flecks
+  was not specular at all but water sitting just above the threshold, and darkening the water removed it. I predicted the
+  score would fail to show the improvement; it shows it, which means the count term was doing more of the work than I
+  credited it with.
+
+THE TABLE, BOTH SESSIONS BIT-IDENTICAL (worst single-pixel difference across the six builds 0.000000):
+
+POSITIVE CONTROL: 6 builds, 6 distinct shaders; shipped fc6737d19f
+SPREAD, two sessions: worst single-pixel difference across the 6 builds is 0.000000; the reference is the same
+object in both sessions, so the measurement path is the control.
+
+THE SHARED NEAR BAND, 12.0-19.6 degrees below the horizon, rows 549-654, one mask at 0.25 linear.
+
+  row                       share   comps  kept  median  max   >20px  area>20px  score
+  reference                0.0023     50    49    1.0      9      0        0%    0.00
+  ship                     0.0508    159   145    1.0    711     13       81%    1.08
+  arm                      0.0101     63    63    2.0    145      4       67%    0.94
+  hue                      0.0320    137   126    2.0    613      7       68%    1.64
+  weight                   0.0334    137   128    2.0    589      9       71%    1.65
+  level 0.96               0.0470    149   137    2.0    697     14       82%    1.72
+  level 0.85               0.0366    141   131    2.0    595     10       71%    1.68
+
+THE FAR BAND, 0-6 degrees below the horizon, rows 400-485 - where the arm is supposed to read 1.000:
+
+  row                       share   comps  median  max   >20px  area>20px
+  reference                0.0204    124    2.0     90      4       44%
+  ship                     0.6708    140    1.0  22198      6       99%
+  arm                      0.6342    178    1.0  20631      9       98%
+
+
+THE TWO THINGS THE ARM DOES NOT DO, BOTH MEASURED RATHER THAN ARGUED.
+
+1. IT DOES NOT FULLY BREAK THE SHEETS. Four components over 20 px remain and they carry 67 per cent of the bright area, the
+   largest at 145 px. So the sheet defect is reduced by about five times and not removed, and a second pass would have to
+   go further than 0.45.
+
+2. THE RAMP LEAKS INTO THE FAR BAND, WHICH I SAID IT WOULD NOT. I claimed "unchanged above 45 m"; the far band is not
+   entirely above 45 m, so the arm moves its share 0.6708 to 0.6342 (-5.5 per cent) and its component count 140 to 178
+   (+27 per cent). That is small against the far field's own 33 times excess over the reference (0.0204), but the claim as
+   written was wrong and it is recorded as wrong. A second pass would ramp on a shorter distance, under 25 m.
+
+WHERE IT IS STRONGEST IS BELOW THE PHOTOGRAPH, where there is no reference row but the defect is plain: the near-only band
+goes from share 0.1122, 745 components, largest 7100 px, 36 over 20 px carrying 83 per cent of the bright area, to share
+0.0152, 581 components, largest 62 px, 7 over 20 px carrying 14 per cent. The 7100 px sheet becomes a 62 px structure.
+
+VERDICT. It is a real candidate on the parent's own criterion: 0.94 against shipped's 1.08, on the same mask, the same six
+rows and the same twice-run instrument, and it is the only build in the lane that moves the sheet statistic at all - the
+four held variants leave 68 to 82 per cent of the bright area in components over 20 px, against the arm's 67 per cent and
+the reference's zero. It is not a near-field fix either: it reduces the sheets about five times and the population from
+22.4 times the reference to 4.4, and it costs the near water a visible amount of light, which makes it a look change for
+the owner rather than a repair.
+
+NOTHING IS SHIPPED. The water is at 05bfc26ac92492343db2c503045ebd0df144081d, the four held variants and this arm are all
+parked for his look, and nothing is pushed.
