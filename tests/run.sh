@@ -19,8 +19,14 @@
 #            WHAT IT DOES NOT PROVE: behaviour. The bug that started this tier work - a pause check that
 #            passed on a dirty pair - would sail through smoke green. SMOKE-GREEN IS NOT SHIPPABLE, and
 #            nothing in the pipeline may treat it as the gate before a deploy.
-#   full   - about 400 s, before a deploy. Everything that can run unattended.
-#   bash tests/run.sh smoke   |   bash tests/run.sh full   (default)
+#   full   - about 400 s, before a deploy. Everything that can run unattended except the slow tier.
+#   slow   - everything full runs PLUS the pairs check, which gets its own 400 s cap: on a slow box it
+#            needs minutes to find a stable canvas, and full's 150 s cap would kill a healthy run.
+#   bash tests/run.sh smoke   |   bash tests/run.sh full   |   bash tests/run.sh slow   (default full)
+#
+# A CHECK THAT CANNOT FINISH INSIDE ITS OWN TIMEOUT IS NOT A CHECK: it is a FAIL rc=124 waiting to be
+# mistaken for a real failure. pause-freezes-pairs needs the adaptive render scale to stop moving, which
+# on a slow box takes minutes, so it gets its own tier and a cap of 400 s rather than a shared 150.
 set -u
 TIER=${1:-full}
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -35,11 +41,25 @@ fail=0
 n=0
 declare -a SUMMARY
 
-run() {                       # run <name> <command...>
+run() {                       # run <name> <command...>   - the default 150 s cap
   local name=$1; shift
   n=$((n+1))
   local t0=$(date +%s)
   if timeout 150 "$@" >"$OUT/$name.log" 2>&1; then
+    SUMMARY+=("PASS  $name  $(( $(date +%s) - t0 ))s")
+  else
+    local rc=$?
+    SUMMARY+=("FAIL  $name  rc=$rc  $(( $(date +%s) - t0 ))s  $OUT/$name.log")
+    fail=1
+  fi
+  echo "${SUMMARY[-1]}"
+}
+
+run_long() {                  # run_long <name> <command...>   - the slow tier's own cap
+  local name=$1; shift
+  n=$((n+1))
+  local t0=$(date +%s)
+  if timeout 400 "$@" >"$OUT/$name.log" 2>&1; then
     SUMMARY+=("PASS  $name  $(( $(date +%s) - t0 ))s")
   else
     local rc=$?
@@ -81,15 +101,18 @@ if [ "$TIER" != smoke ]; then run guard-selftest python3 tests/guard_selftest.py
 # 3. the sea has WebGL and the PAUSE control freezes it (precondition, positive control, paused pair)
 if [ "$TIER" != smoke ]; then run pause-freezes python3 tests/sea8.py "$OUT/sea8" 412 915 2.626; fi
 # the stronger pause test: three states, and every pair is discarded and retaken if the canvas
-# resized inside it, so a paused frame cannot be credited with a resize it did not cause
-# NOT WIRED - sea9 now REFUSES on this box (exit 8): the running pair never holds a stable canvas in
-# three tries (245x544 -> 196x435) because the adaptive render scale is still falling, and a pair that
-# spans a resize measures the resize. It used to be used anyway, which is how this check was passing.
-# Fix: wait for __renderScale to settle before the first pair, or take the positive control from the
-# resumed state only. Until then the gate stays six checks.
-# now honest: it waits for __renderScale to hold still (15 s window, 95 s deadline) and refuses a pair
-# that spans a resize. 88 s on this box, the long pole of the gate.
-if [ "$TIER" != smoke ]; then run pause-freezes-pairs env MOTION_GAP=3 python3 tests/sea9.py "$OUT/sea9" 412 915 2.626; fi
+# resized inside it, so a paused frame cannot be credited with a resize it did not cause.
+# SLOW TIER ONLY, and its history is the reason the tier exists. On 2026-12-16 this check was found RED
+# on a clean tree at 5a832ed while the smoke tier skipped it by name: it refused at exit 8 after 172 s
+# ("the running pair never had a stable canvas in 3 tries, [[245,544],[196,435]]"). Two defects, both
+# fixed and proved by the run recorded in tests/pairs-check.txt: its render-scale wait returned the
+# series whether or not the scale had
+# settled, so the promise to refuse was never implemented; and it needs minutes on a box drawing near
+# 1 fps, so a 150 s cap would have killed a healthy run and logged it FAIL rc=124. It is NOT proven
+# green until the run recorded in tests/pairs-check.txt shows both cuts measured on a stable canvas.
+# It waits for the scale to reach its floor or hold still, retakes pairs against a deadline instead of
+# a try count, and refuses rather than measuring a moving canvas.
+if [ "$TIER" = slow ]; then run_long pause-freezes-pairs env MOTION_GAP=3 python3 tests/sea9.py "$OUT/sea9" 412 915 2.626; fi
 # the forecast line may only appear when a response arrived and parsed: these two states must show
 # none, and PLANT=1 proves the assertion can fail
 if [ "$TIER" != smoke ]; then run forecast-absent-blocked python3 tests/sea3.py blocked "$OUT/sea3-blocked" 412 915 2.626; fi
@@ -113,13 +136,13 @@ echo "$n checks, $fail failed"
 echo
 cat <<'NOTE'
 NOT WIRED, and why - each of these needs a scenario chosen before it can gate anything:
-  covmask.py    chapter, hour, DPR, window, t          (and optional --below-cut/--band)
-  dense.py      chapter, hour, DPR, window, timestamps
   meas6.py      two images plus a region and a floor
-  viewport.py   width, height, DPR
   wdebug.py     a shader in and out - a build step, not a check
   guard.js      runs inside the page being measured, driven by sweep.py
   sweep.py      the library those use; no entry point of its own
-  sea3.py       needs a state and an output prefix, and state=success needs the live endpoint
+
+This note used to list covmask.py, dense.py, viewport.py and sea3.py as unwired. All four are wired
+above, so a reader was told four checks did not exist that do. A note that claims LESS than is true is
+as wrong as one that claims a fix, and it is harder to catch because it looks careful.
 NOTE
 exit $fail

@@ -139,13 +139,19 @@ send('Page.enable', session=sess)
 send('Runtime.enable', session=sess)
 send('Emulation.setDeviceMetricsOverride', {'width': W, 'height': H, 'deviceScaleFactor': DPR, 'mobile': False}, session=sess)
 send('Page.navigate', {'url': 'http://127.0.0.1:%d/index.html' % srv_port}, session=sess)
-def wait_for_scale(interval=15, deadline=95, poll=1.0):
-    """Wait until __renderScale has held still across `interval` seconds, or give up at `deadline`.
+def wait_for_scale(interval=15, deadline=300, poll=1.0, floor=0.35):
+    """Wait until __renderScale is at its FLOOR or has held still across `interval` seconds.
 
-    Three retries was a guess about how long convergence takes; the probe measured it: the scale falls
-    0.85 -> 0.744 -> 0.5952 -> 0.47616 -> 0.380928 and holds, settling about 33 s after load on this
-    box. So wait on the condition with a deadline, and refuse if the deadline passes rather than
-    measuring a moving canvas.
+    RETURNS (series, ok). ok is False when the deadline passes and the caller then REFUSES - the
+    earlier version returned the series either way, so its promise to refuse rather than measure a
+    moving canvas was never implemented.
+
+    WHY HOLDING STILL BEFORE THE PAIR IS NOT ENOUGH, measured 2026-12-16 on 5a832ed: the series read
+    fifteen samples of 0.85 and was declared settled, then the running pair spanned scale 0.5952 ->
+    0.4762 (canvas 245x544 -> 196x435) and the check refused at exit 8 after 172 s. On a box drawing
+    near 1 fps the scale sits at its ceiling while nothing is drawn and starts falling as soon as the
+    pair is taken, because the falling is driven by the frame rate the measurement itself creates. So
+    the floor counts as settled too: there the scale cannot fall further, and the canvas is stable.
     """
     t0 = time.time()
     series = []
@@ -155,12 +161,14 @@ def wait_for_scale(interval=15, deadline=95, poll=1.0):
             "JSON.stringify({s:(window.__renderScale===undefined?null:window.__renderScale)})",
             'returnByValue': True}, session=sess)['result']['value'])
         series.append(r['s'])
+        if r['s'] is not None and r['s'] <= floor + 1e-6:
+            return series, True
         if len(series) >= interval and len(set(series[-int(interval):])) == 1:
-            return series
-    return series
+            return series, True
+    return series, False
 
 
-SCALE_SERIES = wait_for_scale()
+SCALE_SERIES, SCALE_OK = wait_for_scale()
 
 
 def probe():
@@ -178,7 +186,11 @@ def click(x, y):
     send('Input.dispatchMouseEvent', {'type': 'mouseReleased', 'x': x, 'y': y, 'button': 'left', 'clickCount': 1, 'buttons': 0}, session=sess)
 
 
-out = {'pre': probe(), 'scale_series': SCALE_SERIES}
+out = {'pre': probe(), 'scale_series': SCALE_SERIES, 'scale_settled': SCALE_OK}
+if not SCALE_OK:
+    print('REFUSED: the render scale never settled within the deadline (%d samples, last %r) - measuring a moving canvas'
+          % (len(SCALE_SERIES), SCALE_SERIES[-1] if SCALE_SERIES else None))
+    print(json.dumps(out, indent=1)); _cleanup(); sys.exit(9)
 # The shader sets __renderScale and nothing else does, so it is the honest test of whether there is a
 # sea. Canvas WIDTH is not: the adaptive scale legitimately settles at 0.35, which makes the canvas
 # 144 px wide, and a width test called that 'no sea' three times.
@@ -187,16 +199,21 @@ if out['pre']['noWebgl'] or out['pre']['scale'] is None:
     print(json.dumps(out, indent=1)); _cleanup(); sys.exit(3)
 
 
-def clean_pair(tag, tries=3):
-    for k in range(tries):
+def clean_pair(tag, deadline=120):
+    # A count of tries is a guess about how long a box takes to settle; a deadline is a statement about
+    # how long this check is allowed to wait. Three tries were exhausted on a box drawing near 1 fps
+    # while the adaptive scale was still falling, and the pair was refused with the scale mid-change.
+    t0 = time.time(); k = 0
+    while time.time() - t0 < deadline:
         s0 = probe(); a = shot('%s%d-a' % (tag, k)); time.sleep(GAP)
         b = shot('%s%d-b' % (tag, k)); s1 = probe()
         if s0['canvas'] == s1['canvas']:
             return {'a': a, 'b': b, 'canvas': s0['canvas'], 'fps': s0['fps'], 'tries': k + 1}
+        k += 1
     # A pair that never found a stable canvas is a pair that measured a RESIZE. It used to be returned
     # and used anyway, which is how a check passes by luck: the numbers are real, they are just not about
     # the thing under test. Refuse instead.
-    return {'a': a, 'b': b, 'canvas': [s0['canvas'], s1['canvas']], 'fps': s0['fps'], 'tries': tries, 'dirty': True}
+    return {'a': a, 'b': b, 'canvas': [s0['canvas'], s1['canvas']], 'fps': s0['fps'], 'tries': k, 'dirty': True}
 
 
 out['running'] = clean_pair('run')

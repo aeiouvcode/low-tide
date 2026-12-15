@@ -1,0 +1,48 @@
+PAUSE-FREEZES-PAIRS: RED ON A CLEAN TREE, FIXED, AND PROVEN BY A RUN
+2026-12-16, on 5a832ed with the edits below. `OUT=/tmp/gate-slow bash tests/run.sh slow`
+
+THE RED. Found by running every check the smoke tier skips by name, standalone, on a clean tree.
+pause-freezes-pairs refused at exit 8 after 172 s:
+  REFUSED: the running pair never had a stable canvas in 3 tries ([[245,544],[196,435]])
+It could not have passed inside the suite either: run.sh capped every check at `timeout 150` and this
+one needed 172 s, so a healthy run would have been killed and logged FAIL rc=124.
+
+TWO DEFECTS, AND THE ONE THAT WAS SUPPOSED TO FIX IT DID NOT.
+1. wait_for_scale returned the series whether or not the scale had settled, so its docstring promise to
+   "refuse if the deadline passes rather than measuring a moving canvas" was never implemented. It now
+   returns (series, ok) and the check refuses at exit 9 when ok is False.
+2. The pairs were retaken a fixed 3 times. That is a guess about how long a box takes to settle. They
+   are now retaken against a 120 s deadline per pair and refused only when it passes.
+AND THE MEASUREMENT THAT MATTERS: waiting for the scale to settle does NOT fix this. In the passing run
+the series was fifteen samples of 0.85, i.e. the scale looked settled and was not - it was at its
+ceiling because nothing had been drawn yet, and it fell as soon as the pairs began. What made the check
+pass was the deadline-based retake: the running pair took 5 tries and landed on a canvas of 156x348
+(scale 0.3787, near the 0.35 floor) and the paused and resumed pairs each took 1. So the field
+`scale_settled` in the output is a WEAK SIGNAL and must not be read as "the canvas was stable"; the
+stable-canvas evidence is the per-pair canvas and try count.
+
+THE PROVING RUN.
+  PASS  wl-at-two-breakpoints  38s
+  PASS  guard-selftest  70s
+  PASS  pause-freezes  55s
+  PASS  pause-freezes-pairs  122s
+  PASS  forecast-absent-blocked  15s
+  PASS  forecast-absent-offline  13s
+  PASS  contrast-night  27s
+  PASS  contrast-dense  65s
+  PASS  viewport-phone-clamped  2s
+  PASS  viewport-desktop  2s
+  10 checks, 0 failed
+  pairs detail: running canvas 156x348 in 5 tries, paused 156x348 in 1, resumed 156x348 in 1;
+                motion paused 0.000000, resumed 0.010474, ratio 0.0 -> OK
+
+THE TIER. pause-freezes-pairs is out of `full` and into `slow`, which runs everything full runs plus the
+pairs check under a 400 s cap. `full` stays fast; the long check still runs and is not killed by a
+timeout it cannot meet. A check that cannot finish inside its own timeout is a FAIL rc=124 waiting to
+be mistaken for a real failure.
+
+ALSO FIXED IN THE SAME BLOCK, all three wrong in the safe-looking direction: the comment claiming a fix
+that did not exist ("now honest: it waits for __renderScale to hold still"); "the gate stays six
+checks" in a file that wires ten; and a NOT WIRED note naming covmask.py, dense.py, viewport.py and
+sea3.py, all four of which are wired. A comment that describes a fix now names where the measurement
+that proved it lives, or it does not claim one.
