@@ -31,3 +31,17 @@ build, which makes it usable as an acceptance test rather than a one-off finding
 WHAT IT IS NOT: it does not say the near field should look like the clip's near field, which is sand; it says the
 build's near field should not be twice as agitated, in absolute terms, as its own horizon - and the real sea, where
 it can be measured, is not.
+
+FIRST ATTRIBUTION OF THE NEAR FIELD'S MOTION: THE BODY TERM IS NOT IT. Removing the body term entirely (16 frames,
+controlled clock) leaves the ratio untouched:
+    shipped   far abs sd 0.0368 (L0.377)   near abs sd 0.0725 (L0.113)   near/far 1.97
+    body off  far abs sd 0.0376 (L0.374)   near abs sd 0.0741 (L0.102)   near/far 1.97
+The body term carries the near field's BRIGHTNESS loss (43 per cent of it, from the earlier attribution) but none of
+its excess MOTION - the two attributions do not transfer, exactly as the parent warned. Next terms to cut, in order:
+sss, specular, foam, reflection.
+
+THE BASIS OF 1.2, STATED WITH ITS UNCERTAINTY: it comes from ONE real-water pair, and the second band of that pair is
+only 45 per cent water. So the record says "the one real sea available gives 1.22" and treats 1.2 as a FLOOR with the
+uncertainty named, not a physical constant. No second real-water source exists in this lane's material - the only
+other reference is a still photograph, which cannot give a temporal number at all. If a second sea clip arrives, the
+number is checked against it before it hardens.
