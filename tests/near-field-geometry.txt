@@ -52,3 +52,20 @@ WHAT IT MEANS FOR THE OPEN QUESTION: whether the build's profile shape is right 
 sources are separated, because a reference sea would have wave motion everywhere. Next measurement: render at
 waveAmp 0 and read the residual profile - the non-wave floor - then ask what the wave-driven profile alone looks
 like.
+
+NEXT PROBE: waveAmp 0, WRITTEN BEFORE THE RENDER. Zero the wave amplitude and read the residual profile - the
+motion that is left when there are no waves. Then subtract it from the shipped profile and the wave-driven part
+stands alone, comparable with a reference that has near water.
+
+WHAT THE RESIDUAL WILL LOOK LIKE IF IT IS THE REFLECTION: the reflection mirrors the sky, so its motion scales with
+how fast the SKY changes, not with water depth. A residual that is FLAT ACROSS THE WATER and varies only with height
+above the horizon would confirm it.
+WHAT IT WILL LOOK LIKE IF IT IS THE LOD RAMP: the ramp suppresses amplitude with distance, so a residual that FALLS
+WITH DISTANCE would point there instead.
+WHAT WOULD MAKE THIS THE BIGGER FINDING: if the residual turns out to be most of the profile, then the sea's motion
+at distance is largely not the sea, and that matters more than anything the near-field question ever did.
+
+A caveat to state with the result: at waveAmp 0 the surface is a flat plane, so the geometry the residual is
+measured on is not the shipped geometry - the horizon row and the water's extent will move. The residual profile
+must be read as a function of angle above and below the horizon, not of row, or the comparison to the shipped
+profile is confounded the way every other band comparison in this lane has been.
