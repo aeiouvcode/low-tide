@@ -72,3 +72,18 @@ THE CONTROLLED CLOCK: WINDOW DECLARED, SPACING CHECK REPLACED, AND WHAT STILL BL
     uTg = (window.__t !== undefined ? window.__t : now/1000.): same declared t gives the same grain, different t
     gives different grain, and the grain moves with the picture rather than with the wall clock. The two-session
     identity test must now read exactly 0 before any 16-frame run.
+
+11. THE HARNESS IS PROVEN ABSOLUTE, 12:44. Two separate browser sessions, same declared t, three frames:
+    max pixel difference 0 of 255 at every frame. Same session, t=0 against t=2 s: 248 of 255, so the window
+    moves. Four faults had to be removed to get there, and every one was invisible from inside a single run:
+      a. RELOADS PER FRAME detached the tab ("Not attached to an active page").
+      b. uT = (window.__t||0) + elapsed + 10. carried a module-local elapsed that had already accumulated the
+         settle time, so every run was offset by an unknown amount - two sessions differed by up to 170 of 255.
+      c. ADAPTIVE RESOLUTION chose the backing store from measured fps, so two sessions rendered at different
+         resolutions - 4 of 255 everywhere. Disabled in the measurement copy only.
+      d. PAUSING THE LOOP to hold the clock stopped the draw entirely (the loop returns before drawing when
+         frame>0), so __t changed nothing and the window went FLAT - non-degeneracy 0.0000. Determinism now comes
+         from uT and uTg both being functions of the declared __t while the loop keeps drawing.
+    Plus a WARM-UP: the first frame after load is drawn before the page's own resize has settled and read 249 of
+    255 against a settled frame at the same declared t, so one frame is discarded before any capture.
+    uTg is derived from the animation clock, never pinned: a constant would freeze the grain into a still texture.

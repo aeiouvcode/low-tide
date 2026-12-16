@@ -34,11 +34,14 @@ def page(patch=None, tag='tcap'):
     # differ by 4 of 255. It must be derived from the ANIMATION clock, not pinned to a constant: a constant would
     # freeze the grain into a still texture - a product change - and would also blind the measurement to any defect
     # that shows only through grain variation. Same declared t, same grain; different t, different grain.
+    ADAPT = 'if(fps<24&&qScale>.42){qScale*=.8;applyScale()}else if(fps>45&&qScale<1.7){qScale*=1.12;applyScale()}'
+    assert ADAPT in src, 'adapt anchor missing'
+    src = src.replace(ADAPT, '', 1)
     OLDG = 'gl.uniform1f(uTg,now/1000.)'
     assert OLDG in src, 'uTg anchor missing'
     src = src.replace(OLDG, 'gl.uniform1f(uTg,(window.__t!==undefined?window.__t:(now/1000.)))', 1)
     html = idx.replace('<script src="shader.js" defer></script>','<script>%s</script>'%src,1)
-    html = html.replace('<head>','<head>'+DC.NOTEXT,1)
+    html = html.replace('<head>','<head>'+DC.NOTEXT+'<script>window.__t=%s;</script>'%T0,1)
     p = os.path.join(DC.ROOT,'S-%s.html'%tag); open(p,'w').write(html); return p
 
 def capture(s, tag, a, b, patch=None):
@@ -61,14 +64,20 @@ def capture_pinned(s, tag, a, b, patch=None):
     d = '/downloads/lt-tclock-%s' % tag; os.makedirs(d, exist_ok=True)
     pg = page(patch, tag)
     s.goto('file://' + pg, 3.0)
-    s.evaluate('window.__pauseMotion = true;')
+    # WARM-UP: the first frame after load is drawn before the canvas has settled (the page's own resize/scale runs
+    # on load), so a screenshot taken there catches a different state - measured as 249 of 255 against a settled
+    # frame at the same declared t. One discarded frame, at the first declared t, before any capture.
+    s.evaluate('window.__t = %s;' % T0)
+    time.sleep(0.6)
+    s.screenshot('/tmp/warmup.png')
+    os.remove('/tmp/warmup.png')
     for k in range(a, b):
         f = os.path.join(d, '%02d.png' % k)
         if os.path.exists(f):
             print('k=%d present, skipped' % k); continue
         t = time.time()
         s.evaluate('window.__t = %s;' % (T0 + k*DT))
-        time.sleep(0.25)
+        time.sleep(0.35)
         s.screenshot(f)
         print('k=%02d  declared t %.1f s  captured in %.2f s' % (k, T0+k*DT, time.time()-t))
     os.remove(pg)
