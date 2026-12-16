@@ -1,0 +1,54 @@
+WHAT WOULD MAKE THIS WATER READ AS OBSERVED RATHER THAN GENERATED     2026-12-16 07:51, candidates only
+
+His words are the brief: "it was not impressive" and "ai generated images doesnt make it impressive". Both are
+about how the water LOOKS. This is a list of the specific things that separate real water from a shader that
+looks like water, what this build measurably does or does not have, what each would cost, and the measurement
+that would settle whether it matters. No plan, no code.
+
+1. FINE STRUCTURE BELOW THE PIXEL. Real water at low sun carries capillary facets far smaller than a screen
+   pixel; that is what the glitter is made of. This build has none: the sparkle it does show is aliasing of a
+   band-limited wave field, which is why it falls off a cliff between 350 and 500 px of backing and why its
+   brightness is 2.4x the filtered value of the same water. Cost: a capillary slope spectrum summed with the
+   lobe, which is the arm the crest filter's refutation pointed at. Settled by: the fleck-size distribution at
+   matched resolution against the reference's 4 px far to 8 px near, and 167 components far against 88 near.
+
+2. THE SWELL'S SHAPE AT GRAZING ANGLES. Real swell compresses toward the horizon into coherent bands whose
+   spacing follows the perspective, so the far water reads as stacked crest lines rather than texture. This
+   build's far band is texture: the near field's highlights are median 222 px, and the far field's are 20 px,
+   which is the right direction but the wrong mechanism - ours is size, the reference's is spacing. Cost: a
+   geometry change in the heightfield's spectrum and the camera's grazing angle. Settled by: crest-line spacing
+   as a function of row, measured on ours and on the photograph.
+
+3. WHETHER THE LIGHT BEHAVES LIKE A SKY OR LIKE A LAMP. This build reflects sky(r), so it is a sky and not a
+   lamp - but the reflected sky is a smooth gradient with a cloud layer, and real water mirrors the sky's
+   STRUCTURE: cloud edges appear in the water, broken by the swell. Cost: none if the reflection already
+   carries the cloud layer at full resolution; measurable as the correlation between sky structure and
+   reflected structure at the same bearing. Settled by: that correlation, which has never been measured here.
+
+4. WHETHER ANYTHING IN THE FRAME IS NOT WATER. The photograph has a horizon and land; this build is water and
+   sky to the edges, which is part of why it reads as a render rather than a place. One distant silhouette with
+   its reflection would fix scale and distance at almost no cost. Settled by: whether a reader can name the
+   distance to anything in the frame - a question for the owner, not a metric.
+
+5. FINE DEBRIS: FOAM, WEED, SPRAY. The build has a foam term (a build with it off is in the gate's sweep), but
+   at low sun real water also carries dark debris and weed lines that break the glitter into stretches. Cost:
+   small if it rides the existing foam field. Settled by: the reference's dark-pixel population inside the
+   glitter path, which is measurable and has not been.
+
+6. THE PHASE RELATIONSHIP ACROSS THE FRAME. A real swell travels: crests cross the frame at one speed, so the
+   near band's brightness peaks a fixed lag after the far band's. This build's near band oscillates with a
+   24-frame period, measured tonight, but the far band's phase relative to it has never been measured. If the
+   bands pulse together rather than in sequence, the water is breathing rather than travelling - which would
+   read as generated no matter how good the texture is. Cost: none to measure; a spectrum change if it fails.
+   Settled by: the cross-correlation lag between near and far bands, which is one capture.
+
+7. HOW BRIGHT THE WATER IS AT ALL. The near water carries 4.7 times the reference's mean luminance and 0.16 of
+   an albedo where deep clear water is 0.02 to 0.10. Real low-sun water is dark and the light lives in the
+   path. This is the cheapest candidate and the one the lane has circled all night without ever changing, and
+   it is a grade decision, not a shader one. Settled by: a frame at the reference's mean luminance, which the
+   sky-level axis already offers at 0.45.
+
+RANKED BY WHAT I WOULD TRY FIRST, on cost against what he actually said: 7 first (cheap, grade only, addresses
+"looks generated" directly because a too-bright wash is the most common tell), then 6 (free to measure, and a
+breathing water is a tell no texture fix hides), then 1 (the real fix for the sparkle, expensive), then 4, 5,
+3, 2. Nothing here is started and none of it touches the held water.
