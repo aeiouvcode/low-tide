@@ -73,3 +73,29 @@ was an artefact of the band edges.
 
 Standing rule this earns, fifth of its kind today: A RATIO BETWEEN TWO BANDS CARRIES BOTH BAND EDGES, and a profile
 that ramps steeply at one end makes the ratio a statement about where the cut was made.
+
+THE CLIP CANNOT ANSWER THE PROFILE QUESTION - ITS WATER IS ALL FAR WATER.       2026-12-17 01:05
+
+Same fractions of each surface's water depth, absolute temporal sd:
+  fraction     build    clip    ratio   (levels build / clip)
+  0.00-0.05   0.0194  0.0447   0.43     0.437 / 0.463
+  0.05-0.10   0.0525  0.0446   1.18     0.317 / 0.458
+  0.10-0.15   0.0799  0.0385   2.08     0.281 / 0.465
+  0.15-0.25   0.0857  0.0613   1.40     0.212 / 0.595
+  0.25-0.40   0.0847  0.0276   3.07     0.166 / 0.619
+  0.40-0.60   0.0762  0.0167   4.55     0.137 / 0.573
+
+THE CLIP'S WATER IS FLAT (0.0447, 0.0446, 0.0385) across the whole stretch that is water, and then it RISES at
+0.15-0.25 to 0.0613 exactly where its level jumps to 0.595 - that is the sand starting, not the sea changing. Beyond
+that it falls to 0.0167 on dry beach.
+
+THE BUILD RAMPS over the same relative stretch (0.0194 to 0.0799, a factor of 4.1). On the face of it the two shapes
+differ - but they are not measuring the same water. The clip's water occupies only the first ~15 per cent of its
+"water depth", because the rest of the frame is beach; the build's water fills the frame. The clip's entire water is
+far water at the horizon and it offers no near field to compare against.
+
+SO THE PROFILE QUESTION CANNOT BE SETTLED WITH THIS REFERENCE, and that is the finding rather than a failed
+comparison: the one real sea in the lane's material is all far water. Answering "does a real sea also ramp then
+plateau" needs a reference with water in the near field - a low camera close to the surf, or a drone shot down the
+beach - and none exists here. Until one does, the honest statement about the near field is: the build's own profile
+is measured, its shape is ramp-then-plateau, and whether that is right is UNKNOWN.
