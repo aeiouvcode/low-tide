@@ -52,3 +52,11 @@ RANKED BY WHAT I WOULD TRY FIRST, on cost against what he actually said: 7 first
 "looks generated" directly because a too-bright wash is the most common tell), then 6 (free to measure, and a
 breathing water is a tell no texture fix hides), then 1 (the real fix for the sparkle, expensive), then 4, 5,
 3, 2. Nothing here is started and none of it touches the held water.
+
+CORRECTION TO CANDIDATE 7'S GROUND (2026-12-16 07:54, the parent's point and it is right): "4.7x the
+reference's mean" is only meaningful if the reference is representative, and a photograph is graded - matching
+its mean could be matching someone's edit, which is the error this lane already made once tonight when it
+treated the photograph as the subject. The stronger argument is physical and was already in the note: our body
+scale implies an albedo of 0.16 where clear deep water is 0.02 to 0.10. So candidate 7 targets the PHYSICAL
+range, and the photograph is corroboration rather than the target. Any frame or number from it says which one
+it used.
