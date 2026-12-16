@@ -48,3 +48,11 @@ THE CONTROLLED CLOCK: WINDOW DECLARED, SPACING CHECK REPLACED, AND WHAT STILL BL
    Verified: four frames at declared t 0,1,2,3 s captured on one navigation with no detach. COST: about 13 s per
    frame under current load, so the 16-frame run is a resumable chunked job (tests/tcap.py pin <tag> <from> <to>),
    not a single command. Nothing temporal is measured yet.
+
+8. THE CLOCK WAS NOT ABSOLUTE AND THE RESUME TEST CAUGHT IT. Two separate sessions at the same declared t produced
+   pixels differing by up to 170 of 255, because uT = (window.__t||0) + elapsed + 10. and elapsed is a module-local
+   that has already accumulated the settle time when we pause: every run was offset by an unknown amount, so a
+   resumed chunk could not have reproduced a clean one and neither could a rerun. FIXED IN THE HARNESS: the page
+   copy now sets uT = (window.__t !== undefined ? window.__t : (elapsed + 10.)), so a declared t IS the animation
+   time. This is the same class of fault as the wall-clock one, one level down, and only the two-session comparison
+   found it - a single run is perfectly self-consistent either way.

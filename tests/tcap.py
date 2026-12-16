@@ -23,6 +23,13 @@ def page(patch=None, tag='tcap'):
         src = src.replace(old,new,1)
     src = src.replace(LINE, ('canvas.width=Math.max(1,Math.floor(innerWidth*scale*1.0));'
                              'canvas.height=Math.max(1,Math.floor(innerHeight*scale*1.0));'), 1)
+    # THE CLOCK MUST BE ABSOLUTE. As shipped uT = (window.__t||0) + elapsed + 10., and elapsed is a module-local
+    # that has already accumulated the settle time when we pause, so two sessions at the same __t differ by an
+    # unknown offset - measured as up to 170 of 255 per pixel. With this patch __t, when set, IS the animation
+    # time, and elapsed cannot leak in.
+    OLD = 'gl.uniform1f(uT,(window.__t||0)+elapsed+10.)'
+    assert OLD in src, 'uT anchor missing'
+    src = src.replace(OLD, 'gl.uniform1f(uT,(window.__t!==undefined?window.__t:(elapsed+10.)))', 1)
     html = idx.replace('<script src="shader.js" defer></script>','<script>%s</script>'%src,1)
     html = html.replace('<head>','<head>'+DC.NOTEXT,1)
     p = os.path.join(DC.ROOT,'S-%s.html'%tag); open(p,'w').write(html); return p
