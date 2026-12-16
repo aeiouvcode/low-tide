@@ -1,0 +1,31 @@
+THE COVERAGE-ZERO ROW WAS A BROKEN CAPTURE - WITHDRAWN          2026-12-16 08:05
+
+WITHDRAWN, two minutes after I reported it: "coverage 0.00 gives sky 28.29 per cent, fifty times the shipped
+0.57". Re-measured on a clean session, coverage 0.00 gives sky 0.49 per cent (N=6) and far water 12.66 per cent.
+The 0.34 control measured 0.57 in the same protocol, so all three agree and the 28.29 was the odd one out.
+
+WHY IT WAS WRONG. A broken capture, not a shader regime. The signature is in the row profile of that run: the
+noisiest rows were 2158-2200 at 56 per cent relative sd with level 0.16 - the bottom of the frame, not the sky -
+while rows 700-1000 sat at 0.4-0.6 per cent. A band average of 28.29 over rows 700-1000 cannot be built from
+rows that read 0.5. Something moved the whole frame between two captures (a scroll, a resize, a partially drawn
+frame) and every pixel was then compared against different content. The level barely changed, which is what a
+small vertical shift looks like. The control reproducing to two decimals was true and told me the INSTRUMENT was
+sound, not that this RUN was, and I read it as the stronger claim.
+
+THE PICTURE, which is what settled it. One comparison image, one 1:1 crop at x300 y740 382 px square, two builds,
+two frames each, frame beside its own x12 difference map, every number measured in the session that drew it:
+/downloads/look-coverage-zero-wide-2026-12-16.png
+  coverage 0.34  patch mean 0.4697  temporal sd 0.49 per cent  max difference 0.2510
+  coverage 0.00  patch mean 0.4858  temporal sd 0.50 per cent  max difference 0.2157
+NO STARS, NO DITHER, NO BANDING at coverage zero. Both skies are smooth orange gradients. The difference map at
+0.34 carries soft cloud mottling across the whole sky; at 0.00 the sky's difference is uniform fine grain and
+nothing else. So the fourth explanation (something appearing in the frame) is refuted by the frame, and the
+constant-term probe is not needed to rule it out.
+
+WHAT THIS MEANS FOR THE CURVE: there is no cliff at zero. Coverage changes the sky's STRUCTURE - moving cloud
+mottling against a plain gradient - without changing its per-pixel temporal sd, which stays at 0.5 per cent in
+both. So coverage is not the missing term for the sky's motion, and the curve would have been flat. The 0.57
+against the real clip's 3.51 is not answered by coverage at all.
+
+STANDING RULE THIS EARNS: a surprising number is repeated on a FRESH SESSION before it is reported, not after.
+The 0.34 control in the same run could not catch a fault shared by both runs' capture path.
