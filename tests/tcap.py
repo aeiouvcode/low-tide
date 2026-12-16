@@ -40,6 +40,11 @@ def page(patch=None, tag='tcap'):
     OLDG = 'gl.uniform1f(uTg,now/1000.)'
     assert OLDG in src, 'uTg anchor missing'
     src = src.replace(OLDG, 'gl.uniform1f(uTg,(window.__t!==undefined?window.__t:(now/1000.)))', 1)
+    # DIAGNOSTIC ONLY, never a product change: TCLOCK_UTG pins the grain seed so the sky's variance can be split
+    # into grain and structure. A constant seed freezes the grain into a still texture and must never ship.
+    if os.environ.get('TCLOCK_UTG') is not None:
+        src = src.replace('gl.uniform1f(uTg,(window.__t!==undefined?window.__t:(now/1000.)))',
+                          'gl.uniform1f(uTg,%s)' % os.environ['TCLOCK_UTG'], 1)
     html = idx.replace('<script src="shader.js" defer></script>','<script>%s</script>'%src,1)
     html = html.replace('<head>','<head>'+DC.NOTEXT+'<script>window.__t=%s;</script>'%T0,1)
     p = os.path.join(DC.ROOT,'S-%s.html'%tag); open(p,'w').write(html); return p

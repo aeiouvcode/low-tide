@@ -1,0 +1,33 @@
+THE SKY'S VARIANCE, DECOMPOSED: GRAIN AND A STATIC GRADIENT, NO MOVING STRUCTURE   2026-12-16 13:00
+
+Controlled clock, 16 frames, dt 1.0 s, window 15.0 s. All runs pass stability and non-degeneracy.
+
+1. DRIFT IS NOT THE LEVER EITHER. Tripling the cloud drift (t*.02*windSpd -> t*.06*windSpd) leaves the sky's
+   per-pixel temporal sd at 1.00 per cent, unchanged to two decimals. The patch demonstrably fires - frame 0 is
+   identical because drift is zero there, and by t=15 the frames differ - but by at most 3 of 255 in the sky band,
+   touching 0.2 per cent of its pixels above 2/255. A 3x faster cloud does not move the sky.
+   The earlier 6x-drift arm that reported "no change" ran on the uncontrolled harness; this one is on the
+   controlled clock, so the old result is now confirmed rather than void.
+
+2. THE 1.00 PER CENT IS MOSTLY GRAIN. Re-running with the grain seed pinned (uTg constant - a DIAGNOSTIC, never a
+   product change: a constant seed freezes grain into a still texture) gives sky 0.74 per cent against 1.00 with
+   the seed moving. So of the sky's 1.00: about 0.74 is structure-or-whatever-else varies with t, and about 0.67 is
+   grain, added in quadrature. Grain is a third of the sky's motion and cloud drift is not a third of anything.
+
+3. WHERE THE STRUCTURE SITS, by row (per-pixel temporal sd, grain pinned / grain moving):
+   rows 0-300   0.66 / 1.29        rows 700-800  1.40 / 1.61
+   rows 300-600 0.61 / 1.01        rows 800-900  0.52 / 0.78
+   rows 600-700 1.76 / 1.99        rows 900-1030 0.22 / 0.55
+   The most motion is in a band at rows 600-700 and it falls away toward the horizon. Nothing in the sky comes
+   close to the real clip's 3.50 per cent anywhere.
+
+WHAT THIS MEANS. The sky is a near-static gradient with a grain field on top and a cloud layer that, whatever its
+coverage, departs from the gradient by a few counts of 255 and drifts by a few counts over fifteen seconds. The
+factor of four against the clip is not a rate problem and not a coverage problem: THE SKY HAS NO MOVING STRUCTURE
+OF THE SIZE THE CLIP'S HAS. Closing it means giving the cloud layer a visible departure and a visible displacement
+- contrast and drift together, both far larger than the shipped constants - and that is a look decision for the
+owner, not a term to tune quietly.
+
+PROBE I GOT WRONG IN THIS SAME PASS, RECORDED: "coverage .34 against .02 changes 90 per cent of sky pixels" read as
+proof the cloud term dominates. It is not - coverage also multiplies the sun halo (1.-cloudCov*.9) - and the red
+coverage mask (99.4 per cent of the sky band, 99.2 per cent above 0.2 redness) is the probe that isolates clouds.
