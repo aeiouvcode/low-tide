@@ -1,0 +1,22 @@
+NEAR-FIELD GEOMETRY: TWO PROBES, PREDICTIONS WRITTEN BEFORE EITHER RENDERS   2026-12-17 00:52
+
+The four shading terms are ruled out (tests/near-field-attribution.txt), so the gradient from horizon to foreground
+lives in the wave field's own motion in screen space. Two candidates that can be separated by one run each.
+
+PROBE A - AMPLITUDE. Scale waveAmp by 0.5, everything else shipped.
+  PREDICTION: THE RATIO BARELY MOVES. Amplitude is a scale factor on the surface displacement, so it should scale
+  the temporal sd in both bands together: near and far both fall, their ratio holds near 1.97. If the ratio DOES
+  fall, then the near field is in a nonlinear regime (crests clipping, the LOD ramp biting, or the amplitude
+  entering a threshold) and that is a different defect from the one we are chasing.
+
+PROBE B - PIXEL FOOTPRINT. Render at twice the backing in both axes, same declared times, and measure the same
+fractions of water depth.
+  PREDICTION: IF THE EXCESS IS ALIASING - a near-field wave whose wavelength approaches the pixel size, which is
+  the parent's hypothesis - DOUBLING THE SAMPLING REDUCES THE NEAR BAND'S ABSOLUTE SD AND LEAVES THE FAR BAND
+  NEARLY UNCHANGED, because the far field is already oversampled relative to its wavelength. The ratio should fall
+  measurably from 1.97. If the ratio is unchanged at 2x, the near field's motion is real structure at every scale
+  and not undersampling, and the remaining candidate is the projection itself.
+  NOTE: this is a RENDER at 2x, not a resample of an existing frame. The earlier density sweep downsampled finished
+  frames and could not have answered it.
+
+Both probes are the build's own pixels, no clip, no camera.
