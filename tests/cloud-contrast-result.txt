@@ -1,0 +1,28 @@
+CLOUD CONTRAST ARM: REFUTED, AND WHY THE LEVER IS WEAK        2026-12-16 12:54
+
+Controlled clock, 16 frames, dt 1.0 s, window 15.0 s, shipped baseline 0.34 coverage.
+  q 0.55 (shipped)  sky 1.00% (L0.487)   far 31.95%   mid 56.47%   near 68.00%
+  q 0.40            sky 1.01% (L0.487)   far 31.97%   mid 56.48%   near 68.00%
+PREDICTION WAS: sky rises monotonically as q falls, about 1.4 at q 0.40. IT DID NOT MOVE. Refuted, arm closed, the
+prediction and this result both stay in the record.
+
+WHY, MEASURED RATHER THAN GUESSED. Changing q from .55 to .40 moves the rendered sky by at most 4 of 255 (mean
+0.05) and touches 0.7 per cent of sky pixels above 0.01. The cloud layer itself is NOT sparse: painting its own
+coverage mask (col=mix(col,vec3(1,0,0),cover*.88*fade)) shows it red over 99.4 per cent of the sky band, 99.2 per
+cent above 0.2 redness. So the clouds are everywhere and heavily weighted; what is small is the DEPARTURE between
+cloud colour and the gradient, because skyGrad in that band is only a few tenths and the mix factor is about a
+half, so .15 of q buys about 4 of 255. q is a weak lever on this surface and no q will close a factor of four.
+
+FIRST PROBE I GOT WRONG, RECORDED SO IT IS NOT REPEATED: I first read "coverage .34 against .02 changes 90 per cent
+of sky pixels" as proof the cloud term dominates the sky. It is not - coverage also multiplies the SUN HALO,
+col+=sunCol*(...)*(1.-cloudCov*.9), so that probe measured the halo, not the clouds. The red mask isolates the
+cloud term and is the probe that answers this question.
+
+WHAT IS LEFT, and it is the next arm: MOTION. The cloud pattern covers the sky and is weighted; if its contrast is
+small, the only way the sky can vary over a 15 s window is for the pattern to MOVE, and the shipped drift is
+t*0.02*windSpd. The 6x-drift arm that found "no change" ran on the uncontrolled harness and is void.
+  PREDICTION, written before the render: sky per-pixel temporal sd rises with drift speed, roughly in proportion to
+  the displacement across the window - drift .06 gives about 2-3x the shipped 1.00 per cent, drift .12 more - and
+  the far water band does not move at all, because drift enters the sky only.
+  REFUTATION: if sky does not move with drift on the controlled clock, the sky's variance is grain and the halo,
+  not cloud motion, and the defect is that the sky has no moving structure to measure at all.
