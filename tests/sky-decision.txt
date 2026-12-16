@@ -43,5 +43,9 @@ be believable, and in both cases it flattered the build's deficiency:
      Coverage also multiplies the sun halo (1.-cloudCov*.9), so it measured the halo. The red coverage mask isolates
      clouds and is the probe that answers the question.
   2. The high-pass structure comparison above.
-The general rule this lane keeps re-learning: when a probe's result is much larger than the phenomenon can
-support, suspect the probe's subject before believing the finding.
+The general rule this lane keeps re-learning, in its sharpened form: WHEN A PROBE'S RESULT IS MUCH LARGER THAN THE
+PHENOMENON CAN SUPPORT, SUSPECT THE PROBE'S SUBJECT BEFORE BELIEVING THE FINDING - and distrust first the result
+that is large IN THE DIRECTION YOU EXPECTED. Both bad probes above flattered the build's deficiency: the halo probe
+said the cloud term dominated the sky, the high-pass said the build had five times the clip's structure. Both were
+surprising in the direction the lane already believed. A result that confirms the hypothesis more strongly than its
+own mechanism can account for is the one nobody checks, because it agrees.
