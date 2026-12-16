@@ -1,0 +1,5 @@
+PREDICTION BEFORE THE RUN, 2026-12-16 07:53: the camera bob (ro.y = camH + waveAmp*1.2 + bob, where bob is
+waveH(0,0)*0.3) is the slow driver behind the -0.78 lag-0 correlation. With the bob removed and nothing else
+changed, the far-near correlation should fall toward zero (predict -0.3 to +0.1) while the FAR BAND STAYS
+STATIC (sd within 20 per cent of 0.007), because removing a camera motion cannot give the far field motion of
+its own. If the far band's sd rises materially instead, the bob was not the driver and the diagnosis changes.

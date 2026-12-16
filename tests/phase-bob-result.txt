@@ -1,0 +1,23 @@
+THE CAMERA BOB IS NOT THE DRIVER: PREDICTION REFUTED                2026-12-16 07:53, backing 350, 16 frames
+
+Prediction, written before the run: with the bob removed (ro.y = camH + waveAmp*1.2, bob dropped) the far-near
+correlation would fall toward zero (-0.3 to +0.1) while the far band stayed static within 20 per cent of 0.007.
+
+  held build      near 0.122 sd 0.031   far 0.265 sd 0.007   lag-0 corr -0.78
+  bob removed     near 0.118 sd 0.028   far 0.264 sd 0.008   lag-0 corr -0.70
+
+REFUTED on the main clause: the anti-correlation barely moves (-0.78 to -0.70) with the camera held still, so
+the camera is not what makes the two bands move in opposite directions. The second clause held - the far band
+stays static at 0.008, within 14 per cent of 0.007 - which confirms that removing a camera motion cannot give
+the far field motion of its own, as expected.
+
+WHAT SURVIVES, and it is the finding that matters: THE FAR BAND HAS NO TEMPORAL STRUCTURE OF ITS OWN. Its sd is
+2.6 to 3.0 per cent of its mean across sixteen frames while the near band's is 23 to 25 per cent, with or
+without the camera. A sea whose far water holds still while its near water pulses reads as two surfaces, and
+that does not depend on the camera, the light or the grade.
+
+WHAT THE ANTI-PHASE ACTUALLY IS, next discriminator: something else changes both bands in opposite directions on
+a slow timescale. The obvious candidate is the light itself - the far water is mostly sky reflection (mean 0.265
+against the near band's 0.122), so anything that shifts the sky's brightness raises the far band while lowering
+the near one. That is testable in one variant: freeze the wave field (t held) and let only the light vary, then
+the reverse, and see which one carries the -0.7.
