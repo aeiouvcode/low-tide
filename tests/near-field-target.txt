@@ -45,3 +45,31 @@ only 45 per cent water. So the record says "the one real sea available gives 1.2
 uncertainty named, not a physical constant. No second real-water source exists in this lane's material - the only
 other reference is a still photograph, which cannot give a temporal number at all. If a second sea clip arrives, the
 number is checked against it before it hardens.
+
+THE TARGET WAS MEASURING THE BAND, NOT THE SEA. WITHDRAWN AND RE-DERIVED.        2026-12-17 01:03
+
+The per-row profile of the build's own water (absolute temporal sd, 20 bands from the horizon down):
+  0.03 0.0209 | 0.08 0.0554 | 0.12 0.0827 | 0.17 0.0912 | 0.23 0.0842 | 0.28 0.0812 | 0.33 0.0896
+  0.38 0.0880 | 0.43 0.0749 | 0.48 0.0786 | 0.53 0.0828 | 0.58 0.0735 | 0.62 0.0715 | 0.68 0.0774
+  0.72 0.0699 | 0.78 0.0680 | 0.83 0.0690 | 0.88 0.0598 | 0.93 0.0566 | 0.97 0.0500
+It is a RAMP THEN A PLATEAU, not a power law: motion rises 4.3x through the first 15 per cent of the water depth
+(0.0209 to 0.0912), then sits flat and slightly declines to 0.05 at the bottom. Log-log slope against water
+fraction is 0.15, nothing like perspective's expected growth.
+
+WHICH MEANS THE ACCEPTANCE RATIO WAS DEFINED BY THE FAR BAND'S LOWER EDGE:
+  far = 0.00-0.10   build 0.0368   near/far 1.97
+  far = 0.15-0.25   build 0.0863   near/far 0.84
+THE BUILD'S NEAR FIELD IS 0.84 TIMES ITS OWN MID FIELD, NOT 1.97 TIMES IT. The near-field excess does not exist
+once the band stops including the compressed rows at the horizon.
+
+AND THE CLIP'S 1.22 WAS BUILT THE SAME WAY, so it is not a property of the real sea either:
+  clip far 0.00-0.10 0.0448, near/far 0.40 | clip far 0.15-0.25 0.0625, near/far 0.28
+Both ratios move with the band, and the clip's near bands are sand, so 1.22 was produced by two band choices.
+
+WHAT REPLACES IT: a PROFILE comparison, not a ratio. The build's profile needs no band edge chosen, and the question
+is whether a real sea's profile is also ramp-then-plateau or keeps rising - the clip's two water bands give two
+numbers for that and no fit. If the real sea also plateaus, the build's shape is right and the near-field defect
+was an artefact of the band edges.
+
+Standing rule this earns, fifth of its kind today: A RATIO BETWEEN TWO BANDS CARRIES BOTH BAND EDGES, and a profile
+that ramps steeply at one end makes the ratio a statement about where the cut was made.
