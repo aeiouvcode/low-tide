@@ -1,0 +1,30 @@
+DOES THE SEA TRAVEL, OR DOES THE NEAR FIELD PULSE WHILE THE FAR FIELD SITS STILL?   2026-12-16 07:51
+
+Sixteen consecutive frames of the held build at backing 350, one per screenshot (~1.1 s apart), whole bands:
+near water device rows 1838-2382, far water rows 1037-1471, 1082x2403 capture.
+
+  near band   mean 0.122   sd 0.031   (25 per cent of its mean)
+  far band    mean 0.265   sd 0.007   (2.6 per cent of its mean)
+
+  lag 0 correlation between far and near: -0.78
+  lag 1 -0.74, lag 2 -0.69, lag 3 -0.65, lag 4 -0.58, lag 5 -0.51
+
+TWO FINDINGS, and the first is the one that matters for "looks generated":
+
+1. THE FAR FIELD IS NEARLY STATIC AT THIS TIMESCALE. It varies by 2.6 per cent of its mean while the near band
+   varies by 25 per cent - a tenfold difference in temporal contrast across one frame of the same sea. In the
+   reference photograph's terms the far water is where the glitter path narrows and the surface still breaks
+   into flecks; here it is a bright, almost unchanging band at 0.265. A sea whose near field pulses and whose
+   far field holds still reads as two different surfaces, and that is a candidate explanation for the verdict
+   that does not require any change to texture or brightness.
+
+2. THERE IS NO TRAVELLING LAG. A swell crossing the frame would show the near band peaking a fixed number of
+   frames AFTER the far band - a positive peak somewhere in the lag sweep. Instead the correlation starts at
+   -0.78 at lag 0 and decays monotonically, which is the signature of one slow driver moving both bands in
+   opposite directions, not of a wave passing through. The most likely driver is the camera bob (ro.y carries
+   waveH(0,0)*0.3), which lifts the whole view and changes what each band sees without either band moving.
+
+WHAT WOULD SETTLE IT: the same sweep with the camera held fixed (bob removed), and the far band's own temporal
+sd in the reference photograph's far water from a short clip. The first is a one-line shader variant and the
+second needs a clip the lane does not have. Until then this is a candidate, measured on this build, not a
+verdict on the reference.
