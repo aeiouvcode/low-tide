@@ -1,0 +1,32 @@
+THE BAND-MEAN STATISTIC MEASURED THE CAMERA, NOT THE SKY     2026-12-16 07:58, correction to sky-motion.txt
+
+The finding in tests/sky-motion.txt - "the sky is static to 0.05 per cent, so the far water's staticness is
+inherited" - used the temporal sd of each BAND'S MEAN. That statistic is dominated by whatever moves the whole
+band, which in our build is nothing (the camera is fixed) and in the reference clip is the hand holding it. It
+is not a measure of how much the sky or the water moves within the frame.
+
+THE CORRECT STATISTIC IS PER-PIXEL TEMPORAL SD, and it inverts the comparison. Ours: 12 consecutive frames at
+backing 350, 1082x2403. Clip: 16 frames at 1 fps from the Wikimedia Commons file used before.
+
+  band   OURS per-pixel temporal sd   CLIP per-pixel temporal sd
+  sky    0.57 per cent of level       3.51 per cent
+  far    14.59                        10.82
+  mid    36.76                         3.65
+  near   47.83                         3.93
+
+WHAT THAT MEANS, and it is the opposite of what I reported:
+  - OUR SKY IS ABOUT SIX TIMES TOO STATIC, not fifty-six. Real 3.51 against our 0.57.
+  - OUR WATER IS NOT TOO STATIC AT ALL: the far band varies by 14.6 per cent per pixel against the clip's 10.8,
+    and the mid and near bands by 37 and 48 against 3.7 and 3.9. On this statistic our water is ten times
+    busier than the real clip's, not quieter.
+  - So the far water's low BAND-MEAN variation (2.81 per cent) was never the water holding still: the water
+    moves a great deal per pixel and the band average cancels it, because a fixed camera sees the same
+    distribution of light with the crests moved along.
+
+WHAT SURVIVES AND WHAT DOES NOT. Does not survive: "the far water has no temporal structure of its own" and the
+"two surfaces" reading. Survives: the sky is too static, by a factor of six on the correct statistic - and the
+clip's mid and near bands include static sand, which drags those two numbers DOWN, so the water comparison is
+still not clean, though its direction is not in doubt at a factor of ten.
+
+The lesson is the same one this lane has paid for four times today, one level up: a statistic that averages over
+a region answers a question about the region, not about what is inside it.
