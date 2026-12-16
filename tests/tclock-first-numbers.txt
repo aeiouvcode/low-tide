@@ -1,0 +1,38 @@
+FIRST TEMPORAL NUMBERS ON A CONTROLLED CLOCK        2026-12-16 12:48
+
+Protocol for BOTH surfaces: 16 frames, dt 1.0 s of animation time, window 15.0 s, t0 0.0. Ours at 1082x2403 from
+the shipped build with the measurement copy's clock pinned; the clip (Wikimedia Commons, Tide St Simons GA 2018)
+is 16 frames at 1 fps, 960x540, horizon row 79. Ours horizon row 1030.
+Run preconditions, both satisfied: STABILITY repeated t=0 at the end differs from frame 0 by 0.000000;
+NON-DEGENERACY frame 0 against frame 15 differs by 0.9144 against a 0.02 grain floor.
+
+NATIVE, each surface at its own pixel density (NOT directly comparable across surfaces, shown for the record):
+  ours   sky 1.00% (L0.487)   far 31.95% (L0.264)   mid 56.47% (L0.143)   near 68.00% (L0.104)
+  clip   sky 3.49% (L0.638)   far  9.64% (L0.463)   mid  7.51% (L0.591)   near  4.64% (L0.594)
+
+NORMALISED to a common sampling density - sky region resampled to 100 rows, water region to 400 rows, bands taken
+as the same fractions of each extent:
+  ours   sky 0.87% (L0.378)   far 15.72% (L0.345)   mid 47.37% (L0.176)   near 63.73% (L0.118)
+  clip   sky 3.50% (L0.636)   far  9.41% (L0.462)   mid  7.11% (L0.601)   near  3.83% (L0.594)
+
+WHAT SURVIVES, AND IT IS THE SAME CONCLUSION AS BEFORE ON A CORRECT STATISTIC:
+  - THE SKY IS THE DEFECT. Ours moves at 0.87 per cent per pixel over a 15 s window against the clip's 3.50 -
+    a factor of about FOUR. Resolution-insensitive: the sky reads 0.87 normalised and 1.00 native, the clip 3.50
+    and 3.49. The earlier figure of six times was off an uncontrolled harness; four is the number, and it is now
+    measured rather than asserted.
+  - THE FAR WATER IS BUSIER, NOT BROKEN: ours 15.72 per cent against the clip's 9.41 at matched density, about
+    1.7 times. At native density it reads 31.95 against 9.64, so THE WATER COMPARISON IS RESOLUTION-SENSITIVE and
+    any water ratio must state its sampling density. The sky ratio does not need to.
+  - MID AND NEAR ARE NOT COMPARABLE AT ALL: the clip's mid and near bands are SAND, not water (established
+    earlier), which is why they read 7.11 and 3.83 - smooth, slow, bright. Our 47.37 and 63.73 are water. No
+    conclusion of any kind comes from those two rows.
+  - BRIGHTNESS DIFFERS between the scenes (clip far L0.462 against our 0.345), so no equal-brightness claim is
+    made here; these are raw temporal numbers, and the sky ratio is the one that does not depend on it because
+    both skies are large smooth fields.
+
+THE CLOUD-CONTRAST PREDICTION IS NOW STALE AND IS RESTATED BEFORE THE ARM RUNS. It was written against the
+uncontrolled 0.57 baseline: q 0.55 shipped -> predicted 0.8 at q 0.40 and 1.1 at q 0.25. The controlled baseline
+is 1.00, so the prediction becomes: the sky's per-pixel temporal sd RISES MONOTONICALLY as q falls, and if the
+rise is proportional to the cloud's departure amplitude then q 0.40 gives about 1.4 and q 0.25 about 1.9 - still
+well short of the clip's 3.50, so cloud contrast would be a partial term. If it does not rise at all, the
+mottling in the difference map is a smaller term than it looks and the answer is elsewhere.
