@@ -26,3 +26,16 @@ CAVEATS, both real: the clip's deeper fractions contain few water pixels (45, 18
 and dry beach), so those rows compare small wet patches against the build's whole frame and their ratios are
 indicative rather than precise; and the fractions are of each surface's own water depth, since the clip's vertical
 field of view is undocumented, so equal fractions are not equal angles.
+
+THE NEAR FIELD'S FIVE-FOLD EXCESS IS NEITHER ALIASING NOR GRAIN, measured on the build alone:
+  per fraction of water depth, at three sampling densities (300 / 150 / 75 rows of the patch)
+    0.00-0.10   9.76 / 9.76 / 9.53
+    0.10-0.25  35.96 / 35.81 / 34.99
+    0.25-0.50  53.07 / 52.67 / 51.69
+    0.50-0.85  64.19 / 63.76 / 62.90
+  and with the grain seed pinned: far band 9.76 moving against 9.69 pinned; near band 64.19 against 64.16.
+So the gradient from horizon to foreground survives a fourfold change in sampling density (64.19 to 62.90, a 2 per
+cent fall) and is unchanged when the grain is removed (0.03 points). It is real, large-scale, coherent motion, not
+undersampled detail and not noise. The near field genuinely churns about five times as fast as the far field, and
+the real sea - on the one surface available to compare against - does not: it is flat at about 10-11 per cent at
+every depth. That contrast is the water finding of this run.
