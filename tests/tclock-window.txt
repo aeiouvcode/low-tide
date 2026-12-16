@@ -64,3 +64,11 @@ THE CONTROLLED CLOCK: WINDOW DECLARED, SPACING CHECK REPLACED, AND WHAT STILL BL
    run is worth doing. That test - same declared times, different wall-clock paths, identical pixels required -
    replaces the clean-run-versus-interrupted-run comparison as the gate, because it is stricter and cheaper: it
    would have caught this offset, which the clean-versus-interrupted version could have cancelled out.
+
+10. uTg IS DERIVED FROM THE ANIMATION CLOCK, NOT PINNED. The residual 4 of 255 was the grain, seeded by
+    uTg = now/1000. from the wall clock. Pinning it to a constant would make the two-session test read 0 while
+    freezing the grain into a still texture - a product change wearing a result's clothes - and would blind the
+    measurement to any defect that only shows through grain variation. The harness now sets
+    uTg = (window.__t !== undefined ? window.__t : now/1000.): same declared t gives the same grain, different t
+    gives different grain, and the grain moves with the picture rather than with the wall clock. The two-session
+    identity test must now read exactly 0 before any 16-frame run.

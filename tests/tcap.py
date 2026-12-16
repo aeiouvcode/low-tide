@@ -30,6 +30,13 @@ def page(patch=None, tag='tcap'):
     OLD = 'gl.uniform1f(uT,(window.__t||0)+elapsed+10.)'
     assert OLD in src, 'uT anchor missing'
     src = src.replace(OLD, 'gl.uniform1f(uT,(window.__t!==undefined?window.__t:(elapsed+10.)))', 1)
+    # uTg seeds the grain and is read from the WALL clock (now/1000.), so two sessions at the same declared t still
+    # differ by 4 of 255. It must be derived from the ANIMATION clock, not pinned to a constant: a constant would
+    # freeze the grain into a still texture - a product change - and would also blind the measurement to any defect
+    # that shows only through grain variation. Same declared t, same grain; different t, different grain.
+    OLDG = 'gl.uniform1f(uTg,now/1000.)'
+    assert OLDG in src, 'uTg anchor missing'
+    src = src.replace(OLDG, 'gl.uniform1f(uTg,(window.__t!==undefined?window.__t:(now/1000.)))', 1)
     html = idx.replace('<script src="shader.js" defer></script>','<script>%s</script>'%src,1)
     html = html.replace('<head>','<head>'+DC.NOTEXT,1)
     p = os.path.join(DC.ROOT,'S-%s.html'%tag); open(p,'w').write(html); return p
