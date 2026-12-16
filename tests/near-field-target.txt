@@ -1,0 +1,33 @@
+THE NEAR-FIELD TARGET, DERIVED AND CHECKABLE ON THE BUILD ALONE   2026-12-16 13:07
+
+A CORRECTION TO MY OWN "FIVEFOLD" BEFORE IT BECOMES A TARGET. Per-pixel temporal sd as a PERCENTAGE of level
+exaggerates the near field because the near field is dark: build far L0.377, build near L0.113. In ABSOLUTE
+luminance units the build's near/far ratio is 1.97, not 6.58.
+
+  build   fraction      rel %    abs sd    level        clip    rel %    abs sd   level
+          0.00-0.10      9.76%   0.0368    0.377                9.73%   0.0448   0.460
+          0.10-0.25     35.96%   0.0845    0.235                9.93%   0.0548   0.551
+          0.25-0.50     53.07%   0.0816    0.154                4.00%   0.0239   0.598
+          0.50-0.85     64.19%   0.0725    0.113                2.96%   0.0177   0.598
+  near/far, relative:  build 6.58   clip 0.30
+  near/far, ABSOLUTE:  build 1.97   clip 0.40
+
+THE ONE HONEST CROSS-SURFACE PAIR AT THE HORIZON: build 0.0368 against the clip's 0.0448 absolute - the build moves
+slightly LESS than the real sea there (0.82x), and their relative figures agree to two decimals (9.76 against 9.73).
+The far field is not the problem in either currency.
+
+THE TARGET, derived from the only real-water pair available. The clip's first two fractions are its only majority-
+water bands (97 and 45 per cent water); between them the real sea's ABSOLUTE ratio is 0.0548/0.0448 = 1.22. The
+build's is 1.97. So the target is stated on the build's own pixels, needing no camera: THE BUILD'S NEAR-FAR ABSOLUTE
+TEMPORAL RATIO SHOULD COME DOWN FROM 1.97 TO ABOUT 1.2, i.e. the near field's absolute motion falls by roughly a
+third. Holding it at 1.2 rather than 1.0 is deliberate - some growth toward the viewer is physically right, because
+near pixels subtend less surface and features cross them faster; 1.2 is what the one real sea available shows, and
+it is a floor on how much the build may be allowed to exceed its own far field, not a claim that the real number is
+exactly 1.2.
+WHY THIS IS THE RIGHT SHAPE OF TARGET: it is a ratio between two bands of the SAME frame, so it needs no matched
+angular extent, no undocumented field of view, and no sand mask. It can be re-measured in ninety seconds on any
+build, which makes it usable as an acceptance test rather than a one-off finding.
+
+WHAT IT IS NOT: it does not say the near field should look like the clip's near field, which is sand; it says the
+build's near field should not be twice as agitated, in absolute terms, as its own horizon - and the real sea, where
+it can be measured, is not.
