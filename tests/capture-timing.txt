@@ -29,3 +29,10 @@ whole sky question rests on. That comparison must be re-made on a controlled clo
 WHAT SURVIVES: the frame comparison at 08:05 is a single-frame pair, not a time series, so the picture's content
 stands - coverage zero is a plain gradient with no stars, dither or banding, and the shipped build's sky carries
 cloud mottling. The spatial reading is sound; only the temporal numbers are in doubt.
+
+THE FIX IS ALREADY IN THE BUILD, FOUND AT 08:08. index.html already accepts ?t=<seconds> (sets window.__t) and
+?clock=freeze (pins the animation callback's timestamp to 1000), alongside ?hour= for the scene. So the controlled
+clock needs no new instrument: reload the page at ?t=t0+k*dt for each of the twelve frames, with t0 and dt
+DECLARED IN THE RECORD, and the capture window becomes a property of the run instead of the machine. The same
+protocol applies to the clip (16 frames at 1 fps = 1.0 s spacing, which is known), so the two numbers become
+comparable for the first time. Do this BEFORE the contrast arm.
