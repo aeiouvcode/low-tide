@@ -1,0 +1,26 @@
+CLOUD CONTRAST ARM: PREDICTION WRITTEN BEFORE THE RENDER        2026-12-16 08:07
+
+WHAT IS HELD FIXED: coverage at the shipped 0.34, drift at t*0.02*windSpd, windSpd 1.0, the backing at 350, the
+same twelve frames, the same four bands. One constant moves: the cloud's own darkness against the sky it sits in,
+q in cloudCol = mix(skyGrad(d)*q, vec3(.06,.075,.1), cloudCov*.75), currently 0.55.
+
+WHY THIS IS THE RIGHT LEVER AND NOT A PROXY FOR COVERAGE. The picture at coverage 0.34 shows mottling moving across
+the whole sky and at 0.00 a plain gradient, so the cloud field is present and moving. Its departure from the local
+sky - the amount the mix moves the pixel - is what a per-pixel temporal sd measures, and that departure is set by
+q, not by how much of the sky is covered.
+
+PREDICTION, stated now so it can fail:
+  1. The sky's per-pixel temporal sd rises MONOTONICALLY as q falls (more contrast), and the rise is close to
+     linear in the departure amplitude: q 0.55 shipped, then 0.40 and 0.25.
+  2. The rise is real but SMALL: I expect about 0.57 -> 0.8 at q 0.40 and about 1.1 at q 0.25, nowhere near the
+     real clip's 3.51. If it lands there, cloud contrast is a partial term and the sky's motion is mostly
+     something else.
+  3. The sky's mean LEVEL falls as q falls, because a darker cloud pulls the covered pixels down. Equal-brightness
+     numbers are therefore the only fair comparison, as always.
+  4. The far water band moves a little (it mirrors the sky) and the near band barely at all.
+REFUTATION: if the sky's sd does not move with q at all, the mottling in the difference map is a smaller term
+than it looks and the answer is elsewhere; if it moves a lot, contrast alone nearly closes the gap to 3.51.
+
+INSTRUMENT GUARD ADDED BEFORE THIS RUN, because a broken capture printed 28.29 per cent out of rows reading 0.5:
+a band statistic must lie within the range of its own constituent rows' relative sd, and a run that violates that
+FAILS AS A PRECONDITION with the row profile printed. No number is reported from a run that fails it.
