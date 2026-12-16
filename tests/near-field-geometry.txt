@@ -1,22 +1,26 @@
-NEAR-FIELD GEOMETRY: TWO PROBES, PREDICTIONS WRITTEN BEFORE EITHER RENDERS   2026-12-17 00:52
 
-The four shading terms are ruled out (tests/near-field-attribution.txt), so the gradient from horizon to foreground
-lives in the wave field's own motion in screen space. Two candidates that can be separated by one run each.
+PROBE A RESULT - PREDICTION FAILED, AND THAT IS THE FINDING. waveAmp halved (0.28->0.14 at last light):
+  shipped  far abs 0.0368 (L0.377)  near abs 0.0725 (L0.113)  RATIO 1.97
+  amp x0.5 far abs 0.0328 (L0.425)  near abs 0.0582 (L0.120)  RATIO 1.77
+I predicted the ratio would hold at 1.97 because amplitude is a scale factor on the surface displacement. It fell
+to 1.77. So the near field is NOT linear in amplitude - something in it saturates or is thresholded (crest
+clipping, the LOD ramp, or a mix) - and the ratio depends on amplitude in the direction that says the near field
+is already in a compressed regime.
 
-PROBE A - AMPLITUDE. Scale waveAmp by 0.5, everything else shipped.
-  PREDICTION: THE RATIO BARELY MOVES. Amplitude is a scale factor on the surface displacement, so it should scale
-  the temporal sd in both bands together: near and far both fall, their ratio holds near 1.97. If the ratio DOES
-  fall, then the near field is in a nonlinear regime (crests clipping, the LOD ramp biting, or the amplitude
-  entering a threshold) and that is a different defect from the one we are chasing.
+PROBE B RESULT - ALIASING REFUTED. Rendered at TWICE the sampling in both axes (viewport dpr 5.252, frames
+2164x4806, canvas backing 1838 px wide against 919), same declared times, bands taken as the same fractions of
+water depth:
+  shipped  far abs 0.0368  near abs 0.0725  RATIO 1.97
+  at 2x    far abs 0.0365  near abs 0.0728  RATIO 2.00
+Doubling the sampling changes the near field's absolute motion by 0.0003 - nothing. The near field's excess is
+REAL STRUCTURE AT EVERY SCALE, not a wave field undersampled against the pixel footprint. The pixel-footprint
+hypothesis is refuted by its own test, and this is a render at 2x, not a resample of finished frames.
 
-PROBE B - PIXEL FOOTPRINT. Render at twice the backing in both axes, same declared times, and measure the same
-fractions of water depth.
-  PREDICTION: IF THE EXCESS IS ALIASING - a near-field wave whose wavelength approaches the pixel size, which is
-  the parent's hypothesis - DOUBLING THE SAMPLING REDUCES THE NEAR BAND'S ABSOLUTE SD AND LEAVES THE FAR BAND
-  NEARLY UNCHANGED, because the far field is already oversampled relative to its wavelength. The ratio should fall
-  measurably from 1.97. If the ratio is unchanged at 2x, the near field's motion is real structure at every scale
-  and not undersampling, and the remaining candidate is the projection itself.
-  NOTE: this is a RENDER at 2x, not a resample of an existing frame. The earlier density sweep downsampled finished
-  frames and could not have answered it.
-
-Both probes are the build's own pixels, no clip, no camera.
+WHAT REMAINS: two candidates, and only one is measurable cheaply.
+  1. THE PROJECTION. Near pixels subtend less surface, so the same surface velocity crosses them faster. If that
+     is the whole story then the gradient is correct behaviour and the target of 1.2 is wrong - the real sea's
+     flatness would then be a property of its own surface (a smooth beach wash), not a law. Testable by comparing
+     the build's own per-row profile against the perspective prediction for its own geometry.
+  2. THE AMPLITUDE NONLINEARITY the amplitude probe exposed. If the near field saturates, the fix is in whatever
+     saturates, and that is a shader change rather than a measurement.
+The next run does (1) first because it decides whether there is a defect at all.
