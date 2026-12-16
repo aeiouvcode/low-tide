@@ -1,0 +1,28 @@
+WATER MASKED, AND THE REAL FINDING: REAL WATER MOVES THE SAME AT EVERY DISTANCE, THE BUILD'S GROWS 5x   13:05
+
+Matched extent (each surface's own horizon row and water depth, bands as fractions of depth) AND water masked.
+
+FIRST MASK, REJECTED AS CIRCULAR: classify water by its own temporal sd > 2 per cent. That selects on the statistic
+being measured and biases it upward, and unevenly - it kept 84 per cent of the build's far band and 100 per cent of
+the clip's. Ratios from it (1.32, 3.23, 7.27, 11.60) are not quoted as findings.
+
+SECOND MASK, INDEPENDENT: water if the pixel's MEAN luminance is below 0.50, since the clip's sand sits at 0.55-0.60
+and the build's water at 0.11-0.38. The mask never looks at the statistic.
+
+  water fraction   build water px   build sd   clip water px   clip sd   ratio
+    0.00-0.10          87.4%        12.75%         97.3%      10.08%    1.26
+    0.10-0.25         100.0%        36.75%         44.8%      10.89%    3.38
+    0.25-0.50         100.0%        52.93%         18.3%      10.65%    4.97
+    0.50-0.85         100.0%        64.86%         15.9%      11.42%    5.68
+
+THE FINDING, and it is the one worth having: THE REAL WATER'S PER-PIXEL MOTION IS NEARLY CONSTANT WITH DISTANCE -
+10.08, 10.89, 10.65, 11.42 per cent, flat to within 12 per cent across the whole depth of the frame. THE BUILD'S
+GROWS STEEPLY TOWARD THE VIEWER: 12.75, 36.75, 52.93, 64.86 - a factor of five from horizon to foreground. At the
+horizon the build is 1.26 times the real thing, which is close; in the near field it is four to six times as
+agitated. So the near field is the defect on a correct statistic, which is the same conclusion the verdict reached
+by eye, now measured on a matched extent with an independent mask.
+
+CAVEATS, both real: the clip's deeper fractions contain few water pixels (45, 18 and 16 per cent - the rest is sand
+and dry beach), so those rows compare small wet patches against the build's whole frame and their ratios are
+indicative rather than precise; and the fractions are of each surface's own water depth, since the clip's vertical
+field of view is undocumented, so equal fractions are not equal angles.
