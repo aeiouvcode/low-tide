@@ -20,3 +20,13 @@ WHAT THAT MEANS FOR THE NEXT PASS: measure the state first. Read cloudCov and wi
 position before changing any constant, because a sky that is static because its cloud coverage is zero needs
 coverage, not speed - and coverage is a look decision, not a drift one. The arm as specified cannot reach its
 target, so it is reverted and its numbers stay here with the reason.
+
+CORRECTION TO THE EXPLANATION ABOVE (08:00). I wrote "either cloudCov is near zero or windSpd is". Neither is
+true: at last light cloudCov is 0.34 (mix(.34,.86,storm) with storm 0, then two mixes that both pass 0.34
+through at nightF 0 and dawn 0) and windSpd is 1.0 (mix(1.,2.2,storm)). So the cloud layer IS present at 34 per
+cent coverage and IS drifting, and six times its speed still changes the sky band's per-pixel temporal sd by
+0.01 of a point. The reason is therefore something else and it is now the open question, with three candidates:
+the cloud term's contribution to the band's pixels may be small relative to the gradient it sits on; the cloud
+coordinate cp = d.xz/(d.y+.12) compresses so hard near the horizon that the drift moves the pattern less than a
+pixel per second at the angles that fill that band; or the fbm's own contrast at this state is low. Which one it
+is decides whether the fix is speed, coverage or contrast, and it is a probe of the cloud term alone.
