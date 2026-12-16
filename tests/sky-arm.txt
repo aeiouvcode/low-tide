@@ -1,106 +1,37 @@
-THE SKY ARM, AND THE POPULATION CLAIM IT WAS BUILT TO TEST, FALSIFIED (2026-12-15 12:30)
+THE SKY ARM: WHAT A REAL SEA ACTUALLY VARIES BY, AND THE PREDICTION   2026-12-16 07:57
 
-0. THE STANDING CAVEAT, FIRST, BECAUSE IT GOVERNS EVERY SHARE IN THIS LANE. The 0.25 bright threshold is a LUMINANCE
-   threshold, and luminance is 21 per cent red. So every comparison of bright populations is partly a comparison of
-   hue, and a hue change that also changes luminance moves the count for that reason alone. Every share below is quoted
-   with the water's red-to-blue ratio beside it for that reason. Level means are unaffected - a mean is a mean.
+1. THE REFERENCE CLIP. The photograph cannot answer a temporal question, so one public clip was measured before
+the fix rather than after. File: "Tide St. Simons, GA 2018.webm", Wikimedia Commons, 22.6 s, 1920x1080, sampled
+at 1 fps for 16 frames, downscaled to 960 wide. Horizon found as the largest downward step in row brightness,
+row 79 of 540. Bands are fractions of the water below it, matched to this build's proportions.
 
-1. WHAT WAS CLAIMED AT 12:10, AND WHY IT DOES NOT HOLD. tests/mask-and-colour.txt concluded that the three-fold excess
-   in bright population was "the sky's colour, not the glitter", because scaling our RED CHANNEL ALONE to the
-   reference's R/B took the share from 0.0135 to 0.0037 against the reference's 0.0076. That operation is not a colour
-   change: it lowers red, leaves green and blue, and so lowers each pixel's luminance. A luminance threshold responds
-   to that by definition. The arm the claim needed is a hue change at CONSTANT luminance, and that is what this file
-   builds.
+  band   rows        mean    sd        sd as pct of mean
+  sky    0-77        0.637   0.01800   2.82 %
+  far    88-180      0.495   0.03597   7.26 %
+  mid    240-346     0.580   0.00756   1.30 %
+  near   410-530     0.590   0.00820   1.39 %
 
-2. THE KNOB. One parameter k, applied to the whole sky colour axis - at the end of skyGrad() (which also feeds the fog
-   and the foam colour) and at the end of sky() (the gradient, the sun's core and halo, the cloud colour):
+  Against this build at the same statistic: sky 0.05 %, far 2.81 %, mid 9.03 %, near 25.19 %.
 
-       col <- mix(col, vec3(dot(col, vec3(.2126,.7152,.0722))), k)
+  WHAT IT SAYS: a real sky at this timescale varies by about 2.8 per cent, not 0.05 - a factor of fifty-six
+  between the reference and this build. And a real far sea varies by about 7.3 per cent against our 2.8, so the
+  far water is low by a factor of about two and a half.
+  WHAT IT DOES NOT SAY, and this matters: the clip's framing is not ours - it is a beach shot, the bottom bands
+  include sand and wet sand which are nearly static, and the camera is handheld, which puts motion into every
+  band that is not the sea's. The mid and near figures (1.3 and 1.4 per cent) are therefore lower bounds on the
+  water's own motion, not measurements of it, and the near band's 25 per cent in this build is not comparable
+  to them at all. The sky and far-water numbers are the ones to lean on, because those bands are unambiguous in
+  both.
 
-   k = 0 is the shipped sky; k = 1 is a fully grey sky of the same luminance at every point. Not part of the knob:
-   sunCol where the shader adds it straight to the water (the specular lobe, the subsurface term, the rake).
+2. THE ARM: a sky with one drifting cloud layer and a light that changes over about thirty seconds. Nothing else
+   changes. It is a variant beside the held water, not a change to it.
 
-   THE TARGET IS THE REFERENCE'S OWN SKY at the same angular band, 0.35 to 2.0 degrees above the horizon, measured on
-   both images in linear light: linear R/B 3.881 over the full width and 2.569 over the left third, which is the clean
-   reading because the reference's sun sits inside that band. Ours at k = 0 is 16.648. So our sky is 4.3 to 6.5 times
-   too red-saturated at the same elevation, and its level is 1.20 times the reference's (median linear luminance 0.2632
-   against 0.2190).
-
-3. THE SEA ARM IS REBUILT, AND THE RECORD'S G IS NOT WHAT IT WAS DESCRIBED AS. The 12:00 build applied its detail scale
-   with four string replacements, and one of them never matched the shader:
-
-       f.replace('(n0-nz)*.16+(m0-nz)*.10', ...)      the shader says (m0-mz), so this did nothing
-
-   So the detail's Z component - the component that carries most of the tilt on a sea whose waves run along y - stayed
-   at FULL amplitude while its X component went to eight per cent. The record's G is a half-scaled detail, not "swell,
-   smooth detail, facet octave and cap octave all at 0.08".
-
-   REPRODUCED EXACTLY, which is how the build is identified rather than guessed: the record's patch re-run here reads a
-   bright share of 0.0226 and a core of 1.57 degrees, the same two figures to four places as tests/freq-variant.txt.
-
-   THE CORRECTED BUILD IS 2 TO 4 TIMES TOO FLAT AGAINST THE REFERENCE. Tilt sigma in bands 1 to 5, one instrument:
-
-     build        band 1  band 2  band 3  band 4  band 5   bright share  core50
-     shipped        3.54    4.22    5.51    6.22    5.26       0.0109    5.09 deg
-     G record       0.79    1.28    1.50    1.54    1.54       0.0226    1.57 deg
-     G corrected    0.25    0.37    0.48    0.53    0.42       0.0185    1.33 deg
-     reference      about 1                                           0.0076    1.02 deg
-
-   So the endpoint as written overshoots: the record's half-scaled build happens to BRACKET the reference's tilt sigma
-   of about 1, and the fully corrected build is well under it. The amplitude the reference implies is between the two,
-   which is a sea unit of its own and is NOT attempted here. Instrument note: this file's tilt reads the shipped build
-   at 3.54/4.22/5.51/6.22/5.26 against the record's 3.94/4.68/5.21/6.02/5.65 for the same build - about ten per cent,
-   from two different 8-bit normal encodings. All three rows above are one instrument; cross-file tilt comparisons carry
-   that ten per cent.
-
-4. THE SKY ARM, ON BOTH SEA BUILDS. Same threshold, same rows, same instrument as the reference row:
-
-     build              share   core50     water R/B   sky linear R/B   mean L
-     shipped            0.0109   5.09 deg     5.034         16.648       0.0394
-     G record           0.0226   1.57 deg     6.270         16.648       0.0534
-     G record k=0.33    0.0163   1.17 deg     2.839          3.279       0.0513
-     G record k=0.37    0.0161   1.17 deg     2.609          2.925       0.0511
-     G record k=0.41    0.0160   1.17 deg     2.404          2.559       0.0510
-     G record k=1.00    0.0150   1.10 deg     0.992          1.000       0.0503
-     G corrected        0.0185   1.33 deg     6.083         16.648       0.0512
-     G corrected k=0.37 0.0147   1.10 deg     2.579          2.925       0.0491
-     G corrected k=1.00 0.0140   1.02 deg     0.982          1.000       0.0484
-     reference          0.0076   1.02 deg     1.210          3.881        -
-
-   k = 0.33 to 0.41 is the range in which our sky's hue sits at the reference's own; the pair is rendered at k = 0.37.
-
-5. THE ANSWER. THE POPULATION EXCESS IS NOT A COLOUR ARTEFACT.
-   - At the reference's own sky hue the record's G carries 0.0161 of the frame above 0.25 against the reference's
-     0.0076, which is 2.1 times. The corrected build carries 0.0147, 1.9 times.
-   - A FULLY GREY SKY still carries 0.0150 (record) and 0.0140 (corrected), which is 2.0 and 1.8 times. There is no
-     hue at which the excess disappears, so hue is not what is producing it.
-   - The control that makes the point: run the 12:10 operation - red scaled alone - on the corrected build and the share
-     reads 0.0079, which is the reference's 0.0076 almost exactly. The constant-luminance arm on the same build reads
-     0.0147. THE TWO NUMBERS DIFFER BY THE LUMINANCE THE RED-ONLY SCALE REMOVES, and that is the whole of the 0.0037.
-
-6. WHAT THE SKY ARM DOES BUY, and it is not nothing:
-   - The core narrows from 1.57 to 1.17 degrees on the record's sea and from 1.33 to 1.10 on the corrected one, against
-     the reference's 1.02. The warm halo was part of the bright core.
-   - Band 4 and band 5 CV come down to 0.63 and 0.42 against the reference's 0.95 and 0.43. Bands 2 and 3 do not move
-     (1.57 and 2.05 against 0.68 and 0.67), so the mid-field contrast is a separate defect.
-   - The water's own R/B stays at 2.6 with the sky at the reference's hue, against the reference water's 1.21, so about
-     half of the water's warmth is NOT the sky - it is sunCol where the shader adds it straight to the water.
-
-7. THE FIVE LINES FOR HIM, in his order:
-   - the shipped sea: broad scattered glitter, a 5.09 degree bright core, 0.0109 of the frame bright;
-   - the endpoint sea: the reference's narrow vertical path, a 1.57 degree core, 0.0226 bright, and its facet tilt
-     spread 0.79 to 1.54 degrees against the reference's roughly 1;
-   - what the path requires: swell and detail at eight per cent of their present amplitude with the detail frequency
-     tripled, which is a visibly calmer ocean than the build has ever had;
-   - what the population was actually measuring: luminance. At the reference's own sky hue the population is still 2.1
-     times the reference's, and a grey sky only reaches 2.0, so the earlier "the population excess is the colour" reading
-     was an artefact of dimming the frame and is withdrawn;
-   - the sky correction: our sky is 4.3 to 6.5 times too red-saturated at the same elevation, correcting its hue to the
-     reference's narrows the core to 1.17 degrees and takes the population from 0.0226 to 0.0161 - and the count is
-     still twice the reference's, so the population is a real unit and the next lever is the reflection floor, not the
-     glint count.
-
-INSTRUMENTS: tests/skyarm.py, native 412x915, the page's sea, t = 12, scene 0, water rows 400 to 907, threshold 0.25
-linear on both images, reference /downloads/ref-original.jpg resampled in linear float at 412 px over 32.2 degrees for
-the band table and read at native for the sky band. CC BY-SA 4.0, Patrickroque01. Nothing shipped: the tree still
-carries the body scale and the specular exponent and nothing else. Public v3 untouched.
+3. PREDICTION, written before the render, with the RATIO as well as the absolute numbers, because a prediction
+   that only says "far rises" cannot tell a place from a busier image:
+     sky band      0.05 % -> 1.5 to 3.5 per cent   (the reference is 2.82)
+     far water     2.81 % -> 5 to 9 per cent       (the reference is 7.26)
+     mid           9.03 % -> 9 to 13 per cent      (mostly the wave field; should rise least in relative terms)
+     near          25.19 % -> 25 to 30 per cent    (dominated by the wave field)
+   The PROFILE is the test: the far-to-near ratio should fall from 0.11 (2.81/25.19) toward the reference's
+   shape, while all four bands do NOT rise together - if every band rises by a similar factor the arm has simply
+   made a busier image and not a place, and that is a refutation even though the far number improved.
