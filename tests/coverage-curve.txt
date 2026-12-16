@@ -1,0 +1,26 @@
+CLOUD COVERAGE: TWO POINTS, AND THE FIRST ONE IS NOT EXPLAINED     2026-12-16 08:01, backing 350, 12 frames
+
+Per-pixel temporal sd, sky band rows 700-1000 and far water rows 1037-1471, 1082x2403, cloudCov set per run:
+
+  coverage 0.00   sky 28.29 per cent (level 0.472)   far 32.91 per cent (level 0.246)
+  coverage 0.34   sky  0.57 per cent (level 0.486)   far 14.39 per cent (level 0.261)   <- shipped, and the CONTROL
+
+THE CONTROL IS WHY THE FIRST ROW CAN BE BELIEVED AT ALL: 0.34 is the shipped value and it reproduces the earlier
+measurement to two decimal places (0.57 and 14.39 against 0.57 and 14.59), so the instrument did not break
+between runs. With the coverage set to ZERO the sky's per-pixel temporal sd is FIFTY TIMES larger, not smaller.
+
+THAT IS NOT WHAT "NO CLOUDS" SHOULD DO, and I am not going to draw a curve through it. A clear sky is a gradient
+and a gradient does not change with time. Three explanations, none yet tested:
+  - with cloudCov 0 the sky loses the layer that was averaging out some other time-varying term, and what is
+    left is dominated by something else that moves (the sun's halo, the tone map's knee, the grain);
+  - the coverage mix feeds a branch that changes the exposure, and a darker sky makes the fixed-amplitude grain
+    a much larger fraction of the level - the grain is +-0.007 absolute, which at level 0.47 is 1.5 per cent
+    and cannot explain 28 on its own, so this is the weakest of the three;
+  - a shader-level error at exactly zero coverage - a divide, a mix with a zero weight - that produces a
+    different regime rather than a clear sky.
+The probe that separates them is one render with the cloud term forced to a constant instead of zero: if the
+sky goes quiet, the term is the driver and zero is a special case; if it stays loud, the noise is coming from
+somewhere else entirely.
+
+So the curve the parent asked for is not ready: it has two points and the first one contradicts the physics.
+Reporting it as "coverage drives the sky" would be exactly the mistake this lane keeps catching.
