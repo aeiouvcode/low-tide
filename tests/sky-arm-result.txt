@@ -1,0 +1,22 @@
+THE SKY ARM, FIRST PASS: SPEEDING THE CLOUD DRIFT IS A NO-OP AT THIS STATE   2026-12-16 07:59
+
+Change: the cloud layer's drift term from t*0.02*windSpd to t*0.12*windSpd, six times faster, nothing else
+touched. Per-pixel temporal sd, 12 frames at backing 350, 1082x2403:
+
+  band   held build   drift x6
+  sky    0.57 pct     0.58 pct
+  far    14.59 pct    14.51 pct
+
+PREDICTION (the parent's target, restated in per-pixel terms): sky 0.57 -> about 3.5 per cent, far water
+unchanged within a third, sky-to-far ratio 0.039 -> about 0.32. REFUTED: six times the drift speed moves the
+sky's per-pixel temporal sd by 0.01 of a percentage point, and the water by 0.08.
+
+WHY, and it is the useful part: the cloud term is not carrying the sky at this scene state. Either cloudCov is
+near zero where the page opens (the last-light state), or windSpd is, and either way the drift has nothing to
+move. So "add motion to the sky" cannot be done by making the existing cloud layer move faster - the layer is
+not visible enough at the state the verdict was given on.
+
+WHAT THAT MEANS FOR THE NEXT PASS: measure the state first. Read cloudCov and windSpd at the opening scroll
+position before changing any constant, because a sky that is static because its cloud coverage is zero needs
+coverage, not speed - and coverage is a look decision, not a drift one. The arm as specified cannot reach its
+target, so it is reverted and its numbers stay here with the reason.
