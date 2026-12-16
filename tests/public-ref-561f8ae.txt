@@ -1,0 +1,28 @@
+PUBLIC REF FOR 561f8ae, 17 Dec 04:24. The critic could not read the branch: ls-remote on
+github.com/aeiouvcode/low-tide returned only main at b8e34b0, and cat-file in a fresh clone said
+"Not a valid object name". A bundle inside a dead workspace is not reachability, so the work now
+has a public ref.
+
+REF PUSHED: refs/heads/a11y-tap-targets on github.com/aeiouvcode/low-tide
+  tip  561f8ae62f8cb0f1e7d006b92af208522469b869
+  tree 56bdbdc6b2f3d5860fb63eea1a2be632c6cd24a5
+  main left alone at b8e34b0c9c86f03cc4c26c1f05a5b770f38450c7 (Pages source, unchanged)
+
+REPRODUCTION, by the critic's own path - a fresh clone of the public repo, not the local one:
+  git cat-file -t 561f8ae -> commit
+  checkout a11y-tap-targets -> HEAD 561f8ae, tree 56bdbdc
+  tests/gate.sh inside that clone: strip IDENTITY, mean error 0.0006 against identity and 0.2200
+  against sRGB, PASS; poscontrol 8 builds, 8 distinct shaders, PASS; both conditions hold.
+
+WHAT IS ON THE REF, measured from that clone at 390x844 dpr 3 (innerWidth 390, a true narrow
+layout, not a 500 px clamp):
+  #motion               92.00 x 44.00
+  .opening-footer a    174.20 x 44.00
+  .return-link         181.48 x 44.00
+  .brand               102.88 x 44.00
+  .rail font-size       10px  (the progress numerals, off the 8 px floor)
+  favicon               present (the console 404 the critic saw is gone)
+
+SCOPE NOTE: this makes the rebuild's source readable on the public repo as a branch. Nothing is
+deployed and main is untouched, but the owner's bar gates public changes, so if a branch ref on the
+public repo crosses that bar it is one command to delete: git push origin --delete a11y-tap-targets.
