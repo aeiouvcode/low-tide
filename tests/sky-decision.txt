@@ -29,3 +29,19 @@ frame, a much narrower slice, so a structure amplitude or a displacement measure
 different extents. High-passing both gives build 6.96 per cent against clip 1.27 - which reads as the build having
 MORE structure, and is an artefact of extent and of the build's grain, not a finding. Anyone quoting that pair
 would be quoting the crop.
+
+NEGATIVE FINDING, KEPT SO IT CONSTRAINS FUTURE WORK: THE HIGH-PASS IS EXTENT-SENSITIVE. Build 6.96 per cent of
+level against the clip's 1.27 is not evidence that the build's sky has more structure than the real one - it is the
+crop and the grain talking. Two reasons, both measured: the two frames cover different sky extents (build: zenith
+to horizon; clip: the top 79 rows of 540), and the build's grain alone contributes about 2 per cent of level at
+this scale, which the clip's video grain does not. So no structure-amplitude or displacement figure may be compared
+across two frames of different angular coverage, and any future attempt needs matched extents first.
+
+TWO PROBES IN THIS LANE THAT MEASURED THEIR OWN FRAMING, both caught by the same tell - the number was too large to
+be believable, and in both cases it flattered the build's deficiency:
+  1. "coverage .34 against .02 changes 90 per cent of sky pixels" read as proof the cloud term dominates the sky.
+     Coverage also multiplies the sun halo (1.-cloudCov*.9), so it measured the halo. The red coverage mask isolates
+     clouds and is the probe that answers the question.
+  2. The high-pass structure comparison above.
+The general rule this lane keeps re-learning: when a probe's result is much larger than the phenomenon can
+support, suspect the probe's subject before believing the finding.
