@@ -1,0 +1,28 @@
+THE CONTROLLED CLOCK: WINDOW DECLARED, SPACING CHECK REPLACED, AND WHAT STILL BLOCKS A FULL RUN   2026-12-16 08:12
+
+1. THE WINDOW IS DECLARED FOR BOTH ARMS BEFORE EITHER RUNS. The clip is 16 frames at 1 fps, so its window is
+   15.0 s. Ours must be the SAME window, not the same frame count at whatever spacing: 16 frames at declared
+   dt 1.0 s of animation time, t0 0.0, window 15.0 s. The clip is NOT resampled and the build's frames are not
+   stretched; both sit on a 1.0 s grid because the clip already does. Twelve frames at 1.0 would have been an
+   11 s window against a 15 s one and the ratio would have been a property of the two protocols.
+
+2. THE SPACING PRECONDITION AS FIRST BUILT IS THE WRONG CHECK AND IT PROVED IT ON ITSELF. The 12-frame shipped
+   run measured a median capture spacing of 7.390 s per frame against a declared 1.000 s of ANIMATION time, with
+   a 6.6 per cent deviation, and FAILED my own 5 per cent tolerance. But with the animation clock pinned to a
+   declared t, wall-clock spacing CANNOT change content - it only costs time - so rejecting a run on it rejects
+   valid runs. The check that actually tests the claim is DETERMINISM: capture the same declared t again at the
+   END of the run and require the pixels to match frame 0 exactly (max difference 1e-6). That is implemented in
+   tclock.py and runs inside every run now. If the clock did not pin content, the repeat would drift; if the tab
+   were replaying live animation, it would drift badly.
+   What the spacing number IS good for: it is the capture cost, and it explains every earlier figure - the old
+   harness sampled 7.3 seconds of live motion per frame and reported it as a frame count.
+
+3. WHAT BLOCKS A FULL RUN: at 7.3-7.4 s per frame a 16-frame run needs about two minutes of wall clock, which is
+   longer than one command window allows, and one attempt died mid-run with the tab detached ("Not attached to an
+   active page"). So the capture must be CHUNKED AND RESUMABLE - frames written to /downloads/lt-tclock-<tag>/NN.png
+   and a run that resumes from the highest index present - exactly as stability.py already does for the wall-clock
+   series. That is the next unit and it is a harness change, not a measurement.
+
+4. NOTHING TEMPORAL HAS BEEN MEASURED YET ON THE CONTROLLED CLOCK. The 3-frame smoke test (sky 0.42 per cent over
+   2 s of animation) proves the clock drives content and that captures are equally spaced in it; it is not a
+   measurement and is not to be quoted. The sky question stays OPEN.

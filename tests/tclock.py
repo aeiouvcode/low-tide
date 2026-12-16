@@ -37,17 +37,27 @@ def page(q=None, patch=None, tag='tclock'):
     open(p,'w').write(html)
     return p
 
-def run(s, n=12, patch=None, tag='tclock'):
+def run(s, n=12, patch=None, tag='tclock', settle=2.0, repeat=False):
     pg = page(patch=patch, tag=tag)
     stamps, stack = [], []
     for k in range(n):
         tv = T0 + k*DT
-        s.goto('file://%s?t=%s&clock=freeze' % (pg, tv), 2.0)
+        s.goto('file://%s?t=%s&clock=freeze' % (pg, tv), settle)
         p = '/tmp/tc-%02d.png' % k
         a = time.time(); s.screenshot(p); b = time.time()
         stamps.append({'k':k, 't':tv, 'mid':0.5*(a+b)})
         stack.append(DC.lum(np.asarray(Image.open(p).convert('RGB'), dtype=np.float64)/255.0))
         os.remove(p)
+    if repeat:
+        # DETERMINISM: the same declared t captured again at the END of the run must reproduce frame 0 exactly.
+        s.goto('file://%s?t=%s&clock=freeze' % (pg, T0), settle)
+        p = '/tmp/tc-rep.png'; s.screenshot(p)
+        rep = DC.lum(np.asarray(Image.open(p).convert('RGB'), dtype=np.float64)/255.0); os.remove(p)
+        d = float(np.abs(rep - stack[0]).max())
+        print('DETERMINISM: frame 0 repeated at the end differs by max %.6f (0 means the declared clock pins content)' % d)
+        if d > 1e-6:
+            print('PRECONDITION FAIL determinism: the same declared t did not reproduce the same frame')
+            os.remove(pg); return 9
     os.remove(pg)
     # PRECONDITION 1: capture spacing matches the declared dt.
     gaps = np.diff([x['mid'] for x in stamps])
