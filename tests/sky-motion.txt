@@ -1,0 +1,33 @@
+PREDICTION BEFORE THE RUN, 2026-12-16 07:55: the sky in this build is a static gradient plus a cloud layer that
+does not move with time, so the sky band's temporal sd will be at or near zero across sixteen frames - far below
+the far water's 0.007 and the near water's 0.031. If so, the far water's staticness is inherited from the sky it
+mirrors rather than being a property of the water, and the cheap fix is a sky with slow temporal structure.
+
+RESULT, 2026-12-16 07:55, sixteen consecutive frames, four whole bands, 1082x2403, held build at backing 350:
+
+  band   device rows     mean    sd        sd as pct of mean
+  sky    700-1000        0.486   0.00024   0.05 %
+  far    1037-1471       0.265   0.00745   2.81 %
+  mid    1500-1750       0.202   0.01827   9.03 %
+  near   1838-2382       0.122   0.03073  25.19 %
+
+  sky-to-far correlation -0.99, sky-to-near +0.85
+
+PREDICTION CONFIRMED: the sky is static to five hundredths of one per cent - it does not move at all in time. And
+the temporal contrast of the water rises monotonically with proximity: 0.05 per cent in the sky, 2.8 in the far
+water, 9.0 in the mid band, 25.2 in the near water.
+
+SO THE FAR WATER'S STATICNESS IS INHERITED, NOT ITS OWN. The far band is reflection-dominated and it mirrors a
+sky that does not change, so a mirror of it cannot move no matter what the wave field does; the water's own
+motion only becomes visible as the view angle brings the wave field into the reflection (mid 9.0, near 25.2).
+The -0.99 sky-to-far correlation says the same thing from the other side: the far band's small variation is the
+inverse of the sky's, which is what a mirror does when the camera or the surface tilts.
+
+THE FIX IS IN THE SKY AND IT IS CHEAP: a sky with slow temporal structure - cloud drifting over tens of seconds,
+a light that changes on the same timescale - gives the far water motion for free, and it makes the scene a place
+rather than a surface. Adding a second wave scale to the far field would be the expensive way to get the same
+result and would leave the sky as static as it is.
+
+WHAT THIS DOES NOT SAY: whether a real far sea varies by 2.8 per cent or by more. The reference photograph is a
+single frame and cannot answer it; a short clip of the same water would, and the lane does not have one. What it
+does say is that 0.05 per cent in the sky is not a property of any real sky, because real clouds move.
