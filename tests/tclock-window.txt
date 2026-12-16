@@ -56,3 +56,11 @@ THE CONTROLLED CLOCK: WINDOW DECLARED, SPACING CHECK REPLACED, AND WHAT STILL BL
    copy now sets uT = (window.__t !== undefined ? window.__t : (elapsed + 10.)), so a declared t IS the animation
    time. This is the same class of fault as the wall-clock one, one level down, and only the two-session comparison
    found it - a single run is perfectly self-consistent either way.
+
+9. RETEST AFTER THE ABSOLUTE-CLOCK FIX: two separate sessions at the same declared t now differ by 4 of 255 at
+   every frame, down from 170. The residual is named: the shader also sets uTg = now/1000. from the WALL clock,
+   which seeds the grain, so spatial structure is reproducible and only the wall-clock-seeded grain differs.
+   Pinning uTg is the last patch, and the two-session identity test must then return exactly 0 before the 16-frame
+   run is worth doing. That test - same declared times, different wall-clock paths, identical pixels required -
+   replaces the clean-run-versus-interrupted-run comparison as the gate, because it is stricter and cheaper: it
+   would have caught this offset, which the clean-versus-interrupted version could have cancelled out.
