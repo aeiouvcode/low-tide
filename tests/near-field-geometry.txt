@@ -24,3 +24,31 @@ WHAT REMAINS: two candidates, and only one is measurable cheaply.
   2. THE AMPLITUDE NONLINEARITY the amplitude probe exposed. If the near field saturates, the fix is in whatever
      saturates, and that is a shader change rather than a measurement.
 The next run does (1) first because it decides whether there is a defect at all.
+
+WHERE THE AMPLITUDE NONLINEARITY BITES, row by row (waveAmp halved against shipped, same bands, absolute sd):
+  fraction   shipped   half   half/shipped   level shipped / half
+  0.0-0.1     0.0382  0.0346      0.90        0.379 / 0.427
+  0.1-0.2     0.0870  0.0863      0.99        0.260 / 0.330
+  0.2-0.3     0.0827  0.0896      1.08        0.178 / 0.244
+  0.3-0.4     0.0888  0.0830      0.93        0.170 / 0.192
+  0.4-0.5     0.0768  0.0768      1.00        0.137 / 0.159
+  0.5-0.6     0.0782  0.0702      0.90        0.140 / 0.138
+  0.6-0.7     0.0744  0.0592      0.80        0.107 / 0.125
+  0.7-0.8     0.0689  0.0527      0.76        0.102 / 0.112
+  0.8-0.9     0.0644  0.0471      0.73        0.105 / 0.102
+  0.9-1.0     0.0534  0.0385      0.72        0.102 / 0.097
+
+THE SPLIT IS CLEAN AND IT IS NOT A SATURATION. From 0.5 of the water depth down, halving the wave amplitude takes
+the motion to 0.72-0.90 of shipped - the near field IS wave-driven. From 0.0 to 0.5 it does not move at all
+(0.90, 0.99, 1.08, 0.93, 1.00, noise around 1.0). SO THE FAR FIELD'S TEMPORAL MOTION IS NOT WAVE MOTION: it does not
+respond to the wave amplitude and must come from something else - the reflection mirroring the sky, the atmosphere
+term, or the LOD ramp's own behaviour.
+
+THAT REFRAMES THE PROFILE: the ramp-then-plateau is not one quantity rising, it is two sources meeting. Near the
+horizon the motion is amplitude-independent; in the foreground it is the waves; the plateau through the middle is
+where they overlap.
+
+WHAT IT MEANS FOR THE OPEN QUESTION: whether the build's profile shape is right cannot be judged until the two
+sources are separated, because a reference sea would have wave motion everywhere. Next measurement: render at
+waveAmp 0 and read the residual profile - the non-wave floor - then ask what the wave-driven profile alone looks
+like.
