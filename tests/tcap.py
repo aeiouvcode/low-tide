@@ -40,6 +40,25 @@ def capture(s, tag, a, b, patch=None):
         print('k=%02d  declared t %.1f s  captured in %.1f s' % (k, T0+k*DT, time.time()-t))
     os.remove(pg)
 
+def capture_pinned(s, tag, a, b, patch=None):
+    """One navigation, then pin the clock per frame: uT = (window.__t||0) + elapsed + 10., and elapsed stops
+    accumulating when window.__pauseMotion is set, so __t alone sets the animation time exactly. No reloads - the
+    repeated navigation is what detached the tab."""
+    d = '/downloads/lt-tclock-%s' % tag; os.makedirs(d, exist_ok=True)
+    pg = page(patch, tag)
+    s.goto('file://' + pg, 3.0)
+    s.evaluate('window.__pauseMotion = true;')
+    for k in range(a, b):
+        f = os.path.join(d, '%02d.png' % k)
+        if os.path.exists(f):
+            print('k=%d present, skipped' % k); continue
+        t = time.time()
+        s.evaluate('window.__t = %s;' % (T0 + k*DT))
+        time.sleep(0.25)
+        s.screenshot(f)
+        print('k=%02d  declared t %.1f s  captured in %.2f s' % (k, T0+k*DT, time.time()-t))
+    os.remove(pg)
+
 def measure(tag, repeat=False):
     d = '/downloads/lt-tclock-%s' % tag
     have = sorted(int(f[:2]) for f in os.listdir(d) if f.endswith('.png') and f[:2].isdigit() and int(f[:2]) < N)
@@ -73,7 +92,11 @@ def measure(tag, repeat=False):
 
 if __name__ == '__main__':
     mode, tag = sys.argv[1], sys.argv[2]
-    if mode == 'capture':
+    if mode == 'pin':
+        a,b = int(sys.argv[3]), int(sys.argv[4])
+        patch = (sys.argv[5], sys.argv[6]) if len(sys.argv) > 6 else None
+        cdp.with_session(412,915,2.626, lambda s: capture_pinned(s, tag, a, b, patch))
+    elif mode == 'capture':
         a,b = int(sys.argv[3]), int(sys.argv[4])
         patch = (sys.argv[5], sys.argv[6]) if len(sys.argv) > 6 else None
         cdp.with_session(412,915,2.626, lambda s: capture(s, tag, a, b, patch))

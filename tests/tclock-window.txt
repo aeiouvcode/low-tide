@@ -41,3 +41,10 @@ THE CONTROLLED CLOCK: WINDOW DECLARED, SPACING CHECK REPLACED, AND WHAT STILL BL
    active page" - on a session that had worked three minutes earlier. The chunked resumable capture in
    tests/tcap.py is written and ready but unproven past its first frame, so the browser connection needs a
    reconnect/retry path before the 16-frame run is attempted again. This is a harness fault, not a measurement.
+
+7. THE PINNED CLOCK WORKS AND IS THE CAPTURE PATH. shader.js computes uT = (window.__t||0) + elapsed + 10. and
+   stops accumulating elapsed when window.__pauseMotion is set, so ONE navigation followed by window.__t = k*DT
+   per frame sets the animation time exactly - no reloads, and the repeated navigation was what detached the tab.
+   Verified: four frames at declared t 0,1,2,3 s captured on one navigation with no detach. COST: about 13 s per
+   frame under current load, so the 16-frame run is a resumable chunked job (tests/tcap.py pin <tag> <from> <to>),
+   not a single command. Nothing temporal is measured yet.
