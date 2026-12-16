@@ -36,3 +36,19 @@ clock needs no new instrument: reload the page at ?t=t0+k*dt for each of the twe
 DECLARED IN THE RECORD, and the capture window becomes a property of the run instead of the machine. The same
 protocol applies to the clip (16 frames at 1 fps = 1.0 s spacing, which is known), so the two numbers become
 comparable for the first time. Do this BEFORE the contrast arm.
+
+THE SKY QUESTION IS OPEN, NOT ANSWERED. Nothing about this build's sky's temporal behaviour is currently known:
+0.57 and 3.51 are both off an uncontrolled harness, so the comparison the entire sky arm rests on is UNMEASURED.
+That is not a setback, it is the correct state, and it is written in those words so nobody quotes six times or
+fifty times at the owner. What is known about the sky is SPATIAL and comes from single frames, which the timing
+fault cannot touch: at coverage zero it is a plain gradient with no stars, dither or banding, and at the shipped
+coverage it carries moving cloud mottling.
+
+THE PRECONDITIONS, BOTH, because they fail differently (tests/tclock.py):
+  1. ROW RANGE - a band statistic must lie inside the range of its own constituent rows' relative sd, else the
+     run fails with the row profile shown. Catches internal inconsistency. It PASSED on the 28.16 run, which is
+     why it is not sufficient.
+  2. SPACING - each run records the MEASURED wall-clock time of every capture beside its declared animation time,
+     and a run whose capture spacing deviates from the declared dt by more than 5 per cent fails with both
+     numbers shown. Catches temporal inconsistency. The clock fixes the content; the timestamps prove the
+     captures arrived when they claim to.
