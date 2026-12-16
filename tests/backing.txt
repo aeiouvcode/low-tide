@@ -1,0 +1,41 @@
+BACKING STORE: THE CEILING, AND WHAT IT IS COUPLED TO          (2026-12-16 04:00-04:06, HEAD 4d3f2ea)
+
+THE QUESTION, from the parent: is the shipped canvas backed at 412x915 CSS, so that the 0.44 the device
+composite kept is a product property, or did the harness force 412x915 so that 0.44 is the harness?
+Answer: neither exactly. The canvas is backed BELOW CSS resolution, and the harness forced a backing HIGHER
+than shipped, so 0.44 understated the gap.
+
+1. THE SHIPPED BACKING, measured on the unmodified page (probe of canvas.width/height and __renderScale):
+      dpr 1.000   canvas 255x567   scale 0.62   CSS 412x915
+      dpr 2.626   canvas 350x777   scale 0.85   CSS 412x915   device 1082x2403
+   On the phone the canvas holds 32 per cent of the device width; the browser upscales it 3.09x.
+   Cause, shader.js applyScale(): base = min(dpr,1.5)*0.62, scale = min(.85, max(.35, base*qScale)),
+   canvas.width = floor(innerWidth*scale). The 0.85 is a cap in CSS-pixel units, so the canvas can never
+   reach one canvas pixel per CSS pixel on any device however fast, and dpr is capped at 1.5 first.
+
+2. THE CEILING CHANGE, measured. Patch: only the two backing-store lines, multiplied by devicePixelRatio,
+   CSS size untouched -> canvas 919x2042 at dpr 2.626.
+   Prediction, written before the run: if the 412-ratio is a backing-size property it rises toward 1.0.
+   REFUTED. At 412 the ratio fell 0.432 -> 0.376: the added detail is what a box downsample to 412 removes.
+   The 412-ratio cannot see a backing-size change, because its reference is pinned to the buffer while the
+   thing under test changed size - the fifth reference error of the night, and the reason to measure at
+   native size instead.
+   Native 1082x2403, no resampling, fine energy: shipped 0.006215 / 0.006225, device-backed 0.009246 /
+   0.009238, ratio 1.488 / 1.480 on two runs. Stable, and the instrument is right.
+
+3. THE FINDING THAT STOPS IT: THE CEILING IS COUPLED TO THE GLITTER. Same device crop (rows 2000-2320,
+   cols 381-701, near water) in both captures:
+      shipped backing      mean L 0.1677   max 0.9509   fraction above 0.5: 0.89 per cent
+      device backing       mean L 0.0712   max 0.1428   fraction above 0.5: 0.00 per cent
+   The device-backed render is 2.4x darker in the near band and has NO pixel above half luminance: the
+   sparkle is gone. So the extra fine energy is dark texture, not light. The specular is tuned to the
+   current backing resolution - the highlights are resolution-dependent, most likely through a derivative
+   or a pixel-width term - and raising the ceiling without touching the specular removes the glitter the
+   whole lane has been chasing. A ceiling change cannot ship alone.
+
+4. COST, NOT MEASURED: 6.9x the pixels per frame (0.27 M to 1.88 M). SwiftShader cannot answer the frame
+   time; the open question is whether a step-down rule picks a sane level on a real device, and what the
+   specular needs to stay lit when it does.
+
+FRAME: compare-backing-1to1-2026-12-16.png (348x906). Two panels, same device crop, enlarged 2.626x so a
+device pixel is a screen pixel, every number in it measured in this run. No recommendation carried.
