@@ -1,0 +1,31 @@
+THE SKY AS A DECISION FOR THE OWNER, WITH THE NUMBERS THAT SURVIVE SCOPING   2026-12-16 13:01
+
+WHAT HE IS BEING ASKED: whether the sky should get visible moving structure, at a magnitude far beyond the shipped
+constants. Not a parameter, a look. No recommendation is carried and nothing is pre-tuned.
+
+THE ONE NUMBER THAT NEEDS NO MATCHING. Per-pixel temporal sd of the sky over the SAME 15.0 s window, on the
+controlled clock, at matched sampling density:
+    build  0.87 per cent (1.00 at native density)
+    clip   3.50 per cent (3.49 at native)
+Resolution-insensitive - both densities agree - so this ratio does not depend on how either was sampled. THE BUILD'S
+SKY MOVES ABOUT A QUARTER AS MUCH AS THE REAL ONE.
+
+WHAT THAT QUARTER IS MADE OF, in the build:
+    structure 0.74 per cent, grain 0.67 per cent, in quadrature. A THIRD OF THE MOTION IN THE BUILD'S SKY IS GRAIN.
+    Structure is not evenly spread: 1.76 per cent at rows 600-700, 0.22 per cent at rows 900-1030.
+
+WHY THE TWO OBVIOUS LEVERS ARE NOT AVAILABLE, measured not argued:
+    CONTRAST  q .55 -> .40 moves the sky's temporal sd 1.00 -> 1.01 and the render by at most 4 of 255. The cloud
+              layer covers 99.4 per cent of the sky band (red coverage mask), so this is not sparseness: the
+              departure between cloud colour and the gradient is a few counts of 255 and .15 of q buys about four.
+    DRIFT     3x the cloud speed leaves the sd at 1.00 and changes the sky by at most 3 of 255 by the end of the
+              window.
+    So neither constant, at any plausible value, closes a factor of four. The layer needs a visibly different
+    colour AND a visibly larger displacement, which changes how the sky reads.
+
+THE DEPARTURE-AND-DISPLACEMENT PAIR ACROSS SURFACES IS NOT MEASURABLE ON THIS FOOTING, and I am not going to
+present one. The build's sky spans from zenith to horizon in frame; the clip's sky is the top 79 rows of a 540-row
+frame, a much narrower slice, so a structure amplitude or a displacement measured over "the sky" is measured over
+different extents. High-passing both gives build 6.96 per cent against clip 1.27 - which reads as the build having
+MORE structure, and is an artefact of extent and of the build's grain, not a finding. Anyone quoting that pair
+would be quoting the crop.
