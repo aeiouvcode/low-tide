@@ -26,3 +26,18 @@ THE CONTROLLED CLOCK: WINDOW DECLARED, SPACING CHECK REPLACED, AND WHAT STILL BL
 4. NOTHING TEMPORAL HAS BEEN MEASURED YET ON THE CONTROLLED CLOCK. The 3-frame smoke test (sky 0.42 per cent over
    2 s of animation) proves the clock drives content and that captures are equally spaced in it; it is not a
    measurement and is not to be quoted. The sky question stays OPEN.
+
+5. THE PRECONDITIONS ARE A PAIR, IN THIS ORDER, because either alone can pass on a useless run:
+   1. STABILITY - frame 0 re-captured at the END of the run must match frame 0 at the start, exactly (max
+      difference 1e-6). Catches a clock that stopped being applied mid-run.
+   2. NON-DEGENERACY - frame 0 against the last frame must differ by more than the grain floor of 0.02, reported
+      as a number. A FROZEN CLOCK IS PERFECTLY DETERMINISTIC, so stability alone would pass on a run that
+      measures nothing; the window has to move. Catches a clock that was never applied at all.
+   3. ROW RANGE - a band statistic must lie inside its own rows (catches internal inconsistency).
+   4. WALL-CLOCK SPACING is a DIAGNOSTIC, not a gate: with the clock pinned it cannot change content, only cost
+      time, and the 6.6 per cent "failure" of a valid run is why it is no longer a precondition.
+
+6. BROWSER FAULT, 08:14: two capture attempts died at the first frame with the tab detached - "Not attached to an
+   active page" - on a session that had worked three minutes earlier. The chunked resumable capture in
+   tests/tcap.py is written and ready but unproven past its first frame, so the browser connection needs a
+   reconnect/retry path before the 16-frame run is attempted again. This is a harness fault, not a measurement.

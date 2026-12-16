@@ -1,0 +1,81 @@
+"""Chunked, resumable capture at DECLARED animation times, for runs too long for one command window.
+
+Frames land in /downloads/lt-tclock-<tag>/NN.png as raw screenshots, so a run can be split across command windows
+and resumed, exactly as stability.py does for the wall-clock series. t = T0 + k*DT is declared, so the frames of a
+resumed run are the same frames the single run would have produced.
+  python3 tests/tcap.py capture <tag> <k_from> <k_to>
+  python3 tests/tcap.py measure <tag> [repeat]
+"""
+import os, sys, json, time, numpy as np
+from PIL import Image
+sys.path.insert(0,'/downloads/lt57/tests')
+import cdp, devicecap as DC
+BANDS = {'sky':(700,1000), 'far':(1037,1471), 'mid':(1471,1900), 'near':(1900,2200)}
+LINE = ('canvas.width=Math.max(1,Math.floor(innerWidth*scale));'
+        'canvas.height=Math.max(1,Math.floor(innerHeight*scale));')
+DT = 1.0; T0 = 0.0; N = 16
+
+def page(patch=None, tag='tcap'):
+    idx = open(os.path.join(DC.ROOT,'index.html')).read()
+    src = open(os.path.join(DC.ROOT,'shader.js')).read()
+    if patch:
+        old,new = patch; assert old in src, 'anchor missing'
+        src = src.replace(old,new,1)
+    src = src.replace(LINE, ('canvas.width=Math.max(1,Math.floor(innerWidth*scale*1.0));'
+                             'canvas.height=Math.max(1,Math.floor(innerHeight*scale*1.0));'), 1)
+    html = idx.replace('<script src="shader.js" defer></script>','<script>%s</script>'%src,1)
+    html = html.replace('<head>','<head>'+DC.NOTEXT,1)
+    p = os.path.join(DC.ROOT,'S-%s.html'%tag); open(p,'w').write(html); return p
+
+def capture(s, tag, a, b, patch=None):
+    d = '/downloads/lt-tclock-%s' % tag; os.makedirs(d, exist_ok=True)
+    pg = page(patch, tag)
+    for k in range(a, b):
+        f = os.path.join(d, '%02d.png' % k)
+        if os.path.exists(f):
+            print('k=%d present, skipped' % k); continue
+        t = time.time()
+        s.goto('file://%s?t=%s&clock=freeze' % (pg, T0 + k*DT), 1.5)
+        s.screenshot(f)
+        print('k=%02d  declared t %.1f s  captured in %.1f s' % (k, T0+k*DT, time.time()-t))
+    os.remove(pg)
+
+def measure(tag, repeat=False):
+    d = '/downloads/lt-tclock-%s' % tag
+    have = sorted(int(f[:2]) for f in os.listdir(d) if f.endswith('.png') and f[:2].isdigit() and int(f[:2]) < N)
+    missing = [k for k in range(N) if k not in have]
+    print('frames present %d of %d; missing %s' % (len(have), N, missing if missing else 'none'))
+    if missing: return 9
+    A = np.stack([DC.lum(np.asarray(Image.open(os.path.join(d,'%02d.png'%k)).convert('RGB'),dtype=np.float64)/255.0) for k in range(N)])
+    if repeat:
+        rep = DC.lum(np.asarray(Image.open(os.path.join(d,'repeat.png')).convert('RGB'),dtype=np.float64)/255.0)
+        dd = float(np.abs(rep-A[0]).max())
+        print('DETERMINISM: repeated t=%.1f differs from frame 0 by max %.6f' % (T0, dd))
+        if dd > 1e-6:
+            print('PRECONDITION FAIL determinism'); return 9
+    # PRECONDITION: NON-DEGENERACY. A frozen clock is perfectly deterministic, so stability alone proves nothing.
+    # The window must MOVE: the first and last frame must differ by more than the grain floor.
+    GRAIN = 0.02
+    dd2 = float(np.abs(A[0]-A[N-1]).max())
+    print('NON-DEGENERACY: frame 0 against frame %d differs by max %.4f (grain floor %.3f)' % (N-1, dd2, GRAIN))
+    if dd2 <= GRAIN:
+        print('PRECONDITION FAIL non-degeneracy: the window is flat, the clock is frozen and the run measures nothing')
+        return 9
+    sd = A.std(axis=0); mean = A.mean(axis=0); rel = 100*sd/np.maximum(mean,1e-6)
+    ok = True; out = []
+    for k,(a,b) in BANDS.items():
+        v = rel[a:b]; band = float(v.mean()); lo,hi = float(v.mean(axis=1).min()), float(v.mean(axis=1).max())
+        if not (lo-1e-9 <= band <= hi+1e-9):
+            ok = False; print('PRECONDITION FAIL rows %s: %.2f outside %.2f..%.2f' % (k,band,lo,hi))
+        out.append('%s %.2f%% (L%.3f, rows %.2f..%.2f)' % (k,band,float(mean[a:b].mean()),lo,hi))
+    print(('OK   ' if ok else 'FAIL ') + 'window %.1f s, dt %.1f, N %d   ' % ((N-1)*DT, DT, N) + '   '.join(out))
+    return 0 if ok else 9
+
+if __name__ == '__main__':
+    mode, tag = sys.argv[1], sys.argv[2]
+    if mode == 'capture':
+        a,b = int(sys.argv[3]), int(sys.argv[4])
+        patch = (sys.argv[5], sys.argv[6]) if len(sys.argv) > 6 else None
+        cdp.with_session(412,915,2.626, lambda s: capture(s, tag, a, b, patch))
+    else:
+        sys.exit(measure(tag, repeat=('repeat' in sys.argv)))
