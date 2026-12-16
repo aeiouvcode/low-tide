@@ -1,0 +1,32 @@
+WATER ON MATCHED EXTENT: THE FAR EDGE AGREES TO 1.00, AND THE DIVERGENCE BELOW IT IS SAND   2026-12-16 13:05
+
+Protocol: each surface's water taken from its own horizon row (build 1030, clip 79) to the bottom of frame (build
+1373 rows, clip 461), bands taken as FRACTIONS of that depth and each resampled to a common 300x300 patch. Both on
+the controlled clock, 16 frames, dt 1.0 s, window 15.0 s.
+
+  water fraction    build     clip     ratio    build L   clip L
+    0.00-0.10       9.76%     9.77%    1.00      0.377     0.460
+    0.10-0.25      35.91%     9.95%    3.61      0.235     0.549
+    0.25-0.50      53.05%     4.04%   13.12      0.154     0.598
+    0.50-0.85      64.15%     2.96%   21.67      0.113     0.598
+
+THE NEAREST-HORIZON BAND, which is the one clean water band in both frames, AGREES TO TWO DECIMALS: 9.76 against
+9.77, a ratio of 1.00. On a matched extent the build's far water is not busier than the real thing at all - it is
+the same. Everything I have said tonight about the far water being 35 per cent or 1.7 times or 3.3 times busier was
+an artefact of comparing bands of different extents and different regions, and it is withdrawn in favour of this.
+
+BELOW THAT BAND THE CLIP STOPS BEING WATER. Its brightness rises to 0.549 and 0.598 and its motion falls to 9.95,
+4.04 and 2.96 per cent - bright, slow, flat: sand and shallow wash, which the earlier census already identified.
+The build's corresponding bands are 0.235, 0.154, 0.113 - dark water with real motion. So the 3.6x, 13x and 22x are
+water against sand, and they say nothing about the water.
+
+WHAT THIS MEANS FOR THE LANE, and it is the strongest water statement available: THE FAR WATER IS RIGHT. On the one
+band where both surfaces show open water over the same fraction of depth, the build's per-pixel temporal motion
+matches the real sea to 1.00. The lane's remaining water question is not the far field at all - it is the near and
+mid field, where the clip offers no water to compare against, so it must be judged on the physical argument and on
+the owner's eye rather than on a ratio.
+
+CAVEAT, stated because it is real: the fractions are of each surface's own water depth, and the two cameras have
+different vertical fields, so 0.00-0.10 is 137 rows of ours against 46 of the clip. It is the closest matching
+available without the clip's field of view, which is not documented. The agreement at the far edge is therefore
+between two bands of the same relative depth, not the same angular size.
