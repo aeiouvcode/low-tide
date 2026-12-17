@@ -3,7 +3,7 @@
 Every number in these files was measured on a live render, and most of them have been revised at least once. Read
 the standing rules first, because each one was paid for.
 
-## The seven rules this lane earned the hard way
+## The eight rules this lane earned the hard way
 
 1. **A RATIO BETWEEN TWO BANDS CARRIES BOTH BAND EDGES.** A profile that ramps steeply at one end turns a ratio
    into a statement about where the cut was made. The near/far "excess" of 1.97 was the far band averaging in the
@@ -42,7 +42,16 @@ the standing rules first, because each one was paid for.
    capture and as `distinct <tag>` on any existing set; it is proved to fire by being run on the degenerate set.
    (`lobe-sweep.txt`)
 
+8. **A CAPTURE MUST PROVE IT IS OF THE NAMED BUILD, NOT MERELY THAT IT MOVED.** Distinctness (rule 7) is a
+   property of the capture; provenance is a property of the subject, and they are different. On 17 Dec two arms
+   captured sixteen distinct frames of the PREVIOUS arm because the page load never committed - rule 7 passed them
+   cleanly, because a stale page still animates. `tests/levers.py` now stamps each page with its own name and content
+   hash, reads the marker back from the loaded document before frame one and refuses on a mismatch, and then checks
+   across arms that no arm's frame 00 is within 25 of 255 of another's. Proved on the four specular arms, each
+   printing "frame 00 differs from every other arm by more than 25 of 255". (`decoupled.txt`)
+
 ## Before you quote a number
+
 
 
 - Check whether it was later withdrawn in the same file or in a later one. Withdrawals are kept in place rather
