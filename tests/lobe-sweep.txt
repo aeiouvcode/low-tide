@@ -111,3 +111,51 @@ frames 08-15 unpatched. They were deleted and recaptured; the arm's 16 frames ar
 all the patched build. The tool asserts a non-empty anchor only when the anchor
 is absent from the source, and an empty string is always present - the guard does
 not catch this.
+
+THE FRAME-00 FEATURE, NAMED (17 Dec 12:54). It is a WARM-UP TRANSIENT present in
+every arm, and the conclusion above does not depend on it.
+
+What was seen. On frame 00 the three lobe arms carry a bright row at 0.50 depth:
+row 1718 median 0.065 and peak 0.55, against 0.0038 and 0.02 on their own frame 02.
+The shipped arm's frame 00 is dark there (0.0123 median, 0.09 peak) and its bright
+rows at that depth arrive at frames 01 and 02 (peaks 0.56 and 0.91).
+
+What it is. The whole water in EVERY arm starts brighter and settles over the first
+three or four frames: water mean 0.0418 -> 0.0385 -> 0.0341 -> 0.0328 (shipped) and
+0.0442 -> 0.0364 -> 0.0318 -> 0.0298 (0.050 arm). The lobe arms carry the same
+warm-up about 6 per cent brighter at frame 00, which is what lifts that row. So the
+feature is a first-frames initialisation transient, strongest in the arms, and not a
+property of lobe width - a bright band at that depth recurs in the shipped arm too
+(0.91 at frame 02, 0.64 at frame 09, 0.61 at frame 12), it simply lands on different
+frames.
+
+Reproducibility, one fresh session. The 0.050 arm was recaptured into a new session
+(tag lobe05c, frames 0-3): water mean 0.0442, 0.0364, 0.0318, 0.0298 and row 1718
+median 0.065, 0.008, 0.0038, 0.0039 - identical to the first capture to four
+decimals, so the transient is a property of the build, not of the session.
+
+DOES THE WARM-UP CARRY THE RESULT? No. The mean frame was recomputed over frames
+1-15 with frame 00 dropped, and every claim above holds and is slightly stronger:
+                     w@0.15   peak   far share  near share  near x shipped
+  shipped all        0.064   0.375    0.0611     0.0003       1.0
+  shipped 1-15       0.067   0.398    0.0563     0.0003       1.0
+  w=0.015 1-15       0.057   0.278    0.0652     0.0014       4.8
+  w=0.050 1-15       0.058   0.302    0.0691     0.0020       7.0
+  w=0.150 1-15       0.041   0.305    0.0746     0.0019       6.6
+The near-quarter bright share rises four to seven times and the far quarter's rises
+16 to 32 per cent whether or not frame 00 is in the average, and the path narrows to
+0.041 of frame width at w=0.15. The warm-up is a nuisance in the first frames, not
+the mechanism behind the regression.
+
+A DEGENERATE CAPTURE, RECORDED. A fresh unpatched capture of the shipped build
+(tag shipc) returned four identical frames - water mean 0.0516 on all four - because
+the unpatched page runs its own clock and 'clock=freeze' holds it. The non-degeneracy
+precondition caught it and it is discarded: the shipped arm's evidence in this file
+is ship16, whose 16 frames are 16 distinct images. It is not used as a control
+anywhere above.
+
+GUARD ADDED. tests/tcap.py now refuses an empty anchor ("empty anchor refused: a
+patch must name the line it replaces") before it touches the shader, and the guard
+was proved to fire by running it with an empty anchor. The rule it came from is
+recorded in tests/README.md as rule 6: a number from one instrument is never quoted
+beside a number from another, and the instrument is named with the number.

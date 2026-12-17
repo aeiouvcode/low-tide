@@ -3,7 +3,7 @@
 Every number in these files was measured on a live render, and most of them have been revised at least once. Read
 the standing rules first, because each one was paid for.
 
-## The five rules this lane earned the hard way
+## The six rules this lane earned the hard way
 
 1. **A RATIO BETWEEN TWO BANDS CARRIES BOTH BAND EDGES.** A profile that ramps steeply at one end turns a ratio
    into a statement about where the cut was made. The near/far "excess" of 1.97 was the far band averaging in the
@@ -25,6 +25,13 @@ the standing rules first, because each one was paid for.
 5. **DISTRUST FIRST THE RESULT THAT FLAVOURS YOUR HYPOTHESIS.** Both bad probes here were large in the direction
    the lane already believed: a coverage probe that measured the sun halo, and a high-pass that measured its own
    crop. When a result is bigger than its own mechanism can explain, suspect the probe's subject. (`sky-decision.txt`)
+
+6. **A NUMBER FROM ONE INSTRUMENT IS NEVER QUOTED BESIDE A NUMBER FROM ANOTHER, AND THE INSTRUMENT IS NAMED
+   WITH THE NUMBER.** The same water measured twice on this lane reads 0.0300 and 19.674, because the two passes
+   used different scales and different regions; quoted side by side they read as a factor of 650 in the sea's
+   motion. Percentages are only ever computed WITHIN one pass. When two passes exist, the pass is named and the
+   absolute numbers are not compared. Three lanes hit this in one night - px against px squared, two contrast
+   thresholds read as one column, and this one - so it is a rule, not an accident. (`lobe-sweep.txt`)
 
 ## Before you quote a number
 

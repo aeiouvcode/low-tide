@@ -19,7 +19,12 @@ def page(patch=None, tag='tcap'):
     idx = open(os.path.join(DC.ROOT,'index.html')).read()
     src = open(os.path.join(DC.ROOT,'shader.js')).read()
     if patch:
-        old,new = patch; assert old in src, 'anchor missing'
+        old,new = patch
+        # AN EMPTY ANCHOR IS NOT A PATCH. str.replace('' , x, 1) inserts at position zero and returns a page that
+        # looks patched but is not, which is how eight unpatched frames were captured on 17 Dec. The membership test
+        # below cannot catch it, because an empty string is always present.
+        assert old, 'empty anchor refused: a patch must name the line it replaces'
+        assert old in src, 'anchor missing'
         src = src.replace(old,new,1)
     src = src.replace(LINE, ('canvas.width=Math.max(1,Math.floor(innerWidth*scale*1.0));'
                              'canvas.height=Math.max(1,Math.floor(innerHeight*scale*1.0));'), 1)
