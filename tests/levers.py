@@ -38,6 +38,9 @@ ARMS = {
     'e2':   [(SPEC, SPEC.replace('mix(4000.,800.,rough)', 'mix(8000.,1600.,rough)'))],
     'i05':  [(SPEC, SPEC.replace('*mix(3.,.35,rough)', '*mix(3.,.35,rough)*.5'))],
     'i2':   [(SPEC, SPEC.replace('*mix(3.,.35,rough)', '*mix(3.,.35,rough)*2.'))],
+    # THE COMBINATION: e05's exponent with i2's weight. Pre-registered additive prediction in decoupled.txt.
+    'e05i2':[(SPEC, SPEC.replace('mix(4000.,800.,rough)', 'mix(2000.,400.,rough)')
+                        .replace('*mix(3.,.35,rough)', '*mix(3.,.35,rough)*2.'))],
 }
 
 def page_list(tag, patches):

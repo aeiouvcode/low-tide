@@ -105,3 +105,85 @@ the shimmer rather than killing it, which is the opposite trade from every earli
 arm. The next unit should combine e05's exponent with i2's weight, because one
 narrows the band and the other cleans the far field, and neither was tested against
 the other.
+
+THE REFERENCE'S PERSISTENCE COLUMN, AND WHY IT CANNOT BE FILLED AS ASKED.
+Persistence in this table is the peak of a FIFTEEN-FRAME MEAN frame at 0.15 depth:
+it needs a time series of the same scene. The reference is ONE PHOTOGRAPH, so it
+has no persistence figure and none can be measured from it. Filling the column
+would mean inventing a denominator, so the column stays empty and the closest
+comparable measure is given instead: the SINGLE-FRAME row peak at 0.15 depth, which
+both can have.
+  reference, one frame       0.954   (water-region max 0.965)
+  shipped                    median 0.918 over 16 frames, range 0.254 - 0.990
+  e05  exp x0.5              median 0.948, range 0.195 - 0.985
+  e2   exp x2                median 0.563, range 0.195 - 0.977
+  i05  weight x0.5           median 0.656, range 0.195 - 0.971
+  i2   weight x2             median 0.911, range 0.195 - 0.982
+Read on that column, e05 is the closest arm to the reference on the row peak as
+well as on width, and e2 and i05 are far from it in the direction of a dimmer,
+less-often-lit row. What the reference's number cannot say is whether its path
+stays lit across time, because a still cannot answer a question about time. If that
+matters - and the invariant below suggests it does - it needs a CLIP of a real
+low-sun sea, which this lane does not have and has asked for once already.
+
+THE INVARIANT, now stated in the record as a property of the mechanism: every arm
+lowers the fifteen-frame-mean peak, in whichever direction it moves the width. The
+shipped configuration therefore sits at an extremum of temporal concentration, the
+least-averaged glint this mechanism produces, and any perturbation of the specular
+spreads it in time. Persistence is not an independent dial; it is the price of every
+other change, and whether that price is worth paying depends on the reference's
+number, which a photograph cannot give.
+
+THE COMBINATION ARM, PRE-REGISTERED BEFORE ITS RENDER. e05's exponent with i2's
+weight, one line, both patches on the specular:
+  width   e05 -34.2, i2 -12.3: additive would be about -40 per cent, near 0.040 of
+          frame width (shipped 0.067, reference 0.030).
+  far     e05 -8.7, i2 -14.5: additive about -22 per cent, near 0.044 (shipped
+          0.0563).
+  sd      both arms raise whole-water sd (+13.6 and +5.4), so the combination should
+          sit above shipped, and the shimmer should survive.
+If the combination lands near those numbers the two levers are independent and each
+is a dial. If it lands SHORT of additive they interact and the interaction is the
+finding. If it lands beyond additive, something non-linear is at work and that is
+the finding.
+
+THE COMBINATION, MEASURED 17 Dec 13:39. e05's exponent with i2's weight. Provenance
+marker read back before frame one and the cross-arm check passed.
+
+  arm       whole sd  4-7     11-16   pathW   persist  far share  near share  row peak
+  shipped   0.0297    0.0543  0.0391  0.067   0.398    0.0563     0.0003      0.918
+  e05       0.0338    0.0589  0.0361  0.044   0.348    0.0514     0.0033      0.948
+  i2        0.0313    0.0545  0.0338  0.059   0.303    0.0482     0.0035      0.911
+  e05i2     0.0386    0.0626  0.0402  0.030   0.395    0.0102     0.0041      0.975
+  reference -         -       -       0.0298  n/a      0.0039     0.0003      0.954
+
+  against shipped   whole%   pathW%   persist%   far%    row peak%
+  e05i2             +29.9    -54.8     -0.8     -81.9    +6.2
+
+IT LANDS ON THE REFERENCE'S PATH WIDTH. 0.030 of frame width against the reference's
+0.0298, from 0.067 shipped - a 54.8 per cent narrowing, and the first arm on this
+lane to reach the reference's number on that axis. The far quarter's bright share
+falls 81.9 per cent, from 0.0563 to 0.0102, against the reference's 0.0039.
+
+IT BEAT THE ADDITIVE PREDICTION IN BOTH COLUMNS, so the two levers are not merely
+independent - they reinforce. Predicted width -40 per cent (0.040), measured -54.8
+(0.030). Predicted far share -22 per cent (0.044), measured -81.9 (0.0102). Whatever
+couples them is not additive: lowering the exponent broadens the lobe and doubling
+its weight raises it, and together they concentrate a bright core inside a narrower
+band than either does alone.
+
+AND IT REFUTES THE INVARIANT I RECORDED ABOVE, WHICH IS WHY THE INVARIANT IS LEFT
+STANDING WITH ITS REFUTATION BESIDE IT. Every single-lever arm lowered the
+fifteen-frame-mean peak, which I read as persistence being the price of any change.
+The combination holds persistence at 0.395 against the shipped 0.398 - a 0.8 per
+cent move - while narrowing the band 54.8 per cent and cleaning the far field 81.9.
+So persistence is not an inevitable price: two levers moved together can pay for
+each other. The invariant was a property of single-lever perturbation, not of the
+mechanism.
+
+WHAT IT COSTS, STATED PLAINLY. Whole-water sd rises 29.9 per cent, the largest
+increase of any arm - this configuration is MORE alive than shipped, not calmer,
+which is the opposite direction from the owner's open question about whether the
+mid-field motion is already too much. The near quarter's bright share rises from
+0.0003 to 0.0041, twelve times shipped and fourteen times the reference's 0.0003:
+the remaining gap to the reference is now the NEAR field, not the path.
