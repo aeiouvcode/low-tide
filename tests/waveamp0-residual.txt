@@ -1,0 +1,55 @@
+THE WAVEAMP-0 RESIDUAL, 17 Dec 06:44-06:46. Two 16-frame captures on the controlled clock at declared
+times 0..15 s, same viewport (1082x2403), same shader (ac3467c28c92):
+  amp0    waveAmp forced to 0 at the line that sets it (waveAmp=mix(.28,1.25,storm) -> 0.)
+  norefl  the reflection removed at the Fresnel mix (col=mix(body,refl,fres) -> col=body), waves at shipped
+
+CONTROL, the one that matters: the SKY bands are identical between the shipped capture and amp0 to three
+decimals at every band above the horizon (0.785/0.785, 0.799/0.799, 0.853/0.853, 1.120/1.120, 2.330/2.330,
+0.917/0.923). The patch touches water only, the declared clock holds, the two runs are comparable.
+Horizon row 1054 in both, against 1033 analytic from camPitch -0.14.
+
+BINS ARE ELEVATION ANGLE FROM THE HORIZON, not rows: uv.y = 1 - 2y/H, elevation = atan((uv.y + camPitch)/1.6)
+from the shader's own ray construction. 0 degrees is the horizon; larger angles are nearer water.
+
+band deg   shipped sd   amp0 sd   amp0/ship   norefl sd   norefl/ship
+0.0-0.5        0.794     0.791        1.00       0.794         1.00
+0.5-1.0        4.110     0.761        0.19       3.074         0.75
+1.0-2.0        9.086     3.548        0.39       4.927         0.54
+2.0-4.0       15.069     9.527        0.63       5.214         0.35
+4.0-7.0       23.387    15.723        0.67       8.783         0.38
+7.0-11.0      23.515    18.097        0.77      10.194         0.43
+11.0-16.0     24.163    18.121        0.75       9.771         0.40
+16.0-22.0     21.830    14.831        0.68      11.259         0.52
+22.0-30.0     19.657     9.465        0.48      12.295         0.63
+
+whole water  19.674    11.769        0.60      10.535         0.54
+water luminance 43.8      54.7                    31.9
+
+THE PREDICTION WAS WRITTEN BEFORE THE RENDER AND NEITHER SIGNATURE MATCHES.
+  Flat across the water would have meant the reflection: the residual is NOT flat - it rises from 0.76 just
+  below the horizon to 18.1 at 7-16 degrees, then falls to 9.5 in the nearest water.
+  Falling with distance would have meant the LOD ramp: the residual FALLS toward the horizon, the opposite
+  of that signature, and it also falls in the foreground, which the ramp does not explain.
+  It peaks in the MID FIELD. The residual is not a single distance-dependent term of either kind.
+
+THE MAGNITUDE, WHICH IS THE FINDING: 60 per cent of the whole water's temporal sd, and 63-77 per cent of it
+in every band from 2 to 22 degrees. In variance terms, 36 to 59 per cent of the water's motion in the mid
+field is not wave motion. The larger finding the prediction named has happened: at middle distances most of
+the sea's temporal motion is not the sea's geometry moving.
+
+WHAT IT IS NOT: it is not nothing. Removing the reflection at full wave amplitude takes the whole-water sd
+from 19.674 to 10.535 (0.54). But the amp0 residual (11.769) is larger than what reflection removal leaves
+behind (10.535), and band by band the amp0 residual is only 38-73 per cent of the variance that reflection
+removal takes away. That is consistent with the reflection being MODULATED by the waves - a rough surface
+scrambles the reflected sky, so removing the waves also removes part of the reflection's variance, and
+removing the reflection also removes part of the wave's visible motion. The terms are not separable by
+either ablation alone.
+
+CAVEAT, AS PRE-REGISTERED: at waveAmp 0 the surface is a flat plane and the water's mean luminance rises
+43.8 -> 54.7 because a flat mirror returns more sky. That is why every number here is binned by elevation
+angle rather than by row; a row-binned comparison would have carried the geometry change into the answer.
+
+NEXT: the two ablations disagree about which term owns the mid-field motion, so the next probe is a crossed
+one - reflection off AND waves off, with specular and fog off in the same frame - to see whether anything
+survives when both named sources are removed. If a residual survives both, the subject becomes the
+atmosphere term or the sky's own animation reaching the water by a path neither ablation touches.
