@@ -1,0 +1,38 @@
+THE DETAIL AT ZERO, 17 Dec 07:04. One 16-frame capture with det set to 0, so the three detail octaves in
+waveN are removed entirely while the waves stay at shipped amplitude. This is the arm that tests the
+cancellation hypothesis directly: if the detail normals were partially undoing the wave normals, removing
+them would RAISE the water's temporal sd.
+
+band deg   shipped   det=0   det0/ship
+0.5-1.0      4.110   4.355      1.06
+1.0-2.0      9.086   9.421      1.04
+2.0-4.0     15.069  13.461      0.89
+4.0-7.0     23.387  22.242      0.95
+7.0-11.0    23.515  24.804      1.05
+11.0-16.0   24.163  21.778      0.90
+16.0-22.0   21.830  22.676      1.04
+22.0-30.0   19.657  19.617      1.00
+
+whole water 19.674  19.741     1.00   (the zero-detail arm is 0.3 per cent HIGHER, not lower)
+water luminance 43.8   42.5
+SKY 2-8 deg control: 1.031 both.
+
+NO CANCELLATION. Removing the detail entirely moves the whole-water sd by +0.3 per cent, which is noise at
+this precision. If the detail normals were subtracting from the wave normals, this arm would have been the
+largest effect in the set; it is the smallest.
+
+SO THE QUADRATURE MODEL IS SIMPLY WRONG, and it should not go into the record as the explanation. The
+reflection's temporal variance is not the sum of independent contributions from the wave normals and the
+detail normals, because the mapping from a normal to a reflected luminance is non-linear and saturating: at
+full amplitude the wave normals already swing the reflected ray across the sky's bright-to-dark structure, so
+adding or removing detail perturbs a signal that is already at its range. With the waves off, the detail is
+the only thing moving and produces 11.769 on its own - a property of the detail-only configuration, not a
+share of the shipped total.
+
+WHAT THE THREE ARMS TOGETHER SAY, and this is the finding to carry:
+  det 0.00 -> 19.741, det 0.30 -> 19.593, det 1.00 -> 19.674 (shipped). Flat to within 0.8 per cent across
+  the whole range of the detail term. At shipped wave amplitude the detail octaves do not matter at all.
+  The mid-field shimmer is the wave normals sweeping the sky's spatial gradient through the reflection, and
+  nothing else in the surface contributes measurably to it.
+
+The look question for the owner is unchanged and now rests on a clean mechanism: waves plus a mirror.
