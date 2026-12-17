@@ -579,3 +579,43 @@ reads 0.571 in this run and read 0.471 in an earlier one, both from the same fil
 the same region by my reading of the code. Until that is explained neither figure
 should be used as a hard band; the band in the pre-registrations above used 0.471 and
 that band is now suspect.
+
+THE 0.571 IS EXPLAINED AND THE 0.471 BAND STANDS. In the diagnostics run I passed OUR
+horizon row (1033) to the reference image instead of its own (1257), so the "near
+quarter" was taken from a different and brighter part of the photograph. Re-derived
+with the right horizon the reference's near peak is 0.4714, reproducing the earlier
+figure to three decimals from the same file (md5 9c6061fe...). So the hard band is
+real and stays. The mistake also means the reference's row in the earlier
+characterisation (87 components, top-1 0.11, top-3 0.25) was computed on the WRONG
+region; the corrected numbers are below and they replace it.
+
+CORRECTED CHARACTERISATION, reference horizon 1257, ours 1033, FRAME columns:
+  image     n    area    peak   comp px: q1  med   q3   max    top-1  top-3
+  reference 54   0.0003  0.471  2.0   2.0   9.8  35.0   0.08   0.24
+  shipped    8   0.0029  0.721  3.8   6.8  18.5  88.0   0.55   0.95
+  fq3        7   0.0018  0.738  2.5   3.0   6.5  33.5   0.56   0.92
+  ch22       6   0.0028  0.791  4.2   8.0  19.6 127.5   0.53   0.84
+
+THE SHAPE IS A TAIL, NOT A UNIFORM OFFSET. Shipped quartiles are 3.8 / 6.8 / 18.5
+with a maximum of 88 px, so there are a few large slabs and some small specks; the
+reference is 2.0 / 2.0 / 9.8 with a maximum of 35. The medians differ by 3.4 times and
+the maxima by 2.5, so "every glint is N times too big" is false: our small components
+are close to the reference's and our large ones are not. A fix that reduces the average
+without changing the shape has not fixed it.
+
+AND THE PER-COMPONENT RATIO DEPENDS ON ITS CURRENCY, WHICH HAS TO BE NAMED. Bright
+area per component is 0.00036 of our region against 0.0000056 of the reference's - a
+ratio of 64 - and that is the comparison for how big a glint READS, because a fraction
+of the frame looks the same whatever the capture resolution. In pixels it is 134 against
+17.5, a ratio of 7.7, and that is the comparison for shader work, because it is the
+number of samples a glint covers. The two differ by the 8.5 times more pixels the
+photograph has in the same near quarter. Rule 2 again: the statistic must match the
+question, and so must its currency.
+
+THE COMPOSITION NULL IS REINTERPRETED AS A CONFIRMATION, as instructed. Shifting the
+pan by 0.29 of the frame width left the bright-pixel centroid at 0.500 against 0.501,
+and a bright region made of eight slabs spanning the width has its centroid at the
+centre of the frame wherever the path is - so the pan test could not discriminate, and
+its failure to move the centroid is evidence FOR the fragmentation reading rather than a
+null. The path-moved render should not be tried again until the fragmentation is fixed,
+because the statistic it relies on cannot tell the two hypotheses apart.
