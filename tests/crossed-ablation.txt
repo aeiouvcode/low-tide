@@ -1,0 +1,43 @@
+THE CROSSED ABLATION AND THE LOBE ARM, 17 Dec 06:49-06:53. Three 16-frame captures on the controlled clock,
+same viewport (1082x2403) and shader as the amp0 run, binned by elevation angle from the horizon:
+  xall  waves off AND reflection off AND specular off AND fog off, all four in one frame
+  lobe  the reflection's sample direction averaged over three taps +-0.015 in x and y, everything else shipped
+
+CONTROL: the sky band 2-8 degrees above the horizon reads 1.031 in the shipped capture, 1.031 in xall and
+1.031 in lobe - the ablations touch water only and the clock holds.
+
+band deg   shipped   amp0   norefl   xall
+0.5-1.0       4.110   0.761   3.074   0.663
+1.0-2.0       9.086   3.548   4.927   0.650
+2.0-4.0      15.069   9.527   5.214   0.938
+4.0-7.0      23.387  15.723   8.783   2.033
+7.0-11.0     23.515  18.097  10.194   3.029
+11.0-16.0    24.163  18.121   9.771   3.599
+16.0-22.0    21.830  14.831  11.259   3.825
+22.0-30.0    19.657   9.465  12.295   3.820
+
+whole water  19.674  11.769  10.535   3.310     (xall is 0.17 of shipped, 2.8 per cent of its variance)
+water luminance 43.8    54.7    31.9    19.8
+
+THERE IS NO THIRD OWNER OF CONSEQUENCE. With waves, reflection, specular and fog all removed the water's
+temporal sd falls from 19.674 to 3.310. What survives is small and rises toward the foreground (0.65 at 1-2
+degrees to 3.8 at 16-30) - the shape of what is left when the surface is a dark unreflective plane, which is
+the body/sss/foam terms and the grain, not a hidden mechanism. The mid-field shimmer is these two coupled
+terms and nothing else.
+
+THE LOBE ARM IS A NEGATIVE RESULT AND IT IS INFORMATIVE. Averaging the reflected direction over three taps
++-0.015 rad (about 0.9 degree) leaves the water's temporal sd where it was: whole water 20.014 against 19.674
+shipped, ratio 1.02, every band between 0.94 and 1.08. So the flicker is NOT the mirror sampling the sky too
+sharply. A spatially blurred reflection still flickers, because what is moving is the SKY ITSELF - the clouds
+animate and the water reports that motion. Blurring the sample cannot average away a change that happens in
+time.
+
+WHAT THAT MEANS FOR THE FIX: the product-level reading stands - the mid-field water shimmers without moving -
+but the lever is not lobe width at this scale. It is either a much wider lobe, which would visibly smear the
+glitter path and is a composition change rather than a tuning change, or a temporal one: reflecting a slightly
+lagged or time-averaged sky so the water reports a slower sky than the one above it. The second is a real
+product change with a visible cost and belongs to the owner.
+
+NOT TRIED: a wider lobe (0.05-0.2 rad), which would separate "too sharp" from "too fast" properly. If the lane
+goes there it should be one arm at two widths with the glitter path measured in the same frames, because a
+lobe wide enough to move the sd may also be wide enough to lose the path.
