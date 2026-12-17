@@ -362,3 +362,21 @@ even though the patch sits behind cap=smoothstep(26.,4.,d), so the near-only gat
 not isolating the near field as its smoothstep claims. Either the gate leaks or the
 octave feeds the normal that the far reflection also uses; either way the "secondary
 check" above failed and that is the second thing this arm did not hold.
+
+THE "GATE LEAKS" CLAIM IS WITHDRAWN, ONE CHECK LATER, AND THE GATE IS ALREADY WHERE IT
+SHOULD BE. The octave's contribution to the NORMAL is itself multiplied by cap:
+  n=normalize(n+vec3(q0-qx,0.,q0-qz)*0.35*cap);        // cap=smoothstep(26.,4.,d)
+so the patch is gated at the normal, which is one step earlier than the colour term -
+the isolation the last paragraph said was missing is already in the shader. And the
+far-share difference that provoked the claim does not survive single frames:
+  arm      far bright share, median over 16 frames (range)
+  shipped  0.0027 (0.0013 - 0.0045)
+  fq8      0.0022 (0.0012 - 0.0038)
+fq8's far share is LOWER than shipped's, not 10 per cent higher, and the two ranges
+overlap across most of their width. The +10 per cent was the fifteen-frame mean again
+- the third time in one session that an absolute or near-absolute statistic on a mean
+produced a claim the frames do not support, which is rule 9 restated.
+
+WHAT SURVIVES OF fq8: the peak fall (0.721 -> 0.477 on single frames, consistent with
+narrower lobes catching less light) and the count and area moves. What does not: any
+claim that the arm disturbed the far field.
