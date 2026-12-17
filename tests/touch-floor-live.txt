@@ -34,3 +34,18 @@ question. Until then it is a one-line deploy candidate that fixes a real defect 
 ACCEPTANCE AFTER DEPLOY: re-run the same elementFromPoint sweep on the served page; it should read 44 and
 45. If it reads 32 and 38, the deploy did not take the CSS. Until something ships, the live page still
 measures 32 and 38 and that is the honest state.
+
+THE THIRD SELECTOR IS INERT ON THIS LINE, AND THAT CORRECTS MY OWN EARLIER SENTENCE. I said the rule "also
+covers the opening SCROLL TO ENTER link". It does not, because the served build has no such link: the live
+index.html contains exactly three interactive elements -
+
+  <a href="#opening" class="brand">    102.9 x 44  - already over the floor, untouched
+  <a class="return-link" href="#opening">  186.4 x 37  - fixed to a 45 px hit band
+  <button id="motion">                  80.5 x 32  - fixed to a 44 px hit band
+
+and "SCROLL TO ENTER" appears nowhere in it. That matches the core-loop lane's finding that these two are the
+only controls on the page. The .opening-footer a selector is inert here; it matters on the rebuild, where that
+link exists, and extending the same rule there is deliberate rather than accidental.
+
+So the audit that applies to every control on the served page is complete: three interactive elements, the
+two short ones measured before and after, and the one that was already compliant left alone.
