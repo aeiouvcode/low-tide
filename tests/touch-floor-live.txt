@@ -1,0 +1,36 @@
+HIT AREAS ON THE SERVED PAGE, 17 Dec 09:50. Branch live-touchfloor off live-b8e34b0, commit e39dfa7
+(tree 8c2b031). One CSS change: #motion, .opening-footer a and .return-link get an invisible 44 px tall
+layer centred on the drawn control, 10 px wider each side, pointer-events auto.
+
+BEFORE, measured on the served page at 390x844 with an elementFromPoint sweep every pixel around each
+control's centre (the HIT band, not the element box):
+  #motion       box 80.5 x 32, hit band 32 px tall
+  .return-link  box 186.4 x 37, hit band 38 px tall
+Same at 320 and 412.
+
+AFTER, same sweep, same three widths, on a local build of the branch:
+  #motion       hit band dy -22..+21  = 44 px
+  .return-link  hit band dy -23..+21  = 45 px (44 plus the box's own rounding)
+Element boxes unchanged to a tenth of a pixel: #motion 80.5 x 32 at [283.5, 22], .return-link 186.4 x 37 at
+[26, 486.4], brand 102.9 x 44 at [26, 16] - identical to the live page. Nothing moved.
+
+OVERLAP AUDIT, because an invisible layer's failure mode is covering the wrong control. Every element
+sampled inside each expanded rect, at 390:
+  #motion rect 100 x 44 at [274, 16]: header.mast (inert, 18 samples), button#motion (171). Nothing else,
+    and the brand link is at x 26..129, far outside the rect.
+  .return-link rect 206 x 44 at [16, 483]: a.return-link only (378 samples). No body text inside the rect,
+    so nothing becomes unselectable.
+No second interactive element falls inside either layer.
+
+REJECTED FIRST: making the chip's box 44 tall with the pill drawn by a pseudo-element at 6 px inset moved
+the brand from y 16 to y 22 (the mast row grew) and changed the pill's width by 8 px. That is a look change
+dressed as a hit-area change. The invisible layer gets the same hit height with zero layout movement.
+
+SHELF LIFE, and it has an expiry condition: live-touchfloor exists only to fix the page people can reach
+today. a11y-tap-targets 5b8a422 is the rebuild and already carries 44 px controls. THE MOMENT THE REBUILD
+SHIPS, live-touchfloor IS OBSOLETE AND SHOULD BE DELETED rather than left as a second answer to a settled
+question. Until then it is a one-line deploy candidate that fixes a real defect on the live page.
+
+ACCEPTANCE AFTER DEPLOY: re-run the same elementFromPoint sweep on the served page; it should read 44 and
+45. If it reads 32 and 38, the deploy did not take the CSS. Until something ships, the live page still
+measures 32 and 38 and that is the honest state.
