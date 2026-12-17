@@ -234,3 +234,30 @@ near field is lit and wrong about how bright the lit part is. Both halves belong
 the constraint: hold the share at 0.0003 AND raise the near peak from 0.147 toward
 0.471. An arm that satisfies only the share - as every arm so far has - has not
 matched the reference's near water, it has matched one statistic of it.
+
+WITHDRAWN, IMMEDIATELY: "THE NEAR FIELD NEVER CROSSES 0.25 LINEAR." That column was
+measured on the FIFTEEN-FRAME MEAN, and a mean is not an image of anything that ever
+existed: a glint that occupies a small area in one frame is averaged away. Measured
+on the frames themselves, the near quarter crosses 0.25 in most frames and its peak
+is brighter than the reference's:
+  arm      near-field per-frame max   median  p90    max    frames above 0.25
+  shipped                            0.721   0.928  0.936   9 of 16
+  e05i2                              0.811   0.973  0.977   9 of 16
+  reference, one frame               0.471
+So our near highlights exist, are brighter at the peak than the reference's, and
+appear in more than half the frames. What is true is narrower: they are TRANSIENT
+and SMALL IN AREA, so they vanish from a fifteen-frame mean, and the reference's
+0.00030 above 0.25 in a single photograph is a statement about one instant.
+
+RULE THIS EARNS, alongside rule 6: AN ABSOLUTE THRESHOLD IS APPLIED TO A SINGLE
+FRAME, NEVER TO A TEMPORAL MEAN. A mean answers "how persistently", and reading an
+absolute brightness off it answers a question about a picture nobody can see. Every
+absolute-brightness column in this lane's tables must say which it is.
+
+CONSEQUENCE FOR THE NEXT UNIT. The argument that the near field needs a
+range-dependent narrowing rested on the zero in that column, and the zero is gone.
+The near field's measured deficiency is not peak brightness - it is that the glints
+are transient and small, which is a duty-cycle and footprint question, and the
+reference's single frame cannot tell us its duty cycle. So the range-dependence
+hypothesis is not refuted, but its stated reason is, and it should not be built on
+until the premise is restated.
