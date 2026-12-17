@@ -126,13 +126,15 @@ stays lit across time, because a still cannot answer a question about time. If t
 matters - and the invariant below suggests it does - it needs a CLIP of a real
 low-sun sea, which this lane does not have and has asked for once already.
 
-THE INVARIANT, now stated in the record as a property of the mechanism: every arm
-lowers the fifteen-frame-mean peak, in whichever direction it moves the width. The
-shipped configuration therefore sits at an extremum of temporal concentration, the
-least-averaged glint this mechanism produces, and any perturbation of the specular
-spreads it in time. Persistence is not an independent dial; it is the price of every
-other change, and whether that price is worth paying depends on the reference's
-number, which a photograph cannot give.
+PERSISTENCE IS CONSERVED UNDER SINGLE-LEVER CHANGE AND NOT UNDER PAIRED CHANGE.
+This replaces an earlier sentence of mine in this file that said persistence was the
+price of every other change: every SINGLE-lever arm lowered the fifteen-frame-mean
+peak, in whichever direction it moved the width, and the paired arm held it at 0.395
+against 0.398 while narrowing 54.8 per cent and cleaning the far field 81.9. So the
+shipped configuration is not at an extremum, it is on a MANIFOLD: there is a family
+of configurations along which persistence is held while width and far share move,
+and the way to search it is with PAIRED levers that trade against each other, not
+with single levers. Every future probe on this lane should be a pair.
 
 THE COMBINATION ARM, PRE-REGISTERED BEFORE ITS RENDER. e05's exponent with i2's
 weight, one line, both patches on the specular:
@@ -187,3 +189,19 @@ which is the opposite direction from the owner's open question about whether the
 mid-field motion is already too much. The near quarter's bright share rises from
 0.0003 to 0.0041, twelve times shipped and fourteen times the reference's 0.0003:
 the remaining gap to the reference is now the NEAR field, not the path.
+
+THE CONFLICT THIS ARM OPENS, RECORDED FOR THE RETURN LIST AND NOT ASKED NOW.
+The combination that matches the reference's path width is also the most alive
+configuration this lane has measured - whole-water sd +29.9 per cent, the largest of
+any arm - and the owner's standing question is whether the mid-field motion is
+already too much. So reference-match and motion budget point in OPPOSITE directions
+here: the arm that looks most like the photograph moves the sea away from the
+motion he has been asking about. That is not a technical question and it is not
+mine to settle; it is his taste against a photograph's. It goes on the return list
+beside the motion question, to raise when he is back, and it is NOT a win to be
+reported as one.
+
+THE NEAR FIELD IS NOW THE FURTHEST AXIS, which follows from the same table: the
+near quarter's bright share is 0.0041 against the reference's 0.0003, fourteen
+times, the largest relative gap left, while the path width is now within 0.7 per
+cent of the reference's. The next unit belongs there.
