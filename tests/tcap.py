@@ -54,6 +54,38 @@ def page(patch=None, tag='tcap'):
     html = html.replace('<head>','<head>'+DC.NOTEXT+'<script>window.__t=%s;</script>'%T0,1)
     p = os.path.join(DC.ROOT,'S-%s.html'%tag); open(p,'w').write(html); return p
 
+
+def assert_distinct(tag, files=None):
+    """EVERY CAPTURE ASSERTS ITS FRAMES ARE DISTINCT.
+
+    WHY THIS LINE AND NOT A STRONGER ONE. A frozen clock produces perfectly reproducible frames, so determinism and
+    stability both read as a PASS on a run that measured nothing: on 17 Dec an unpatched capture of the shipped build
+    returned four identical frames because the page ran its own clock under clock=freeze. Every other check in this
+    harness passes on that run. Distinctness is the cheapest test that fails on it, and it costs one hash per frame.
+
+    repeat.png is excluded on purpose: it is the determinism control and is SUPPOSED to equal frame 00.
+    """
+    import hashlib
+    d = '/downloads/lt-tclock-%s' % tag
+    if files is None:
+        files = sorted(f for f in os.listdir(d) if f.endswith('.png') and f[:2].isdigit())
+    files = [f for f in files if f != 'repeat.png']
+    seen = {}
+    dupes = []
+    for f in files:
+        h = hashlib.sha256(open(os.path.join(d, f), 'rb').read()).hexdigest()
+        if h in seen:
+            dupes.append((seen[h], f))
+        else:
+            seen[h] = f
+    if len(files) < 2:
+        print('distinct: %d frame(s) in %s, nothing to compare' % (len(files), tag)); return 0
+    if dupes:
+        raise SystemExit('NON-DEGENERACY FAIL: %d of %d frames in %s are byte-identical (%s) - a frozen clock or a '
+                         'dead canvas, not a measurement' % (len(dupes), len(files), tag,
+                         ', '.join('%s=%s' % p for p in dupes[:6])))
+    print('distinct: %d of %d frames in %s all differ' % (len(files), len(files), tag)); return 0
+
 def capture(s, tag, a, b, patch=None):
     d = '/downloads/lt-tclock-%s' % tag; os.makedirs(d, exist_ok=True)
     pg = page(patch, tag)
@@ -65,6 +97,7 @@ def capture(s, tag, a, b, patch=None):
         s.goto('file://%s?t=%s&clock=freeze' % (pg, T0 + k*DT), 1.5)
         s.screenshot(f)
         print('k=%02d  declared t %.1f s  captured in %.1f s' % (k, T0+k*DT, time.time()-t))
+    assert_distinct(tag)
     os.remove(pg)
 
 def capture_pinned(s, tag, a, b, patch=None):
@@ -90,6 +123,7 @@ def capture_pinned(s, tag, a, b, patch=None):
         time.sleep(0.35)
         s.screenshot(f)
         print('k=%02d  declared t %.1f s  captured in %.2f s' % (k, T0+k*DT, time.time()-t))
+    assert_distinct(tag)
     os.remove(pg)
 
 def measure(tag, repeat=False):
@@ -133,5 +167,7 @@ if __name__ == '__main__':
         a,b = int(sys.argv[3]), int(sys.argv[4])
         patch = (sys.argv[5], sys.argv[6]) if len(sys.argv) > 6 else None
         cdp.with_session(412,915,2.626, lambda s: capture(s, tag, a, b, patch))
+    elif mode == 'distinct':
+        sys.exit(assert_distinct(tag))
     else:
         sys.exit(measure(tag, repeat=('repeat' in sys.argv)))

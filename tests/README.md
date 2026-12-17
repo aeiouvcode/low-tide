@@ -3,7 +3,7 @@
 Every number in these files was measured on a live render, and most of them have been revised at least once. Read
 the standing rules first, because each one was paid for.
 
-## The six rules this lane earned the hard way
+## The seven rules this lane earned the hard way
 
 1. **A RATIO BETWEEN TWO BANDS CARRIES BOTH BAND EDGES.** A profile that ramps steeply at one end turns a ratio
    into a statement about where the cut was made. The near/far "excess" of 1.97 was the far band averaging in the
@@ -33,7 +33,17 @@ the standing rules first, because each one was paid for.
    absolute numbers are not compared. Three lanes hit this in one night - px against px squared, two contrast
    thresholds read as one column, and this one - so it is a rule, not an accident. (`lobe-sweep.txt`)
 
+7. **EVERY CAPTURE ASSERTS ITS FRAMES ARE DISTINCT.** A frozen clock produces perfectly reproducible frames, so a
+   run that measured nothing passes determinism, stability and every other check in the harness. On 17 Dec an
+   unpatched capture of the shipped build returned four identical frames, because the page ran its own clock under
+   `clock=freeze`; the same mechanism, on the same afternoon, moved the ocean lane's foam because advection
+   accumulated from the page's real-time clock while the harness fed a frame-indexed one. A control that freezes the
+   harness's clock does not freeze the page's. `tests/tcap.py` now runs `assert_distinct` at the end of every
+   capture and as `distinct <tag>` on any existing set; it is proved to fire by being run on the degenerate set.
+   (`lobe-sweep.txt`)
+
 ## Before you quote a number
+
 
 - Check whether it was later withdrawn in the same file or in a later one. Withdrawals are kept in place rather
   than deleted, with the reason, so the refutation stays rebuildable.

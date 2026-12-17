@@ -159,3 +159,13 @@ patch must name the line it replaces") before it touches the shader, and the gua
 was proved to fire by running it with an empty anchor. The rule it came from is
 recorded in tests/README.md as rule 6: a number from one instrument is never quoted
 beside a number from another, and the instrument is named with the number.
+
+FLEET RULE 7, ADDED. EVERY CAPTURE ASSERTS ITS FRAMES ARE DISTINCT. tests/tcap.py
+now hashes the frames at the end of every capture (and as `distinct <tag>` on any
+existing set) and refuses a set containing a byte-identical pair, because a frozen
+clock is perfectly deterministic and passes determinism, stability and every other
+check in this harness. Proved by being made to fail: `distinct shipc` - the
+degenerate capture recorded above - returns "NON-DEGENERACY FAIL: 3 of 4 frames in
+shipc are byte-identical" and exits 1, while the 0.050 arm and ship16 both report
+16 of 16 frames distinct. repeat.png is excluded on purpose: it is the determinism
+control and is supposed to equal frame 00.
