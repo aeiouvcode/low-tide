@@ -1,0 +1,113 @@
+LOBE SWEEP AT TWO WIDTHS, GLITTER PATH IN THE SAME FRAMES
+2026-12-17, lane LOW TIDE, rebuild-eba3df3 water engine.
+
+WHAT IS SWEPT. One line, the reflection lobe width:
+  vec3 refl=sky(r,rough)*mix(1.,.72,smoothstep(24.,7.,dist));
+Each arm replaces sky(r,rough) with a 3-tap average of the sky sampled at directions
+r, r+(w,0,0), r+(0,w,0), normalized. w is the ONLY difference between arms:
+  w = 0.000  shipped (frames /downloads/lt-tclock-ship16)
+  w = 0.015  the earlier lobe arm (/downloads/lt-tclock-lobe)
+  w = 0.050  this sweep, arm A (/downloads/lt-tclock-lobe05)
+  w = 0.150  this sweep, arm B (/downloads/lt-tclock-lobe15)
+Nothing else changes: same commit tree, same 16 declared frames t=0..15 s, same
+1082x2403 device, grain pinned (TCLOCK_UTG=0), same pin procedure.
+
+WHY TWO WIDTHS. The 0.015 arm moved whole-water sd from 19.674 to 20.014 - it did
+not answer the question, it only showed that a 0.9 degree lobe is too small to
+separate from the shipped one. Two wider arms bracket the scale at which the
+reflection stops carrying the sky's spatial gradient.
+
+PREDICTION (written after chunk 1 of arm A was captured, before any frame was
+measured; disclosed rather than backdated). If the mid-field shimmer is the wave
+normals sweeping the sky's spatial gradient, sd in the mid bands falls as w grows
+and the glitter path WIDENS and DIMS as the sky is averaged over a larger cone.
+If instead the shimmer is specular or grain, the path width is unchanged and the
+mid bands move together. Expectation on the numbers: mid bands (4-16 deg) down
+more than 15 per cent at w=0.15; near water (16-30 deg) down less, because the
+near term is already multiplied by mix(1,.72,...) and carries less reflection.
+
+WHAT IS MEASURED, ON THE SAME 16 FRAMES PER ARM.
+  sd by elevation band, whole water, on linear luminance: bands 0.5-1, 1-2, 2-4,
+    4-7, 7-11, 11-16, 16-22, 22-30 degrees below the horizon (uv.y=1-2y/H,
+    elev=atan((uv.y+camPitch)/1.6), camPitch -0.14, horizon row 1054).
+  glitter path, on the temporal MEAN frame of those same 16: the central column
+    interval holding 50 and 80 per cent of bright water pixels (linear luminance
+    > 0.25, the lane's absolute threshold) at relative depths 0.15, 0.50, 0.75
+    below the horizon, as a fraction of frame width; plus peak luminance and
+    bright share of the water region.
+  near-water term: the same two statistics restricted to 16-30 deg, stated per
+    arm, so the width's effect on the near water is not inferred from the mid.
+
+RULES. Each arm is judged blind against the shipped arm, never against itself.
+A reverted arm keeps its numbers and the reason.
+
+RESULT. Measured 2026-12-17, four arms, 16 frames each, one instrument on all
+four. "whole" is the mean temporal sd over all water below 0.5 deg depth, in
+0-1 linear luminance. Per cent is against the shipped arm.
+
+  arm w(rad)  whole sd   4-7 deg   7-11 deg  11-16 deg  16-22 deg  22-30 deg
+  0.000       0.0300    0.0540    0.0420    0.0390     0.0300     0.0210
+  0.015       0.0290     0.0%     +11.9%    -15.4%     -6.7%      +4.8%      -3.3% whole
+  0.050       0.0290    -3.7%      +9.5%    -17.9%    -10.0%      +4.8%      -3.3% whole
+  0.150       0.0270    -7.4%      +4.8%    -23.1%    -13.3%       0.0%     -10.0% whole
+
+GLITTER PATH, on the temporal mean frame of the same 16, half-maximum width of
+the bright band at 0.15 of the water's depth below the horizon (row 1033):
+  w=0.000  width 0.064 of frame, span 0.652-0.778, peak 0.375
+  w=0.015  width 0.053, span 0.618-0.767, peak 0.270  (-17.2% width, -28.0% peak)
+  w=0.050  width 0.060, span 0.627-0.773, peak 0.286  ( -6.2% width, -23.7% peak)
+  w=0.150  width 0.043, span 0.627-0.725, peak 0.289  (-32.8% width, -22.9% peak)
+The half-max test at 0.50 and 0.75 depth is not usable on the mean frame: the row
+peak there is 0.047-0.082 against a 0.013-0.022 baseline, so "half maximum" is a
+0.02-0.03 signal and the numbers move with noise. Only the 0.15-depth row is
+reported as a path width; the other two are in the raw table and are not quoted.
+
+NEAR-WATER TERM, stated per arm (this is what each width does to the near water):
+bright share of the water region, threshold median + 0.5 (peak - median), own
+statistics per field, on the mean frame:
+  far quarter   w=0: 0.0611 -> 0.015: 0.0680 (+11.3%) -> 0.050: 0.0730 (+19.5%)
+                -> 0.150: 0.0778 (+27.3%)
+  near quarter  w=0: 0.0003 -> 0.015: 0.0013 (4.3x) -> 0.050: 0.0020 (6.7x)
+                -> 0.150: 0.0018 (6.0x)
+So widening the lobe does not smooth the near water: it puts six times as many
+bright pixels into it and raises the far field's bright share by up to 27 per
+cent. Averaging three sky directions adds light where the single sample missed
+the sun path; it does not remove the sparkle.
+
+VERDICT: NEGATIVE, and the prediction is partly refuted. I predicted the mid
+bands (4-16 deg) would fall together by more than 15 per cent at w=0.15. They do
+not: 11-16 falls 23.1 per cent, 4-7 falls 7.4 per cent, and 7-11 RISES at every
+width (+4.8 to +11.9 per cent). Whole-water sd falls only 10 per cent across a
+tenfold change in lobe width. The lobe is a small lever on the mid-field
+shimmer, not the mechanism; a third of whatever it does move sits in one band.
+And the direction it moves the glitter path is the direction this lane already
+judged wrong: the path dims and narrows, but the field around it brightens.
+Nothing here is a look change, and no arm is proposed for the rebuild.
+
+INSTRUMENT, AND A SCALE WARNING. This file's whole-water sd is 0.0300 on the
+shipped arm. The lane's earlier figure was 19.674, on a different scale and a
+different water region (0-255 over a band set that included sky rows at its top
+edge). The two are NOT interchangeable and must not be quoted together; every
+comparison above is between arms measured by ONE instrument in one pass, which
+is what makes the percentages valid. The shipped arm's absolute number under
+this instrument is 0.0300 and that is the baseline for the table.
+
+CONTROLS. (1) Instrument consistency: /downloads/lt-tclock-ship16rep/00.png is
+byte-identical to ship16/00.png (md5 ff24f26d3aa08cfb7f108cdd0416384c), two
+sessions at declared t=0 agreeing to 0 of 255 - so the four arms are comparable
+frame for frame. (2) The 16 frames of each arm are 16 distinct images (per-frame
+water means differ), so no arm is a frozen texture. (3) The four arms' per-frame
+water means track each other within 2 per cent at every frame index.
+
+UNEXPLAINED, FLAGGED, NOT A CLAIM. On frame 00 alone the three lobe arms show a
+bright feature at 0.50 depth (row peak 0.55-0.60) that the shipped frame 00 does
+not have (0.088). It is absent from the temporal mean of all three arms, so it is
+a transient in one frame, not a property of the width. It is not explained here
+and nothing above depends on it.
+
+A BAD RUN, RECORDED. My first attempt at arm 0.050 passed an empty anchor to the
+capture tool, which inserted a character at the top of the shader and captured
+frames 08-15 unpatched. They were deleted and recaptured; the arm's 16 frames are
+all the patched build. The tool asserts a non-empty anchor only when the anchor
+is absent from the source, and an empty string is always present - the guard does
+not catch this.

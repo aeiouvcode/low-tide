@@ -1,0 +1,28 @@
+LANE STATE, CHECKED 2026-12-17 12:49 IST
+Recorded so the next run starts from facts rather than from a wake prompt.
+
+WORKTREES (git worktree list, all clean - git status --porcelain empty on the
+primary worktree; the record files below are the only untracked additions and are
+committed with this file):
+  /downloads/lt57   c03cd2b  [observed-not-generated]   <- primary, records live here
+  /tmp/wtl          e39dfa7  [live-touchfloor]
+  /tmp/wt2          5b8a422  [a11y-tap-targets]
+
+REFS, tip and tree:
+  live-touchfloor        e39dfa7  8c2b031  44 px hit layers on #motion, .opening-footer a,
+                                            .return-link. Obsolete when the rebuild ships.
+  a11y-tap-targets       5b8a422  a907d5a  the scored rebuild (critic 8.0), frozen.
+  observed-not-generated c03cd2b  912d86a  research record, pushed to low-tide-backup.
+  rebuild-eba3df3        7b840cb  b819705  held water, shader.js ac3467c28c92, untouched.
+  live-b8e34b0           b8e34b0           the deployed commit (Pages main).
+
+PUBLIC: github.com/aeiouvcode/low-tide carries one ref, main at b8e34b0. Untouched
+since the 17 Dec deletion of the branch ref I pushed by mistake.
+DEPLOY GATE: stands. Nothing is deployed; the rebuild ships only on the owner's word.
+KEEP-THE-LIGHT: /downloads/ktl, a11y-portrait-base 2370ec8 (tree fcffb63), frozen.
+GATE: bash tests/gate.sh -> "gate: both conditions hold." on this branch.
+
+WATER THREAD: closed. Lobe sweep (tests/lobe-sweep.txt) is the last arm and it is
+negative: tenfold lobe width buys 10 per cent of whole-water sd and brightens the
+near field sixfold. What remains is the owner's look decision on fresnel,
+roughness and a lagged sky.
