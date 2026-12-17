@@ -641,3 +641,39 @@ THE THREE ABLATIONS TOGETHER ARE THE RESULT: a property that survives the remova
 every individual contributor is not owned by any of them. That is worth stating before
 the sweep, because it means the sweep is not looking for a culprit among the lighting
 terms - it is measuring the one input they all share.
+
+SLOPE-AMPLITUDE SWEEP, PRE-REGISTERED BEFORE ITS RENDER (18 Dec 01:12).
+ACCEPTANCE TEST, at the top as ordered: A FIX THAT LOWERS THE MEAN WITHOUT MOVING THE
+QUARTILES HAS NOT FIXED IT.
+
+WHY AMPLITUDE FIRST. Our bright near area is 0.0029 of the region against the
+reference's 0.0003-0.0004, seven to ten times too much, and nospec showed the area
+survives the specular's removal while MERGING into one 1025 px slab - so the specular
+is a fragmenting agent, not an area contributor. A too-narrow slope distribution
+explains both symptoms at once: too much surface pointing into the bright sky gives the
+excess area, and a broad contiguous in-lobe region gives few large components. Spatial
+frequency alone explains the fragmentation and leaves the area gap unexplained. So
+amplitude first; frequency is queued behind it, not beside it.
+
+ARMS. The normal's slope amplitude, the main perturbation term:
+  n=normalize(n+vec3((n0-nx)*.16+(m0-mx)*.10,0.,(n0-nz)*.16+(m0-nz)*.10)*det*(1.+nearBoost*.9));
+  amp05   .16/.10 -> .08/.05   (halved: slopes narrower, less surface in the lobe)
+  amp2    .16/.10 -> .32/.20   (doubled: slopes wider)
+Both keep the near-only gates untouched.
+
+MEASURED AT EACH SETTING, FRAME columns, medians over 16 frames:
+  bright area of the near quarter, component count, quartiles and max in px, top-1 and
+  top-3 share, and the near peak as a HARD BAND at or above the reference's 0.471.
+  THE LOBE FRACTION: the fraction of the near region whose normal lies inside the
+  reflection lobe. It cannot be read off the beauty frame, so it comes from a probe
+  build that writes dot(n,hv) to luminance and the same near region thresholded at the
+  lobe's half-angle. That probe is part of this unit, not an extra.
+
+PREDICTIONS. amp05 lowers the bright area toward 0.0004 AND moves the quartiles toward
+2 / 2 / 10 - if it does both, the hypothesis is confirmed and there is no frequency
+sweep. If the area moves and the shape does not, amplitude is half the answer and the
+frequency sweep is the other half, which would itself be the interesting outcome: the
+reference's specks would then come from a surface rougher at small scales than ours at
+any amplitude. amp2 is the control in the other direction: area up, components larger.
+The lobe fraction must TRACK the bright area across the sweep; if it does not, the
+controlling variable is something else and the sweep says so rather than being fitted.
