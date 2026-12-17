@@ -261,3 +261,53 @@ are transient and small, which is a duty-cycle and footprint question, and the
 reference's single frame cannot tell us its duty cycle. So the range-dependence
 hypothesis is not refuted, but its stated reason is, and it should not be built on
 until the premise is restated.
+
+THE NEAR-FIELD FOOTPRINT TARGET, BUILT FROM THE PHOTOGRAPH. Pre-registration, written
+before the numbers below were computed. Footprint is available from a still, so the
+near-field unit is not blocked on the clip; only duty cycle is.
+
+WHAT IS MEASURED, identically on the reference frame and on ONE FRAME of our arms
+(rule 9: an absolute threshold never goes on a temporal mean; for our arms the same
+statistic is also taken on all 16 frames and reported as a median with its range, so
+one frame cannot decide it).
+  region      the near quarter of the water: rows from 0.75 of the water's depth to
+              the bottom of the frame
+  threshold   that region's own median + 0.5 (peak - median)
+  components  4-connected, as tests/glitter_geom.py counts them
+  reported    component count, median component area as a FRACTION of the near
+              quarter's area (pixel counts are not comparable across a 3552-wide
+              photograph and a 1082-wide render), total bright area fraction, and
+              the peak luminance in the region
+
+PREDICTION, TO BE JUDGED. If the reference's near glints occupy a smaller fraction of
+the near quarter in fewer, more compact components while ours occupy a larger area at
+a lower peak per unit area, the fix is CONCENTRATION - fewer, smaller, brighter - the
+same direction the specular exponent points. If instead the reference's components
+are larger and fewer than ours, the prediction is refuted and the near field's
+problem is the opposite one.
+
+THE NEAR-FIELD FOOTPRINT, MEASURED. My prediction is REFUTED, and the number that
+refutes it is the one the lane has been chasing since its first near-field note.
+
+  image        components  median component area  bright area fraction  peak
+  reference    54          0.00000 of region       0.0003                0.471
+  shipped      8 (1-173)   0.00002                0.0029                0.721
+  e05i2        15 (1-190)  0.00002                0.0030                0.811
+(shipped and e05i2 are medians over 16 frames with the range of the count; frame 08
+alone gives 88 and 103 components, so the count is frame-dependent and the median is
+the honest figure.)
+
+I predicted fewer, smaller, brighter. The reference is MORE numerous (54 against a
+median of 8), MUCH smaller per component, DIMMER at the peak (0.471 against 0.721),
+and covers TEN TIMES LESS AREA (0.0003 against 0.0029). So the near field's defect is
+not brightness and not density: it is that our bright near water arrives as a few
+large sheets where the reference's arrives as many small points. Our eight components
+covering 0.29 per cent of the region are sheets; the reference's fifty-four covering
+0.03 per cent are flecks. That is the same sentence as the lane's original near-field
+note - "slow shifting sheets of light rather than sparkle" - now with a number on it,
+and it says the fix is FRAGMENTATION, not concentration.
+
+THE TARGET THE NEXT UNIT SHOULD CARRY, from the photograph alone: near-quarter bright
+area at 0.0003 of the region (ours is 0.0029, ten times too much) carried in of the
+order of fifty components rather than eight, with the peak already at or above the
+reference's. Duty cycle stays blocked on the clip; footprint does not.
