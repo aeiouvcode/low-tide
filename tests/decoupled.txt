@@ -619,3 +619,25 @@ centre of the frame wherever the path is - so the pan test could not discriminat
 its failure to move the centroid is evidence FOR the fragmentation reading rather than a
 null. The path-moved render should not be tried again until the fragmentation is fixed,
 because the statistic it relies on cannot tell the two hypotheses apart.
+
+WHICH PATH OWNS THE BRIGHT NEAR AREA, 18 Dec 01:09. One term removed per arm, FRAME
+columns, medians over 16 frames, near quarter, own threshold.
+  arm      components  bright area  peak   comp px q1/med/q3/max   top-1  top-3
+  shipped  8           0.0029       0.721  3.8 / 6.8 / 18.5 / 88    0.55   0.95
+  nospec   5           0.0029       0.066  3.2 / 7.0 / 20.0 / 1025  0.74   0.95
+  norefl   4           0.0018       0.643  9.1 /14.2 / 24.4 / 89    0.69   0.98
+  norake   8           0.0016       0.879  3.0 / 5.0 / 14.0 / 94    0.68   0.95
+
+BOTH PATHS CARRY AREA AND NEITHER OWNS THE TAIL. Removing the reflection takes 38 per
+cent of the bright area and makes the components LARGER (median 6.8 -> 14.2 px) and
+more concentrated (top-3 0.98). Removing the rake takes 45 per cent and makes them
+SMALLER (median 6.8 -> 5.0) with top-3 unchanged at 0.95. Removing the specular leaves
+the area and the tail untouched. So the bright area is shared between the reflection and
+the rake, and the CONCENTRATION survives all three ablations - which places it upstream
+of all three terms, in the wave field and its normal, exactly where the slope-width
+sweep is aimed.
+
+THE THREE ABLATIONS TOGETHER ARE THE RESULT: a property that survives the removal of
+every individual contributor is not owned by any of them. That is worth stating before
+the sweep, because it means the sweep is not looking for a culprit among the lighting
+terms - it is measuring the one input they all share.

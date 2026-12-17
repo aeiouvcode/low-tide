@@ -25,6 +25,8 @@ def lag(L):
     return [SKY_DECL, SKY_USE, SKY_SEED,
             (OLD_REFL, 'tSky=t-%s;' % L + OLD_REFL)]
 
+MIX = 'col=mix(body,refl,fres);'
+RAKE = 'col+=sunCol*clamp(sl,-.35,.35)*(0.24+0.26*offPath)*rake*(1.-nightF*.7)*(1.-cloudCov*.45);'
 PAN = 'lightU-.5*res.x/res.y'
 CHOP = 'vec2 dq2=vec2(p.x*.45,p.y*.87)*5.5+vec2(t*.35,t*.12);'
 OCT = 'vec2 dq3=vec2(p.x*1.3,p.y*2.1)*9.0+vec2(-t*.9,t*1.7);'
@@ -60,6 +62,11 @@ ARMS = {
     'ch22': [(CHOP, CHOP.replace('*5.5+', '*22.0+'))],
     # OWNERSHIP DIAGNOSTIC: the specular lobe removed entirely. If the near clump survives, it is not the lobe.
     'nospec': [(SPEC, 'float spec=0.;')],
+    # OWNERSHIP: which path carries the bright near area. The reflection mix replaced by the body, then the rake
+    # term removed. The gate's own positive control already builds a "reflection off" variant, so this is the same
+    # ablation the gate proves is distinguishable.
+    'norefl': [(MIX, 'col=body;')],
+    'norake': [(RAKE, 'col+=vec3(0.);')],
     # COMPOSITION DIAGNOSTIC: the path moved left by about 0.29 of the frame width, toward the reference's column
     # 0.53 from ours at 0.82. The pan is in uv units, and uv spans 2*aspect = 0.90 across the width here, so 0.29
     # of width is about 0.26 uv. If the clump follows the path and stays concentrated, it is the lobe's shape.
