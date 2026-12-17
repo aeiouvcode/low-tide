@@ -677,3 +677,30 @@ reference's specks would then come from a surface rougher at small scales than o
 any amplitude. amp2 is the control in the other direction: area up, components larger.
 The lobe fraction must TRACK the bright area across the sweep; if it does not, the
 controlling variable is something else and the sweep says so rather than being fitted.
+
+CORRECTION TO THE PRE-REGISTRATION ABOVE, BEFORE ANY CAPTURE: ITS REASONING AND ITS
+PREDICTION CONTRADICTED EACH OTHER, AND THE SIGN OF THE LEVER IS A MEASUREMENT.
+The reasoning said slopes are too NARROW, which puts too much surface inside the lobe
+and gives the excess area - so WIDENING (amp2) would be the fix. The prediction said
+the NARROWER arm (amp05) moves area toward 0.0004. Both cannot be true. The direction
+depends on WHERE THE LOBE SITS RELATIVE TO THE MODAL NORMAL: if the lobe is centred on
+the modal normal, narrowing raises in-lobe area; if it is off to one side - plausible
+for near water at a grazing angle, where the required normal tilts away from vertical -
+narrowing moves the bulk out of it and area falls. Nobody knows which until it is
+measured.
+
+SO THE PROBE RUNS FIRST AND SETS THE SIGN, and the prediction for area is written after
+it, in the direction the three probe numbers imply:
+  1. probe dot(n,hv) on the SHIPPED amplitude, and report the lobe fraction
+  2. probe it on amp05 and on amp2
+  3. state the area prediction from those three numbers, with amp2 as the control in
+     the direction the probe says should be worse
+A prediction made after the probe is still made before the area result, so this is a
+stronger pre-registration than the one above, not a weaker one: the sign of the lever
+becomes a measured quantity instead of an assumption. The superseded prediction is left
+standing above with this correction beside it, as withdrawals always are.
+
+AND IF THE PROBE PUTS THE LOBE OFF THE MODAL NORMAL, the seven-to-tenfold area excess
+has a different cause entirely, the amplitude lever may be weak in both directions, and
+what is pointed at is the LOBE'S POSITION - a lighting-geometry question - rather than
+the surface's roughness. That outcome gets recorded as a finding, not as a failed sweep.
