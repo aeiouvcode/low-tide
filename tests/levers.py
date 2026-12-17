@@ -25,6 +25,7 @@ def lag(L):
     return [SKY_DECL, SKY_USE, SKY_SEED,
             (OLD_REFL, 'tSky=t-%s;' % L + OLD_REFL)]
 
+PAN = 'lightU-.5*res.x/res.y'
 CHOP = 'vec2 dq2=vec2(p.x*.45,p.y*.87)*5.5+vec2(t*.35,t*.12);'
 OCT = 'vec2 dq3=vec2(p.x*1.3,p.y*2.1)*9.0+vec2(-t*.9,t*1.7);'
 AMP = 'n=normalize(n+vec3(q0-qx,0.,q0-qz)*0.35*cap);'
@@ -57,6 +58,12 @@ ARMS = {
     # CONCENTRATION ARM: the chop along the crest, one octave up (5.5 -> 22.0), which adds structure INSIDE the
     # bright clump rather than finer structure everywhere. Aimed at top-1 share, per the characterisation.
     'ch22': [(CHOP, CHOP.replace('*5.5+', '*22.0+'))],
+    # OWNERSHIP DIAGNOSTIC: the specular lobe removed entirely. If the near clump survives, it is not the lobe.
+    'nospec': [(SPEC, 'float spec=0.;')],
+    # COMPOSITION DIAGNOSTIC: the path moved left by about 0.29 of the frame width, toward the reference's column
+    # 0.53 from ours at 0.82. The pan is in uv units, and uv spans 2*aspect = 0.90 across the width here, so 0.29
+    # of width is about 0.26 uv. If the clump follows the path and stays concentrated, it is the lobe's shape.
+    'panl': [(PAN, PAN.replace('lightU-.5*res.x/res.y', 'lightU-.5*res.x/res.y+0.26'))],
     'fq8ea':[(OCT, OCT.replace('*9.0+', '*72.0+')),
              (EPS, EPS.replace('vec2(.6,0.)', 'vec2(.075,0.)').replace('vec2(0.,.6)', 'vec2(0.,.075)')),
              (AMP, AMP.replace('*0.35*cap', '*0.60*cap'))],

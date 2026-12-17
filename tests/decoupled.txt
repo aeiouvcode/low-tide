@@ -541,3 +541,41 @@ clump means breaking up the PATH's own structure - its specular lobe and its geo
 not the wave normal's noise. A test that would settle it cheaply: the same component
 analysis on a build with the specular lobe removed, or on the reference's path region
 alone. If the clump survives with the noise replaced by a constant, it is the path.
+
+OWNERSHIP AND COMPOSITION DIAGNOSTICS, 18 Dec 01:01. FRAME columns, medians over 16
+frames. Near quarter, own threshold.
+  arm      components  bright area  peak   top-1  top-3  bright-pixel column
+  shipped  8           0.0029       0.721  0.55   0.95   0.501
+  nospec   5           0.0029       0.066  0.74   0.95   0.502
+  panl     5           0.0029       0.870  0.47   0.93   0.500
+  reference 87         0.0004       0.571  0.11   0.25   0.526
+
+1. THE CLUMP IS NOT THE SPECULAR LOBE. With the lobe removed entirely the near peak
+collapses 0.721 -> 0.066, but the bright AREA is unchanged at 0.0029, the count barely
+moves (8 -> 5) and the concentration is untouched (top-3 0.95). So the lobe owns the
+CORE brightness and nothing else: the bright region that carries the area survives its
+removal, which means the area is carried by the reflected sky path or by the rake term,
+not by the specular. The next arm therefore belongs to the reflection or the rake, and
+the specular is now ruled out as the owner of the concentration problem.
+
+2. THE COMPOSITION TEST DID NOT MOVE THE PATH AND IS RECORDED AS INCONCLUSIVE, NOT AS
+EVIDENCE. panl shifts the portrait pan by 0.26 uv, about 0.29 of the frame width, and
+the bright-pixel column came back at 0.500 against shipped's 0.501 - no move - while the
+peak rose to 0.870, so the patch changed something but not the placement of the bright
+near water. Either the pan is not what places it, or the shift moved the whole view and
+the bright region is wide enough that its centroid is unchanged. That question is not
+settled and the composition hypothesis is neither supported nor refuted.
+
+3. A FOURTH WITHDRAWAL, AND IT IS MINE FROM AN HOUR AGO. I said the clump sits at
+column 0.823 against the reference's 0.526 and called it "in the wrong place". That was
+frame 08 ALONE. Over 16 frames the medians are 0.501 against 0.526 - our bright near
+water sits essentially at the reference's column - so "the clump is in the wrong place"
+is withdrawn. The lane's older band measurement (0.47-0.80 against 0.39-0.64) is a
+different statistic on a different region and is not contradicted by this; what is
+withdrawn is only my single-frame column claim.
+
+4. ONE NUMBER TO RE-DERIVE BEFORE IT IS QUOTED AGAIN: the reference's near-quarter peak
+reads 0.571 in this run and read 0.471 in an earlier one, both from the same file and
+the same region by my reading of the code. Until that is explained neither figure
+should be used as a hard band; the band in the pre-registrations above used 0.471 and
+that band is now suspect.
