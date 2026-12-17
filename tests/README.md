@@ -3,7 +3,7 @@
 Every number in these files was measured on a live render, and most of them have been revised at least once. Read
 the standing rules first, because each one was paid for.
 
-## The eight rules this lane earned the hard way
+## The nine rules this lane earned the hard way
 
 1. **A RATIO BETWEEN TWO BANDS CARRIES BOTH BAND EDGES.** A profile that ramps steeply at one end turns a ratio
    into a statement about where the cut was made. The near/far "excess" of 1.97 was the far band averaging in the
@@ -50,7 +50,16 @@ the standing rules first, because each one was paid for.
    across arms that no arm's frame 00 is within 25 of 255 of another's. Proved on the four specular arms, each
    printing "frame 00 differs from every other arm by more than 25 of 255". (`decoupled.txt`)
 
+9. **AN ABSOLUTE THRESHOLD IS APPLIED TO A SINGLE FRAME, NEVER TO A TEMPORAL MEAN.** A mean answers "how
+   persistently"; reading a brightness off it answers a question about a picture nobody can see. On 17 Dec this
+   produced two wrong claims in one session: a path peak of 0.375 that made our core look 2.5 times dimmer than the
+   reference's (single frames read 0.918 median against 0.954), and a near-field count above 0.25 linear of zero
+   that made our near water look incapable of a highlight (single frames read a 0.721 median peak, above the
+   reference's 0.471, in 9 frames of 16). Ratios and shares are safe on a mean because both sides are averaged;
+   absolutes are not. Every absolute column must say which frame it came from. (`decoupled.txt`)
+
 ## Before you quote a number
+
 
 
 
