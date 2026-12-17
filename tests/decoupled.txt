@@ -311,3 +311,54 @@ THE TARGET THE NEXT UNIT SHOULD CARRY, from the photograph alone: near-quarter b
 area at 0.0003 of the region (ours is 0.0029, ten times too much) carried in of the
 order of fifty components rather than eight, with the peak already at or above the
 reference's. Duty cycle stays blocked on the clip; footprint does not.
+
+THE PER-COMPONENT ARITHMETIC, WHICH IS THE TARGET RATHER THAN THE DESCRIPTION.
+  shipped    0.0029 of the region over 8 components  = 0.00036 each
+  reference  0.0003 of the region over 54 components = 0.0000056 each
+so a reference component is about 65 TIMES SMALLER IN AREA, which is about EIGHT
+TIMES SMALLER IN LINEAR DIMENSION. Same bright energy, broken into pieces an eighth
+the width. That makes the lever a SPATIAL FREQUENCY, not an amplitude: nothing is
+dimmed, since the peak already exceeds the reference's, and what rises is the rate at
+which the near-field glint varies.
+
+THE ARM. One number, the highest wave-normal octave's spatial scale:
+  vec2 dq3=vec2(p.x*1.3,p.y*2.1)*9.0+vec2(-t*.9,t*1.7);
+  9.0 -> 72.0, an eightfold frequency. It is guarded by cap=smoothstep(26.,4.,d), so
+it acts only inside the near water and the far field should be untouched.
+
+PRE-REGISTERED, THREE COLUMNS, AND ONLY TWO MAY MOVE:
+  component count   up, toward the reference's 54 from a median of 8
+  bright area       down, toward 0.0003 of the region from 0.0029
+  PEAK              UNCHANGED. If the peak moves, the change altered amplitude as
+                    well as frequency and the arm is confounded by its own
+                    construction - that is the failure this prediction exists to
+                    catch.
+A secondary check in the same frames: the far quarter's bright share should not move,
+because the patch is behind a near-only gate. If it moves, the gate is not doing what
+its smoothstep says.
+
+fq8 MEASURED, 17 Dec 13:50. One frame per statistic, medians over the 16 frames.
+  arm      component count (median, range)  near bright area  near peak  far share
+  shipped  8 (1-173)                        0.0029            0.721      0.0563
+  fq8      12 (1-234)                       0.0018            0.477      0.0619
+  reference 54                             0.0003            0.471      -
+
+TWO OF THREE COLUMNS MOVED THE PREDICTED WAY, THE THIRD DID NOT, AND BY THE RULE
+PRE-REGISTERED BEFORE THE RENDER THE ARM IS CONFOUNDED AND IS NOT A FOOTPRINT WIN.
+Count rose 8 -> 12 (toward 54, nowhere near it), area fell 0.0029 -> 0.0018 (toward
+0.0003, still six times it), and the PEAK FELL 0.721 -> 0.477 when the prediction said
+it would not move. Raising the octave's frequency also dimmed the near glint, so the
+change altered amplitude as well as frequency and its area result cannot be credited
+to fragmentation alone.
+
+WHAT IS WORTH KEEPING FROM IT ANYWAY, AS A LEAD AND NOT A RESULT: the arm's near peak,
+0.477, sits within 1.3 per cent of the reference's 0.471 by accident of the same
+change that broke the prediction. If a later arm can hold that peak while pushing the
+count up and the area down, the two together would match the reference on all three
+footprint columns. That is a hypothesis for the next unit, not a finding.
+
+ALSO RECORDED: the far quarter's bright share moved 0.0563 -> 0.0619 (+10 per cent)
+even though the patch sits behind cap=smoothstep(26.,4.,d), so the near-only gate is
+not isolating the near field as its smoothstep claims. Either the gate leaks or the
+octave feeds the normal that the far reflection also uses; either way the "secondary
+check" above failed and that is the second thing this arm did not hold.

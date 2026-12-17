@@ -25,6 +25,7 @@ def lag(L):
     return [SKY_DECL, SKY_USE, SKY_SEED,
             (OLD_REFL, 'tSky=t-%s;' % L + OLD_REFL)]
 
+OCT = 'vec2 dq3=vec2(p.x*1.3,p.y*2.1)*9.0+vec2(-t*.9,t*1.7);'
 SPEC = 'float spec=pow(max(dot(n,hv),0.),mix(4000.,800.,rough))*mix(3.,.35,rough)+pow(max(dot(n,hv),0.),240.)*.10;'
 ARMS = {
     'f3':   [(OLD_FRES, 'float fres=.02+.98*pow(1.-max(dot(-rd,n),0.),3.);')],
@@ -41,6 +42,9 @@ ARMS = {
     # THE COMBINATION: e05's exponent with i2's weight. Pre-registered additive prediction in decoupled.txt.
     'e05i2':[(SPEC, SPEC.replace('mix(4000.,800.,rough)', 'mix(2000.,400.,rough)')
                         .replace('*mix(3.,.35,rough)', '*mix(3.,.35,rough)*2.'))],
+    # NEAR-FIELD GLINT FREQUENCY: the highest octave's spatial scale, guarded by cap=smoothstep(26,4,d) so it acts
+    # only in the near water. Frequency x8 is the linear-dimension ratio the footprint target asks for.
+    'fq8':  [(OCT, OCT.replace('*9.0+', '*72.0+'))],
 }
 
 def page_list(tag, patches):
