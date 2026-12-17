@@ -380,3 +380,28 @@ produced a claim the frames do not support, which is rule 9 restated.
 WHAT SURVIVES OF fq8: the peak fall (0.721 -> 0.477 on single frames, consistent with
 narrower lobes catching less light) and the count and area moves. What does not: any
 claim that the arm disturbed the far field.
+
+THE WITHDRAWAL LEDGER, RECORDED AS A HEALTH SIGNAL AND NOT AN ERROR TALLY.
+A lane that never withdraws anything is a lane that is not checking. These three were
+each caught inside the same session by re-measuring on the right object, and each
+would have cost a later unit had it survived:
+  1. "the reference's path is 2.5 times brighter at its core" - WRONG. A single
+     reference frame compared against our fifteen-frame mean. Caught by measuring the
+     row peak on single frames: ours reads 0.918 median against the reference's 0.954.
+     Cost had it survived: a target of core brightness that no arm could ever reach.
+  2. "the near field never crosses 0.25 linear" - WRONG. Same error, an absolute
+     threshold on a mean. Caught by measuring the frames: median near peak 0.721,
+     above the reference's 0.471, in 9 frames of 16. Cost had it survived: a
+     range-dependence unit built on a defect that does not exist.
+  3. "the near-only gate leaks into the far field" - WRONG. Caught by reading the
+     shader (the octave's contribution to the normal is already multiplied by cap)
+     and by measuring the far share on single frames, where fq8 is lower than shipped
+     and the ranges overlap. Cost had it survived: a re-run of every near-field arm.
+Three claims in, three claims out, all three before anything was built on them. That
+is the instrument doing its job; the count is not a defect tally.
+
+NAMING CONVENTION ADOPTED FROM THIS POINT, because the mean is this lane's default and
+it is exactly wrong for anything about peak, presence or bright share: ANY COLUMN
+COMPUTED ON THE FIFTEEN-FRAME MEAN CARRIES "MEAN" IN ITS NAME, and any column computed
+on a frame carries "FRAME". A claim built on a MEAN column cannot then be read as a
+frame claim by anyone, including me at 2 a.m. This is mechanical and costs nothing.
