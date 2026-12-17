@@ -462,3 +462,46 @@ peak - which is half the target - but the component COUNT does not follow, so wh
 turns a sheet into fifty flecks is not the octave's frequency alone. The count is the
 column to attack next, and the natural next probe is a change to the noise's own
 structure (a chop or a ridge along the crest) rather than to its scale.
+
+THE NOISE FIELD CHARACTERISED BEFORE CHANGING IT, 18 Dec 00:52. Near quarter, own
+threshold, component statistics per frame; "over 16 frames" are medians of the per-frame
+values (FRAME columns, rule 9).
+
+  image     components  bright area  comp px: mean  med  p90  max   top-1 share  top-3 share
+  reference  87         0.0004       6.0    2.0   17   57    0.11         0.25
+  shipped    14         0.0007      18.1    6.5   47   64    0.25         0.62   (median-count frame)
+             over 16:   8         0.0029      16.3         88    0.95
+  fq3         7         0.0001       2.9    2.0    6    9    0.45         0.75
+             over 16:   7         0.0018       5.1         33.5  0.92
+  e05i2      16         0.0007      15.1    6.5   39.5  53    0.22         0.55
+             over 16:  15         0.0030      36.0        364.5  0.79
+
+THE STRUCTURE THAT DIFFERS IS NOT COMPONENT SIZE, IT IS HOW THE BRIGHT AREA IS
+CONCENTRATED. The reference's three largest components hold a quarter of its bright
+area (top-3 0.25) and its largest holds 0.11. Ours hold 0.92 to 0.95 in the three
+largest and one alone holds 0.45 to 0.95 depending on the arm. Every arm on this lane
+has been moving a MEDIAN that was never the problem: one clump carries almost all the
+bright area in every configuration we have built, and no amount of frequency or
+weight has broken it up. Per unit of bright area the reference carries about eighty
+times more components than we do (87 for 0.0004 against 8 for 0.0029).
+
+SO THE TARGET THE NEXT ARM SHOULD CARRY IS THE CONCENTRATION, NOT THE COUNT: top-1
+share from 0.45-0.95 toward 0.11, top-3 from 0.75-0.95 toward 0.25, at a bright area
+near 0.0004 and a median component near 2 px. The count then follows - fifty-odd
+components is what a bright area of 0.0004 looks like when no single clump owns it -
+rather than being chased directly, which is what fq3 did when it halved the area and
+left the count where it was.
+
+WHAT THAT IMPLIES ABOUT THE FIELD, in the shader's own terms. A clump is bright area
+that is spatially COHERENT at its own size, and ours are 30 to 360 px across, so the
+noise's highest octave is smooth at that scale. Breaking a clump of that size into
+many independent extrema needs structure INSIDE it - which is a chop across the crest
+at the clump's scale, the thing the shader's own comment says the dq/dq2 pair was
+meant to do ("chop stretched along the crest: glints break into dashes, not blobs")
+one octave up. That is the structure to change, and the column that will show whether
+it worked is top-1 share, not the count.
+
+CAUTION RECORDED BEFORE THE ARM, as instructed: an octave added at high frequency may
+raise the count while lowering the peak. The peak is therefore pre-registered as a
+HARD BAND, not a target: the near peak must stay at or above 0.471 (the reference's)
+and the arm fails if it falls below it, however good its concentration becomes.
