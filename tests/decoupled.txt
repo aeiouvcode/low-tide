@@ -505,3 +505,39 @@ CAUTION RECORDED BEFORE THE ARM, as instructed: an octave added at high frequenc
 raise the count while lowering the peak. The peak is therefore pre-registered as a
 HARD BAND, not a target: the near peak must stay at or above 0.471 (the reference's)
 and the arm fails if it falls below it, however good its concentration becomes.
+
+ch22, THE CONCENTRATION ARM, MEASURED 18 Dec 00:55. The chop along the crest one
+octave up (5.5 -> 22.0). FRAME columns, medians over 16 frames.
+  arm      components  bright area  peak med  top-1 share  top-3 share  median comp
+  shipped  8           0.0029      0.721     0.55         0.95         6.8 px
+  ch22     6           0.0028      0.791     0.53         0.84         8.0 px
+  fq3      7           0.0018      0.738     0.56         0.92         3.0 px
+  target   50-ish      0.0004      0.471+    0.11         0.25         2 px
+  reference 87        0.0004      0.471     0.11         0.25         2.0 px
+
+IT PASSES THE HARD BAND AND FAILS THE TARGET. The peak rose to 0.791, comfortably
+above the 0.471 floor, and the top-3 share improved from 0.95 to 0.84 - but top-1 is
+unchanged at 0.53, the bright area did not move (0.0028), and the count did not move
+(6). One octave of chop redistributes the tail slightly and leaves the dominant clump
+intact. Recorded as a negative with numbers.
+
+AND THE NEXT PROBE SHOULD NOT BE ANOTHER TEXTURE CHANGE, BECAUSE THE CLUMP IS NOT
+TEXTURE. Where the bright near pixels sit, frame 08, as a fraction of the near
+quarter's width and of its depth:
+  shipped  column 0.823, depth 0.35
+  ch22     column 0.867, depth 0.60
+  fq3      column 0.867, depth 0.56
+  reference column 0.526, depth 0.11
+Our bright near water sits at four-fifths of the frame width and the reference's sits
+at the centre - our path is off to the right, which the lane measured long ago (0.47
+to 0.80 against the reference's 0.39 to 0.64) and which the component work has now
+located in the same place. So the dominant clump is most likely THE PATH ITSELF rather
+than a feature of the noise: it is where the sun's reflection lands, it is the brightest
+thing in the near quarter, and no change to the normal's texture removes it because it
+is not made of texture.
+
+THE HYPOTHESIS FOR THE NEXT UNIT, stated so it can be refuted: fragmenting the near
+clump means breaking up the PATH's own structure - its specular lobe and its geometry -
+not the wave normal's noise. A test that would settle it cheaply: the same component
+analysis on a build with the specular lobe removed, or on the reference's path region
+alone. If the clump survives with the noise replaced by a constant, it is the path.

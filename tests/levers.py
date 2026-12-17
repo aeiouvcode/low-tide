@@ -25,6 +25,7 @@ def lag(L):
     return [SKY_DECL, SKY_USE, SKY_SEED,
             (OLD_REFL, 'tSky=t-%s;' % L + OLD_REFL)]
 
+CHOP = 'vec2 dq2=vec2(p.x*.45,p.y*.87)*5.5+vec2(t*.35,t*.12);'
 OCT = 'vec2 dq3=vec2(p.x*1.3,p.y*2.1)*9.0+vec2(-t*.9,t*1.7);'
 AMP = 'n=normalize(n+vec3(q0-qx,0.,q0-qz)*0.35*cap);'
 EPS = 'float q0=fbm(dq3),qx=fbm(dq3+vec2(.6,0.)),qz=fbm(dq3+vec2(0.,.6));'
@@ -53,6 +54,9 @@ ARMS = {
     'fq8e': [(OCT, OCT.replace('*9.0+', '*72.0+')),
              (EPS, EPS.replace('vec2(.6,0.)', 'vec2(.075,0.)').replace('vec2(0.,.6)', 'vec2(0.,.075)'))],
     'fq3':  [(OCT, OCT.replace('*9.0+', '*27.0+'))],
+    # CONCENTRATION ARM: the chop along the crest, one octave up (5.5 -> 22.0), which adds structure INSIDE the
+    # bright clump rather than finer structure everywhere. Aimed at top-1 share, per the characterisation.
+    'ch22': [(CHOP, CHOP.replace('*5.5+', '*22.0+'))],
     'fq8ea':[(OCT, OCT.replace('*9.0+', '*72.0+')),
              (EPS, EPS.replace('vec2(.6,0.)', 'vec2(.075,0.)').replace('vec2(0.,.6)', 'vec2(0.,.075)')),
              (AMP, AMP.replace('*0.35*cap', '*0.60*cap'))],
