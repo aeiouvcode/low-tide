@@ -1,0 +1,41 @@
+THE DETAIL-OCTAVE ARMS, 17 Dec 06:58-07:02. Two 16-frame captures, same clock, viewport and shader:
+  dsc    det (the gate on the three detail octaves in waveN) multiplied by waveAmp
+  det03  det multiplied by 0.30, an explicit factor because waveAmp at this chapter turns out to be near 1
+
+band deg   shipped   amp0   det*waveAmp   det*0.30
+0.5-1.0      4.110   0.761        4.411      4.355
+1.0-2.0      9.086   3.548        9.601      9.463
+2.0-4.0     15.069   9.527       13.748     13.554
+4.0-7.0     23.387  15.723       22.570     22.421
+7.0-11.0    23.515  18.097       24.661     24.715
+11.0-16.0   24.163  18.121       21.742     21.747
+16.0-22.0   21.830  14.831       21.878     22.029
+22.0-30.0   19.657   9.465       19.874     19.722
+
+whole water 19.674  11.769       19.640     19.593   (ratios 1.00 and 1.00)
+water luminance 43.8   54.7         42.7       42.6
+SKY 2-8 deg control: 1.031 shipped, 1.031 in both arms.
+
+THE DETAIL OCTAVES ARE NOT THE OWNER AT SHIPPED AMPLITUDE. Cutting them to 30 per cent of their weight moves
+the whole-water sd by 0.4 per cent (19.674 -> 19.593). So the 11.769 the amp0 arm measured is not 60 per cent
+of the shipped motion in any additive sense: the two are not additive in sd, and this arm puts the detail's
+share at full amplitude at about 3 per cent of the variance.
+
+QUADRATURE CHECK, which makes the two results consistent rather than contradictory: if the wave-normal
+reflection contributes about 19.6 and the detail octaves about 11.8, independent, the total would be 22.9, and
+with the detail at 0.30 of its weight it would be sqrt(19.6^2 + 3.5^2) = 19.9. The measurement is 19.59. The
+detail term is subordinate at full amplitude and only becomes the visible motion when the wave term is removed.
+
+SO THE THREAD CLOSES WHERE IT STARTED, WITH THE OPPOSITE CONCLUSION TO THE ONE THE AMP0 PROFILE SUGGESTED:
+the mid-field shimmer IS the sea's geometry - the wave normals sweeping the sky's spatial gradient through the
+reflection. There is no "water that shimmers without moving". The amp0 arm measured a different quantity (what
+is left when the waves are removed) and its magnitude could not be read as a share of the shipped motion; that
+is the band-arithmetic error the lane already has a rule about, in variance form.
+
+WHAT REMAINS A QUESTION FOR THE OWNER, NOT A DEFECT: whether that much reflection-driven motion in the mid
+field is the look he wants. The numbers now say the mechanism is waves plus a mirror, which is what a real sea
+does; the earlier suggestion that the shimmer was a bug or a sky-rate problem is withdrawn on measurement.
+
+INSTRUMENT NOTE: waveAmp is near 1 at this chapter, so "scale by waveAmp" was a no-op arm that looked like a
+negative result. An arm meant to test a factor must set an explicit value, not multiply by a quantity whose
+value is unknown at the frame being measured.
