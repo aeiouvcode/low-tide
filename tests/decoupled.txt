@@ -405,3 +405,60 @@ it is exactly wrong for anything about peak, presence or bright share: ANY COLUM
 COMPUTED ON THE FIFTEEN-FRAME MEAN CARRIES "MEAN" IN ITS NAME, and any column computed
 on a frame carries "FRAME". A claim built on a MEAN column cannot then be read as a
 frame claim by anyone, including me at 2 a.m. This is mechanical and costs nothing.
+
+THE PAIR ARM ON THE NEAR OCTAVE, PRE-REGISTERED BEFORE ITS RENDER (18 Dec 00:43).
+fq8 raised the octave's spatial scale eightfold and the near peak fell 0.721 -> 0.477.
+The reason is in the same block: the finite difference that turns the noise into a
+normal uses a FIXED spacing of 0.6 while the noise gets eight times denser, so the
+difference becomes an undersampled derivative and its amplitude changes with the
+frequency. Frequency and amplitude moved together because the patch moved one and the
+other followed. So the pair is the frequency AND the spacing that goes with it:
+  fq8e    scale 9.0 -> 72.0   AND   spacing .6 -> .075 (an eighth)
+  fq8ea   fq8e plus the octave's amplitude 0.35 -> 0.60, to test amplitude as a dial
+          once the spacing is right.
+Both arms keep the near-only gate cap=smoothstep(26.,4.,d) untouched.
+
+PRE-REGISTERED, ON FRAME COLUMNS ONLY (rule 9):
+  fq8e   component count UP toward the reference's 54 from a median of 8; bright area
+         DOWN toward 0.0003 from 0.0029; near peak FLAT at fq8's 0.477 within 10 per
+         cent. If the peak falls again with the spacing scaled, the spacing is not the
+         confound and the peak's dependence is on something else.
+  fq8ea  the same count and area predictions, with the peak ABOVE fq8e's - amplitude
+         is a dial if it moves the peak without moving the count much.
+  Both: far bright share unchanged beyond its frame-to-frame range (shipped median
+  0.0027, range 0.0013-0.0045), since the gate is at the normal already.
+The reference anchors stay: count 54, area 0.0003, peak 0.471.
+
+THE PAIR ARMS, MEASURED 18 Dec 00:49. All FRAME columns, medians over 16 frames.
+  arm      octave scale   spacing   amplitude   count med   area med   peak med   comp size med
+  shipped  9.0            .6        .35          8           0.0029     0.721      0.000018
+  fq3      27.0           .6        .35          7           0.0018     0.738      0.000008
+  fq8      72.0           .6        .35         12           0.0018     0.477      0.000005
+  fq8e     72.0           .075      .35          7           0.0029     0.064      0.000028
+  fq8ea    72.0           .075      .60          5           0.0029     0.141      0.000015
+  reference                                    54           0.0003     0.471      0.0000056
+
+BOTH PAIR ARMS REFUTED THEIR PRE-REGISTERED PREDICTION, AND THE WAY THEY FAILED IS THE
+FINDING. I predicted that scaling the finite-difference spacing with the frequency
+would hold the peak at 0.477; the peak COLLAPSED to 0.064 (fq8e) and recovered only to
+0.141 when the amplitude was raised to 0.60 (fq8ea). So the spacing is not the
+confound I thought it was: at a scale of 72 with a spacing of 0.075 the noise is
+sampled inside a single cell, the difference goes to nearly zero, the normals
+flatten, and the glint disappears. The octave cannot be pushed to eight times the
+frequency at all - it stops being a normal.
+
+fq3, ADDED AFTER THOSE TWO FAILED, IS THE FIRST ARM THAT MOVES THE AREA WITHOUT
+DIMMING. At three times the frequency with the spacing left alone: bright area
+0.0029 -> 0.0018 (38 per cent down, toward 0.0003), near peak 0.721 -> 0.738 (held,
+slightly up), and the MEDIAN COMPONENT 0.000018 -> 0.000008 - 2.3 times smaller, which
+is most of the way to the reference's 0.0000056. What it does not do is raise the
+count: 7 against the reference's 54. So the fragments get smaller without becoming
+more numerous, and the bright area falls by half rather than by ten.
+
+WHAT THE THREE ARMS TOGETHER SAY ABOUT THE FRAGMENTATION TARGET. The octave is a
+useful lever up to about three times its shipped frequency and breaks down by eight.
+Within that range it shrinks the glint and halves the bright area while holding the
+peak - which is half the target - but the component COUNT does not follow, so whatever
+turns a sheet into fifty flecks is not the octave's frequency alone. The count is the
+column to attack next, and the natural next probe is a change to the noise's own
+structure (a chop or a ridge along the crest) rather than to its scale.

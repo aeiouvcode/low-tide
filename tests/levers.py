@@ -26,6 +26,8 @@ def lag(L):
             (OLD_REFL, 'tSky=t-%s;' % L + OLD_REFL)]
 
 OCT = 'vec2 dq3=vec2(p.x*1.3,p.y*2.1)*9.0+vec2(-t*.9,t*1.7);'
+AMP = 'n=normalize(n+vec3(q0-qx,0.,q0-qz)*0.35*cap);'
+EPS = 'float q0=fbm(dq3),qx=fbm(dq3+vec2(.6,0.)),qz=fbm(dq3+vec2(0.,.6));'
 SPEC = 'float spec=pow(max(dot(n,hv),0.),mix(4000.,800.,rough))*mix(3.,.35,rough)+pow(max(dot(n,hv),0.),240.)*.10;'
 ARMS = {
     'f3':   [(OLD_FRES, 'float fres=.02+.98*pow(1.-max(dot(-rd,n),0.),3.);')],
@@ -45,6 +47,15 @@ ARMS = {
     # NEAR-FIELD GLINT FREQUENCY: the highest octave's spatial scale, guarded by cap=smoothstep(26,4,d) so it acts
     # only in the near water. Frequency x8 is the linear-dimension ratio the footprint target asks for.
     'fq8':  [(OCT, OCT.replace('*9.0+', '*72.0+'))],
+    # THE PAIR: frequency x8 with the finite-difference spacing scaled to match, so raising the frequency does not
+    # also change the derivative's amplitude - the confound that sank fq8. Then the same pair with the octave's
+    # amplitude raised, to test whether amplitude is a dial once the spacing is right.
+    'fq8e': [(OCT, OCT.replace('*9.0+', '*72.0+')),
+             (EPS, EPS.replace('vec2(.6,0.)', 'vec2(.075,0.)').replace('vec2(0.,.6)', 'vec2(0.,.075)'))],
+    'fq3':  [(OCT, OCT.replace('*9.0+', '*27.0+'))],
+    'fq8ea':[(OCT, OCT.replace('*9.0+', '*72.0+')),
+             (EPS, EPS.replace('vec2(.6,0.)', 'vec2(.075,0.)').replace('vec2(0.,.6)', 'vec2(0.,.075)')),
+             (AMP, AMP.replace('*0.35*cap', '*0.60*cap'))],
 }
 
 def page_list(tag, patches):
