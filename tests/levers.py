@@ -9,7 +9,7 @@ pinned-clock capture and distinctness assertion so the frames stay comparable.
 
   python3 tests/levers.py <arm> <k_from> <k_to>
 """
-import os, sys, time
+import os, sys, time, hashlib
 sys.path.insert(0, '/downloads/lt57/tests')
 import tcap, cdp
 
@@ -25,6 +25,7 @@ def lag(L):
     return [SKY_DECL, SKY_USE, SKY_SEED,
             (OLD_REFL, 'tSky=t-%s;' % L + OLD_REFL)]
 
+SPEC = 'float spec=pow(max(dot(n,hv),0.),mix(4000.,800.,rough))*mix(3.,.35,rough)+pow(max(dot(n,hv),0.),240.)*.10;'
 ARMS = {
     'f3':   [(OLD_FRES, 'float fres=.02+.98*pow(1.-max(dot(-rd,n),0.),3.);')],
     'f8':   [(OLD_FRES, 'float fres=.02+.98*pow(1.-max(dot(-rd,n),0.),8.);')],
@@ -32,6 +33,11 @@ ARMS = {
     'r480': [(OLD_ROUGH, 'float rough=smoothstep(40.,480.,length(hit.xz));')],
     'l035': lag('.35'),
     'l070': lag('.70'),
+    # DECOUPLED SPECULAR: exponent alone, then intensity alone, the other held at its shipped form.
+    'e05':  [(SPEC, SPEC.replace('mix(4000.,800.,rough)', 'mix(2000.,400.,rough)'))],
+    'e2':   [(SPEC, SPEC.replace('mix(4000.,800.,rough)', 'mix(8000.,1600.,rough)'))],
+    'i05':  [(SPEC, SPEC.replace('*mix(3.,.35,rough)', '*mix(3.,.35,rough)*.5'))],
+    'i2':   [(SPEC, SPEC.replace('*mix(3.,.35,rough)', '*mix(3.,.35,rough)*2.'))],
 }
 
 def page_list(tag, patches):
@@ -41,19 +47,50 @@ def page_list(tag, patches):
         assert old, 'empty anchor refused'
         assert old in h, 'anchor missing: %r' % old[:60]
         h = h.replace(old, new, 1)
+    # PROVENANCE MARKER. A capture must prove it is OF THE NAMED BUILD, not merely that it moved: on 17 Dec two
+    # arms captured sixteen distinct frames of the PREVIOUS arm because the load never committed, and a within-set
+    # distinctness check passed them. The page carries its own name and the capture reads it back before frame one.
+    mark = '%s-%s' % (tag, hashlib.sha256(h.encode()).hexdigest()[:12])
+    h = h.replace('<head>', '<head><script>window.__arm="%s";</script>' % mark, 1)
     open(p, 'w').write(h)
-    return p
+    return p, mark
+
+
+def assert_not_copy(tag, tol=25):
+    """CROSS-ARM IDENTITY. No arm may be a copy of another arm. Grain moves pixels by up to ~20 of 255 between two
+    renders of the same build, so a frame pair differing by less than `tol` everywhere is one build, not two."""
+    import numpy as np
+    from PIL import Image
+    def f00(t):
+        d = '/downloads/lt-tclock-%s' % t
+        p = os.path.join(d, '00.png')
+        return np.asarray(Image.open(p).convert('RGB'), dtype=np.int16) if os.path.exists(p) else None
+    mine = f00(tag)
+    if mine is None: return
+    for other in ARMS:
+        if other == tag: continue
+        o = f00(other)
+        if o is None or o.shape != mine.shape: continue
+        m = int(np.abs(mine - o).max())
+        if m < tol:
+            raise SystemExit('PROVENANCE FAIL: %s frame 00 is within %d of 255 of %s frame 00 - one build, two names'
+                             % (tag, m, other))
+    print('cross-arm: %s frame 00 differs from every other arm by more than %d of 255' % (tag, tol))
 
 def run(s, tag, a, b):
     patches = ARMS[tag]
     d = '/downloads/lt-tclock-%s' % tag; os.makedirs(d, exist_ok=True)
-    pg = page_list(tag, patches)
+    pg, mark = page_list(tag, patches)
     # CACHE-BUSTER, AND IT IS NOT COSMETIC. On 17 Dec the two lagged-sky arms captured frames that were
     # byte-identical to the roughness arm before them: the browser never loaded the new page, so the run measured
     # the PREVIOUS arm and the within-set distinctness check passed on it. The query is the page's own hash, so a
     # page that did not change cannot be mistaken for one that did, and a page that did change cannot be cached.
     import hashlib
     s.goto('file://%s?cb=%s' % (pg, hashlib.sha256(open(pg, 'rb').read()).hexdigest()[:12]), 3.0)
+    got = s.evaluate('window.__arm')
+    if got != mark:
+        raise SystemExit('PROVENANCE FAIL: asked for %s, the loaded document says %r - refusing to capture'
+                         % (mark, got))
     s.evaluate('window.__t = %s;' % tcap.T0)
     time.sleep(0.6)
     s.screenshot('/tmp/warmup.png'); os.remove('/tmp/warmup.png')
@@ -67,6 +104,7 @@ def run(s, tag, a, b):
         s.screenshot(f)
         print('k=%02d  declared t %.1f s  captured in %.2f s' % (k, tcap.T0 + k * tcap.DT, time.time() - t))
     tcap.assert_distinct(tag)
+    assert_not_copy(tag)
     os.remove(pg)
 
 if __name__ == '__main__':

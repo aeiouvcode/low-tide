@@ -1,0 +1,107 @@
+DECOUPLED SPECULAR: EXPONENT ALONE, THEN INTENSITY ALONE
+2026-12-17, lane LOW TIDE. Pre-registration written before any arm was rendered.
+
+WHAT IS SWEPT. One line, the specular lobe:
+  float spec=pow(max(dot(n,hv),0.),mix(4000.,800.,rough))*mix(3.,.35,rough)
+             +pow(max(dot(n,hv),0.),240.)*.10;
+Two expressions, both functions of `rough` and independent of each other: the
+EXPONENT mix(4000,800,rough) and the WEIGHT mix(3,.35,rough). Four arms, each
+changing one and holding the other at its shipped form:
+  e05  exponent mix(2000,400)   weight untouched   (broader lobe)
+  e2   exponent mix(8000,1600)  weight untouched   (narrower lobe)
+  i05  weight x 0.5             exponent untouched (dimmer lobe)
+  i2   weight x 2               exponent untouched (brighter lobe)
+The secondary lobe pow(...,240.)*.10 is untouched in all four.
+
+WHAT THE TABLE BEFORE THIS SAID, AND WHAT IT DID NOT. The fresnel arms moved the
+path peak down 24.1 and 34.7 per cent in BOTH directions, which reads as sharpness
+and weight moving as one. They were not specular arms: fres is the mix of reflected
+sky over the body, so a fresnel arm changes how much sky washes over the path, not
+the path's own weight. Whether the specular's two properties are coupled in the
+shader is therefore still untested, and this file tests it. Reading the code they
+are NOT directly coupled - the exponent and the weight are separate expressions of
+`rough` - so the prediction below is that an exponent-only arm narrows the path
+without dimming it.
+
+THE TARGET, unchanged, measured on the reference photograph with this lane's
+instrument: the path is 2.1 times NARROWER than ours at 0.15 depth (0.0298 against
+0.064) and 2.5 times BRIGHTER at its core (peak 0.954 against 0.375), and its far
+quarter carries 15 times less bright water (0.0039 against 0.0611).
+
+PREDICTIONS.
+  e2   path NARROWER, peak NOT falling more than 5 per cent, far bright share DOWN.
+       Toward the reference on all three. This is the decisive arm: if the path
+       narrows while the peak holds, exponent and weight are separable and the
+       reference's narrow-bright combination is reachable; if the peak falls with
+       the width, they are coupled and it is not.
+  e05  path WIDER, peak lower, far share UP. Away on all three.
+  i2   peak HIGHER, width unchanged, far share UP - brighter everywhere, which is
+       the reference on the core and away on the far field.
+  i05  peak lower, width unchanged, far share DOWN. Toward on the far field only.
+  And the parent's prediction, recorded so it can be judged: path width and far
+  bright share are one fact seen twice, so any arm that narrows the path must lower
+  the far share. If e2 narrows the path and the far share does not fall, that
+  prediction is refuted and the two are separate facts.
+
+JUDGEMENT RULE: each arm blind against the shipped arm on the same instrument, and
+every capture now proves its provenance before frame one (the page carries its own
+name and hash; the capture reads it back and refuses on a mismatch), plus a
+cross-arm check that no arm's frame 00 is within 25 of 255 of another arm's.
+
+RESULT, 17 Dec 13:35. Four arms captured, each proving its provenance marker
+before frame one and passing the cross-arm check (no arm's frame 00 within 25 of
+255 of another's).
+
+                     whole sd  4-7     11-16   pathW   meanPeak  far share  near share
+  shipped            0.0297    0.0543  0.0391  0.067   0.398     0.0563     0.0003
+  e05 exp x0.5       0.0338    0.0589  0.0361  0.044   0.348     0.0514     0.0033
+  e2  exp x2         0.0267    0.0497  0.0297  0.078   0.249     0.0732     0.0012
+  i05 weight x0.5    0.0271    0.0510  0.0302  0.069   0.263     0.0755     0.0026
+  i2  weight x2      0.0313    0.0545  0.0338  0.059   0.303     0.0482     0.0035
+
+  against shipped    whole%   4-7%   11-16%  pathW%   meanPeak%  far%
+  e05                +13.6    +8.4    -7.7   -34.2     -12.6    -8.7
+  e2                 -10.2    -8.6   -24.1   +15.1     -37.3   +30.0
+  i05                 -8.7    -6.1   -22.8    +2.7     -33.8   +34.0
+  i2                  +5.4    +0.2   -13.5   -12.3     -23.9   -14.5
+
+A CLAIM IN THE PRE-REGISTRATION IS WITHDRAWN, AND IT IS THE ONE THE TARGET COLUMN
+WAS BUILT ON. I wrote that the reference's path is 2.5 times brighter at its core
+than ours (0.954 against 0.375). That compared the reference's peak on a SINGLE
+FRAME with our peak on a FIFTEEN-FRAME MEAN. Measured the same way, our core is as
+bright: the median single-frame maximum in the water is 0.977 shipped, 0.985 e05,
+0.962 e2, 0.959 i05, 0.982 i2, against the reference's 0.954. Our core is slightly
+BRIGHTER than the reference's, not dimmer. What the mean-frame peak actually
+measures is how persistently a row stays lit - a duty cycle - and every arm lowers
+it because every arm spreads or moves the glint in time. So the target is WIDTH and
+SPREAD, not core brightness, and the earlier sentence is struck.
+
+WHAT THE ARMS DID, AGAINST THE PREDICTIONS.
+  e2, the decisive arm, REFUTED the prediction in both directions: I predicted a
+  narrower path with the peak held within 5 per cent; it produced a path 15.1 per
+  cent WIDER and a lit-row persistence 37.3 per cent lower. Raising the specular
+  exponent does not sharpen the persistent bright band, it thins it and widens the
+  band that survives averaging.
+  e05 went the other way, and also against the sign I predicted: halving the
+  exponent NARROWED the persistent band 34.2 per cent (predicted wider) while
+  raising whole-water sd 13.6 per cent - the largest sd move in the sweep and the
+  only arm that both narrows the band and raises the shimmer.
+  i2 doubled the weight: path 12.3 per cent narrower, far share 14.5 per cent down,
+  sd up 5.4. i05 halved it: width unchanged (+2.7), far share up 34.0, sd down 8.7.
+
+THE PARENT'S PREDICTION, JUDGED. "Path width and far bright share are one fact seen
+twice, so any arm that narrows the path must lower the far share" holds for the two
+exponent arms - e05 narrows 34.2 and drops the far share 8.7, e2 widens 15.1 and
+raises it 30.0 - and it FAILS for i05, which leaves the width where it was (+2.7)
+and raises the far share 34.0 per cent. So the far field's brightness has its own
+lever in the specular's INTENSITY, separate from the path's width, which the
+exponent moves. They are two facts, not one.
+
+VERDICT: STILL NO NARROW-AND-CLEAN COMBINATION, BUT THE LEVERS ARE NOW SEPARABLE.
+No arm produced the reference's combination - a path 2.1 times narrower with a far
+field 15 times cleaner - although e05 is the closest yet on width (-34.2 per cent,
+taking the band to 0.044 against the reference's 0.030) and it does it while RAISING
+the shimmer rather than killing it, which is the opposite trade from every earlier
+arm. The next unit should combine e05's exponent with i2's weight, because one
+narrows the band and the other cleans the far field, and neither was tested against
+the other.
