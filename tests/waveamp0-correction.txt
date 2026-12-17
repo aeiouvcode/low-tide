@@ -1,0 +1,41 @@
+WITHDRAWN: "60 PER CENT OF THE WATER'S MOTION IS NOT WAVE MOTION". The waveAmp-0 arm never flattened the
+surface, so it did not measure what `waveamp0-residual.txt` says it measured. That file stays in place with
+this correction beside it, per the lane's rule.
+
+THE FAULT, in the source. waveN() builds the normal from waveH(), which IS scaled by waveAmp, and then adds
+THREE detail octaves that are NOT:
+
+    vec2 dq=vec2(p.x*.75,p.y*1.45)*2.2+vec2(0.,-t*1.15);      chop, moving at 1.15 units/s
+    vec2 dq2=vec2(p.x*.45,p.y*.87)*5.5+vec2(t*.35,t*.12);     fine, moving
+    vec2 dq4=vec2(p.x*K,p.y*K*.35)+vec2(-t*1.40,t*1.80);      facet, moving at 2.3 units/s
+    vec2 dq3=vec2(p.x*1.3,p.y*2.1)*9.0+vec2(-t*.9,t*1.7);     cap, moving at 1.9 units/s
+
+Each is added to the normal under `det`, which is smoothstep(150.,30.,d) - large in the mid field and not
+dependent on waveAmp at all. With waveAmp 0 the height field is flat but the normal still moves, at rates set
+by those constants rather than by windSpd or waveAmp.
+
+WHAT THE AMP0 ARM ACTUALLY MEASURED: the animated detail normals sweeping the sky's spatial gradient. Still
+surface motion, still the reflection path - which is why reflection-off collapses it and why the crossed
+ablation reads 3.310 - but NOT "motion that is not the sea", which is what the earlier file claimed.
+
+WHAT STANDS FROM THE SAME RUN: the numbers, the angle binning, the sky-band control, and the crossed ablation
+(waves+reflection+specular+fog off = 3.310 of 19.674). The LOBE arm's negative result also stands, and it now
+has a mechanism: a 0.9 degree blur cannot average away normals that swing far more than 0.9 degree.
+
+THE SKY, MEASURED SEPARATELY IN THE SAME BANDS (new, 17 Dec 06:55):
+  bulk drift of the cloud field by 1D horizontal cross-correlation over 15 s: -2.54 px/s = 0.076 deg/s at
+  0.0298 deg/px. A real cloud at 10 m/s and 2 km drifts 0.286 deg/s, so this sky is SLOWER than real.
+  Caveat: the lag series is 0 for t=1..4, then -14 at t=5, reaching -30 by t=15, so the field is not
+  translating cleanly; 0.076 deg/s is the bulk drift over the window, not a clean velocity.
+  sky temporal sd by band: 0-1 deg 0.785, 1-2 0.799, 2-4 0.853, 4-8 1.120, 8-15 2.330, 15-30 0.917.
+  grain pinned (TCLOCK_UTG=0): sky 1.031 -> 0.709, about a third of the sky's sd is grain - and the water's
+  amp0 residual does NOT move (11.734 against 11.769, ratio 1.00 in every band). Not reflected grain either.
+
+SO THE MID-FIELD SHIMMER HAS A NAMED OWNER AND IT IS NOT THE SKY'S RATE: the detail-normal octaves, which
+move at their own fixed rates, are unattenuated through the mid field, and are invisible until the reflection
+sweeps a spatial gradient with them.
+
+NEXT PROBE, WRITTEN BEFORE THE RENDER: scale the three detail octaves by waveAmp (one change at each `*det`
+term). If the mid-field shimmer is theirs, the residual at shipped amplitude falls roughly with waveAmp and
+the sea keeps its wave motion. If it does not fall, the detail terms are not the owner either and the subject
+becomes the reflection's fresnel and roughness terms, which this run has not separated.
