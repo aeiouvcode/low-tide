@@ -205,3 +205,32 @@ THE NEAR FIELD IS NOW THE FURTHEST AXIS, which follows from the same table: the
 near quarter's bright share is 0.0041 against the reference's 0.0003, fourteen
 times, the largest relative gap left, while the path width is now within 0.7 per
 cent of the reference's. The next unit belongs there.
+
+THE TARGET RESTATED AS A THREE-WAY CONSTRAINT, AND ONE CAVEAT ON THE NEAR FIELD.
+The shipped arm matches the reference on the near quarter's bright SHARE (0.0003
+against 0.0003) and every arm in the table raises it - e05 0.0033, i2 0.0035, e05i2
+0.0041 - so the near field is a CONSTRAINT the search has been trading away, not a
+gap to improve. The target is therefore three numbers at once: path width at 0.030,
+far share toward 0.0039, near share held at 0.0003. No arm has been near all three,
+and the two that improved moved together while the third moved the wrong way, which
+is what the paired-lever rule is for. The near quarter is where the glint is closest
+and largest, so the lever that holds it is likely the one governing glint SIZE, not
+weight.
+
+THE CAVEAT, BECAUSE THE MATCH IS ONLY ON ONE READING OF THE SAME FIELD. The near
+share is a RELATIVE measure - the fraction of the field above half its own peak - so
+it is blind to how bright that peak is. On an ABSOLUTE threshold the near quarter
+does not match at all:
+  arm      near median  near peak  share at half-own-peak  fraction above 0.25 linear
+  shipped  0.0135       0.1471     0.0003                  0.00000
+  e05      0.0134       0.1244     0.0033                  0.00000
+  i2       0.0131       0.1256     0.0035                  0.00000
+  e05i2    0.0136       0.1464     0.0041                  0.00000
+  ref      0.0116       0.4714     0.0003                  0.00030
+The reference's near water carries highlights three times brighter than ours at the
+peak (0.4714 against 0.1471) and has bright pixels above 0.25 linear where every one
+of our arms has NONE. So the shipped configuration is right about how much of the
+near field is lit and wrong about how bright the lit part is. Both halves belong in
+the constraint: hold the share at 0.0003 AND raise the near peak from 0.147 toward
+0.471. An arm that satisfies only the share - as every arm so far has - has not
+matched the reference's near water, it has matched one statistic of it.
