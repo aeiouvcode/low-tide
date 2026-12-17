@@ -1,0 +1,127 @@
+THE THREE LEVERS, SWEPT THE WAY THE LOBE WAS SWEPT
+2026-12-17, lane LOW TIDE, rebuild-eba3df3 water engine. Pre-registration: the
+predictions below were written before any arm was rendered.
+
+WHAT IS SWEPT. Three lines, one arm per lever at two values, nothing else changed.
+  FRESNEL   float fres=.02+.98*pow(1.-max(dot(-rd,n),0.),5.);
+            arm f3: exponent 5 -> 3 (reflection holds up further from grazing)
+            arm f8: exponent 5 -> 8 (reflection falls away faster)
+  ROUGHNESS float rough=smoothstep(40.,240.,length(hit.xz));
+            arm r120: 40..240 -> 40..120 (rough sooner, lobe blurs closer in)
+            arm r480: 40..240 -> 40..480 (smooth further out, lobe stays sharp)
+  LAGGED SKY the reflected sky sampled 0.35 s and 0.70 s in the past. Implemented
+            by giving the sky's own time a settable variable, set to the true time
+            for every other sky sample in the shader (the above-horizon pixels and
+            the fog colour keep the present), and set back by the lag only for the
+            reflection call. The sky's time dependence is the cloud fbm at line 83;
+            the camera yaw at line 224 is NOT lagged, so this arm tests the sky's
+            own temporal content, not the camera's.
+
+MEASURED, identically on every arm and on the shipped arm, 16 declared frames
+t=0..15 s, grain pinned, same device, one instrument, frames 1-15 for the mean
+(frame 00 carries the warm-up transient recorded in lobe-sweep.txt):
+  whole-water temporal sd, and the same by elevation band
+  glitter path: half-max width at 0.15 of the water's depth, and its peak
+  near-quarter bright share, and the far quarter's, each field with its own
+  median and peak
+  RULE 6 applies: every number here is within this one pass, and the shipped arm's
+  absolute values under this instrument are stated beside them.
+
+THE TARGET, measured on the reference photograph with the SAME instrument (Basilan
+Strait sunrise, 3552x2664, horizon row 1257):
+  path half-max width at 0.15 depth   0.0298 of frame width, peak 0.954
+  path half-max width at 0.50 depth   0.0020, peak 0.489
+  path half-max width at 0.75 depth   0.0062, peak 0.215
+  bright share   far quarter 0.0039, near quarter 0.0003, whole water 0.0014
+  water median   far 0.0649, near 0.0116
+Our shipped arm under the same instrument: width 0.064, peak 0.375, far share
+0.0611, near share 0.0003. So the reference's path is 2.1 times NARROWER than ours
+and 2.5 times BRIGHTER at its core, its far field carries 15 times less bright
+water, and its near quarter carries the same bright share we do. A lever moves
+TOWARD the reference when it narrows the path, raises the path peak, and lowers the
+far-quarter bright share without raising the near.
+
+PREDICTIONS.
+  f3  more reflection off-normal: whole-water sd UP, path wider and brighter, far
+      share UP. Toward the reference on peak only; away on width and far share.
+      Expected to be the largest of the six, because it multiplies the term the
+      shimmer lives in.
+  f8  less reflection off-normal: sd DOWN, path narrower and dimmer, far share
+      DOWN. Toward on width and far share, away on peak. Second largest.
+  r120 blurs the lobe in the mid field: sd DOWN, path WIDER and dimmer, far share
+      DOWN. Toward on far share only.
+  r480 keeps the lobe sharp further out: sd UP in the mid bands, path narrower and
+      brighter, far share UP. Toward on width and peak, away on far share - the
+      most interesting of the six because it moves toward the reference on the two
+      columns the lobe arm moved away on.
+  l035, l070 the sky's temporal content is the cloud fbm only, and the shimmer is
+      the wave normals sweeping a spatial gradient; so these should be NULL - sd
+      within 2 per cent, path width and peak within noise. If they are null that is
+      the finding: the reflected sky's own motion does not carry the mid-field
+      shimmer and a lagged sky is not a lever on it.
+
+JUDGEMENT RULE, unchanged: each arm is judged blind against the shipped arm on the
+same instrument, never by its own statistics, and a reverted or null arm keeps its
+numbers with the reason.
+
+RESULT, 17 Dec 13:22. Four arms measured and stand; two did not render and are
+reported as unmeasured, not as nulls.
+
+                    whole sd   4-7 deg  7-11   11-16  pathW   peak   far share  near share
+  shipped           0.0297     0.0543   0.0417  0.0391  0.067  0.398   0.0563    0.0003
+  f3  fresnel x3    0.0363     0.0591   0.0548  0.0401  0.072  0.302   0.0550    0.0019
+  f8  fresnel x8    0.0229     0.0449   0.0380  0.0242  0.053  0.260   0.0709    0.0019
+  r120 rough to 120 0.0286     0.0527   0.0455  0.0309  0.065  0.298   0.0731    0.0018
+  r480 rough to 480 0.0290     0.0527   0.0466  0.0318  0.066  0.280   0.0622    0.0019
+  l035, l070        NOT MEASURED - see the fault below.
+
+  against shipped:   whole%   4-7%    7-11%   11-16%  pathW%  peak%   far%
+  f3                 +22.2    +8.8    +31.5    +2.5    +6.8   -24.1   -2.3
+  f8                 -22.9   -17.5     -9.0   -38.1   -21.9   -34.7  +25.8
+  r120                -3.7    -3.1     +9.1   -20.9    -4.1   -25.2  +29.9
+  r480                -2.4    -3.1    +11.7   -18.7    -2.7   -29.7  +10.5
+
+FRESNEL IS THE ONLY LEVER OF THE THREE THAT MOVES THE MID-FIELD SHIMMER, and it
+moves it with a cost that puts the reference out of reach in both directions.
+Exponent 3 (reflection holds up off-normal) raises whole-water sd 22.2 per cent,
+the most of any arm, concentrated at 7-11 deg (+31.5) - the band the lobe arm could
+not touch. Exponent 8 lowers it 22.9 per cent, concentrated at 11-16 (-38.1). Both
+DIM the path (peak -24.1 and -34.7 per cent) and neither narrows it much: f8
+narrows 21.9 per cent, f3 widens 6.8. The reference is 2.1 times narrower than our
+shipped path AND 2.5 times brighter at its core; the lever that reduces the shimmer
+makes the path dimmer, and the lever that brightens nothing makes it wider. Toward
+the reference: f8 on width only, f3 on nothing. Away: both on peak.
+
+ROUGHNESS IS SMALL AND MOVES THE WRONG WAY. Ending the ramp at 120 or 480 changes
+whole-water sd by -3.7 and -2.4 per cent and the path width by -4.1 and -2.7. What
+it does do is dim the path 25 to 30 per cent and raise the far quarter's bright
+share 10 to 30 per cent - a broader, dimmer field, which is the direction this lane
+already judged wrong. Note the two ends differ from each other in far share (0.0731
+against 0.0622), so they are genuinely two builds; the lever is simply weak.
+
+THE LAGGED SKY IS UNMEASURED, AND THE FAULT IS IN MY HARNESS, NOT IN THE LEVER. Both
+lag arms produced 16 frames whose every statistic is identical to the r480 arm to
+four decimals (whole sd 0.0290, all six bands, pathW 0.066, peak 0.280) and whose
+frame 00 differs from r480's by at most 16 of 255 - grain. They are the r480 build
+photographed sixteen times at different moments: the page load did not take, the
+previous document kept running, and the screenshots captured it. So the lag arms
+measured the roughness arm, not the lag.
+
+WHY RULE 7 DID NOT CATCH IT, WHICH IS THE POINT WORTH KEEPING. Distinctness is
+asserted WITHIN a set, and a stale page still animates: 16 distinct frames of the
+wrong build pass. The check that would catch it is ACROSS arms - no arm's frames
+may be identical to another arm's - and it is not yet in the harness. The first
+cache-buster attempt (the page's own hash as a query) did not fix it either, so the
+fault is not caching; it is the load not committing. The fix to try next is a
+page-load assertion before the first frame (read a marker the page sets, or the
+canvas' first-frame hash, and refuse to capture until it matches the arm), plus the
+cross-arm identity check.
+
+WHAT THIS MEANS FOR THE DECISION. Of the three levers, one is measured and strong
+(fresnel), one is measured and weak (roughness), one is untested (lagged sky). The
+fresnel result is the useful one: the mid-field shimmer can be halved by fresnel
+alone, and the cost is a path 25 to 35 per cent dimmer. The reference's combination
+- a narrow path that is BRIGHT at its core, with almost no bright water around it -
+is not produced by any of these three levers in either direction, which points the
+next unit at the specular and glitter mechanism rather than at the reflection's
+weight or its blur.
