@@ -1332,3 +1332,31 @@ floor worth the name, so any change that reduces the glint's reach renders it bl
 not the facet model; the facet model is a probe that reveals it. The test: measure the near quarter's mean with
 the specular lobe and the reflection both removed on the shipped build - if it is around 0.005 L, the floor is
 absent and the fix is a floor, not a lobe.
+
+THE FLOOR IS ABSENT, AND NOW IT HAS A SIZE. nofloor (specular lobe AND reflection both removed) on the shipped
+build, near quarter, k=0..5 in one session: mean 0.0036 to 0.0067 L, max 0.058, at EVERY frame - including the
+frames where the glint is bright. So the near water carries no diffuse floor at all; with the lobe and the
+reflection gone there is nothing left anywhere in the near quarter. The earlier pbody probe's bright maximum was
+an artefact of my own reading: body includes the specular term, so "body alone" was never floor alone.
+
+TWO NUMBERS, SAME INSTRUMENT, SAME REGION RULE, EACH ON ITS OWN HORIZON ROW (build 1033, reference 1257), near
+quarter, mean excluding the top 2 per cent of pixels as the diffuse estimate:
+  reference   median 0.0116  mean 0.0130  p90 0.018  diffuse 0.0122  peak 0.471
+  amp6 t=0    median 0.0091  mean 0.0171  p90 0.041  diffuse 0.0145  peak 0.935
+  amp6 t=4    median 0.0046  mean 0.0080  p90 0.014  diffuse 0.0064  peak 0.905
+  amp6 t=5    median 0.0062  mean 0.0099  p90 0.019  diffuse 0.0085  peak 0.932
+  nofloor t=4 median 0.0043  mean 0.0048  p90 0.007  diffuse 0.0046  peak 0.058
+So the reference's diffuse near water sits at about 0.012 L and ours FLUCTUATES between about 0.0145 and 0.0046 -
+and 0.0046 is the nofloor level, i.e. the frames at the bottom of that range are frames where the diffuse
+contribution has vanished rather than dimmed. That is the black state, described from the other side: not a lobe
+that fails, but a diffuse term that is sometimes there and sometimes gone.
+
+THE TARGET THE FIX HAS TO HIT: a steady diffuse term of about 0.012 L in the near quarter, which is roughly two
+and a half times our floor and, more importantly, CONSTANT rather than frame-dependent. A floor of the right size
+that still fluctuates would leave the black state in place.
+
+RELABEL, AS THE PARENT ASKED, AND IT APPLIES TO EVERY NEAR-FIELD SECTION ABOVE: the near field is glint-only, so
+the arms that improved the component distribution improved a field with no floor. Their results describe THE
+GLINT'S behaviour, not the water's, and the columns they moved are glint columns. Nothing is withdrawn by this;
+it is relabelled, because a reader who takes "near water" literally would think a component distribution had been
+fixed when what was fixed (or measured) was the pattern of highlights on a black surface.

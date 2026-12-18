@@ -186,6 +186,10 @@ ARMS = {
     # units as for fc2, judged paired against amp6 on small population, peak and black rate.
     'fc24':  [('float K=1.80;', 'float K=2.40;'), ('.3*K,0.', '.3,0.')],
     'fc30':  [('float K=1.80;', 'float K=3.00;'), ('.3*K,0.', '.3,0.')],
+    # FLOOR TEST (18 Dec 12:55): specular lobe AND reflection both removed, so what remains is the near water's
+    # diffuse/ambient floor. If the near quarter is ~0.005 L with both gone, the floor is absent and the black
+    # state is explained: the near water is glint-only.
+    'nofloor': [(SPEC, 'float spec=0.;'), (MIX, 'col=body;')],
     'norake': [(RAKE, 'col+=vec3(0.);')],
     # COMPOSITION DIAGNOSTIC: the path moved left by about 0.29 of the frame width, toward the reference's column
     # 0.53 from ours at 0.82. The pan is in uv units, and uv spans 2*aspect = 0.90 across the width here, so 0.29
