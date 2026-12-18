@@ -806,3 +806,38 @@ against 0.08/0.24), count 24 against 54, and the upper tail too small (q3 3.0 ag
 9.8, max 13 against 35). The near peak is 0.89 against the reference's 0.47, which in
 his terms is: the near water is about twice as bright as the photograph's, and that is
 something he will see rather than a number he can rule on.
+
+IS THE REFERENCE'S 0.471 PEAK THE WATER OR THE EXPOSURE? 18 Dec 06:56. It is the
+water, and the honest target is a ratio rather than a number.
+  reference   frame max 1.000   water max 0.965   near-quarter max 0.471
+              near/frame 0.47   near/water 0.49
+              near p50 0.0116  p90 0.0180  p99 0.0340  p99.9 0.1500
+              far  p50 0.0649  p90 0.1191  p99 0.3419  p99.9 0.7021
+  shipped     frame max 0.977   near max 0.721   near/frame 0.74
+  amp6        frame max 0.959   near max 0.892   near/frame 0.93
+  a6fc        frame max 0.959   near max 0.893   near/frame 0.93
+The photograph is NOT underexposed in the near field: the same frame carries 0.965 in
+its water and 1.000 overall, while the near quarter tops out at 0.471 with a 99.9th
+percentile of 0.150. Nothing there is clipped or exposure-limited - the near water in
+that light is genuinely about HALF the brightness of the glare elsewhere in the same
+frame. Ours sits at 0.74 of our own frame peak shipped and 0.93 in the amp6 arms, so our
+near field is nearly as bright as our brightest water while the reference's is half of
+its.
+
+SO THE BRIGHTNESS TARGET SHOULD BE STATED AS A RATIO, NOT AN EQUALITY: near-quarter peak
+at about 0.49 of the water's peak. That is exposure-free - it survives any camera - and
+it is the number to hand the owner, because it describes the look rather than a luminance
+he cannot picture: in the photograph the near water is about half as bright as the sun's
+glare; in our build it is as bright as the glare.
+
+THE DISTRIBUTION-WIDTH QUESTION HAS A STRUCTURAL ANSWER, AND IT IS NOT A SETTING. Across
+the arms the tail and the count trade against each other monotonically: amp6 alone has
+the largest tail (max 32, q3 6.0) with 18 components; adding structure raises the count
+(a6ch 26) and shrinks the tail (max 25, q3 4.8); adding both gives 24 components with the
+smallest tail (max 13, q3 3.0). A single global setting cannot have both, because a
+uniformly rougher field makes everything small and a uniformly smoother one makes
+everything large. What the reference has - many tiny flecks AND a few components up to
+35 px - is a field whose roughness VARIES IN SPACE, some patches smooth enough to glint
+in one piece and others rough enough to break into specks. So the next arm is a
+spatially varying structure term, not another value on the existing axes, and that is a
+design rather than a setting.
