@@ -904,3 +904,51 @@ model, not the water.
 Neither arm is reverted: they are additive levers that were never adopted, and they stay
 in tests/levers.py as spat and spat2 so the refutation is rebuildable. No commit carries
 them into the water path.
+
+A LIMIT ON THE SPATIAL-VARIATION REFUTATION, RECORDED SO THE NEXT READER DOES NOT OVERSTATE IT
+(parent, 18 Dec 07:00). Two spatial frequencies a factor of four apart is a narrow look at
+patchiness, and a real sea's patch structure spans a much wider range. The conclusion does
+not rest on the sweep: amplitude modulation of the near octave changes WHERE THE ENERGY IS,
+and the component distribution is set by HOW THE SLOPE IS DISTRIBUTED, because the glint
+count is a steeply nonlinear function of slope. The sweep is consistent with the mechanism,
+not proof of it, and the record says so rather than letting the table carry more weight
+than it earned.
+
+THE SLOPE-TAIL ARM, PRE-REGISTERED (18 Dec 07:02), WITH THE LOSING TARGET AND THE
+DISTINGUISHING TEST NAMED BEFORE THE CAPTURE.
+Hypothesis: our slope field is near-Gaussian because fbm is, a real sea's slope
+distribution has fatter tails, and the glint count is steeply nonlinear in slope. A fat
+slope tail therefore yields many small flecks AND a few large components - the reference's
+bimodal shape - with no spatial mask anywhere, which is why it should cost nothing in
+brightness. That is the first mechanism on this lane that explains the SHAPE rather than
+the SIZE, and it predicts the ratio does not have to lose.
+
+ARM: on the amp6 base, the near octave's contribution passed through a monotone tail-
+stretching transform, y = sign(x)*|x|^p with p > 1, then rescaled to restore the field's
+original sd. Nothing else changes: same gates, same composition, same sun, same exposure.
+
+SD MUST BE PROVEN FIXED, NOT ASSERTED - the whole test is "tail stretched, width fixed", so
+the unit includes a probe build on each side that writes the slope magnitude to luminance
+and is measured with the same instrument, the way the lobe probe settled the amplitude
+sign. If the two probe sd values differ by more than a few per cent the arm is not the
+test I wrote and the comparison is void. Both probe hashes are recorded with the result.
+
+PREDICTIONS, INCLUDING WHICH TARGET LOSES:
+  COUNT should rise past 18 toward the reference's 54, and the small-component mass with
+    it - the fat tail supplies the flecks.
+  SHAPE should widen: q3 from 6.0 toward 9.8 and max from 32 toward 35, because the
+    extreme slope excursions that make one glint in one piece become commoner.
+  THE LOSING TARGET IS THE PEAK. More surface at extreme slope means more surface facing
+    the mirror direction at the brightest normals, so the near peak should RISE from
+    0.892, pushing the ratio from 0.93 further from the reference's 0.49. That is the
+    target I expect to lose, and it is named here so the result cannot be read as a
+    clean win afterwards.
+  Area should hold near 0.0004; top-1 and top-3 share should FALL from 0.24 / 0.50
+    toward the reference's 0.08 / 0.24, since many flecks dilute any one component.
+If count rises and q3 widens with sd proven fixed, THE TAIL IS THE LEVER and the near
+field stops being an amplitude problem. If nothing moves, the glint model itself is the
+limit: the facet model is then the arm to attack and the water is finished. If the count
+rises and the peak rises with it, that IS a trade for the owner and the two targets are
+not independent after all - and it is the one trade that would be worth his attention,
+because it would mean the reference's shape and the reference's brightness cannot both be
+had from this water model.
