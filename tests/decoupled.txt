@@ -1012,3 +1012,33 @@ the near octave and moved the slope sd by 3 per cent, because the octave is a sm
 on top of the .96/.60 slope term; the transform has to act on the summed normal. That is
 recorded because the wrong version looked like a valid arm and would have produced a null
 that said nothing about the hypothesis.
+
+THE TAIL-EXPONENT SWEEP, PRE-REGISTERED (18 Dec 07:08), WITH THE LOSING TARGET AND THE
+TURNING POINT NAMED BEFORE ANY CAPTURE.
+tail2 showed the lever is sharp: p=1.4 with sd proven fixed overshoots q3 to 15.0 against a
+target of 9.8, max to 111 against 35, triples the bright area and raises top-1 to 0.41 by
+merging components. So the useful setting is somewhere between no tail (p=1, which is amp6
+itself) and p=1.4. This sweep measures where, and it measures one thing: THE COUNT'S
+TURNING POINT.
+
+ARMS: p = 1.10, 1.20, 1.30, each with k solved by probe to sd 1.000 +- 0.01 against the
+amp6 base (0.09224 n.x, 0.08134 n.z), each proven by a probe frame recorded with its hash,
+each captured 16 frames on build 1909bac with the standard instrument. No other change.
+
+PREDICTION. A mild tail should RAISE the count before it starts merging: at p=1.1 the
+component that a slope could not hold gains a neighbour it can, so flecks multiply, and
+only as the tail deepens do those neighbours fuse. I expect the count to peak somewhere
+around p=1.1-1.2 (18 -> 25-35) and then fall, with the merge showing first as top-1 rising
+and q3 jumping rather than sliding. The order of the three readings is the measurement:
+count up, q3 sliding, top-1 flat, then count down, q3 jumping, top-1 up.
+
+THE LOSING TARGET IS THE PEAK, NAMED AGAIN. tail2's peak fell to 0.804 from 0.892. If the
+sweep confirms that monotone, p=1.2 and p=1.3 will sit below the hard band's margin and the
+near water will keep dimming as the shape improves - the first real trade this lane has
+found, and the one that would go to the owner, because it would put the reference's shape
+and the reference's brightness on opposite sides of a single number.
+If instead the peak stays near 0.89 through p=1.2, the trade does not exist and the sweep
+has a free answer.
+ACCEPTANCE: the arm that reaches q3 within 20 per cent of 9.8 with max between 30 and 45,
+count at or above 18 and top-1 below 0.24 is the setting to carry, and it is carried as a
+candidate for the parent, not adopted into the water path.
