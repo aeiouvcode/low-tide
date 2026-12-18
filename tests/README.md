@@ -3,7 +3,7 @@
 Every number in these files was measured on a live render, and most of them have been revised at least once. Read
 the standing rules first, because each one was paid for.
 
-## The ten rules this lane earned the hard way
+## The eleven rules this lane earned the hard way
 
 1. **A RATIO BETWEEN TWO BANDS CARRIES BOTH BAND EDGES.** A profile that ramps steeply at one end turns a ratio
    into a statement about where the cut was made. The near/far "excess" of 1.97 was the far band averaging in the
@@ -66,6 +66,12 @@ the standing rules first, because each one was paid for.
    quantity it claims to change - here by a probe build that reads that quantity back (sd 0.09224 base against
    0.09227 arm), not by the fact that the arm built. The same rule governs every patch: an injection must prove
    it fires, and a lever must prove it moved the thing it names. (`decoupled.txt`, the slope-tail arm)
+
+11. **AN INSTRUMENT THAT SATURATES IN THE REGION THE QUESTION IS ABOUT REPORTS ON ITS OWN LIMIT.** The sd probe
+   clamped at +-0.5 and therefore underestimated the slope sd exactly where the tail lives - the part the arm was
+   changing. It read 0.09224 on the base against 0.11181 at half gain, and every k solved against it was wrong.
+   Check the headroom of a probe against the range the arm can reach, not against the range the baseline occupies,
+   and prefer a gain that keeps the whole distribution inside the sensor. (`decoupled.txt`, the slope-tail sweep)
 
 ## Before you quote a number
 
