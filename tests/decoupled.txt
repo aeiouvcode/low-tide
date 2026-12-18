@@ -1558,3 +1558,22 @@ THE DEFECT THIS IMPLIES FOR THE BUILD ITSELF, in the owner's terms: the near wat
 shader. A driver update, a browser update or a single edit to the file can remove it. That is a fragility of the same
 family as the black near water, and it may share a root cause - a glint that depends on the exact instruction
 sequence is a glint sitting on a threshold.
+
+THE FLOOR RE-RUN AGAINST A PATCHED CONTROL: THE FLOOR DOES ESSENTIALLY NOTHING, AND ITS GATE IS OPEN.
+geo0 (the same rewiring, floor coefficient zero) against geo (floor .008), six frames each, one session:
+  geo0 diffuse  0.0060 0.0037 0.0040 0.0037 0.0043 0.0058   mean 0.0046
+  geo  diffuse  0.0069 0.0044 0.0045 0.0043 0.0050 0.0067   mean 0.0053
+The floor adds 0.0007, about fifteen per cent of the base. A term of .008 pre-tonemap should land near 0.0145
+post-tonemap at these levels - so the term is not reaching the image, in a build where both sides of the comparison
+are patched and neither glints. This is rule 10 for the fifth time on this lane, now against a valid control.
+
+AND THE OBVIOUS EXPLANATION IS ELIMINATED: the floor's distance gate is OPEN where the near quarter sits. Probe
+'hitd' writes length(hit.xz)/200 to R; the near quarter reads min 0.8, p25 4.7-5.5, median 5.5-8.6, p75 7.1-14.9.
+With the gate smoothstep(26.,4.,d) that is 0.9 to 1.0 across the near quarter, so the floor is not being gated off.
+
+WHAT IS LEFT, STATED BEFORE THE NEXT PROBE: the composite is modified AFTER the mix line - foam at
+col=mix(col,foamCol,foam*.8) and fog at col=mix(col,fogCol,clamp(fog,0.,1.)) - and either of those can dilute an
+added term by up to 0.8 of its value, or replace it outright. If the near quarter carries foam, the floor is being
+mixed away rather than not being computed. The next probe writes foam and fog to luminance in the near quarter and
+settles it. Until then the floor's level and its effect are BOTH unknown, and nothing about the floor should be
+reported as working.

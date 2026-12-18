@@ -239,6 +239,10 @@ ARMS = {
     # SECOND NO-OP CONTROL (19 Dec 00:49): a different comment, to check the effect is 'any patch' rather than
     # 'this patch'.
     'cmt2':  [(MIX, 'col=mix(body,refl,fres);/*noop2*/')],
+    # DISTANCE PROBE (19 Dec 00:52): length(hit.xz)/200 written to R, to find where the near quarter actually sits and
+    # whether the floor's smoothstep(26.,4.,d) gate is open there. A floor gated at 26..4 units does nothing if the
+    # near water is 40 units away.
+    'hitd':  [(MIX, 'col=vec3(clamp(length(hit.xz)/200.,0.,1.));')],
     'norake': [(RAKE, 'col+=vec3(0.);')],
     # COMPOSITION DIAGNOSTIC: the path moved left by about 0.29 of the frame width, toward the reference's column
     # 0.53 from ours at 0.82. The pan is in uv units, and uv spans 2*aspect = 0.90 across the width here, so 0.29
