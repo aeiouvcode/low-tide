@@ -1189,3 +1189,13 @@ and fc2 restricted to the near quarter - which on the mixed set read as nothing 
 dark frames dominate it; on bright frames the arm's near water differs everywhere the facets are. The proper
 probe is owed and must be the first thing the next run builds: rule 10 says an arm that did not prove it applied
 its treatment has not been tested, and the difference map is not that proof.
+
+WHAT A DARK FRAME IS, MECHANICALLY (18 Dec 07:24). Not a capture race: the scene is lit and settled in every dark frame, and the near water is BLANK rather than dim.
+  amp6 03 (dark) vs 04 (bright): sky sd 0.0825 vs 0.0817, sky mean 0.235 vs 0.234, mid mean 0.045 vs 0.045, far 0.083 vs 0.084.
+  amp6 03 near quarter: mean 0.005, sd 0.004, p50 0.004, p99 0.015, max 0.058. fc2 02: mean 0.004, sd 0.003, p99 0.009.
+  fc2 08 (bright) near quarter: mean 0.032, sd 0.040, p99 0.172.
+A dim-but-lit surface keeps its structure; these have sd under 0.01 and no p99 above 0.015, which is a surface that is not being shaded at all. The failure respects the near-only gate cap=smoothstep(26,4,d) exactly, and its rate is arm-dependent (amp6 1 of 16, spat 1 of 15, tail2 5 of 15, t12c 6 of 15, fc2 7 of 15), so it lives inside that block.
+
+LEADING HYPOTHESIS, STATED AS ONE: a degenerate normal. The near block ends in n=normalize(...); if the perturbation cancels the base tilt, normalize returns NaN and the surface renders black. A term that can only add is unlikely to cancel; the facet model's ridged difference can, which would explain why the arm's rate is seven times the baseline's. There is also an intermediate frame, fc2 14 at max 0.606, consistent with a normal passing near the degenerate condition rather than a binary failure. THE TEST IS ONE BUILD: clamp the normal's length before normalising and see whether the dark frames disappear.
+
+CONSEQUENCE FOR THE FACET RESULT, WHICH STANDS WITH THE CAVEAT: excluding dark frames is not cleaning an instrument, it is measuring the shape on the frames where the near water rendered at all. The defect goes on the owner's return list in his terms - on some frames the near water goes black, not dark, blank - and it is rare on the shipped near config (1 in 16) so he would rarely see it today, but it is there and it is a build defect rather than a measurement artefact.
