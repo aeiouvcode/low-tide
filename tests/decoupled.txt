@@ -1427,3 +1427,30 @@ artefact, it is not a NaN from a degenerate normal, it is not created by the ton
 monotonically with the facet frequency. Not known: what flips. The next probe should compare a glinting frame and
 a black frame IN THE SAME SESSION with the pre-tonemap channel, which requires catching both regimes in one
 capture - the paired harness at 16 frames is the way to do it, and the run limit stopped it here.
+
+LAND-CHECK: THE FLOOR TERM DOES LAND, THE EARLIER FLOOR READING WAS AN ARTEFACT, AND THE FLOOR IS THE WRONG SHAPE
+FOR A MEASURED REASON. 18 Dec 12:59, build 1909bac.
+  'fland' writes the floor term itself to R (gain 10): near quarter mean 0.0133, max 0.0170, IDENTICAL on all four
+  frames - the term is computed in the near water, at the value intended, and it is steady.
+  'fland2' writes the floor term to R and the POST-tonemap luminance of the same pixel to G, captured paired with
+  amp6 in one session. Near-quarter diffuse estimate (mean below the 98th percentile):
+    frame  amp6   floor build
+    00     0.0145 0.0610
+    01     0.0065 0.0336
+    02     0.0041 0.0275
+    03     0.0043 0.0321
+So the floor DOES brighten the near water, by three to six times, measured inside one frame rather than across two
+arms. THE EARLIER FLOOR ARM'S "adding a positive floor made it darker" IS WITHDRAWN: that capture was not the arm -
+the term did not land in it, which is the failure rule 10 exists for and the second time this lane has produced it.
+
+AND THE FLOOR IS STILL THE WRONG SHAPE, NOW FOR A MEASURED REASON RATHER THAN A PREDICTED ONE:
+  OVERSHOOT - a floor of 0.012 pre-tonemap lands at 0.0275 to 0.0610 post-tonemap, against the reference's 0.0122.
+  The 0.9 power at the end of the shader raises small values (0.012^0.9 = 0.0175) before anything else is added,
+  so a pre-tonemap floor has to be about a third of the intended post value.
+  IT DOES NOT DELIVER STEADINESS - the spread across four frames is 0.0275 to 0.0610, an sd of about 0.014 against
+  a mean of 0.039. The floor is steady; the thing it is added to is not, and the tonemap's power curve amplifies
+  the relative difference at low values. That is exactly why the parent's design - diffuse on the geometric normal,
+  detail modulating it, never able to take it to zero - is the right shape: the steadiness has to be built into
+  the term, not added on top of an unsteady one.
+NEXT: the geometric-normal diffuse floor, sized for a POST-tonemap target of 0.0122 (so roughly 0.008 pre-tonemap,
+not 0.012), and judged on the mean AND the sd across the six frames.
