@@ -7,3 +7,12 @@ body[data-chapter="2"] .mast-note,body[data-chapter="3"] .mast-note,body[data-ch
 @media(min-width:701px){.weather .stage{top:25svh}}
 .panel .vertical{opacity:calc(1 - min(1,max(0,(var(--leave, 0) - .06)/.14)))}
 
+
+/* The "BACK TO THE EDGE" link had no focus indicator at all - measured, zero pixels changed in a
+   collar around it. Two-tone, so it holds on any ground: a light inset ring plus a dark outer
+   shadow, the inset half inside the box where no viewport edge can clip it. */
+a:focus-visible, button:focus-visible {
+	outline: 2px solid #ffffff;
+	outline-offset: -4px;
+	box-shadow: 0 0 0 2px #000000;
+}
