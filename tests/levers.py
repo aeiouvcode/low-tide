@@ -182,6 +182,10 @@ ARMS = {
     'pspec': [(PROBE, 'col=vec3(clamp(spec*.3,0.,1.));')],
     # SAME-BUILD SECOND CAPTURE, for the session-noise measurement: identical patches to amp6, different tag.
     'amp6b': [sl('.96','.60')],
+    # FACET SETTING SEARCH (pre-registered in decoupled.txt 18 Dec 12:52): K 2.40 and 3.00, spacing .3 in dq4
+    # units as for fc2, judged paired against amp6 on small population, peak and black rate.
+    'fc24':  [('float K=1.80;', 'float K=2.40;'), ('.3*K,0.', '.3,0.')],
+    'fc30':  [('float K=1.80;', 'float K=3.00;'), ('.3*K,0.', '.3,0.')],
     'norake': [(RAKE, 'col+=vec3(0.);')],
     # COMPOSITION DIAGNOSTIC: the path moved left by about 0.29 of the frame width, toward the reference's column
     # 0.53 from ours at 0.82. The pan is in uv units, and uv spans 2*aspect = 0.90 across the width here, so 0.29

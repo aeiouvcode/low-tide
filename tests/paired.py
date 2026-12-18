@@ -31,8 +31,9 @@ def cap(s, tag, a, b):
     os.remove(pg)
 
 def run(s, tags):
+    n = int(os.environ.get('PAIRED_N', '8'))
     for t in tags:
-        cap(s, t, 0, 8)
+        cap(s, t, 0, n)
 
 if __name__ == '__main__':
     cdp.with_session(412, 915, 2.626, lambda s: run(s, sys.argv[1:]))

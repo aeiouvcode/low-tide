@@ -1305,3 +1305,30 @@ Counts and small-component populations are far outside the noise (23 against 65)
 any column whose difference is under about 0.05 do not stand, and the specific casualties are the fc2 peak claim
 above and every peak/ratio column in the tail sections. Those are marked withdrawn here rather than edited in
 place, and the next run re-measures them paired.
+
+THE SETTING SEARCH, PAIRED, AND IT FAILS ON THE CEILING RATHER THAN ON THE OBJECTIVE. Same session, k=0..5,
+18 Dec 12:52:
+  arm    K     bright dark  per-frame near max        n    small  peak
+  amp6   1.80   4      2    0.94 0.79 0.06 0.07 0.90 0.93   16   12    0.918
+  fc24   2.40   1      5    0.06 0.06 0.06 0.06 0.06 0.78    1    1    0.784
+  fc30   3.00   0      6    0.06 0.06 0.06 0.06 0.06 0.17    0    0    -
+So the objective and the ceiling move together: as the facet gets finer, the near water goes black more often, and
+at K=3.0 it is black in every frame of the session. Under the rule the parent set - the two ceilings are
+constraints and the small population is the objective - NEITHER SETTING IS FEASIBLE, and the facet model as
+implemented cannot deliver flecks without the black state. That is a negative result with numbers, not a failed
+search.
+
+AND THE GRADED RELATIONSHIP IS THE MECHANISM LEAD, WHICH IS WHY THE SEARCH WAS WORTH RUNNING. Black rate by K,
+all paired or same-session: K=1.80 2 of 6 (and 2 of 8, 1 of 16 in other sessions); K=2.40 5 of 6; K=3.00 6 of 6;
+K=3.60 6 of 8. The near water's darkness rises monotonically with the facet frequency. That is too orderly to be
+marginality, and it says the near field's brightness is carried almost entirely by the glint rather than by any
+diffuse floor: weaken the facet term (which is what raising K does - the finite difference spans more wavelengths,
+so its slope contribution falls) and the near water has nothing left. The pbody probe agrees from the other side:
+with the reflection mix removed the near quarter's mean is 0.0036 to 0.0064 L even at times when the glint is
+bright.
+
+WHAT THAT MEANS FOR THE DEFECT, STATED AS A HYPOTHESIS TO TEST NEXT: the near water has no diffuse or ambient
+floor worth the name, so any change that reduces the glint's reach renders it black rather than dim. The defect is
+not the facet model; the facet model is a probe that reveals it. The test: measure the near quarter's mean with
+the specular lobe and the reflection both removed on the shipped build - if it is around 0.005 L, the floor is
+absent and the fix is a floor, not a lobe.
