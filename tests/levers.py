@@ -41,6 +41,21 @@ def sl(a, b):
     return (SLOPE, SLOPE.replace('*.16+', '*%s+' % a).replace('*.10,0.', '*%s,0.' % b))
 
 
+def tail(k, pw=1.4):
+    return (OCTAMP, 'float sq=.35*cap;vec2 dv=vec2(q0-qx,q0-qz);'
+            'dv=sign(dv)*pow(abs(dv),vec2(%s))*%s;'
+            'n=normalize(n+vec3(dv.x,0.,dv.y)*sq);' % (pw, k))
+def slopeTail(k, pw=1.4, kz=None):
+    kz = k if kz is None else kz
+    """Tail-stretch the TOTAL horizontal normal, then renormalise. The octave-only version
+    (tail()) moved the near slope sd by 3 per cent, because the octave is a small addend on
+    top of the .96/.60 slope term - so the transform has to act on the sum."""
+    base = sl('.96', '.60')[1]  # the REPLACEMENT, not the anchor
+    return (SLOPE, base + 'n.x=sign(n.x)*pow(abs(n.x),PWPW)*KVAL;'
+            'n.z=sign(n.z)*pow(abs(n.z),PWPW)*KZ;n=normalize(n);'
+            .replace('PWPW', str(pw)).replace('KVAL', str(k)).replace('KZ', str(kz)))
+SDPROBE = 'col=vec3(clamp(.5+n.x,0.,1.),clamp(.5+n.z,0.,1.),.5);'
+
 ARMS = {
     'f3':   [(OLD_FRES, 'float fres=.02+.98*pow(1.-max(dot(-rd,n),0.),3.);')],
     'f8':   [(OLD_FRES, 'float fres=.02+.98*pow(1.-max(dot(-rd,n),0.),8.);')],
@@ -94,6 +109,22 @@ ARMS = {
     # smooth enough to glint in one piece while others break into specks. amp6 base, since amp6 had the largest tail.
     'spat':  [sl('.96','.60'), (OCTAMP, 'n=normalize(n+vec3(q0-qx,0.,q0-qz)*0.35*(0.35+1.3*fbm(p*.06))*cap);')],
     'spat2': [sl('.96','.60'), (OCTAMP, 'n=normalize(n+vec3(q0-qx,0.,q0-qz)*0.35*(0.35+1.3*fbm(p*.25))*cap);')],
+    # SLOPE-TAIL ARM (pre-registered 18 Dec 07:02): the near octave's contribution through a monotone
+    # tail-stretching transform, sign(x)*|x|^1.4, then rescaled by k to restore the field's original sd.
+    # 'tail1' is the k=1 probe arm; k is solved from the sd probe and written back as 'tail'.
+    'tail1': [sl('.96','.60'), tail(1.0)],
+    'sdb':   [(PROBE, SDPROBE)],
+    'sdt':   [(PROBE, SDPROBE), tail(1.0)],
+    'tsl1':  [slopeTail(1.0)],
+    # k solved from the sd probe: k=1 gave sd 1.3271x the amp6 base, so k = 1/1.3271 = 0.7535 restores the sd.
+    'tail':  [slopeTail(0.7535)],
+    'sdv':   [(PROBE, SDPROBE), slopeTail(0.7535)],
+    # per-axis k solved from the probe: the transform is not linear in k once the normal is renormalised, so
+    # x and z are solved separately. sd_x 1.1449 at k=0.7535 -> kx 0.58; sd_z 1.0195 -> kz 0.726.
+    'sdv2':  [(PROBE, SDPROBE), slopeTail(0.58, kz=0.726)],
+    'sdv3':  [(PROBE, SDPROBE), slopeTail(0.643, kz=0.732)],
+    'tail2': [slopeTail(0.643, kz=0.732)],
+    'sdt2':  [(PROBE, SDPROBE), slopeTail(1.0)],
     'norake': [(RAKE, 'col+=vec3(0.);')],
     # COMPOSITION DIAGNOSTIC: the path moved left by about 0.29 of the frame width, toward the reference's column
     # 0.53 from ours at 0.82. The pan is in uv units, and uv spans 2*aspect = 0.90 across the width here, so 0.29

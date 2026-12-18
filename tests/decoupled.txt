@@ -952,3 +952,63 @@ rises and the peak rises with it, that IS a trade for the owner and the two targ
 not independent after all - and it is the one trade that would be worth his attention,
 because it would mean the reference's shape and the reference's brightness cannot both be
 had from this water model.
+
+RESULT: THE TAIL IS A LEVER ON THE SHAPE AND THE PREDICTION OVERSHOT IT. Measured on build
+1909bac, instrument tests/levers.py md5 74fc3ae468b909a2da5af25d9213d0c0, 15 frames of the
+arm and 16 of amp6, each frame its own threshold (median + 0.5*(max - median)) and its own
+components, object = near quarter of the water at horizon row 1033, currency FRAME.
+  arm    n    area    peak   q1  med   q3   max   top1  top3  near/frame
+  amp6   18   0.0004  0.892  2.0  3.0   6.0   32   0.24  0.50    0.93
+  tail2  15   0.0011  0.804  2.0  5.0  15.0  111   0.41  0.79    0.83
+  ref    54   0.0003  0.471  2.0  2.0   9.8   35   0.08  0.24    0.47
+
+SD IS PROVEN FIXED, WHICH IS WHAT MAKES THIS A TEST OF THE TAIL AND NOT OF THE WIDTH. The
+transform is not linear in k once the normal is renormalised, so k was solved by probe, not
+by algebra: sd probe on amp6 base 0.09224 (n.x) and 0.08134 (n.z); k=1 gave 1.3271x; per
+axis kx 0.643 and kz 0.732 gave 1.0004x and 0.9991x. Probe frame hashes 35676336 (base,
+lt-tclock-sdb/00.png) and e612bfc7 (arm, lt-tclock-sdv3/00.png); arm frame 00 7fc2ec17.
+So the field that produced the numbers below has the amp6 slope width to four parts in a
+thousand, and the only thing changed is the shape of its distribution.
+
+WHAT THE PREDICTION GOT RIGHT: the shape widened, and by more than asked - q3 6.0 -> 15.0
+against a target of 9.8, and max 32 -> 111 against a target of 35. The slope distribution's
+tail IS a lever on the component distribution, which is the first time a lever has moved
+q3 at all: amplitude, spatial frequency, chop, patchiness and the lobe probe all left q3
+sitting at 6.0.
+
+WHAT IT GOT WRONG, AND WHY IT MATTERS MORE THAN THE MISS. I predicted the count would rise
+toward 54 and top-1 would fall toward 0.08. The count FELL to 15 and top-1 ROSE to 0.41,
+with the largest component at 111 px - bigger than the reference's 35 and bigger than
+anything this lane has measured. The reason is mechanical: a fatter slope tail does not
+scatter more glints, it makes the existing glints MERGE. Neighbouring bright pixels that
+were separated by a slope the facet could not hold become continuous, so components fuse
+and the distribution coarsens at the same time as its tail widens. "Many flecks AND a few
+large ones" was the wrong reading of what a fat tail does to a connected-component count:
+it buys the large ones by eating the flecks. That is a refutation of my mechanism sentence
+while confirming its premise, and both halves belong in the record.
+
+THE LOSING TARGET I NAMED DID NOT LOSE. I predicted the peak would rise from 0.892 and the
+ratio would move away from 0.49. The peak fell to 0.804 and the ratio moved from 0.93 to
+0.83, toward the reference. So on this arm the two targets were not in tension either: a
+fatter slope tail lowers the near peak. The reason is visible in the geometry - spreading
+surface normals over a wider range puts fewer of them at the exact mirror angle, and the
+specular exponent is steep, so the peak is set by the density near the lobe centre rather
+than by the outermost excursions.
+
+THE ERROR WAS IN THE MAGNITUDE, NOT THE DIRECTION, AND IT IS THE USEFUL PART. p=1.4 is far
+past the useful setting: the arm overshoots q3 by half again, overshoots max by three
+times, triples the bright area and turns the near field into a few slabs. If the lever is
+this sharp, the arm that matters is a SWEEP of the tail exponent at fixed sd - p of 1.1,
+1.2 and 1.3 - looking for the setting where q3 approaches 9.8 and max approaches 35 while
+the count stays at or above 18 and top-1 stays below 0.24. Pre-register that sweep with
+its own losing target before running it, and predict explicitly that a mild tail will
+RAISE the count before it starts to merge components, so the count's turning point is the
+thing being measured.
+
+Not reverted and not adopted: tail2 is an arm, it lives in tests/levers.py with its probe
+arms (sdb, sdv, sdv2, sdv3, tail1, tsl1, sdt, sdt2), and no commit carries it into the
+water path. One implementation note for the rebuild: the first attempt transformed only
+the near octave and moved the slope sd by 3 per cent, because the octave is a small addend
+on top of the .96/.60 slope term; the transform has to act on the summed normal. That is
+recorded because the wrong version looked like a valid arm and would have produced a null
+that said nothing about the hypothesis.
