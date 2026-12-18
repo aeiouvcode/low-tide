@@ -1514,3 +1514,14 @@ it still fluctuates (0.0041 to 0.0085). Its spatial relative spread, 0.31 to 0.4
 What the floor does do is visible in the regime: geo's near max is 0.058 on three of four frames and 0.267 on one,
 against amp6's 0.935 - the glint is much weaker with the floor in place, and this time the frames are distinct, so
 that reading is real rather than an artefact of a frozen page.
+
+TWO GUARDS ADDED TO tests/paired.py, BOTH FROM THE GEO FAILURE (18 Dec 13:07):
+1. COMPILE GATE. The page marks a failed shader build by adding 'no-webgl' to document.body and leaving the canvas
+   holding its last frame. paired.py now reads that flag before the first capture and REFUSES TO CAPTURE if it is
+   set, so a shader that does not build can never again be reported as a measurement.
+2. IMPOSSIBILITY CHECK. assert_varies(tag) reads every captured frame's whole-image mean and fails the run if their
+   variance is exactly zero. A renderer with per-pixel dither, a float rasteriser and a tonemap cannot produce
+   identical frame means; zero variance is the signature of a frozen input, not of steadiness. This is the check
+   that would have caught the geo result before it was reported, and the rule it encodes is the parent's: A
+   MEASUREMENT THAT CANNOT VARY IS A MEASUREMENT OF THE WRONG THING.
+Both are now part of every paired capture, alongside distinctness.

@@ -16,6 +16,11 @@ def cap(s, tag, a, b):
     got = s.evaluate('window.__arm')
     if got != mark:
         raise SystemExit('PROVENANCE FAIL: asked for %s, the loaded document says %r' % (mark, got))
+    # COMPILE GATE (18 Dec 13:07). The page marks a failed shader build by adding 'no-webgl' to document.body and
+    # leaving the canvas holding the last frame. A build that does not compile must FAIL THE RUN, not become a
+    # measurement: on 18 Dec a broken arm produced sixteen byte-identical frames that were reported as a steady floor.
+    if s.evaluate("document.body.className.indexOf('no-webgl')>=0"):
+        raise SystemExit('COMPILE FAIL: %s did not build (body.no-webgl) - refusing to capture' % tag)
     s.evaluate('window.__t = %s;' % tcap.T0)
     time.sleep(0.6)
     s.screenshot('/tmp/warmup.png'); os.remove('/tmp/warmup.png')
@@ -29,7 +34,25 @@ def cap(s, tag, a, b):
         s.screenshot(f)
         print('%s k=%02d captured' % (tag, k))
     tcap.assert_distinct(tag)
+    assert_varies(tag)
     os.remove(pg)
+
+def assert_varies(tag):
+    """IMPOSSIBILITY CHECK (18 Dec 13:07). A stochastic renderer cannot produce identical frame means; a variance of
+    exactly zero is the signature of a frozen input, not of steadiness. Checked here because 'across-frames sd
+    0.0000' was once reported as this lane's breakthrough when it was one frozen frame repeated."""
+    import numpy as np
+    from PIL import Image
+    d = '/downloads/lt-tclock-%s' % tag
+    vals = []
+    for f in sorted(os.listdir(d)):
+        if not f.endswith('.png'): continue
+        a = np.asarray(Image.open(os.path.join(d, f)).convert('RGB'), dtype=float)
+        vals.append(float(a.mean()))
+    if len(vals) > 1 and float(np.std(vals)) == 0.0:
+        raise SystemExit('IMPOSSIBILITY FAIL: %s has %d frames with identical means - a frozen input, not a result'
+                         % (tag, len(vals)))
+    print('%s: frame means vary, sd %.6f over %d frames' % (tag, float(np.std(vals)), len(vals)))
 
 def run(s, tags):
     n = int(os.environ.get('PAIRED_N', '8'))
