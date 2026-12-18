@@ -245,4 +245,7 @@ def run(s, tag, a, b):
 
 if __name__ == '__main__':
     arm, a, b = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+    # DENSE MODE: LOWTIDE_DT overrides the step between declared times, so the capture grid can be finer than
+    # one second. Added for the dark-frame question (is t=3 an isolated state or a window?), 18 Dec 07:26.
+    tcap.DT = float(os.environ.get('LOWTIDE_DT', tcap.DT))
     cdp.with_session(412, 915, 2.626, lambda s: run(s, arm, a, b))

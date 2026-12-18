@@ -1224,3 +1224,21 @@ coincidence rather than a defect, and the arm-dependence would be the facet mode
 dark state is a single isolated t, it is a capture/settle artefact pinned to one step of the harness and the
 frames should be re-taken rather than explained. Those two answers lead to opposite conclusions and one dense
 capture separates them.
+
+DENSE CAPTURE AROUND t=3: THE DARK STATE IS A WINDOW IN TIME, NOT AN ISOLATED HARNESS STEP.
+Dense mode added to the instrument (LOWTIDE_DT overrides the step between declared times), amp6 on build
+1909bac, declared times 2.9, 3.0, 3.1 at a 0.1 s step:
+  2.9  near max 0.097  mean 0.0044  sd 0.0037
+  3.0  near max 0.058  mean 0.0046  sd 0.0036
+  3.1  near max 0.059  mean 0.0046  sd 0.0037
+against t=2.0 and t=4.0 at 0.89. So the state lasts at least 0.2 s, excludes both neighbours a second away, and
+is flat (sd 0.0037) rather than dim throughout. That is a contiguous run and not a single mishandled step: the
+harness-artefact reading is refuted, and the dark frames are a genuine render state.
+
+WHAT THAT MAKES IT. The near water is not merely glintless in that window - glintless water still carries its
+diffuse brightness - it is BLACK, mean 0.0046 against a bright frame's 0.032. So the near surface is not being
+shaded at all for roughly a fifth of a second at that phase, on the shipped near configuration, once in sixteen
+seconds of declared time. That is a defect a person could see, and it belongs on the owner's return list in his
+terms: for a fraction of a second, now and then, the near water goes black rather than merely losing its sparkle.
+The facet arm widens the window to seven frames in fifteen, which makes the setting constraint hard rather than
+advisory: the setting that keeps the flecks must also keep the window closed.
