@@ -754,3 +754,55 @@ COST TO CARRY INTO THE DECISION: amp6's near peak is 0.892, nearly twice the ref
 0.471. It passes the hard band, but a near field that bright is a product question the
 owner will see, not a measurement result - the area is right and the brightness is high.
 That goes on the return list with the motion conflict.
+
+THE SPATIAL-FREQUENCY SWEEP ON TOP OF amp6, PRE-REGISTERED (18 Dec 06:51).
+amp6 matched area and size but saturated the count at 18 against the reference's 54, and
+the earlier frequency arms established that the near octave cannot go past about three
+times its shipped scale before it stops being a normal at all (at 8x the peak collapses
+to 0.064). So the frequency axis is swept INSIDE that range and on top of amp6:
+  a6f3   amp6 + the highest octave's scale 9.0 -> 27.0
+  a6ch   amp6 + the crest chop 5.5 -> 22.0
+Both inherit amp6's slope amplitude, so any change is attributable to structure.
+
+PREDICTION: count UP toward 54 from 18, quartiles HELD near 2 / 3 / 6, bright area held
+near 0.0004, and the near peak held at or above the reference's 0.471 (amp6's is 0.892;
+a collapse toward 0.06 means the octave has stopped being a normal, which is the failure
+mode the 8x arms already produced). Acceptance unchanged: a count that rises by dimming
+or by coarsening the shape has not fixed it, and the quartiles are the check on that.
+If neither arm raises the count, the count is not on the frequency axis either and the
+next question is what breaks a bright region into fifty pieces at all.
+
+THE FREQUENCY SWEEP ON amp6, MEASURED 18 Dec 06:55. FRAME columns, medians over 16.
+  arm     what                                  n    area    peak   q1/med/q3/max     top-1  top-3
+  shipped -                                     8   0.0029  0.721  3.8/6.8/18.5/88.0 0.55   0.95
+  amp6    slope amplitude x6                   18   0.0004  0.892  2.0/3.0/6.0/32.0  0.24   0.50
+  a6f3    amp6 + octave scale 9->27            21   0.0005  0.861  2.0/3.0/4.0/15.0  0.14   0.33
+  a6ch    amp6 + crest chop 5.5->22            26   0.0003  0.883  1.2/3.0/4.8/25.0  0.22   0.44
+  a6fc    amp6 + both                          24   0.0003  0.893  2.0/2.0/3.0/13.0  0.17   0.34
+  reference -                                  54   0.0003  0.471  2.0/2.0/9.8/35.0  0.08   0.24
+
+THE FREQUENCY AXIS DOES RAISE THE COUNT, BUT IT SATURATES TOO AND IT OVERSHOOTS AT THE
+SMALL END. Count 18 -> 21 (octave) -> 26 (chop) -> 24 (both) against the reference's 54,
+so structure buys about eight more components and then stops. Bright area holds at
+0.0003-0.0005 throughout, and the peak holds at 0.86-0.89, so nothing here is bought by
+dimming.
+
+AND THE SHAPE HAS NOW GONE PAST THE REFERENCE AT THE TOP END: a6fc's quartiles are
+2.0 / 2.0 / 3.0 with a maximum of 13, against the reference's 2.0 / 2.0 / 9.8 with a
+maximum of 35. The lower quartile and the median now MATCH the reference exactly; what
+has gone is the large tail. So the remaining difference is not "too few fragments" but
+"too narrow a distribution": the reference carries many tiny flecks AND a few components
+up to 35 px, while we have made everything small. That is a different target from the
+one this sweep was aimed at, and it is the next question: how to keep a few large
+components while adding many small ones, rather than shrinking everything uniformly.
+
+CONCENTRATION IS NOW CLOSE: a6f3 reaches top-1 0.14 and top-3 0.33 against the
+reference's 0.08 and 0.24, from 0.55 and 0.95 at shipped. That column is nearly solved
+and no longer needs its own arm.
+
+STATE OF THE NEAR FIELD, for the return list: bright area MATCHED (0.0003-0.0004),
+lower quartile and median MATCHED (2.0 / 2.0), concentration nearly matched (0.17/0.34
+against 0.08/0.24), count 24 against 54, and the upper tail too small (q3 3.0 against
+9.8, max 13 against 35). The near peak is 0.89 against the reference's 0.47, which in
+his terms is: the near water is about twice as bright as the photograph's, and that is
+something he will see rather than a number he can rule on.

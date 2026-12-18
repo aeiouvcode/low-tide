@@ -85,6 +85,10 @@ ARMS = {
     'amp2':  [sl('.32','.20')],
     'amp3':  [sl('.48','.30')],
     'amp6':  [sl('.96','.60')],
+    # THE FREQUENCY AXIS ON TOP OF amp6, since amplitude saturates the count at 18 against the reference's 54.
+    'a6f3':  [sl('.96','.60'), (OCT, OCT.replace('*9.0+', '*27.0+'))],
+    'a6ch':  [sl('.96','.60'), (CHOP, CHOP.replace('*5.5+', '*22.0+'))],
+    'a6fc':  [sl('.96','.60'), (OCT, OCT.replace('*9.0+', '*27.0+')), (CHOP, CHOP.replace('*5.5+', '*22.0+'))],
     'norake': [(RAKE, 'col+=vec3(0.);')],
     # COMPOSITION DIAGNOSTIC: the path moved left by about 0.29 of the frame width, toward the reference's column
     # 0.53 from ours at 0.82. The pan is in uv units, and uv spans 2*aspect = 0.90 across the width here, so 0.29
