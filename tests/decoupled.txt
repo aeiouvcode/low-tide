@@ -1595,3 +1595,32 @@ the 0.0046 and 0.0053 above and the 0.0122 reference figure - is suspect by that
 NEXT, BEFORE ANY MORE FLOOR WORK: calibrate the probe channel against GG.lum with a known value (write a known
 luminance to a probe channel, read it back both ways), and state the conversion. That is a ten-minute job and it
 decides whether the floor is working or not, which nothing else can until it is done.
+
+CALIBRATION, AND IT OVERTURNS THE FLOOR LINE. OUR FRAMES STORE LINEAR BYTES; GG.lum DECODES sRGB. EVERY
+OUR-FRAME-VERSUS-REFERENCE ABSOLUTE COMPARISON IN THIS FILE IS THEREFORE INVALID.
+THE EVIDENCE: the gate's own strip prints "value in 0.05 -> byte 13.0 -> byte/255 0.0510 -> sRGB encode 0.2478 ->
+reads as identity". Value in equals byte out, so the canvas stores the shader's linear output directly as a byte.
+GG.lum, however, applies the sRGB decode - which is CORRECT for the reference photograph, an sRGB JPEG, and WRONG
+for our frames.
+THE ROUND TRIP, both directions, one known value each:
+  reference near-quarter diffuse: byte 0.1111 (sRGB-encoded) -> GG.lum 0.0122. Correct for the reference.
+  amp6      near-quarter diffuse: byte 0.0646 (linear)         -> GG.lum 0.0065. Understated by the decode.
+So the same near-quarter statistic reads 0.0065 for us and 0.0122 for the reference through GG.lum, but in LINEAR
+light it is 0.0646 for us against 0.0122 for the reference - WE ARE ABOUT FIVE TIMES BRIGHTER, NOT TWICE DARKER.
+The direction of the lane's headline number reverses.
+
+AND IT OVERTURNS THE PREMISE OF THE FLOOR WORK. nofloor (specular and reflection both removed) reads 0.0539 in
+linear against amp6's 0.0646. The glint contributes about 17 per cent of the near quarter's light, and the water's
+own shading contributes the other 83 per cent. THE NEAR WATER IS NOT GLINT-ONLY: the "glint-only" relabel above is
+WITHDRAWN, and with it the claim that the near field has no diffuse floor. It has a substantial one, 0.054 linear,
+which the sRGB decode compressed to 0.0046 and made look like nothing.
+
+WHAT SURVIVES, AND WHAT MUST BE RE-READ:
+  SURVIVES: the knife-edge compilation finding (a comment removes the glint) - a comparison within our own frames,
+  where the decode is common to both sides.
+  MUST BE RE-READ IN LINEAR: every absolute luminance in this file - the near peak 0.918, the reference's 0.471, the
+  diffuse figures, the 0.0122 target, and the ratios that mix them. Ratios within our own frames are consistent with
+  each other but are ratios of decoded values, not of light.
+NEXT: state the conversion in the instrument (ours: bytes are linear; reference: sRGB decode) and re-derive the
+near-field numbers in linear light before any further floor or glint work. Same class of error as the horizon-row
+mistake earlier in the file: one instrument applied to two subjects with different encodings.
