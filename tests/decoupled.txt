@@ -1275,3 +1275,33 @@ CONSEQUENCES, BOTH OF THEM MINE TO CARRY:
    frames, so a session-level difference cannot be mistaken for an arm effect. Until that is done, every
    peak-level comparison in this file carries a session-to-session uncertainty of about 0.03 that has not been
    measured properly.
+
+PAIRED CAPTURE, SAME SESSION, AND IT CORRECTS THE FACET RESULT'S PEAK WHILE STRENGTHENING ITS SHAPE.
+tests/paired.py captures several arms inside ONE browser session (same process, same GPU state), reusing levers'
+patch list, provenance marker and cache-buster. amp6 and fc2, frames k=0..7 each, one session, 18 Dec 12:49.
+  arm    bright dark  per-frame near max                     n   small  area    peak   q1/med/q3/max  top1 top3
+  amp6    6      2    0.94 0.79 0.06 0.07 0.90 0.93 0.93 0.86   23   18    0.0004  0.918  2.0/3.8/7.6/23 0.18 0.43
+  fc2     2      6    0.08 0.06 0.06 0.06 0.06 0.06 0.85 0.93   65   51    0.0011  0.888  2.0/3.2/6.2/40 0.22 0.43
+
+THE PEAK CLAIM IS WITHDRAWN. Unpaired, fc2 read peak 0.923 against amp6's 0.893 and I reported that the
+pre-registered losing target had lost. Paired, in one session, fc2 reads 0.888 against amp6's 0.918 - the peak
+does not rise, it sits slightly lower, and the difference is inside the within-session spread of the per-frame
+peaks above (0.79 to 0.94 for one build). So the arm costs nothing in peak that this measurement can detect, and
+"the shape was bought at brightness's expense" is not supported. The pre-registered prediction is neither
+confirmed nor refuted at this precision; it is unmeasurable with 6 and 2 bright frames.
+
+THE SHAPE RESULT IS STRONGER PAIRED THAN UNPAIRED. Small components 18 -> 51, total 23 -> 65, in the same
+session. The earlier unpaired pair (13 -> 40) understated it. And the movement is entirely in the SMALL
+population: q3 goes 7.6 -> 6.2 and max 23 -> 40, top-3 is flat at 0.43, top-1 0.18 -> 0.22. So the facet arm
+adds flecks; it does not widen the tail, and the tail is not what it fixes. That is a cleaner statement of the
+effect than the unpaired numbers gave.
+
+THE BLACK RATE IS PAIRED EVIDENCE AND IT IS THE ARM'S. Same session, same frames: amp6 2 of 8 dark, fc2 6 of 8.
+The facet arm triples the black rate in a comparison with no session boundary in it. That is the first claim on
+this lane about the black state that does not rest on an unpaired comparison.
+
+WHAT THIS DOES TO THE FILE: every arm number captured before tests/paired.py existed compares two sessions.
+Counts and small-component populations are far outside the noise (23 against 65), so those stand. Peak, ratio and
+any column whose difference is under about 0.05 do not stand, and the specific casualties are the fc2 peak claim
+above and every peak/ratio column in the tail sections. Those are marked withdrawn here rather than edited in
+place, and the next run re-measures them paired.

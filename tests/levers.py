@@ -180,6 +180,8 @@ ARMS = {
     'pbody': [(PROBE, 'col=body;')],
     'prefl': [(PROBE, 'col=refl;')],
     'pspec': [(PROBE, 'col=vec3(clamp(spec*.3,0.,1.));')],
+    # SAME-BUILD SECOND CAPTURE, for the session-noise measurement: identical patches to amp6, different tag.
+    'amp6b': [sl('.96','.60')],
     'norake': [(RAKE, 'col+=vec3(0.);')],
     # COMPOSITION DIAGNOSTIC: the path moved left by about 0.29 of the frame width, toward the reference's column
     # 0.53 from ours at 0.82. The pan is in uv units, and uv spans 2*aspect = 0.90 across the width here, so 0.29
