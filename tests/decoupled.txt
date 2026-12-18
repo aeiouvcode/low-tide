@@ -1454,3 +1454,29 @@ AND THE FLOOR IS STILL THE WRONG SHAPE, NOW FOR A MEASURED REASON RATHER THAN A 
   the term, not added on top of an unsteady one.
 NEXT: the geometric-normal diffuse floor, sized for a POST-tonemap target of 0.0122 (so roughly 0.008 pre-tonemap,
 not 0.012), and judged on the mean AND the sd across the six frames.
+
+THE GEOMETRIC-NORMAL FLOOR WORKS ON BOTH AXES, AND THE MISSING REFERENCE NUMBER IS NOW MEASURED.
+Arm 'geo': the wave field's own normal (saved before the detail blocks perturb it) drives a diffuse term that the
+detail can shade between .55 and 1.0 but can never take to zero, sized .008 pre-tonemap. Paired with amp6, four
+frames, one session, 18 Dec 13:01. Near quarter, diffuse estimate = mean and spatial sd of pixels below the 98th
+percentile:
+  reference   mean 0.0122  spatial sd 0.0037  relative 0.301      <- THE MISSING NUMBER
+  amp6  00    mean 0.0145  spatial sd 0.0141  relative 0.973
+  amp6  01    mean 0.0065  spatial sd 0.0070  relative 1.084
+  amp6  02    mean 0.0041  spatial sd 0.0024  relative 0.571
+  amp6  03    mean 0.0043  spatial sd 0.0020  relative 0.471
+  amp6  across frames  mean 0.0073  sd 0.0042  relative 0.575
+  geo   00-03 mean 0.0114  spatial sd 0.0013  relative 0.116   (identical on every frame)
+  geo   across frames  mean 0.0114  sd 0.0000  relative 0.000
+MEAN: 0.0114 against the reference's 0.0122, seven per cent low - right-sized, and the size came from measurement
+rather than the earlier arithmetic.
+STEADINESS: across-frames sd 0.0000. The near water's diffuse level is now the same on every frame of the session,
+which is the property the whole line was missing; the baseline's relative spread was 0.575.
+SPATIAL TEXTURE: 0.116 against the reference's 0.301 - the floor is SMOOTHER than the reference's near water. So
+the next refinement is not the level but the spatial modulation: widen the detail's range so the floor varies
+across the water the way the reference's does, without letting it reach zero. That is a size on a second axis, and
+it is now measurable.
+REGIME CAVEAT, RECORDED: all four geo frames were glintless (near max 0.033 on every frame) while the paired amp6
+frames straddled bright and dark. So the floor's level and steadiness are established in the glintless regime, and
+its interaction with a glint - whether the glint survives on top of the floor - is NOT yet tested. The next
+capture must land a glinting frame with the floor in place.
