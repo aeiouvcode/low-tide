@@ -190,6 +190,9 @@ ARMS = {
     # diffuse/ambient floor. If the near quarter is ~0.005 L with both gone, the floor is absent and the black
     # state is explained: the near water is glint-only.
     'nofloor': [(SPEC, 'float spec=0.;'), (MIX, 'col=body;')],
+    # FLOOR ARM (pre-registered 18 Dec 12:56): a steady ambient floor of 0.012 L gated to the near water by the
+    # same distance the shader already uses, added to the composite. The reference's diffuse near water is 0.0122.
+    'floor':  [(MIX, 'col=mix(body,refl,fres)+vec3(.012*smoothstep(26.,4.,length(hit.xz)));')],
     'norake': [(RAKE, 'col+=vec3(0.);')],
     # COMPOSITION DIAGNOSTIC: the path moved left by about 0.29 of the frame width, toward the reference's column
     # 0.53 from ours at 0.82. The pan is in uv units, and uv spans 2*aspect = 0.90 across the width here, so 0.29
