@@ -1525,3 +1525,36 @@ TWO GUARDS ADDED TO tests/paired.py, BOTH FROM THE GEO FAILURE (18 Dec 13:07):
    that would have caught the geo result before it was reported, and the rule it encodes is the parent's: A
    MEASUREMENT THAT CANNOT VARY IS A MEASUREMENT OF THE WRONG THING.
 Both are now part of every paired capture, alongside distinctness.
+
+THE NEAR GLINT IS A KNIFE-EDGE PROPERTY OF ONE EXACT COMPILATION: A COMMENT IN THE SHADER REMOVES IT.
+Paired captures, six frames each, 19 Dec 00:44-00:49:
+  arm    patch list                                          glinting   per-frame near max
+  amp6   sl(.96,.60)                                         4 of 6     0.90 0.84 0.06 0.06 0.41 0.75
+  amp6b  identical to amp6, different tag                    4 of 6     0.90 0.83 0.06 0.06 0.74 0.87
+  geo0   nGeo save + a term that evaluates to exactly zero    0 of 6     0.06 every frame
+  ngeo   the nGeo save alone                                 0 of 6     0.06 every frame
+  mixz   the mix line plus a term that is exactly zero       0 of 6     0.06 every frame
+  cmt    a COMMENT appended to the mix line                  0 of 6     0.06 every frame
+  cmt2   a different comment                                 0 of 6     0.06 every frame
+The two builds with identical source agree frame for frame (frames 2 and 3 dark, the rest glinting), so the regime is
+deterministic for a given source. A COMMENT - which cannot change a single value - removes the glint entirely. So the
+near glint is not a stable property of the scene: it is a knife-edge numerical coincidence that exists in one
+compiled instruction sequence and not in the next.
+
+IT IS NOT "ANY PATCH", AND THE COUNTER-EXAMPLE MATTERS: fc2 (the facet octave at K=3.6) is a patched arm and it
+glinted on 2 of 8 frames. Patched builds can glint; what a patch does is move WHERE the coincidence falls, and for
+these particular patches it falls nowhere in the declared times sampled.
+
+WHAT THIS DOES TO EVERYTHING ABOVE IT. Every arm on this lane was compared against a baseline that glinted while the
+arm, for reasons that have nothing to do with the arm's semantics, did not. The facet result, the tail arms, the floor
+arms and the regime labels all carry that confound. The "glintless regime" I reported as a session property is better
+explained by this: patched builds are usually glintless because most patches move the coincidence away.
+THE INSTRUMENT FIX, and it is the important consequence: THE CONTROL FOR ANY ARM MUST BE A PATCHED NO-OP BUILD -
+same patch mechanism, semantically identical source - because only a patched control shares the compilation regime
+with the arm. amp6 is not a valid baseline for a patched arm, and every comparison in this file that used it must be
+re-read with that in mind.
+
+THE DEFECT THIS IMPLIES FOR THE BUILD ITSELF, in the owner's terms: the near water's sparkle exists only for one exact
+shader. A driver update, a browser update or a single edit to the file can remove it. That is a fragility of the same
+family as the black near water, and it may share a root cause - a glint that depends on the exact instruction
+sequence is a glint sitting on a threshold.

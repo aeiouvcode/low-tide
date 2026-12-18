@@ -222,6 +222,23 @@ ARMS = {
     'geo':   [('vec3 waveN(vec2 p,float eps){', 'vec3 nGeo=vec3(0.,1.,0.);\nvec3 waveN(vec2 p,float eps){'),
               ('vec3 n=normalize(vec3(h-hx,eps,h-hz));', 'vec3 n=normalize(vec3(h-hx,eps,h-hz));nGeo=n;'),
               (MIX, 'col=mix(body,refl,fres)+vec3(.008*(.55+.45*nGeo.y)*smoothstep(26.,4.,length(hit.xz)));')],
+    # ZERO-FLOOR CONTROL (18 Dec 18:43): the geo arm with its floor coefficient set to zero, so the only difference
+    # from amp6 is the nGeo save and the rewritten mix line. If the glint stays dead with the floor at zero, the arm
+    # rewired the glint; if it returns, the floor suppresses it.
+    'geo0':  [('vec3 waveN(vec2 p,float eps){', 'vec3 nGeo=vec3(0.,1.,0.);\nvec3 waveN(vec2 p,float eps){'),
+              ('vec3 n=normalize(vec3(h-hx,eps,h-hz));', 'vec3 n=normalize(vec3(h-hx,eps,h-hz));nGeo=n;'),
+              (MIX, 'col=mix(body,refl,fres)+vec3(0.*(.55+.45*nGeo.y)*smoothstep(26.,4.,length(hit.xz)));')],
+    # DECOMPOSITION OF THE geo0 REWIRING (19 Dec 00:47): the two halves separately, because geo0 kills the glint
+    # with its floor at zero and one of these two patches is why.
+    'ngeo':  [('vec3 waveN(vec2 p,float eps){', 'vec3 nGeo=vec3(0.,1.,0.);\nvec3 waveN(vec2 p,float eps){'),
+              ('vec3 n=normalize(vec3(h-hx,eps,h-hz));', 'vec3 n=normalize(vec3(h-hx,eps,h-hz));nGeo=n;')],
+    'mixz':  [(MIX, 'col=mix(body,refl,fres)+vec3(0.*smoothstep(26.,4.,length(hit.xz)));')],
+    # NO-OP CONTROL (19 Dec 00:48): a COMMENT appended to the mix line. It cannot change any value; if the glint dies
+    # anyway, the near glint is a property of one particular compilation rather than of the scene.
+    'cmt':   [(MIX, 'col=mix(body,refl,fres);/*noop*/')],
+    # SECOND NO-OP CONTROL (19 Dec 00:49): a different comment, to check the effect is 'any patch' rather than
+    # 'this patch'.
+    'cmt2':  [(MIX, 'col=mix(body,refl,fres);/*noop2*/')],
     'norake': [(RAKE, 'col+=vec3(0.);')],
     # COMPOSITION DIAGNOSTIC: the path moved left by about 0.29 of the frame width, toward the reference's column
     # 0.53 from ours at 0.82. The pan is in uv units, and uv spans 2*aspect = 0.90 across the width here, so 0.29
