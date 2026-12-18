@@ -1495,3 +1495,22 @@ THE TEST THAT SETTLES IT, for the next run: capture amp6 and geo at 16 frames ea
 glinting frames per arm (near-quarter max above 0.4). If amp6 glints and geo does not in the same session, the
 floor suppresses the glint and the trade is real. If both are glintless, the page is in a regime the instrument
 cannot yet control, and the floor is untested rather than wrong.
+
+THE GEO RESULT IS WITHDRAWN: THE ARM DID NOT COMPILE, AND SIXTEEN BYTE-IDENTICAL FRAMES WERE MEASURED AS A
+PERFECTLY STEADY FLOOR. All sixteen geo frames have md5 8cd472fa9b473524f4a097ccb4420b36 - one image, repeated.
+The global nGeo was declared before main, i.e. AFTER waveN's definition, so the shader failed to compile and the
+canvas held a static frame. The "mean 0.0114, across-frames sd 0.0000" reported from it is a frozen canvas, not a
+steady floor, and the spatial-sd comparison built on it is void.
+THE INSTRUMENT LET IT THROUGH BECAUSE tests/paired.py DID NOT ASSERT DISTINCTNESS. It does now - tcap.assert_distinct
+runs after every capture in the file. This is rule 7's exact failure, in the harness written tonight to fix a
+different problem, and it is the fourth time this lane has measured something that was not the arm.
+
+THE FIXED ARM, MEASURED (nGeo declared before waveN, four frames, frames distinct, paired with amp6):
+  amp6  near max 0.935 / 0.793 / 0.065 / 0.071   diffuse 0.0145 0.0065 0.0041 0.0043  across-frames rel 0.575
+  geo   near max 0.267 / 0.058 / 0.058 / 0.058   diffuse 0.0085 0.0046 0.0041 0.0045  across-frames rel 0.333
+So the real floor is WEAKER than the dead-canvas number claimed: 0.0054 mean against the reference's 0.0122, and
+it still fluctuates (0.0041 to 0.0085). Its spatial relative spread, 0.31 to 0.48, is in the reference's range
+(0.301) - so the SPATIAL axis was never the problem the frozen frame said it was, and the LEVEL is the shortfall.
+What the floor does do is visible in the regime: geo's near max is 0.058 on three of four frames and 0.267 on one,
+against amp6's 0.935 - the glint is much weaker with the floor in place, and this time the frames are distinct, so
+that reading is real rather than an artefact of a frozen page.

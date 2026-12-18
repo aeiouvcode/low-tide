@@ -28,6 +28,7 @@ def cap(s, tag, a, b):
         time.sleep(0.35)
         s.screenshot(f)
         print('%s k=%02d captured' % (tag, k))
+    tcap.assert_distinct(tag)
     os.remove(pg)
 
 def run(s, tags):

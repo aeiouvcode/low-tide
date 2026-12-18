@@ -216,7 +216,10 @@ ARMS = {
     # GEOMETRIC-NORMAL FLOOR (pre-registered 18 Dec 13:01): a diffuse term on the WAVE field's own normal (saved
     # before the detail blocks perturb it), modulating between .55 and 1.0 so the detail can shade it but can never
     # take it to zero. Sized for a post-tonemap target of 0.0122, i.e. .008 pre-tonemap.
-    'geo':   [('void main(){\n  initWaves();setScene(scene);', 'vec3 nGeo=vec3(0.,1.,0.);\nvoid main(){\n  initWaves();setScene(scene);'),
+    # FIXED 18 Dec 13:05: the global was first declared before main, i.e. AFTER waveN's definition, so the shader
+    # failed to compile and sixteen byte-identical frames were measured as a perfectly steady floor. It is declared
+    # before waveN now. This is rule 7's exact failure and paired.py did not enforce it - it does now.
+    'geo':   [('vec3 waveN(vec2 p,float eps){', 'vec3 nGeo=vec3(0.,1.,0.);\nvec3 waveN(vec2 p,float eps){'),
               ('vec3 n=normalize(vec3(h-hx,eps,h-hz));', 'vec3 n=normalize(vec3(h-hx,eps,h-hz));nGeo=n;'),
               (MIX, 'col=mix(body,refl,fres)+vec3(.008*(.55+.45*nGeo.y)*smoothstep(26.,4.,length(hit.xz)));')],
     'norake': [(RAKE, 'col+=vec3(0.);')],
