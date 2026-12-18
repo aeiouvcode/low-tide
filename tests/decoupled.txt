@@ -1480,3 +1480,18 @@ REGIME CAVEAT, RECORDED: all four geo frames were glintless (near max 0.033 on e
 frames straddled bright and dark. So the floor's level and steadiness are established in the glintless regime, and
 its interaction with a glint - whether the glint survives on top of the floor - is NOT yet tested. The next
 capture must land a glinting frame with the floor in place.
+
+THE GLINTING-FRAME TEST DID NOT LAND, AND THE WAY IT FAILED IS ITSELF A MEASUREMENT. Arm 'geo', 16 frames in one
+session: near-quarter max 0.03 on EVERY frame - not one glinting frame in sixteen. In the same session the paired
+amp6 arm glinted on 2 of 4 frames (peak 0.864). So either the floor suppresses the glint, or the geo page lands
+glintless for a reason that has nothing to do with the floor.
+THE ARITHMETIC SAYS THE FLOOR CANNOT SUPPRESS IT: an additive 0.008 under a 0.9 glint changes the tonemapped value
+from 0.772 to 0.777 - it cannot remove it. That points at the second reading, and at the regime being a property of
+the PAGE rather than of the session, which would mean a paired capture can compare two arms in different regimes
+without either arm being at fault.
+NOT ESTABLISHED: whether a glint survives on top of the floor. The parent's pre-registered prediction - that it
+survives, because a floor two orders of magnitude below the glint cannot suppress it - is UNTESTED, not refuted.
+THE TEST THAT SETTLES IT, for the next run: capture amp6 and geo at 16 frames each IN ONE SESSION and count
+glinting frames per arm (near-quarter max above 0.4). If amp6 glints and geo does not in the same session, the
+floor suppresses the glint and the trade is real. If both are glintless, the page is in a regime the instrument
+cannot yet control, and the floor is untested rather than wrong.
