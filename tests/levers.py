@@ -25,6 +25,8 @@ def lag(L):
     return [SKY_DECL, SKY_USE, SKY_SEED,
             (OLD_REFL, 'tSky=t-%s;' % L + OLD_REFL)]
 
+SLOPE = 'n=normalize(n+vec3((n0-nx)*.16+(m0-mx)*.10,0.,(n0-nz)*.16+(m0-mz)*.10)*det*(1.+nearBoost*.9));'
+PROBE = 'col=mix(body,refl,fres);'
 MIX = 'col=mix(body,refl,fres);'
 RAKE = 'col+=sunCol*clamp(sl,-.35,.35)*(0.24+0.26*offPath)*rake*(1.-nightF*.7)*(1.-cloudCov*.45);'
 PAN = 'lightU-.5*res.x/res.y'
@@ -33,6 +35,11 @@ OCT = 'vec2 dq3=vec2(p.x*1.3,p.y*2.1)*9.0+vec2(-t*.9,t*1.7);'
 AMP = 'n=normalize(n+vec3(q0-qx,0.,q0-qz)*0.35*cap);'
 EPS = 'float q0=fbm(dq3),qx=fbm(dq3+vec2(.6,0.)),qz=fbm(dq3+vec2(0.,.6));'
 SPEC = 'float spec=pow(max(dot(n,hv),0.),mix(4000.,800.,rough))*mix(3.,.35,rough)+pow(max(dot(n,hv),0.),240.)*.10;'
+def sl(a, b):
+    """The slope-amplitude arm: the main normal perturbation's two coefficients scaled."""
+    return (SLOPE, SLOPE.replace('*.16+', '*%s+' % a).replace('*.10,0.', '*%s,0.' % b))
+
+
 ARMS = {
     'f3':   [(OLD_FRES, 'float fres=.02+.98*pow(1.-max(dot(-rd,n),0.),3.);')],
     'f8':   [(OLD_FRES, 'float fres=.02+.98*pow(1.-max(dot(-rd,n),0.),8.);')],
@@ -66,6 +73,18 @@ ARMS = {
     # term removed. The gate's own positive control already builds a "reflection off" variant, so this is the same
     # ablation the gate proves is distinguishable.
     'norefl': [(MIX, 'col=body;')],
+    # THE LOBE PROBE: writes a binary indicator of whether the normal lies inside the specular lobe, so the lobe
+    # fraction is countable directly instead of inferred from a beauty frame. step(cos_half_angle, dot(n,hv)).
+    # cos 0.99970 ~ a 1.4 degree half-angle (exponent ~4000); cos 0.99875 ~ a 2.9 degree half-angle (~800).
+    'p4s':   [(PROBE, 'col=vec3(step(0.99970,max(dot(n,hv),0.)));')],
+    'p8s':   [(PROBE, 'col=vec3(step(0.99875,max(dot(n,hv),0.)));')],
+    'p4a05': [(PROBE, 'col=vec3(step(0.99970,max(dot(n,hv),0.)));'), sl('.08','.05')],
+    'p4a2':  [(PROBE, 'col=vec3(step(0.99970,max(dot(n,hv),0.)));'), sl('.32','.20')],
+    # THE SWEEP ARMS themselves.
+    'amp05': [sl('.08','.05')],
+    'amp2':  [sl('.32','.20')],
+    'amp3':  [sl('.48','.30')],
+    'amp6':  [sl('.96','.60')],
     'norake': [(RAKE, 'col+=vec3(0.);')],
     # COMPOSITION DIAGNOSTIC: the path moved left by about 0.29 of the frame width, toward the reference's column
     # 0.53 from ours at 0.82. The pan is in uv units, and uv spans 2*aspect = 0.90 across the width here, so 0.29

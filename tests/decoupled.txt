@@ -704,3 +704,53 @@ AND IF THE PROBE PUTS THE LOBE OFF THE MODAL NORMAL, the seven-to-tenfold area e
 has a different cause entirely, the amplitude lever may be weak in both directions, and
 what is pointed at is the LOBE'S POSITION - a lighting-geometry question - rather than
 the surface's roughness. That outcome gets recorded as a finding, not as a failed sweep.
+
+THE LOBE PROBE AND THE SLOPE-AMPLITUDE SWEEP, MEASURED 18 Dec 06:50. FRAME columns,
+medians over 16 frames, near quarter, own threshold.
+
+THE PROBE FIRST, as ordered - the fraction of each water quarter whose normal lies
+inside the specular lobe, from a binary build that writes step(cos(half-angle),
+dot(n,hv)):
+  arm        1.4 deg lobe: q1 far    q2      q3     q4 near    2.9 deg lobe: q4 near
+  shipped    0.00140      0.00124  0.00094   0.00000             0.00000
+  amp05      0.00142      0.00153  0.00099   0.00000
+  amp2       0.00115      0.00098  0.00093   0.00000
+  p8s (2.9)  0.00410      0.00539  0.00414   0.00000
+THE NEAR QUARTER HAS NO IN-LOBE SURFACE AT EITHER HALF-ANGLE. Not a small fraction - it
+is zero in every arm, in all four frames. So the near field's bright water cannot be
+specular at all, which is exactly why nospec left its area untouched, and it settles
+what the near field is NOT. The in-lobe surface sits in the first three quarters at
+0.1-0.5 per cent, and the wider 2.9 degree lobe finds three to four times as much there.
+
+THE SIGN, MEASURED RATHER THAN ASSUMED: widening the slopes (amp2) REDUCES the in-lobe
+fraction, 0.00140 to 0.00115 (-18 per cent), and narrowing raises it slightly (+1 per
+cent). So the reflection lobe is NOT centred on the modal normal - it sits off to one
+side, as a grazing view would predict - and the pre-registered prediction follows from
+the probe rather than from an assumption: WIDER slopes should reduce the bright area.
+
+THE SWEEP, which confirms it monotonically:
+  arm        amp       n    area    peak   comp px q1 / med / q3 / max   top-1  top-3
+  shipped    1x        8   0.0029  0.721  3.8 / 6.8 / 18.5 / 88.0  0.55   0.95
+  amp05      0.5x      8   0.0022  0.514  2.9 / 5.5 / 14.0 / 141.0 0.57   0.91
+  amp2       2x       12   0.0017  0.887  2.0 / 5.0 / 12.0 / 104.0 0.54   0.94
+  amp3       3x       19   0.0014  0.894  2.0 / 4.0 / 12.4 / 75.5  0.32   0.71
+  amp6       6x       18   0.0004  0.892  2.0 / 3.0 / 6.0 / 32.0   0.24   0.50
+  reference  -        54   0.0003  0.471  2.0 / 2.0 / 9.8 / 35.0   0.08   0.24
+
+amp6 IS THE FIRST ARM ON THIS LANE TO MATCH THE REFERENCE'S BRIGHT AREA AND ITS
+COMPONENT SIZE DISTRIBUTION: area 0.0004 against 0.0003, quartiles 2.0 / 3.0 / 6.0
+against 2.0 / 2.0 / 9.8, maximum 32 against 35. The acceptance test is satisfied on its
+own terms - the mean moved AND the quartiles moved, so this is not a mean shift dressed
+as a fix. What it does not match is the COUNT (18 against 54) and the concentration
+(top-1 0.24 against 0.08, top-3 0.50 against 0.24), and both are about twice the
+reference's rather than the six-to-ten times they were.
+
+AND THE COUNT SATURATES: 8 -> 12 -> 19 -> 18 across a twelvefold amplitude change. So
+amplitude buys area and size and STOPS at about eighteen components; the remaining gap
+to fifty-four is the spatial-frequency axis, exactly as predicted before the sweep - the
+frequency sweep is now the other half of the answer rather than an alternative to it.
+
+COST TO CARRY INTO THE DECISION: amp6's near peak is 0.892, nearly twice the reference's
+0.471. It passes the hard band, but a near field that bright is a product question the
+owner will see, not a measurement result - the area is right and the brightness is high.
+That goes on the return list with the motion conflict.
