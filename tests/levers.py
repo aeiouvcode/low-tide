@@ -159,6 +159,13 @@ ARMS = {
     # finite-difference spacing scaled to match (.3*K in dq4 units -> .3) so the facet's slope amplitude is held
     # while its SIZE halves - the pair-change discipline fq8 taught, applied to the facet term rather than the octave.
     'fc2':   [('float K=1.80;', 'float K=3.60;'), ('.3*K,0.', '.3,0.')],
+    'clamp': [(SLOPE, sl('.96','.60')[1].replace(
+                  'n=normalize(n+vec3((n0-nx)*.96+(m0-mx)*.60,0.,(n0-nz)*.96+(m0-mz)*.60)*det*(1.+nearBoost*.9));',
+                  '{vec3 v=n+vec3((n0-nx)*.96+(m0-mx)*.60,0.,(n0-nz)*.96+(m0-mz)*.60)*det*(1.+nearBoost*.9);'
+                  'float L=length(v);n=L>1e-6?v/L:vec3(0.,1.,0.);}')),
+              (OCTAMP, '{vec3 v=n+vec3(q0-qx,0.,q0-qz)*0.35*cap;float L=length(v);n=L>1e-6?v/L:vec3(0.,1.,0.);}'),
+              ('n=normalize(n+vec3((f0-fx)*1.0*(1.-0.9*nightF),0.,0.)*det);',
+               '{vec3 v=n+vec3((f0-fx)*1.0*(1.-0.9*nightF),0.,0.)*det;float L=length(v);n=L>1e-6?v/L:vec3(0.,1.,0.);}')],
     'norake': [(RAKE, 'col+=vec3(0.);')],
     # COMPOSITION DIAGNOSTIC: the path moved left by about 0.29 of the frame width, toward the reference's column
     # 0.53 from ours at 0.82. The pan is in uv units, and uv spans 2*aspect = 0.90 across the width here, so 0.29

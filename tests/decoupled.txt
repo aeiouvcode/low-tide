@@ -1199,3 +1199,28 @@ A dim-but-lit surface keeps its structure; these have sd under 0.01 and no p99 a
 LEADING HYPOTHESIS, STATED AS ONE: a degenerate normal. The near block ends in n=normalize(...); if the perturbation cancels the base tilt, normalize returns NaN and the surface renders black. A term that can only add is unlikely to cancel; the facet model's ridged difference can, which would explain why the arm's rate is seven times the baseline's. There is also an intermediate frame, fc2 14 at max 0.606, consistent with a normal passing near the degenerate condition rather than a binary failure. THE TEST IS ONE BUILD: clamp the normal's length before normalising and see whether the dark frames disappear.
 
 CONSEQUENCE FOR THE FACET RESULT, WHICH STANDS WITH THE CAVEAT: excluding dark frames is not cleaning an instrument, it is measuring the shape on the frames where the near water rendered at all. The defect goes on the owner's return list in his terms - on some frames the near water goes black, not dark, blank - and it is rare on the shipped near config (1 in 16) so he would rarely see it today, but it is there and it is a build defect rather than a measurement artefact.
+
+THE CLAMP TEST REFUTES THE DEGENERATE-NORMAL HYPOTHESIS, AND THE DARK FRAMES ARE TIME-REPRODUCIBLE.
+Arm 'clamp': every normal-modifying line in waveN replaced by a length-guarded version
+({vec3 v=...;float L=length(v);n=L>1e-6?v/L:vec3(0.,1.,0.);}), nothing else changed, 15 frames on
+build 1909bac. Result, near-quarter max per frame:
+  amp6   1 of 16 dark  0.90 0.79 0.89 [0.06] 0.89 0.89 0.90 0.89 0.93 0.92 0.88 0.92 0.87 0.89 0.79 0.93
+  clamp  1 of 15 dark  0.92 0.94 0.82 [0.06] 0.88 0.91 0.93 0.90 0.92 0.91 0.85 0.92 0.93 0.93 0.88
+  fc2    7 of 15 dark  [0.06]x6 0.89 0.93 0.93 0.92 0.87 [0.06] 0.93 0.94 0.61
+The clamp does not remove the dark frame, and the frame it leaves is at the SAME DECLARED TIME (t=3) as the
+baseline's. So a NaN from a degenerate normalize is not the mechanism - a guarded normalize cannot return a bad
+normal, and the dark frame survived it.
+
+WHAT THE PATTERN DOES SAY: the dark frames are REPRODUCIBLE AT SPECIFIC DECLARED TIMES rather than random.
+The baseline is dark at t=3 and nowhere else in 16 frames; the clamp build is dark at t=3 and nowhere else in
+15. That is a deterministic property of the render at that animation time, not a race and not a NaN. fc2's
+darker set (t=0..5 and t=11) is then an arm-dependent EXPANSION of the same time-dependent state, not a
+different mechanism.
+
+NEXT TEST, FOR THE NEXT RUN, STATED BEFORE IT RUNS: capture the baseline at a DENSE set of declared times around
+t=3 (t=2.0 to t=4.0 in steps of 0.1) and measure the near quarter at each. If the dark state is a narrow window
+in time, it is a phase of the wave field at which the near surface holds no glint at all - a lighting
+coincidence rather than a defect, and the arm-dependence would be the facet model widening that window. If the
+dark state is a single isolated t, it is a capture/settle artefact pinned to one step of the harness and the
+frames should be re-taken rather than explained. Those two answers lead to opposite conclusions and one dense
+capture separates them.
