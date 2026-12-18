@@ -1,3 +1,14 @@
+########################################################################################################
+# ENCODING BANNER, added 19 Dec 00:57 - read before quoting ANY absolute luminance in this file.
+# OUR CANVAS WRITES LINEAR VALUES INTO THE BYTE (the gate's strip proves it: 0.05 in -> byte 13.0 -> identity).
+# THE REFERENCE PHOTOGRAPH IS sRGB. lum() decodes sRGB, which is right for the reference and WRONG for our
+# frames: it understated ours by about a factor of nine in the near quarter (0.0646 linear read as 0.0065).
+# So: every absolute number measured on OUR frames before this banner, and every ratio that mixed our frames
+# with the reference, needs re-derivation before it is quoted or sent. Use lum_lin() for our frames, lum() for
+# the reference. The knife-edge compilation finding does NOT need re-derivation: it compares our frames with
+# our frames, where the decode is common to both sides. See "LINEAR RE-DERIVATION, FIRST PASS" at the end.
+########################################################################################################
+
 DECOUPLED SPECULAR: EXPONENT ALONE, THEN INTENSITY ALONE
 2026-12-17, lane LOW TIDE. Pre-registration written before any arm was rendered.
 
@@ -1624,3 +1635,28 @@ WHAT SURVIVES, AND WHAT MUST BE RE-READ:
 NEXT: state the conversion in the instrument (ours: bytes are linear; reference: sRGB decode) and re-derive the
 near-field numbers in linear light before any further floor or glint work. Same class of error as the horizon-row
 mistake earlier in the file: one instrument applied to two subjects with different encodings.
+
+LINEAR RE-DERIVATION, FIRST PASS. lum_lin() added to tests/glitter_geom.py: bytes read as LINEAR, for our frames
+only; the reference keeps lum(), which decodes sRGB and is correct for it. Both functions carry the calibration and
+the round-trip instruction in their docstrings.
+  source     near-quarter diffuse (linear)   near peak (linear)
+  reference  0.0122                          0.471
+  amp6       0.0646                          0.950
+  nofloor    0.0539                          0.268
+  geo        0.0602                          0.268
+  geo0       0.0536                          0.268
+  cmt        0.0536                          0.268
+THREE THINGS FOLLOW, AND THE FIRST TWO REVERSE EARLIER CLAIMS.
+1. OUR NEAR WATER IS 5.3 TIMES THE REFERENCE'S IN LIGHT, NOT TWICE DARKER. Every "too dim" reading in this file came
+   from decoding our linear bytes as sRGB. The headline sentence for the owner must be re-derived from these numbers
+   before it is said to him at all.
+2. THE GLINT IS 17 PER CENT OF THE NEAR QUARTER'S LIGHT, NOT ALL OF IT: nofloor 0.0539 against amp6 0.0646. The near
+   water has a substantial diffuse component and always did.
+3. AND A NEW, SHARPER FACT: every patched build reads a near peak of EXACTLY 0.268 - geo, geo0, cmt, nofloor - while
+   amp6 reads 0.950. A number that is identical across four different builds is not a coincidence of the scene; it
+   is a code path. So the 0.95 glint is the knife-edge specular, and 0.268 is the stable ceiling everything else
+   reaches. That is the first clean separation of the two, and it says the glint to author is the 0.95 one, sitting
+   on top of a stable 0.268 base.
+WHAT IS STILL OWED: the component columns (count, small, quartiles) re-derived in linear - a nonlinear decode applied
+to one side only shifts every threshold, so those numbers are not yet comparable to the reference's. And the
+near-peak ratio for the owner's sentence needs the water peak in linear, not the near peak alone.

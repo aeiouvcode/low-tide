@@ -30,6 +30,19 @@ def lum(path):
     return 0.2126 * lin[..., 0] + 0.7152 * lin[..., 1] + 0.0722 * lin[..., 2]
 
 
+def lum_lin(path):
+    """LINEAR light for a frame OUR BUILD rendered. The canvas writes the shader's linear output straight into the
+    byte (the gate's strip: value in 0.05 -> byte 13.0 -> identity), so the byte IS the linear value and applying
+    an sRGB decode - which lum() does, correctly for the sRGB reference photograph - understates it.
+    CALIBRATION, 19 Dec 00:54, both directions: amp6 near-quarter diffuse byte 0.0646 reads 0.0065 through lum()
+    and 0.0646 here; the reference's byte 0.1111 reads 0.0122 through lum() and 0.1111 here, which is why the
+    reference must be read with lum() and our frames with this. Round-trip check: write a known value into a probe
+    channel, read it back through both functions, and confirm the pair before quoting either.
+    """
+    a = np.asarray(Image.open(path).convert('RGB'), dtype=np.float32) / 255.0
+    return 0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]
+
+
 def width_at(g, horizon, t, top_frac=None):
     """Width and span of the bright band at depth t. top_frac limits the columns considered, if given."""
     h, w = g.shape
