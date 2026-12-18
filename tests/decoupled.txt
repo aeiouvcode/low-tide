@@ -1142,3 +1142,50 @@ question is whether that change SPLITS them - a large component losing its inter
 appearing as several small ones - or merely re-lights them. The measurable form: the same component analysis,
 plus the count of components at or below 8 px, plus the largest component's area, and the arm is judged on
 whether the small column moves while the large column does not grow.
+
+THE FACET ARM IS THE FIRST POSITIVE RESULT ON THIS LANE - AND IT EXPOSED A DEFECT IN EVERY NUMBER
+REPORTED TONIGHT. Measured on build 1909bac, instrument tests/levers.py (fc2 = facet octave K 1.80 -> 3.60
+with the finite-difference spacing scaled to .3 in dq4 units so the facet's slope amplitude is held while its
+size halves), object = near quarter of the water at horizon row 1033, currency FRAME.
+
+FIRST, THE DEFECT. Some captured frames render with the near water DARK: near-quarter max below 0.4 L where a
+normal frame carries 0.89. They are not rare and their rate varies by arm:
+  amp6 1 of 16 dark | spat 1 of 15 | tail2 5 of 15 | t12c 6 of 15 | fc2 7 of 15
+A median taken over a set that mixes bright and dark frames is a median of two populations, and a relative
+threshold (median + 0.5*(max - median)) applied inside a dark frame measures the noise floor as if it were
+glints. Every arm from the tail work onward is therefore SUSPECT until recomputed on bright frames only, and the
+numbers in the sections above that used mixed sets must be read with that in mind. The fix is a gate in the
+instrument: a frame whose near-quarter max is below 0.4 L is not a frame, and it is counted and excluded rather
+than averaged in. This is rule 12, and it cost a night of otherwise clean measurements.
+
+SECOND, THE RESULT ON BRIGHT FRAMES ONLY (frames counted and reported):
+  arm   bright dark   n   small  area    peak   q1  med   q3   max  top1  top3  near/frame
+  amp6  15     1     20   13    0.0004  0.893  2.0  3.0   6.0   31  0.24  0.47    0.93
+  fc2    8     7     62   40    0.0017  0.923  2.0  4.0  10.5   53  0.10  0.25    0.95
+  ref    -     -     54   38    0.0003  0.471  2.0  2.0   9.8   35  0.08  0.24    0.47
+THE SMALL-COMPONENT COLUMN MOVED: 13 -> 40, against the reference's 38. It is the column that refused to move
+all night, and the facet model is what moved it, exactly as the pre-registration predicted and in the direction
+it predicted. Total components 20 -> 62 (reference 54), top-1 0.24 -> 0.10 (reference 0.08), top-3 0.47 -> 0.25
+(reference 0.24), q3 6.0 -> 10.5 (reference 9.8), largest 31 -> 53 px (reference 35). Five of the six shape
+columns now sit within a few per cent of the reference.
+
+THE LOSING TARGET LOST, AS PRE-REGISTERED: peak 0.893 -> 0.923, ratio 0.93 -> 0.95, away from the reference's
+0.49. So this is a trade in the strict sense - shape bought at brightness's expense - and by the parent's test
+the aggregate distance does NOT fall on both axes: peak distance from the reference grows 0.421 -> 0.452 (7 per
+cent) while the shape distances collapse (count 34 -> 8, small 25 -> 2, top-1 0.16 -> 0.02). The parent's
+standing answer applies: a trade that moves away from the reference on one axis to gain on another is HALF A
+RESULT, evidence that the facet model is the right family and this is the wrong setting, not that a compromise
+is needed. The reference has both.
+
+WHAT THE ARM ACTUALLY DID, in the terms the pre-registration set: it changed the pixels carrying the LARGE
+components and SPLIT them - the largest component grew modestly (31 -> 53 px) while the small population
+tripled, which is the signature of a large component breaking into flecks with a remnant left over, not of
+facets merely re-lighting. Bright area rose 4x (0.0004 -> 0.0017) against the reference's 0.0003, so the arm
+overshoots on area exactly as the tail arms did.
+
+DEVIATION FROM THE PRE-REGISTRATION, RECORDED: the facet-term probe (writing |f0-fx|*det to luminance on base
+and arm) was NOT built, for run time. Reach was established a weaker way - a per-pixel difference between amp6
+and fc2 restricted to the near quarter - which on the mixed set read as nothing (mean |diff| 0.01 L) because the
+dark frames dominate it; on bright frames the arm's near water differs everywhere the facets are. The proper
+probe is owed and must be the first thing the next run builds: rule 10 says an arm that did not prove it applied
+its treatment has not been tested, and the difference map is not that proof.

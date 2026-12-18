@@ -155,6 +155,10 @@ ARMS = {
     'pr11':  [(PROBE, SDPROBE), slopeTail(1.0, pw=1.1)],
     'pr12':  [(PROBE, SDPROBE), slopeTail(1.0, pw=1.2)],
     'pr13':  [(PROBE, SDPROBE), slopeTail(1.0, pw=1.3)],
+    # FACET-MODEL ARM (pre-registered 18 Dec 07:21): the ridged facet octave made FINER, K 1.80 -> 3.60, with the
+    # finite-difference spacing scaled to match (.3*K in dq4 units -> .3) so the facet's slope amplitude is held
+    # while its SIZE halves - the pair-change discipline fq8 taught, applied to the facet term rather than the octave.
+    'fc2':   [('float K=1.80;', 'float K=3.60;'), ('.3*K,0.', '.3,0.')],
     'norake': [(RAKE, 'col+=vec3(0.);')],
     # COMPOSITION DIAGNOSTIC: the path moved left by about 0.29 of the frame width, toward the reference's column
     # 0.53 from ours at 0.82. The pan is in uv units, and uv spans 2*aspect = 0.90 across the width here, so 0.29
