@@ -243,6 +243,25 @@ ARMS = {
     # whether the floor's smoothstep(26.,4.,d) gate is open there. A floor gated at 26..4 units does nothing if the
     # near water is 40 units away.
     'hitd':  [(MIX, 'col=vec3(clamp(length(hit.xz)/200.,0.,1.));')],
+    # FOAM/FOG PROBE (19 Dec 00:53): foam written to R, to test whether the near quarter's added terms are diluted by
+    # the foam mix that runs after the composite line.
+    'foam':  [('col=mix(col,foamCol,foam*.8);', 'col=vec3(clamp(foam,0.,1.));')],
+    # GEO LAND-CHECK (19 Dec 00:54): the geo build with its own floor term written to R, to see whether the term is
+    # the size it should be in the near quarter or whether it is being computed small.
+    'geoland': [('vec3 waveN(vec2 p,float eps){', 'vec3 nGeo=vec3(0.,1.,0.);float floorDbg=0.;\nvec3 waveN(vec2 p,float eps){'),
+                ('vec3 n=normalize(vec3(h-hx,eps,h-hz));', 'vec3 n=normalize(vec3(h-hx,eps,h-hz));nGeo=n;'),
+                (MIX, 'floorDbg=.008*(.55+.45*nGeo.y)*smoothstep(26.,4.,length(hit.xz));col=mix(body,refl,fres)+vec3(floorDbg);'),
+                ('col=pow(max(col,0.),vec3(.9));', 'col=pow(max(col,0.),vec3(.9));col=vec3(clamp(floorDbg*10.,0.,1.),0.,0.);')],
+    # FOG PROBE (19 Dec 00:55): the fog mix factor written to R. If the near quarter is fogged to 1, the near water is
+    # being REPLACED after the composite line - which would explain both the floor doing nothing and the black near
+    # water in one mechanism.
+    'fog':   [('col=mix(col,fogCol,clamp(fog,0.,1.));', 'col=vec3(clamp(fog,0.,1.));')],
+    # GEO, TERM AND POST LUMINANCE IN ONE FRAME (19 Dec 00:56): R = the floor term, G = the post-tonemap luminance of
+    # the same pixel, so the term's size and its effect are read together in the geo build itself.
+    'geo2':  [('vec3 waveN(vec2 p,float eps){', 'vec3 nGeo=vec3(0.,1.,0.);float floorDbg=0.;\nvec3 waveN(vec2 p,float eps){'),
+              ('vec3 n=normalize(vec3(h-hx,eps,h-hz));', 'vec3 n=normalize(vec3(h-hx,eps,h-hz));nGeo=n;'),
+              (MIX, 'floorDbg=.008*(.55+.45*nGeo.y)*smoothstep(26.,4.,length(hit.xz));col=mix(body,refl,fres)+vec3(floorDbg);'),
+              ('col=pow(max(col,0.),vec3(.9));', 'col=pow(max(col,0.),vec3(.9));col=vec3(clamp(floorDbg*10.,0.,1.),clamp(dot(col,vec3(.2126,.7152,.0722))*10.,0.,1.),0.);')],
     'norake': [(RAKE, 'col+=vec3(0.);')],
     # COMPOSITION DIAGNOSTIC: the path moved left by about 0.29 of the frame width, toward the reference's column
     # 0.53 from ours at 0.82. The pan is in uv units, and uv spans 2*aspect = 0.90 across the width here, so 0.29

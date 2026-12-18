@@ -1577,3 +1577,21 @@ added term by up to 0.8 of its value, or replace it outright. If the near quarte
 mixed away rather than not being computed. The next probe writes foam and fog to luminance in the near quarter and
 settles it. Until then the floor's level and its effect are BOTH unknown, and nothing about the floor should be
 reported as working.
+
+PROBES AGAINST THE FLOOR'S DISAPPEARANCE, AND THEY LEAVE A SCALE PROBLEM RATHER THAN AN ANSWER (19 Dec 00:52-00:57):
+  geoland  the geo build's own floor term written to R: near quarter mean 0.0097, max 0.0133 - THE TERM IS THE SIZE
+           INTENDED, so it is computed correctly and is not gated off.
+  hitd     distance in the near quarter: p25 4.7-5.5, median 5.5-8.6, p75 7.1-14.9 - the smoothstep(26,4,d) gate is
+           0.9-1.0 there, so the gate is open.
+  foam     near quarter foam 0.03-0.05 - the foam mix dilutes by about 3 per cent, not enough.
+  fog      near quarter fog 0.064-0.071 - likewise not enough.
+  geo2     floor term (R) 0.0097 and POST-tonemap luminance (G) 0.028-0.049 in the same pixel of the same frame.
+So every downstream candidate is eliminated, and the term is present at the size intended. But the beauty captures of
+the same build read a near-quarter diffuse of 0.0053 against the zero-floor control's 0.0046 - a 0.0007 difference -
+while geo2's own post-tonemap channel reads 0.028 to 0.049. THE TWO MEASUREMENTS ARE ON DIFFERENT SCALES: the probe
+writes a linear value into a byte and the beauty frames are read through GG.lum, which decodes sRGB. Until that scale
+mismatch is resolved, neither number can be compared with the other, and every floor number in this file - including
+the 0.0046 and 0.0053 above and the 0.0122 reference figure - is suspect by that much.
+NEXT, BEFORE ANY MORE FLOOR WORK: calibrate the probe channel against GG.lum with a known value (write a known
+luminance to a probe channel, read it back both ways), and state the conversion. That is a ten-minute job and it
+decides whether the floor is working or not, which nothing else can until it is done.
