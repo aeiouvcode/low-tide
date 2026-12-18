@@ -3,7 +3,7 @@
 Every number in these files was measured on a live render, and most of them have been revised at least once. Read
 the standing rules first, because each one was paid for.
 
-## The nine rules this lane earned the hard way
+## The ten rules this lane earned the hard way
 
 1. **A RATIO BETWEEN TWO BANDS CARRIES BOTH BAND EDGES.** A profile that ramps steeply at one end turns a ratio
    into a statement about where the cut was made. The near/far "excess" of 1.97 was the far band averaging in the
@@ -57,6 +57,15 @@ the standing rules first, because each one was paid for.
    that made our near water look incapable of a highlight (single frames read a 0.721 median peak, above the
    reference's 0.471, in 9 frames of 16). Ratios and shares are safe on a mean because both sides are averaged;
    absolutes are not. Every absolute column must say which frame it came from. (`decoupled.txt`)
+
+10. **A NULL FROM AN ARM THAT DID NOT APPLY THE TREATMENT IS NOT EVIDENCE AGAINST THE HYPOTHESIS - IT IS
+   EVIDENCE THAT THE ARM WAS NOT THE ARM.** The slope-tail arm's first version transformed only the near octave
+   and moved the near slope sd by 3 per cent, because the octave is a small addend on top of the .96/.60 slope
+   term; it compiled, it rendered, its frames were distinct, its provenance check passed, and it would have
+   produced a null that said nothing about the tail. Before a null is reported, prove the treatment reached the
+   quantity it claims to change - here by a probe build that reads that quantity back (sd 0.09224 base against
+   0.09227 arm), not by the fact that the arm built. The same rule governs every patch: an injection must prove
+   it fires, and a lever must prove it moved the thing it names. (`decoupled.txt`, the slope-tail arm)
 
 ## Before you quote a number
 

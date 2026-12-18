@@ -1042,3 +1042,10 @@ has a free answer.
 ACCEPTANCE: the arm that reaches q3 within 20 per cent of 9.8 with max between 30 and 45,
 count at or above 18 and top-1 below 0.24 is the setting to carry, and it is carried as a
 candidate for the parent, not adopted into the water path.
+
+STANDING RULE, EARNED HERE AND MOVED INTO tests/README.md AS RULE 10: a null from an arm that did not apply
+the treatment is not evidence against the hypothesis, it is evidence that the arm was not the arm. The
+octave-only version of this arm compiled, rendered, passed distinctness and passed provenance, and moved the
+slope sd by 3 per cent - every check the lane has would have called it a valid arm, and its null would have
+been recorded as "the tail is not the lever" while the tail had never been touched. The probe that reads the
+treated quantity back is part of the arm, not an extra.
