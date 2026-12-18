@@ -1242,3 +1242,36 @@ seconds of declared time. That is a defect a person could see, and it belongs on
 terms: for a fraction of a second, now and then, the near water goes black rather than merely losing its sparkle.
 The facet arm widens the window to seven frames in fifteen, which makes the setting constraint hard rather than
 advisory: the setting that keeps the flecks must also keep the window closed.
+
+THE FACET PROBE IS BUILT AND PASSES (rule 10 satisfied for the facet arm). |f0-fx|*det written to luminance at
+gain 8 on the baseline and on fc2, near quarter, decoded: baseline mean 0.288 sd 0.201 max 0.890, arm mean 0.216
+sd 0.190 max 0.741 (t=0 frames; frames 01 and 02 similar). No clipping at gain 8, so the probe is not reporting
+its own limit (rule 11). Frame hashes 6bb35344 (fdb/00.png) and c59b9977 (fdc/00.png). So the facet term does
+reach the near water in both builds, and the arm's change is a change to a term that is present there - which is
+what the pre-registration asked for and what a difference map could not show.
+
+THE BLACK WINDOW IS NOT PINNED TO A DECLARED TIME, AND THAT CORRECTS THE PREVIOUS SECTION. Re-capturing the
+baseline at declared t=2.0 in a fresh session gives near max 0.065, where the original capture gave 0.891. It
+reproduced dark on a second attempt (0.065) and stayed dark when t=1 preceded it (0.065), so it is not capture
+order and not a one-off. Meanwhile t=6 and t=7 are bright in both sessions (0.897 / 0.932 and 0.893 / 0.856).
+So the near water at a given declared time is NOT reliably reproducible across sessions, and the "contiguous
+window at t=2.9-3.1, once in sixteen seconds" claim above is WITHDRAWN as a description of the defect's timing.
+
+WHAT IS ACTUALLY HAPPENING, AS FAR AS THE EVIDENCE GOES: the near field has a MARGINAL STATE. At some declared
+times the glint sits near the edge of the lobe and the frame flips between glinting and black on differences
+between sessions of the same order as the ones visible on bright frames (t=6: 0.897 in one session, 0.932 in
+another). That is a fragility of the near shading, not a scheduled event: which declared times are dark is not
+stable, and it can change between runs of the same build.
+
+CONSEQUENCES, BOTH OF THEM MINE TO CARRY:
+1. The defect stays on the return list, described as a fragility rather than a timing: the near water can go
+   black at particular moments, and which moments is not stable across runs. That is what the evidence supports
+   and it is the version the owner should hear.
+2. THE INSTRUMENT'S CENTRAL ASSUMPTION IS WEAKENED. Every arm comparison in this file compares frames captured
+   in DIFFERENT SESSIONS, and frames at the same declared t are not byte-identical across sessions - t=6 differs
+   by 0.035 in peak between two runs of the same build. The shape columns (count 20 against 62) are far outside
+   that noise, but the peak and ratio columns are not obviously outside it, and any arm that sits near a marginal
+   state can flip. THE FIX, FOR THE NEXT RUN: capture the baseline and the arm IN THE SAME SESSION, alternating
+   frames, so a session-level difference cannot be mistaken for an arm effect. Until that is done, every
+   peak-level comparison in this file carries a session-to-session uncertainty of about 0.03 that has not been
+   measured properly.

@@ -57,6 +57,9 @@ def slopeTail(k, pw=1.4, kz=None):
 SDPROBE = 'col=vec3(clamp(.5+n.x,0.,1.),clamp(.5+n.z,0.,1.),.5);'
 # HALF-GAIN PROBE: the tail transforms push n.x past +-0.5 at k=1, and the first probe clamped there, which
 # UNDERESTIMATES sd exactly where the tail lives. Gain 0.5 doubles the headroom; decode as (pix/255-0.5)/0.5.
+FDBG = ('vec3 waveN(vec2 p,float eps){', 'float facetDbg=0.;\nvec3 waveN(vec2 p,float eps){')
+FDSET = ('n=normalize(n+vec3((f0-fx)*1.0*(1.-0.9*nightF),0.,0.)*det);',
+         'facetDbg=abs(f0-fx)*det;' + 'n=normalize(n+vec3((f0-fx)*1.0*(1.-0.9*nightF),0.,0.)*det);')
 SDPROBE2 = 'col=vec3(clamp(.5+n.x*.5,0.,1.),clamp(.5+n.z*.5,0.,1.),.5);'
 
 ARMS = {
@@ -166,6 +169,17 @@ ARMS = {
               (OCTAMP, '{vec3 v=n+vec3(q0-qx,0.,q0-qz)*0.35*cap;float L=length(v);n=L>1e-6?v/L:vec3(0.,1.,0.);}'),
               ('n=normalize(n+vec3((f0-fx)*1.0*(1.-0.9*nightF),0.,0.)*det);',
                '{vec3 v=n+vec3((f0-fx)*1.0*(1.-0.9*nightF),0.,0.)*det;float L=length(v);n=L>1e-6?v/L:vec3(0.,1.,0.);}')],
+    # FACET PROBE (pre-registered 18 Dec 07:21, owed since): the facet term's own contribution to luminance,
+    # |f0-fx|*det, on the baseline and on the fc2 arm. Gain 8: |f0-fx| runs to about .1 and the probe must not
+    # clamp where the facet is strongest (rule 11).
+    'fdb':   [FDBG, FDSET, (PROBE, 'col=vec3(clamp(facetDbg*8.,0.,1.));')],
+    'fdc':   [('float K=1.80;', 'float K=3.60;'), ('.3*K,0.', '.3,0.'),
+              FDBG, FDSET, (PROBE, 'col=vec3(clamp(facetDbg*8.,0.,1.));')],
+    # BLACK-WINDOW PROBES: which term dies at the dark phase. Each is captured over t=2..5, which contains the
+    # dark window at t=3, and the t=3 frame is the one that matters.
+    'pbody': [(PROBE, 'col=body;')],
+    'prefl': [(PROBE, 'col=refl;')],
+    'pspec': [(PROBE, 'col=vec3(clamp(spec*.3,0.,1.));')],
     'norake': [(RAKE, 'col+=vec3(0.);')],
     # COMPOSITION DIAGNOSTIC: the path moved left by about 0.29 of the frame width, toward the reference's column
     # 0.53 from ours at 0.82. The pan is in uv units, and uv spans 2*aspect = 0.90 across the width here, so 0.29
