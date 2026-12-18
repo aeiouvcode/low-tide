@@ -1400,3 +1400,30 @@ and dark. If the pre-tonemap near water is steady while the post-tonemap value f
 by the tonemap and not by the shading, and the whole defect is a tone-mapping defect. If the pre-tonemap value
 also flips, the shading itself is flipping and the tonemap is innocent. Nothing else on this lane should be run
 before that, because every brightness claim in this file passes through that curve.
+
+TONEMAP PROBE, FIRST READING: THE TONEMAP COMPRESSES THE VARIATION BUT DOES NOT CREATE IT. 'tmap' writes
+pre-tonemap luminance to R and post-tonemap to G at the same pixel, gain 10, k=0..5, one session:
+  frame  pre-mean  post-mean  pre-max  post-max
+  00     0.0395    0.0520     0.095    0.097
+  01     0.0122    0.0243     0.093    0.094
+  02     0.0082    0.0198     0.093    0.093
+  03     0.0107    0.0235     0.093    0.095
+  04     0.0205    0.0332     0.093    0.096
+  05     0.0337    0.0464     0.096    0.096
+The pre-tonemap near mean moves by a factor of 4.8 across these frames (0.0082 to 0.0395) and the post-tonemap
+value by 2.6 (0.0198 to 0.0520). So the tonemap compresses the swing, as a Reinhard curve must, but the swing is
+IN THE SHADING and the tonemap is not its cause. The tonemap hypothesis is therefore not supported as the
+mechanism, though it does mean every brightness number in this file is read through a curve that halves the
+shading's own variation - which is why the black frames look black rather than very dark.
+
+AND THIS SESSION HAD NO GLINT AT ALL: the pre-tonemap near MAX is 0.093 to 0.096 on all six frames, where a
+glinting frame carries about 0.9. So the near water sat in a no-glint regime for the whole capture and was still
+not black (post mean 0.02 to 0.05). That is the marginal state again, from the other side: the near field can be
+glintless and lit, glinting and lit, or glinting and black, and which one a session gets is not under the
+instrument's control.
+
+WHAT IS NOW KNOWN ABOUT THE BLACK STATE, AND WHAT IS NOT. Known: it is a real render state, it is not a capture
+artefact, it is not a NaN from a degenerate normal, it is not created by the tonemap, and its rate rises
+monotonically with the facet frequency. Not known: what flips. The next probe should compare a glinting frame and
+a black frame IN THE SAME SESSION with the pre-tonemap channel, which requires catching both regimes in one
+capture - the paired harness at 16 frames is the way to do it, and the run limit stopped it here.

@@ -193,6 +193,12 @@ ARMS = {
     # FLOOR ARM (pre-registered 18 Dec 12:56): a steady ambient floor of 0.012 L gated to the near water by the
     # same distance the shader already uses, added to the composite. The reference's diffuse near water is 0.0122.
     'floor':  [(MIX, 'col=mix(body,refl,fres)+vec3(.012*smoothstep(26.,4.,length(hit.xz)));')],
+    # TONEMAP PROBE (18 Dec 12:57): pre-tonemap luminance in R, post-tonemap luminance in G, same pixel, gain 10.
+    # Answers whether the near water's frame-to-frame flip is created by the tonemap or is in the shading.
+    'tmap':  [('col=col/(1.+col*.22);', 'float preL=dot(col,vec3(.2126,.7152,.0722));col=col/(1.+col*.22);'),
+              ('col=pow(max(col,0.),vec3(.9));',
+               'col=pow(max(col,0.),vec3(.9));'
+               'col=vec3(clamp(preL*10.,0.,1.),clamp(dot(col,vec3(.2126,.7152,.0722))*10.,0.,1.),0.);')],
     'norake': [(RAKE, 'col+=vec3(0.);')],
     # COMPOSITION DIAGNOSTIC: the path moved left by about 0.29 of the frame width, toward the reference's column
     # 0.53 from ours at 0.82. The pan is in uv units, and uv spans 2*aspect = 0.90 across the width here, so 0.29
