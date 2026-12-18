@@ -55,6 +55,9 @@ def slopeTail(k, pw=1.4, kz=None):
             'n.z=sign(n.z)*pow(abs(n.z),PWPW)*KZ;n=normalize(n);'
             .replace('PWPW', str(pw)).replace('KVAL', str(k)).replace('KZ', str(kz)))
 SDPROBE = 'col=vec3(clamp(.5+n.x,0.,1.),clamp(.5+n.z,0.,1.),.5);'
+# HALF-GAIN PROBE: the tail transforms push n.x past +-0.5 at k=1, and the first probe clamped there, which
+# UNDERESTIMATES sd exactly where the tail lives. Gain 0.5 doubles the headroom; decode as (pix/255-0.5)/0.5.
+SDPROBE2 = 'col=vec3(clamp(.5+n.x*.5,0.,1.),clamp(.5+n.z*.5,0.,1.),.5);'
 
 ARMS = {
     'f3':   [(OLD_FRES, 'float fres=.02+.98*pow(1.-max(dot(-rd,n),0.),3.);')],
@@ -125,6 +128,33 @@ ARMS = {
     'sdv3':  [(PROBE, SDPROBE), slopeTail(0.643, kz=0.732)],
     'tail2': [slopeTail(0.643, kz=0.732)],
     'sdt2':  [(PROBE, SDPROBE), slopeTail(1.0)],
+    # TAIL-EXPONENT SWEEP (pre-registered 18 Dec 07:08): p=1.1/1.2/1.3 at sd proven fixed. First pass at k=1 to
+    # solve each k from the sd probe, since the transform is not linear in k once the normal is renormalised.
+    'sb2':   [(PROBE, SDPROBE2)],
+    'pr11b': [(PROBE, SDPROBE2), slopeTail(1.0, pw=1.1)],
+    'pr12b': [(PROBE, SDPROBE2), slopeTail(1.0, pw=1.2)],
+    'pr13b': [(PROBE, SDPROBE2), slopeTail(1.0, pw=1.3)],
+    'v11':   [(PROBE, SDPROBE2), slopeTail(0.5078, pw=1.1, kz=0.7096)],
+    'v12':   [(PROBE, SDPROBE2), slopeTail(0.5579, pw=1.2, kz=0.7567)],
+    'v13':   [(PROBE, SDPROBE2), slopeTail(0.6091, pw=1.3, kz=0.8065)],
+    'v11b':  [(PROBE, SDPROBE2), slopeTail(0.4272, pw=1.1, kz=0.6781)],
+    'v12b':  [(PROBE, SDPROBE2), slopeTail(0.4755, pw=1.2, kz=0.7240)],
+    'v13b':  [(PROBE, SDPROBE2), slopeTail(0.5252, pw=1.3, kz=0.7733)],
+    'v11c':  [(PROBE, SDPROBE2), slopeTail(0.4134, pw=1.1, kz=0.6776)],
+    'v12c':  [(PROBE, SDPROBE2), slopeTail(0.4643, pw=1.2, kz=0.7240)],
+    'v13c':  [(PROBE, SDPROBE2), slopeTail(0.5180, pw=1.3, kz=0.7750)],
+    't11c':  [slopeTail(0.4134, pw=1.1, kz=0.6776)],
+    't12c':  [slopeTail(0.4643, pw=1.2, kz=0.7240)],
+    't13c':  [slopeTail(0.5180, pw=1.3, kz=0.7750)],
+    't11b':  [slopeTail(0.4272, pw=1.1, kz=0.6781)],
+    't12b':  [slopeTail(0.4755, pw=1.2, kz=0.7240)],
+    't13b':  [slopeTail(0.5252, pw=1.3, kz=0.7733)],
+    't11':   [slopeTail(0.5078, pw=1.1, kz=0.7096)],
+    't12':   [slopeTail(0.5579, pw=1.2, kz=0.7567)],
+    't13':   [slopeTail(0.6091, pw=1.3, kz=0.8065)],
+    'pr11':  [(PROBE, SDPROBE), slopeTail(1.0, pw=1.1)],
+    'pr12':  [(PROBE, SDPROBE), slopeTail(1.0, pw=1.2)],
+    'pr13':  [(PROBE, SDPROBE), slopeTail(1.0, pw=1.3)],
     'norake': [(RAKE, 'col+=vec3(0.);')],
     # COMPOSITION DIAGNOSTIC: the path moved left by about 0.29 of the frame width, toward the reference's column
     # 0.53 from ours at 0.82. The pan is in uv units, and uv spans 2*aspect = 0.90 across the width here, so 0.29

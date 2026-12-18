@@ -1049,3 +1049,54 @@ octave-only version of this arm compiled, rendered, passed distinctness and pass
 slope sd by 3 per cent - every check the lane has would have called it a valid arm, and its null would have
 been recorded as "the tail is not the lever" while the tail had never been touched. The probe that reads the
 treated quantity back is part of the arm, not an extra.
+
+RESULT OF THE TAIL-EXPONENT SWEEP: THERE IS NO MILD SETTING, AND MY TURNING-POINT PREDICTION
+IS REFUTED. Measured on build 1909bac, instrument tests/levers.py md5 35a2d3c046f31e6d9e9224c2150d40c5,
+15 frames per arm, each frame its own threshold and its own components, object = near quarter
+of the water at horizon row 1033, currency FRAME.
+  arm    p     n    area    peak   q1  med   q3   max   top1  top3  near/frame  sd ratio x/z
+  amp6   1.0   18   0.0004  0.892  2.0  3.0   6.0   32   0.24  0.50    0.93       1 / 1
+  t11c   1.1   17   0.0011  0.892  3.5  6.0  18.0  100   0.48  0.90    0.91       1.0067 / 0.9996
+  t12c   1.2   15   0.0015  0.909  3.0  7.0  25.0  100   0.50  0.87    0.92       1.0040 / 0.9964
+  t13c   1.3   15   0.0014  0.874  2.2  5.0  16.0   85   0.56  0.85    0.88       1.0022 / 0.9951
+  tail2  1.4   15   0.0011  0.804  2.0  5.0  15.0  111   0.41  0.79    0.83       1.0004 / 0.9991
+  ref     -    54   0.0003  0.471  2.0  2.0   9.8   35   0.08  0.24    0.47        -
+SD IS PROVEN FIXED ON EVERY ARM, to 0.7 per cent on n.x and 0.5 on n.z, by the half-gain probe
+(lt-tclock-sb2 base 0.11181 / 0.08884; v11c, v12c, v13c). The first probe clamped at +-0.5
+and underestimated sd exactly where the tail lives; the half-gain probe was added because of
+it, and the k values were solved over three probe rounds rather than one, since the transform
+is not linear in k once the normal is renormalised.
+
+THE PREDICTION I WROTE AN HOUR AGO WAS: a mild tail raises the count before it starts
+merging, so the count peaks around p=1.1-1.2 (18 -> 25-35) and then falls. THERE IS NO SUCH
+REGIME. The count never rises: 17, 15, 15, 15. Even p=1.1 - a reshaping so slight that the
+near peak does not move at all (0.892 against amp6's 0.892) - merges components immediately,
+raises top-1 from 0.24 to 0.48 and takes the largest component from 32 to 100 px. The merge
+is the FIRST thing the transform does, not the last. And the peak is flat rather than
+monotone: 0.892, 0.909, 0.874, 0.804, so the peak-falling I named as the losing target does
+not become a trade at mild p either - the shape coarsens for free and still coarsens the
+wrong way.
+
+WHY, AND IT IS THE SAME MECHANISM AS tail2 ONLY SHARPER: at fixed sd, fattening the slope
+tail necessarily takes surface AWAY from near-zero slope. Near-zero slope is what lets one
+small facet glint in isolation; remove it and the glints that remain are the ones where the
+surface happens to stay flat over a larger patch. So the transform buys large components by
+eating the small ones at ANY strength, because the small ones are made of the mass it is
+moving.
+
+WHAT THAT CLOSES. The near-field component distribution is not set by the slope field's
+amplitude (amp05..amp6), its spatial frequency (fq3/fq8/fq8e), its crest chop (ch22), its
+spatial modulation (spat/spat2), its lobe (p4s/p8s), its distribution WIDTH (amp6 is the
+widest useful one) or now its distribution SHAPE (t11c..t13c, tail2). Every one of those is
+a property of the WATER. The reference's shape - many small flecks AND a few large ones -
+therefore is not reachable from the water field at all, and the arm left is the GLINT MODEL:
+how a facet becomes a bright pixel, which is the facet octave and the specular exponent's
+shape near the lobe centre, not the surface's statistics. That is what the pre-registration
+named as the alternative if the tail did not deliver the shape, and the tail has now
+delivered it in the wrong direction, which is the same conclusion from the other side.
+
+Not adopted, not reverted: t11c, t12c, t13c and tail2 all stay in tests/levers.py with their
+probe arms so the refutation is rebuildable. No commit carries any of them into the water
+path. The next arm to pre-register is a facet-model arm, and the first thing it must do is
+prove the facet octave actually reaches the near water - the octave-only failure earlier in
+this section is exactly the trap it will fall into.
