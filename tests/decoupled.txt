@@ -841,3 +841,66 @@ everything large. What the reference has - many tiny flecks AND a few components
 in one piece and others rough enough to break into specks. So the next arm is a
 spatially varying structure term, not another value on the existing axes, and that is a
 design rather than a setting.
+
+THE SPATIAL-VARIATION ARM, PRE-REGISTERED (18 Dec 06:57), WITH THE LOSING TARGET NAMED.
+One line on the amp6 base: the near octave's amplitude multiplied by a low-frequency
+field, 0.35 -> 0.35*(0.35 + 1.3*fbm(p*.06)), so some patches of near water are smooth
+enough to glint in one piece and others break into specks. That is the structure the
+reference's bimodal distribution implies, and it cannot be reached by a global setting.
+
+PREDICTION, INCLUDING WHICH TARGET LOSES. The large components ARE the bright ones, so
+patchiness buys the shape at the brightness's expense:
+  SHAPE should improve - q3 from 6.0 toward 9.8 and max from 32 toward 35, with the
+    lower quartile and median staying near 2.0 / 3.0 and the count rising past 18.
+  THE RATIO SHOULD LOSE - near/water brightness moving from 0.93 further from the
+    reference's 0.49, because the patches that glint in one piece are the patches that
+    glint brightest.
+  Area should hold near 0.0004 and the peak should rise, not fall.
+If the shape improves and the ratio moves the wrong way, that is a TRADE FOR THE OWNER,
+not a result for me: the measurement can say the two targets pull against each other and
+cannot say which he wants. If the shape does not improve either, patchiness is not the
+structure and the next question is what makes a bimodal distribution at all.
+
+RESULT: THE PREDICTION IS REFUTED ON BOTH TARGETS, AT BOTH SCALES. Measured on build
+1909bac, instrument tests/levers.py md5 af6194b053c1484c86692549454c1eeb, median over 16
+frames per arm, each frame its own threshold (median + 0.5*(max - median)) and its own
+components, object = near quarter of the water, horizon row 1033, reference measured on
+its own horizon row 1257. Currency FRAME throughout.
+  arm      n    area    peak   q1   med   q3   max   top1  top3  near/frame
+  amp6    18   0.0004  0.892   2.0  3.0   6.0   32   0.24  0.50    0.93
+  spat    19   0.0005  0.904   2.0  3.0   6.0   32   0.22  0.44    0.94
+  spat2   20   0.0006  0.875   2.0  3.0   6.0   23   0.18  0.44    0.91
+  ref     54   0.0003  0.471   2.0  2.0   9.8   35   0.08  0.24    0.47
+
+SHAPE DID NOT IMPROVE. The prediction was q3 from 6.0 toward 9.8 and max from 32 toward
+35. q3 did not move at all (6.0 in both arms), and max stayed at amp6's 32 at the low
+modulation frequency and FELL to 23 at four times that frequency. The count rose by one
+and then two components, which is inside the frame-to-frame spread. So patchiness did not
+buy the bimodal distribution at either scale, and the pre-registered conditional fires:
+patchiness is not the structure, and the next question is what makes a bimodal
+distribution at all.
+
+THE RATIO DID NOT LOSE EITHER. The prediction was near/water brightness moving from 0.93
+further from the reference's 0.49. It went 0.94 and 0.91 - flat, not worse. The trade I
+pre-registered (shape at brightness's expense) therefore does not exist in the direction
+I claimed, so the owner is NOT being handed a trade between two targets. That is the one
+good thing in this result: the line is not up against a wall he would have to choose a
+side of.
+
+WHAT IT DOES SAY. The near-octave amplitude has now been modulated in space at 0.06 and
+0.25 cycles per unit, a factor of four apart, and the near-field distribution moved by
+nothing. Amplitude modulation of the near octave is not the knob that sets the tail. Read
+with the ablation record - specular, reflection and rake each left the near concentration
+intact, which put the tail upstream in the wave field - the remaining candidate is the
+SHAPE of the slope field's own distribution rather than its width: an fbm slope field is
+near-Gaussian, a real sea's slope distribution has fatter tails, and the glint count is a
+steeply nonlinear function of slope, so a fat tail in the slope produces both the many
+small flecks and the few large ones without any spatial mask. That is the next arm to
+pre-register, and the distinguishing test is a slope field with a stretched tail at the
+SAME sd: if the count rises and q3 widens with the width fixed, the tail is the lever; if
+nothing moves, the glint model itself is the limit and the arm to attack is the facet
+model, not the water.
+
+Neither arm is reverted: they are additive levers that were never adopted, and they stay
+in tests/levers.py as spat and spat2 so the refutation is rebuildable. No commit carries
+them into the water path.

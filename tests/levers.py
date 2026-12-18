@@ -25,6 +25,7 @@ def lag(L):
     return [SKY_DECL, SKY_USE, SKY_SEED,
             (OLD_REFL, 'tSky=t-%s;' % L + OLD_REFL)]
 
+OCTAMP = 'n=normalize(n+vec3(q0-qx,0.,q0-qz)*0.35*cap);'
 SLOPE = 'n=normalize(n+vec3((n0-nx)*.16+(m0-mx)*.10,0.,(n0-nz)*.16+(m0-mz)*.10)*det*(1.+nearBoost*.9));'
 PROBE = 'col=mix(body,refl,fres);'
 MIX = 'col=mix(body,refl,fres);'
@@ -89,6 +90,10 @@ ARMS = {
     'a6f3':  [sl('.96','.60'), (OCT, OCT.replace('*9.0+', '*27.0+'))],
     'a6ch':  [sl('.96','.60'), (CHOP, CHOP.replace('*5.5+', '*22.0+'))],
     'a6fc':  [sl('.96','.60'), (OCT, OCT.replace('*9.0+', '*27.0+')), (CHOP, CHOP.replace('*5.5+', '*22.0+'))],
+    # SPATIALLY VARYING ROUGHNESS: the octave's amplitude modulated by a low-frequency field, so some patches stay
+    # smooth enough to glint in one piece while others break into specks. amp6 base, since amp6 had the largest tail.
+    'spat':  [sl('.96','.60'), (OCTAMP, 'n=normalize(n+vec3(q0-qx,0.,q0-qz)*0.35*(0.35+1.3*fbm(p*.06))*cap);')],
+    'spat2': [sl('.96','.60'), (OCTAMP, 'n=normalize(n+vec3(q0-qx,0.,q0-qz)*0.35*(0.35+1.3*fbm(p*.25))*cap);')],
     'norake': [(RAKE, 'col+=vec3(0.);')],
     # COMPOSITION DIAGNOSTIC: the path moved left by about 0.29 of the frame width, toward the reference's column
     # 0.53 from ours at 0.82. The pan is in uv units, and uv spans 2*aspect = 0.90 across the width here, so 0.29
